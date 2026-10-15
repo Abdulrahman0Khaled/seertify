@@ -1856,26 +1856,30 @@ def api_search(user):
     if not queries:
         queries = suggested_positions(profile, cv, memory)
         query_source = "profile_and_history" if memory["history_count"] else "profile"
-        if personalized and payload.get("use_ai", True) is not False:
-            service = _ai_service(user)
-            if service.status(user["id"]).get("enabled"):
-                result = service.search_plan(user["id"], _candidate_context(user), positions=queries,
-                                             behavior={k: v for k, v in memory.items() if k in ("roles", "skills")},
-                                             language=payload.get("language", "ar"))
-                intelligence = _ai_meta(result, enabled=True)
-                if result.get("ok"):
-                    try:
-                        planned = normalize_queries(result["data"]["positions"])
-                        if planned:
-                            # Explicit target roles always remain in the search.
-                            targets = normalize_queries(profile.get("target_roles") or [])
-                            queries = list(dict.fromkeys(targets + planned))[:4]
-                            query_source = "ai_profile_and_history"
-                    except (KeyError, TypeError, ValueError):
-                        pass
-        if personalized and not queries:
-            return jsonify({"error": "Add your CV, a target position or profile skills to personalize the search.",
-                            "code": "PROFILE_REQUIRED", "results": []}), 422
+    # ── تخطيط البحث بالذكاء الاصطناعي: مُفعّل افتراضياً لكل مستخدم ──────────
+    # كان يعمل فقط عند تفعيل «التخصيص» يدوياً، فأكثر المستخدمين كانوا يبحثون
+    # بعناوين مستخرجة حرفياً من السيرة (ضعيفة وغير قابلة للبحث). الآن يعمل
+    # تلقائياً: صفر تكلفة إضافية للبحث المتكرر بسبب التخزين المؤقت 24 ساعة.
+    if not explicit_queries and queries and payload.get("use_ai", True) is not False:
+        service = _ai_service(user)
+        if service.status(user["id"]).get("enabled"):
+            result = service.search_plan(user["id"], _candidate_context(user), positions=queries,
+                                         behavior={k: v for k, v in memory.items() if k in ("roles", "skills")},
+                                         language=payload.get("language", "ar"))
+            intelligence = _ai_meta(result, enabled=True)
+            if result.get("ok"):
+                try:
+                    planned = normalize_queries(result["data"]["positions"])
+                    if planned:
+                        # الأدوار الهدف المصرّح بها تبقى دائماً في البحث.
+                        targets = normalize_queries(profile.get("target_roles") or [])
+                        queries = list(dict.fromkeys(targets + planned))[:4]
+                        query_source = "ai_profile_and_history"
+                except (KeyError, TypeError, ValueError):
+                    pass
+    if personalized and not queries:
+        return jsonify({"error": "Add your CV, a target position or profile skills to personalize the search.",
+                        "code": "PROFILE_REQUIRED", "results": []}), 422
     # ── الافتراضي الجغرافي لكل بحث ──────────────────────────────────────
     # كان مشروطاً بـ"التخصيص" وحده، فكان أي مستخدم لا يفعّله يبحث عالمياً
     # ويحصل على إعلانات في أمريكا والفلبين لا يستطيع التقديم عليها. الآن:

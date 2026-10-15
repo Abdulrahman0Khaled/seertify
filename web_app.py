@@ -1816,13 +1816,20 @@ def _job_archive():
     return JobArchive(ROOT / "job_archive.sqlite3")
 
 
-def _ai_rank_results(user, jobs, profile, language="ar", top=6):
+def _ai_rank_results(user, jobs, profile, language="ar", top=6, batch=2):
     """يرتّب نتائج البحث بالذكاء الاصطناعي: تقييم حقيقي لأعلى النتائج.
 
     الترتيب المحلي يعتمد على تطابق الكلمات، وهو أفضل من لا شيء لكنه لا يقرأ
     الوصف ولا يفهم المتطلبات. هنا نُرسل أعلى النتائج إلى الموديل ليقيّمها
     بالمصفوفة المعيارية ويعيد: درجة + نقاط قوة + فجوات + توصية لكل وظيفة،
-    ثم نُعيد الترتيب. يتدهور بهدوء: أي فشل يُبقي الترتيب المحلي كما هو.
+    ثم نُعيد الترتيب.
+
+    **دفعات صغيرة**: طلب واحد لست وظائف ضخمة الوصف يُنتج رداً يتجاوز حدود
+    المزوّد فيُقطع الطلب كاملاً بلا نتيجة (upstream_limit). لذلك نُقيّم
+    دفعتين دفعتين وندمج — كل طلب صغير وموثوق، وأي دفعة تفشل تبقى بترتيبها
+    المحلي بلا أن تُسقط البقية.
+
+    يتدهور بهدوء: أي فشل يُبقي الترتيب المحلي كما هو.
     """
     if not jobs:
         return jobs, {"enabled": False, "reason": "no_results"}
@@ -1830,22 +1837,47 @@ def _ai_rank_results(user, jobs, profile, language="ar", top=6):
         service = _ai_service(user)
         if not service.status(user["id"]).get("enabled"):
             return jobs, {"enabled": False, "reason": "disabled"}
-        head = [dict(job) for job in jobs[:top]]
-        result = service.evaluate(user["id"], profile, head, language=language)
     except Exception as exc:  # noqa: BLE001 - الترتيب الذكي لا يُسقط البحث
         return jobs, {"enabled": False, "reason": type(exc).__name__}
-    if not result.get("ok"):
-        return jobs, {"enabled": True, "ok": False, "code": result.get("code"), "error": result.get("error")}
-    if not isinstance(result.get("data"), dict):
-        return jobs, {"enabled": True, "ok": False, "code": "invalid_response"}
+
+    head = []
+    for job in jobs[:top]:
+        trimmed = dict(job)
+        description = str(trimmed.get("description") or trimmed.get("desc") or "")
+        # وصف أطول يُبطئ التقييم ويستهلك الميزانية بلا فائدة للترتيب:
+        # أول 1200 حرف تحمل المسمّى والمتطلبات الأساسية.
+        if len(description) > 1200:
+            trimmed["description"] = description[:1200]
+        head.append(trimmed)
+
+    rows: dict[str, dict] = {}
+    codes: list[str] = []
+    charged_tokens = 0
+    for start in range(0, len(head), max(1, batch)):
+        chunk = head[start:start + max(1, batch)]
+        try:
+            result = service.evaluate(user["id"], profile, chunk, language=language)
+        except Exception as exc:  # noqa: BLE001
+            codes.append(type(exc).__name__)
+            continue
+        if not isinstance(result, dict) or not result.get("ok") or not isinstance(result.get("data"), dict):
+            codes.append(str((result or {}).get("code") or "invalid_response") if isinstance(result, dict) else "invalid_response")
+            continue
+        usage = result.get("usage")
+        if isinstance(usage, dict) and isinstance(usage.get("tokens"), int):
+            charged_tokens += usage["tokens"]
+        for row in (result["data"].get("evaluations") or []):
+            if isinstance(row, dict) and row.get("job_id") is not None:
+                rows[str(row["job_id"])] = row
+
+    if not rows:
+        return jobs, {"enabled": True, "ok": False, "code": codes[0] if codes else "no_rows"}
 
     def _texts(value, limit=6):
         if not isinstance(value, (list, tuple)):
             return []
         return [str(item)[:400] for item in value if isinstance(item, (str, int, float))][:limit]
 
-    rows = {str(row.get("job_id")): row for row in (result["data"].get("evaluations") or [])
-            if isinstance(row, dict)}
     ranked = []
     for job in jobs[:top]:
         row = rows.get(str(job.get("id")))
@@ -1866,11 +1898,13 @@ def _ai_rank_results(user, jobs, profile, language="ar", top=6):
 
     # المُقيَّم فعلياً أولاً بترتيب الموديل، وغير المُقيَّم يبقى بترتيبه المحلي.
     ranked.sort(key=lambda j: (j.get("ai_score") if isinstance(j.get("ai_score"), int) else -1), reverse=True)
-    usage = result.get("usage") if isinstance(result.get("usage"), dict) else None
     meta = {"enabled": True, "ok": True, "evaluated": len(ranked),
-            "model_ranked": sum(1 for j in ranked if isinstance(j.get("ai_score"), int))}
-    if usage:
-        meta["usage"] = {key: usage[key] for key in ("tokens", "usd", "charged") if key in usage}
+            "model_ranked": sum(1 for j in ranked if isinstance(j.get("ai_score"), int)),
+            "batch_size": max(1, batch)}
+    if charged_tokens:
+        meta["tokens"] = charged_tokens
+    if codes:
+        meta["partial_failures"] = codes[:4]
     return ranked + list(jobs[top:]), meta
 
 

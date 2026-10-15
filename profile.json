@@ -1,0 +1,34 @@
+{
+  "name": "Software & AI Engineer",
+  "title": "Full Stack / AI Engineer",
+  "email": "engineer@example.com",
+  "phone": "+1 234 567 890",
+  "location": "Remote / Hybrid",
+  "summary": "Software engineer with background in full stack development, Python, cloud architectures, data pipelines, and AI systems integration.",
+  "skills": [
+    "python",
+    "javascript",
+    "typescript",
+    "react",
+    "node.js",
+    "docker",
+    "sql",
+    "postgresql",
+    "apis",
+    "rest",
+    "fastapi",
+    "flask",
+    "git",
+    "aws",
+    "cloud",
+    "machine-learning",
+    "ai",
+    "llms",
+    "microservices",
+    "ci/cd",
+    "linux"
+  ],
+  "experience_years": 4,
+  "education": "B.Sc. in Computer Science / Engineering"
+}
+

@@ -1,0 +1,5794 @@
+#!/usr/bin/env python3
+"""
+AI Job Search - Multi-User Web Application with Keycloak Authentication
+Features:
+  - Keycloak OpenID Connect authentication & role-based access
+  - Public registration disabled (Admin-only user creation)
+  - Dedicated admin portal to create and manage users via Keycloak Admin REST API
+  - Strict multi-tenant isolation: each user has completely isolated data
+    (profile.json, job_search_tracker.csv, cover letters) in user_spaces/<user_id>/
+  - Multi-portal job searching (Freehire, LinkedIn, Jobindex, Jobnet, Jobdanmark, Jobbank)
+  - Algorithmic Job Fit Evaluation (04-job-evaluation.md)
+  - AI Cover Letter Generator
+  - Salary Benchmark Lookup (salary_lookup.py)
+"""
+
+import os
+import sys
+import csv
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import html
+import secrets
+import sqlite3
+import time
+import fcntl
+import logging
+from contextlib import contextmanager
+from pathlib import Path
+from datetime import datetime, timedelta
+from functools import wraps
+import requests
+import jwt
+from jwt import PyJWKClient
+from flask import Flask, request, jsonify, render_template_string, session, g, Response, send_file
+from werkzeug.exceptions import RequestEntityTooLarge
+from werkzeug.utils import secure_filename
+
+# Internal failures are logged server-side; clients get a stable, non-revealing
+# message instead of a raw exception string (which can leak paths or internals).
+logger = logging.getLogger("ai_job_search.web")
+INTERNAL_ERROR = "An internal error occurred. Please try again."
+
+from cv_parser import (
+    ALLOWED_CV_EXTENSIONS,
+    CVExtractionError,
+    canonical_skill,
+    extract_skills,
+    extract_text,
+    parse_cv,
+    split_sections,
+)
+from cv_library import CVLibrary, CVLibraryError, CV_MATCHING_FIELDS, MAX_TEXT_CHARS, display_filename, validate_docx_archive
+from market_insights import MarketCorpus, resume_evaluation
+
+from app_config import load_environment
+from personalization import (
+    PreferenceStore, compact_job, job_identity, normalize_queries, safe_url,
+    suggested_positions,
+)
+from search_sources import build_commands, run_searches, run_detail, PORTALS
+
+load_environment(Path(__file__).resolve().parent / ".env")
+
+ROOT = Path(__file__).resolve().parent
+USER_SPACES = ROOT / "user_spaces"
+USER_SPACES.mkdir(parents=True, exist_ok=True)
+SALARY_DATA = ROOT / "salary_data.json"
+MARKET_DB = Path(os.environ.get("MARKET_DB", str(ROOT / ".runtime" / "market_corpus.sqlite3")))
+
+
+def _market_corpus():
+    return MarketCorpus(MARKET_DB)
+
+
+KEYCLOAK_URL = os.environ.get("KEYCLOAK_URL", "http://127.0.0.1:8080")
+KEYCLOAK_REALM = os.environ.get("KEYCLOAK_REALM", "ai-job-search")
+KEYCLOAK_CLIENT_ID = os.environ.get("KEYCLOAK_CLIENT_ID", "job-search-app")
+KEYCLOAK_CLIENT_SECRET = os.environ.get("KEYCLOAK_CLIENT_SECRET", "")
+KEYCLOAK_ISSUER_URL = os.environ.get(
+    "KEYCLOAK_ISSUER_URL", f"{KEYCLOAK_URL.rstrip('/')}/realms/{KEYCLOAK_REALM}"
+)
+KEYCLOAK_ADMIN_USER = os.environ.get("KEYCLOAK_ADMIN_USER", "admin")
+KEYCLOAK_ADMIN_PASS = os.environ.get("KEYCLOAK_ADMIN_PASS", "admin_secret")
+
+MAX_CV_BYTES = 5 * 1024 * 1024
+AUTH_STATE_DIR = Path(os.environ.get("AUTH_STATE_DIR", str(ROOT / ".runtime" / "auth")))
+
+
+def _private_auth_directory(directory):
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    directory.chmod(0o700)
+    return directory
+
+
+def _application_secret():
+    """Keep one random signing key across restarts when none is configured."""
+    configured = os.environ.get("SECRET_KEY")
+    if configured:
+        return configured
+    directory = _private_auth_directory(AUTH_STATE_DIR)
+    lock_path = directory / "secret.lock"
+    descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    with os.fdopen(descriptor, "a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        secret_path = directory / "secret.key"
+        if not secret_path.exists():
+            descriptor = os.open(secret_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            with os.fdopen(descriptor, "w") as secret_file:
+                secret_file.write(secrets.token_hex(32))
+                secret_file.flush()
+                os.fsync(secret_file.fileno())
+        secret_path.chmod(0o600)
+        return secret_path.read_text(encoding="ascii").strip()
+
+app = Flask(__name__)
+app.secret_key = _application_secret()
+app.config["MAX_CONTENT_LENGTH"] = MAX_CV_BYTES + 64 * 1024
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = os.environ.get("SESSION_COOKIE_SAMESITE", "Lax")
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() in {"1", "true", "yes"}
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=max(1, int(os.environ.get("AUTH_SESSION_DAYS", "30"))))
+app.config["AUTH_REFRESH_EARLY_SECONDS"] = max(0, int(os.environ.get("AUTH_REFRESH_EARLY_SECONDS", "60")))
+
+# Keycloak realm signing keys (cached). Every access token is verified against
+# these, so the user id ("sub") that scopes a workspace cannot be forged.
+_JWKS_CLIENT = PyJWKClient(
+    f"{KEYCLOAK_URL}/realms/{KEYCLOAK_REALM}/protocol/openid-connect/certs",
+    cache_jwk_set=True,
+    lifespan=3600,
+)
+
+# Keycloak user ids are UUIDs; anything else is rejected before it can be
+# used as a directory name under user_spaces/.
+_SAFE_USER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+_SAFE_SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{43}$")
+
+
+class _AuthSessionStore:
+    """Private, persistent token storage shared by workers on this server.
+
+    The browser receives an opaque random id only. A per-session flock covers
+    read, refresh and write, including the provider call, so rotated refresh
+    tokens cannot be consumed twice by concurrent tabs or worker processes.
+    """
+
+    def __init__(self, directory):
+        self.directory = _private_auth_directory(Path(directory))
+        self.database = self.directory / "sessions.sqlite3"
+        descriptor = os.open(self.database, os.O_CREAT | os.O_RDWR, 0o600)
+        os.close(descriptor)
+        self.database.chmod(0o600)
+        with self.connection() as connection:
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS auth_sessions "
+                "(session_id TEXT PRIMARY KEY, data TEXT NOT NULL, expires_at REAL NOT NULL)"
+            )
+
+    @contextmanager
+    def connection(self):
+        connection = sqlite3.connect(self.database, timeout=15)
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
+
+    @contextmanager
+    def locked(self, session_id):
+        if not _SAFE_SESSION_ID.fullmatch(str(session_id or "")):
+            raise ValueError("Invalid authentication session")
+        descriptor = os.open(self.directory / f"{session_id}.lock", os.O_CREAT | os.O_RDWR, 0o600)
+        with os.fdopen(descriptor, "a+") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(lock, fcntl.LOCK_UN)
+
+    def load(self, session_id):
+        with self.connection() as connection:
+            row = connection.execute(
+                "SELECT data FROM auth_sessions WHERE session_id = ?", (session_id,)
+            ).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def save(self, session_id, credentials):
+        with self.connection() as connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO auth_sessions VALUES (?, ?, ?)",
+                (session_id, json.dumps(credentials), credentials["session_expires_at"]),
+            )
+
+    def delete(self, session_id):
+        with self.connection() as connection:
+            connection.execute("DELETE FROM auth_sessions WHERE session_id = ?", (session_id,))
+
+    def remove_expired(self):
+        with self.connection() as connection:
+            connection.execute("DELETE FROM auth_sessions WHERE expires_at <= ?", (time.time(),))
+
+
+_AUTH_STORE = _AuthSessionStore(AUTH_STATE_DIR)
+
+TRACKER_COLUMNS = [
+    "date", "company", "sector", "role", "role_type", "channel",
+    "status", "contact_person", "fit_rating", "notes",
+    "cv_file", "cover_letter_file", "source", "deadline"
+]
+
+# --- Keycloak Admin API Helper ---
+def get_keycloak_admin_token():
+    try:
+        res = requests.post(
+            f"{KEYCLOAK_URL}/realms/master/protocol/openid-connect/token",
+            data={
+                "client_id": "admin-cli",
+                "grant_type": "password",
+                "username": KEYCLOAK_ADMIN_USER,
+                "password": KEYCLOAK_ADMIN_PASS
+            },
+            timeout=10
+        )
+        if res.status_code == 200:
+            return res.json().get("access_token")
+    except Exception as e:
+        print(f"Error fetching admin token: {e}", file=sys.stderr)
+    return None
+
+
+# --- User Workspace Management (Multi-Tenant Isolation) ---
+def get_user_workspace(user_id, user_email="user@example.com", user_name="User"):
+    """
+    Returns (user_dir, tracker_csv_path, profile_json_path) strictly scoped
+    to the given user_id. Creates isolated files if they do not exist yet.
+    """
+    if not _SAFE_USER_ID.match(str(user_id or "")):
+        raise ValueError("Invalid user id")
+    user_dir = USER_SPACES / str(user_id)
+    user_dir.mkdir(parents=True, exist_ok=True)
+    tracker_csv = user_dir / "job_search_tracker.csv"
+    profile_json = user_dir / "profile.json"
+
+    if not tracker_csv.is_file():
+        with open(tracker_csv, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(TRACKER_COLUMNS)
+
+    if not profile_json.is_file():
+        default_profile = {
+            "name": user_name,
+            "title": "",
+            "email": user_email,
+            "phone": "",
+            "location": "Remote / Worldwide",
+            "summary": "",
+            "skills": [],
+            "experience_years": 0,
+            "education": ""
+        }
+        with open(profile_json, "w", encoding="utf-8") as f:
+            json.dump(default_profile, f, indent=2, ensure_ascii=False)
+
+    return user_dir, tracker_csv, profile_json
+
+
+# --- Auth Middleware / Decorators ---
+def decode_keycloak_token(token):
+    """
+    Verify a Keycloak access token (RS256 signature against the realm's JWKS,
+    expiry, and that it was issued to this app's client) and return its claims.
+    Raises jwt.PyJWTError on any failure.
+    """
+    signing_key = _JWKS_CLIENT.get_signing_key_from_jwt(token)
+    payload = jwt.decode(
+        token,
+        signing_key.key,
+        algorithms=["RS256"],
+        issuer=KEYCLOAK_ISSUER_URL,
+        options={"verify_aud": False, "require": ["exp", "sub", "iss", "azp"]},
+        leeway=30,
+    )
+    if payload.get("azp") != KEYCLOAK_CLIENT_ID:
+        raise jwt.InvalidTokenError("Token was issued to a different client")
+    return payload
+
+
+def _user_from_payload(payload):
+    roles = payload.get("realm_access", {}).get("roles", [])
+    is_admin = "admin" in roles
+    return {
+        "id": payload.get("sub"),
+        "email": payload.get("email") or payload.get("preferred_username"),
+        "name": payload.get("name") or payload.get("given_name") or payload.get("preferred_username"),
+        "roles": roles,
+        "is_admin": is_admin
+    }
+
+
+def get_current_user():
+    # Browser cookies refer to server-side credentials and remain usable after
+    # a previously returned bearer token expires. API clients may still send
+    # a independently verified bearer token without a browser session.
+    if session.get("auth_session_id"):
+        credentials = _session_credentials()
+        if credentials:
+            return credentials["user"]
+        return None
+
+    # Old client-side token cookies are intentionally discarded on upgrade.
+    # Refresh tokens must never remain in Flask's readable signed-cookie data.
+    if "token" in session or "refresh_token" in session:
+        session.clear()
+    auth_header = request.headers.get("Authorization", "")
+    if not auth_header.startswith("Bearer "):
+        return None
+
+    try:
+        payload = decode_keycloak_token(auth_header.split(" ", 1)[1].strip())
+    except jwt.ExpiredSignatureError:
+        g.auth_error = "TOKEN_EXPIRED"
+        return None
+    except jwt.PyJWKClientError:
+        g.auth_error = "AUTH_UNAVAILABLE"
+        return None
+    except Exception:
+        g.auth_error = "INVALID_TOKEN"
+        return None
+
+    user = _user_from_payload(payload)
+    if not _SAFE_USER_ID.match(str(user["id"] or "")):
+        g.auth_error = "INVALID_TOKEN"
+        return None
+    return user
+
+
+def _unauthorized():
+    code = getattr(g, "auth_error", None) or "UNAUTHORIZED"
+    if code == "AUTH_UNAVAILABLE":
+        return jsonify({"error": "Authentication service is temporarily unavailable. Please retry.", "code": code}), 503
+    return jsonify({"error": "Unauthorized. Please log in.", "code": code}), 401
+
+
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        user = get_current_user()
+        if not user:
+            return _unauthorized()
+        return f(*args, user=user, **kwargs)
+    return decorated_function
+
+
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        user = get_current_user()
+        if not user:
+            return _unauthorized()
+        if not user.get("is_admin"):
+            return jsonify({"error": "Forbidden. Admin privileges required.", "code": "FORBIDDEN"}), 403
+        return f(*args, user=user, **kwargs)
+    return decorated_function
+
+
+# --- Keycloak Authentication Endpoints ---
+def _keycloak_token_request(form):
+    token_url = f"{KEYCLOAK_URL}/realms/{KEYCLOAK_REALM}/protocol/openid-connect/token"
+    data = {"client_id": KEYCLOAK_CLIENT_ID, **form}
+    if KEYCLOAK_CLIENT_SECRET:
+        data["client_secret"] = KEYCLOAK_CLIENT_SECRET
+    return requests.post(token_url, data=data, timeout=10)
+
+
+def _verified_credentials(token_data, previous=None):
+    access_token = token_data.get("access_token")
+    payload = decode_keycloak_token(access_token)
+    user_info = _user_from_payload(payload)
+    if not _SAFE_USER_ID.fullmatch(str(user_info["id"] or "")):
+        raise jwt.InvalidTokenError("Invalid token subject")
+    if previous and previous["user"]["id"] != user_info["id"]:
+        raise jwt.InvalidTokenError("Refresh changed token subject")
+    now = time.time()
+    refresh_expires_at = (previous or {}).get("refresh_expires_at")
+    if token_data.get("refresh_expires_in") is not None:
+        lifetime = float(token_data["refresh_expires_in"])
+        refresh_expires_at = now + lifetime if lifetime > 0 else None
+    return {
+        "access_token": access_token,
+        "refresh_token": token_data.get("refresh_token") or (previous or {}).get("refresh_token"),
+        "expires_at": float(payload["exp"]),
+        "refresh_expires_at": refresh_expires_at,
+        "session_expires_at": (previous or {}).get("session_expires_at") or now + app.permanent_session_lifetime.total_seconds(),
+        "last_refresh_at": now,
+        "user": user_info,
+    }
+
+
+def _discard_session(session_id, code="SESSION_EXPIRED"):
+    # Callers hold the session's lock while discarding server-side credentials.
+    _AUTH_STORE.delete(session_id)
+    session.clear()
+    g.auth_error = code
+
+
+def _session_credentials(force_refresh=False):
+    session_id = session.get("auth_session_id")
+    if not _SAFE_SESSION_ID.fullmatch(str(session_id or "")):
+        session.clear()
+        g.auth_error = "NO_SESSION"
+        return None
+    with _AUTH_STORE.locked(session_id):
+        credentials = _AUTH_STORE.load(session_id)
+        # A missing or malformed record is treated as no session at all. Raw key
+        # lookups here would otherwise surface as an unhandled 500 on a corrupt row.
+        if not credentials:
+            _discard_session(session_id)
+            return None
+        try:
+            stored_session_expiry = float(credentials["session_expires_at"])
+        except (KeyError, TypeError, ValueError):
+            _discard_session(session_id, "INVALID_SESSION_RECORD")
+            return None
+        if stored_session_expiry <= time.time():
+            _discard_session(session_id)
+            return None
+        # Preserve a provider's rotated refresh token if a temporary JWKS
+        # failure prevented verifying its accompanying access token.
+        if credentials.get("pending_token_data"):
+            try:
+                credentials = _verified_credentials(credentials["pending_token_data"], previous=credentials)
+                _AUTH_STORE.save(session_id, credentials)
+            except jwt.PyJWKClientError:
+                g.auth_error = "AUTH_UNAVAILABLE"
+                return None
+            except (jwt.PyJWTError, ValueError, TypeError, AttributeError):
+                _discard_session(session_id, "INVALID_TOKEN")
+                return None
+        # Every field read below must tolerate a partially written record: a raw
+        # lookup would raise KeyError and surface as an unhandled 500.
+        try:
+            access_token = credentials["access_token"]
+            stored_user_id = credentials["user"]["id"]
+            expires_at = float(credentials["expires_at"])
+        except (KeyError, TypeError, ValueError):
+            _discard_session(session_id, "INVALID_SESSION_RECORD")
+            return None
+
+        token_valid = False
+        try:
+            payload = decode_keycloak_token(access_token)
+            user = _user_from_payload(payload)
+            if user["id"] != stored_user_id:
+                raise jwt.InvalidTokenError("Session subject changed")
+            credentials["user"] = user
+            token_valid = expires_at > time.time()
+        except jwt.ExpiredSignatureError:
+            pass
+        except jwt.PyJWKClientError:
+            g.auth_error = "AUTH_UNAVAILABLE"
+            return None
+        except jwt.PyJWTError:
+            _discard_session(session_id, "INVALID_TOKEN")
+            return None
+
+        now = time.time()
+        # A second worker rereads the rotated token after acquiring this lock.
+        # Requests arriving within five seconds share that fresh result.
+        last_refresh_at = credentials.get("last_refresh_at")
+        recently_refreshed = bool(isinstance(last_refresh_at, (int, float)) and (now - last_refresh_at) < 5)
+        needs_refresh = force_refresh or expires_at <= now + app.config["AUTH_REFRESH_EARLY_SECONDS"]
+        if token_valid and (not needs_refresh or recently_refreshed):
+            g.auth_credentials = credentials
+            return credentials
+
+        refresh_expiry = credentials.get("refresh_expires_at")
+        if not credentials.get("refresh_token") or (refresh_expiry and refresh_expiry <= now):
+            if token_valid:
+                g.auth_credentials = credentials
+                return credentials
+            _discard_session(session_id)
+            return None
+
+        try:
+            res = _keycloak_token_request({
+                "grant_type": "refresh_token", "refresh_token": credentials["refresh_token"]
+            })
+            if res.status_code in (400, 401, 403):
+                _discard_session(session_id)
+                return None
+            if res.status_code != 200:
+                raise requests.RequestException("Authentication provider unavailable")
+            token_data = res.json()
+        except (requests.RequestException, ValueError):
+            # A temporary provider outage does not destroy a recoverable
+            # refresh session; still-valid access tokens remain usable.
+            if token_valid:
+                g.auth_credentials = credentials
+                return credentials
+            g.auth_error = "AUTH_UNAVAILABLE"
+            return None
+
+        try:
+            refreshed = _verified_credentials(token_data, previous=credentials)
+        except jwt.PyJWKClientError:
+            credentials["pending_token_data"] = token_data
+            _AUTH_STORE.save(session_id, credentials)
+            g.auth_error = "AUTH_UNAVAILABLE"
+            return None
+        except (jwt.PyJWTError, ValueError, TypeError, AttributeError):
+            _discard_session(session_id, "INVALID_TOKEN")
+            return None
+        _AUTH_STORE.save(session_id, refreshed)
+        g.auth_credentials = refreshed
+        return refreshed
+
+
+def _revoke_browser_session(notify_provider=False):
+    session_id = session.get("auth_session_id")
+    if _SAFE_SESSION_ID.fullmatch(str(session_id or "")):
+        with _AUTH_STORE.locked(session_id):
+            credentials = _AUTH_STORE.load(session_id)
+            _AUTH_STORE.delete(session_id)
+            if notify_provider and credentials and credentials.get("refresh_token"):
+                data = {"client_id": KEYCLOAK_CLIENT_ID, "refresh_token": credentials["refresh_token"]}
+                if KEYCLOAK_CLIENT_SECRET:
+                    data["client_secret"] = KEYCLOAK_CLIENT_SECRET
+                try:
+                    requests.post(
+                        f"{KEYCLOAK_URL}/realms/{KEYCLOAK_REALM}/protocol/openid-connect/logout",
+                        data=data, timeout=5,
+                    )
+                except requests.RequestException:
+                    pass
+    session.clear()
+
+
+def _start_session(token_data):
+    """Verify a fresh token and put credentials behind an opaque cookie id."""
+    credentials = _verified_credentials(token_data)
+    user_info = credentials["user"]
+    # Ensure user workspace exists
+    get_user_workspace(user_info["id"], user_info["email"], user_info["name"])
+    _revoke_browser_session()
+    session_id = secrets.token_urlsafe(32)
+    _AUTH_STORE.remove_expired()
+    _AUTH_STORE.save(session_id, credentials)
+    session["auth_session_id"] = session_id
+    session.permanent = True
+    g.auth_credentials = credentials
+    return credentials["access_token"], user_info
+
+
+def _auth_expiry_metadata():
+    credentials = getattr(g, "auth_credentials", None) or {}
+    return {key: credentials.get(key) for key in ("expires_at", "session_expires_at")}
+
+
+@app.after_request
+def _auth_response_cache_control(response):
+    if request.path.startswith("/api/auth/"):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+    return response
+
+
+@app.route("/api/auth/login", methods=["POST"])
+def auth_login():
+    data = request.json or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "Email and password are required"}), 400
+    username = data.get("username") or data.get("email") or ""
+    password = data.get("password", "")
+
+    if not isinstance(username, str) or not isinstance(password, str) or not username.strip() or not password:
+        return jsonify({"error": "Email and password are required"}), 400
+    username = username.strip().lower()
+
+    try:
+        res = _keycloak_token_request({
+            "grant_type": "password",
+            "username": username,
+            "password": password
+        })
+        if res.status_code >= 500 or res.status_code == 429:
+            return jsonify({"error": "Authentication service is temporarily unavailable.", "code": "AUTH_UNAVAILABLE"}), 503
+        if res.status_code != 200:
+            err_msg = "Invalid email or password"
+            try:
+                err_data = res.json()
+                if "error_description" in err_data:
+                    err_msg = err_data["error_description"]
+            except Exception:
+                pass
+            return jsonify({"error": err_msg}), 401
+
+        access_token, user_info = _start_session(res.json())
+        return jsonify({
+            "success": True,
+            "token": access_token,
+            "user": user_info,
+            **_auth_expiry_metadata(),
+        })
+    except (requests.RequestException, jwt.PyJWKClientError):
+        return jsonify({"error": "Authentication service is temporarily unavailable.", "code": "AUTH_UNAVAILABLE"}), 503
+    except (jwt.PyJWTError, ValueError, TypeError, AttributeError):
+        return jsonify({"error": "Authentication provider returned an invalid token.", "code": "INVALID_TOKEN"}), 502
+
+
+@app.route("/api/auth/refresh", methods=["POST"])
+def auth_refresh():
+    credentials = _session_credentials(force_refresh=True)
+    if not credentials:
+        return _unauthorized()
+    return jsonify({"success": True, "token": credentials["access_token"], "user": credentials["user"], **_auth_expiry_metadata()})
+
+
+@app.route("/api/auth/me")
+def auth_me():
+    user = get_current_user()
+    if not user:
+        response, status = _unauthorized()
+        body = response.get_json()
+        body["authenticated"] = False
+        return jsonify(body), status
+    return jsonify({
+        "authenticated": True,
+        "user": user,
+        "token": (getattr(g, "auth_credentials", None) or {}).get("access_token"),
+        **_auth_expiry_metadata(),
+    })
+
+
+@app.route("/api/auth/logout", methods=["POST"])
+def auth_logout():
+    # Delete local credentials even when Keycloak cannot be reached.
+    _revoke_browser_session(notify_provider=True)
+    return jsonify({"success": True})
+
+
+# --- Admin User Management Endpoints (Keycloak Admin REST API) ---
+@app.route("/api/admin/users", methods=["GET"])
+@admin_required
+def admin_list_users(user):
+    admin_token = get_keycloak_admin_token()
+    if not admin_token:
+        return jsonify({"error": "Failed to obtain Keycloak admin token"}), 500
+
+    try:
+        res = requests.get(
+            f"{KEYCLOAK_URL}/admin/realms/{KEYCLOAK_REALM}/users",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            timeout=10
+        )
+        if res.status_code != 200:
+            return jsonify({"error": "Failed to list users from Keycloak"}), 500
+
+        users_list = []
+        for u in res.json():
+            users_list.append({
+                "id": u.get("id"),
+                "username": u.get("username"),
+                "email": u.get("email"),
+                "firstName": u.get("firstName") or "",
+                "lastName": u.get("lastName") or "",
+                "enabled": u.get("enabled", True),
+                "createdTimestamp": u.get("createdTimestamp")
+            })
+        return jsonify({"users": users_list})
+    except Exception:
+        logger.exception("admin: failed to list users")
+        return jsonify({"error": INTERNAL_ERROR}), 500
+
+
+@app.route("/api/admin/users", methods=["POST"])
+@admin_required
+def admin_create_user(user):
+    data = request.json or {}
+    email = (data.get("email") or "").strip().lower()
+    first_name = (data.get("firstName") or "").strip()
+    last_name = (data.get("lastName") or "").strip()
+    password = data.get("password", "").strip()
+
+    if not email or not password:
+        return jsonify({"error": "Email and password are required"}), 400
+
+    admin_token = get_keycloak_admin_token()
+    if not admin_token:
+        return jsonify({"error": "Failed to obtain Keycloak admin token"}), 500
+
+    new_user_payload = {
+        "username": email,
+        "email": email,
+        "firstName": first_name or email.split("@")[0],
+        "lastName": last_name or "",
+        "enabled": True,
+        "emailVerified": True,
+        "credentials": [
+            {
+                "type": "password",
+                "value": password,
+                "temporary": False
+            }
+        ]
+    }
+
+    try:
+        headers = {"Authorization": f"Bearer {admin_token}", "Content-Type": "application/json"}
+        res = requests.post(
+            f"{KEYCLOAK_URL}/admin/realms/{KEYCLOAK_REALM}/users",
+            json=new_user_payload,
+            headers=headers,
+            timeout=10
+        )
+        if res.status_code not in (201, 204):
+            err_msg = res.text
+            try:
+                err_msg = res.json().get("errorMessage", res.text)
+            except Exception:
+                pass
+            return jsonify({"error": f"Keycloak error: {err_msg}"}), 400
+
+        # Retrieve newly created user to return and initialize workspace
+        search_res = requests.get(
+            f"{KEYCLOAK_URL}/admin/realms/{KEYCLOAK_REALM}/users?username={email}",
+            headers=headers,
+            timeout=10
+        )
+        created_user = {}
+        if search_res.status_code == 200 and search_res.json():
+            created_user = search_res.json()[0]
+            get_user_workspace(created_user["id"], email, f"{first_name} {last_name}".strip())
+
+        return jsonify({"success": True, "user": created_user})
+    except Exception:
+        logger.exception("admin: failed to create user")
+        return jsonify({"error": INTERNAL_ERROR}), 500
+
+
+@app.route("/api/admin/users/<user_id>", methods=["DELETE"])
+@admin_required
+def admin_delete_user(user_id, user):
+    if not _SAFE_USER_ID.match(user_id or ""):
+        return jsonify({"error": "Invalid user id"}), 400
+    if user_id == user["id"]:
+        return jsonify({"error": "You cannot delete your own account"}), 400
+
+    admin_token = get_keycloak_admin_token()
+    if not admin_token:
+        return jsonify({"error": "Failed to obtain Keycloak admin token"}), 500
+
+    try:
+        res = requests.delete(
+            f"{KEYCLOAK_URL}/admin/realms/{KEYCLOAK_REALM}/users/{user_id}",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            timeout=10
+        )
+        if res.status_code not in (200, 204):
+            return jsonify({"error": "Failed to delete user in Keycloak"}), 400
+
+        # Delete user workspace directory
+        user_space = USER_SPACES / str(user_id)
+        if user_space.is_dir():
+            shutil.rmtree(user_space, ignore_errors=True)
+
+        return jsonify({"success": True})
+    except Exception:
+        logger.exception("admin: failed to delete user %s", user_id)
+        return jsonify({"error": INTERNAL_ERROR}), 500
+
+
+# --- Per-user JSON helpers ---
+PROFILE_EDITABLE_FIELDS = {
+    "name", "title", "phone", "location", "summary", "skills",
+    "experience_years", "education", "languages", "seniority",
+    "target_roles", "desired_locations", "work_authorization", "deal_breakers",
+    "experience", "projects", "achievements", "certifications",
+}
+
+
+def _read_json(path, default=None):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def _write_json(path, data):
+    """Atomic write so a crash mid-save never leaves a half-written file."""
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", dir=Path(path).parent, prefix=".save-", suffix=".tmp", delete=False, encoding="utf-8") as output:
+            temp_path = Path(output.name)
+            json.dump(data, output, indent=2, ensure_ascii=False, allow_nan=False)
+        os.replace(temp_path, path)
+    finally:
+        if temp_path:
+            temp_path.unlink(missing_ok=True)
+
+
+def load_profile(user):
+    _, _, profile_json = get_user_workspace(user["id"], user["email"], user["name"])
+    profile = _read_json(profile_json, {}) or {}
+    if not isinstance(profile, dict):
+        profile = {}
+    skills = profile.get("skills", [])
+    if isinstance(skills, str):
+        skills = skills.split(",")
+    profile["skills"] = [skill.strip().lower()[:80] for skill in skills[:60] if isinstance(skill, str) and skill.strip()] if isinstance(skills, list) else []
+    for key in ("name", "title", "location", "summary", "education"):
+        if key in profile and not isinstance(profile[key], str):
+            profile[key] = ""
+    if not isinstance(profile.get("languages", []), list):
+        profile["languages"] = []
+    return profile
+
+
+def save_profile(user, profile):
+    _, _, profile_json = get_user_workspace(user["id"], user["email"], user["name"])
+    profile["email"] = user["email"]
+    _write_json(profile_json, profile)
+    return profile
+
+
+def get_user_cv_dir(user, create=True):
+    """The CV folder of *this* user only: user_spaces/<user_id>/cv/."""
+    user_dir, _, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    cv_dir = user_dir / "cv"
+    if create:
+        cv_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        cv_dir.chmod(0o700)
+    return cv_dir
+
+
+def _cv_library(user):
+    return CVLibrary(get_user_cv_dir(user))
+
+
+def _candidate_cv(user, cv_id=None):
+    return _cv_library(user).get(cv_id)
+
+
+def load_cv_data(user, cv_id=None):
+    """Backwards-compatible parsed metadata for the selected original CV."""
+    return _candidate_cv(user, cv_id)
+
+
+def apply_cv_to_profile(profile, parsed):
+    """Replace CV-specific facts; missing facts must not come from another CV."""
+    profile = dict(profile or {})
+    for key in CV_MATCHING_FIELDS:
+        if key == "experience_years":
+            profile[key] = parsed.get(key)
+        elif key in {"skills", "languages", "certifications", "target_roles"}:
+            profile[key] = list(parsed.get(key) or [])[:40]
+        else:
+            profile[key] = parsed.get(key) or ""
+    if parsed.get("location"):
+        if not profile.get("location") or profile.get("location") in ("Remote / Worldwide", "Remote", "Worldwide"):
+            profile["location"] = parsed["location"]
+    if parsed.get("phone") and not profile.get("phone"):
+        profile["phone"] = parsed["phone"]
+    if parsed.get("name") and not profile.get("name"):
+        profile["name"] = parsed["name"]
+    profile["profile_source"] = "cv"
+    profile["cv_updated_at"] = datetime.now().isoformat(timespec="seconds")
+    return profile
+
+
+@app.errorhandler(CVLibraryError)
+def handle_cv_library_error(error):
+    return jsonify({"error": str(error), "code": error.code}), error.status
+
+
+@app.errorhandler(RequestEntityTooLarge)
+def handle_too_large(_e):
+    return jsonify({"error": f"File too large. Maximum size is {MAX_CV_BYTES // (1024 * 1024)} MB."}), 413
+
+
+# --- Isolated Profile Endpoints ---
+@app.route("/api/profile", methods=["GET", "POST"])
+@login_required
+def api_profile(user):
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict):
+            return jsonify({"error": "Profile must be an object"}), 400
+        try:
+            if "experience_years" in data:
+                if isinstance(data["experience_years"], bool):
+                    raise ValueError("Experience must be a number")
+                years = float(data["experience_years"] or 0)
+                if not 0 <= years <= 80:
+                    raise ValueError("Experience must be between 0 and 80 years")
+                data["experience_years"] = years if data["experience_years"] is not None else None
+            if "target_roles" in data:
+                data["target_roles"] = normalize_queries(data["target_roles"])
+            for key in ("desired_locations", "languages", "deal_breakers", "certifications"):
+                if key in data:
+                    values = data[key]
+                    if isinstance(values, str):
+                        values = [v.strip() for v in re.split(r"[,،;\n]", values) if v.strip()]
+                    if not isinstance(values, list) or len(values) > 20:
+                        raise ValueError(f"{key} must be a list of up to 20 items")
+                    data[key] = [str(v)[:200] for v in values]
+            for key in ("name", "title", "phone", "location", "summary", "education", "seniority", "experience", "projects", "achievements"):
+                if key in data and not isinstance(data[key], str):
+                    raise ValueError(f"{key} must be text")
+                if key in data and len(data[key]) > (6000 if key in ("summary", "education", "experience", "projects", "achievements") else 240):
+                    raise ValueError(f"{key} is too long")
+            if "skills" in data:
+                values = data["skills"]
+                if isinstance(values, str):
+                    values = [s.strip() for s in re.split(r"[,،;\n]", values) if s.strip()]
+                if not isinstance(values, list) or len(values) > 60 or any(not isinstance(s, str) or len(s) > 80 for s in values):
+                    raise ValueError("Skills must be a list of up to 60 names")
+                data["skills"] = values
+            if "work_authorization" in data and not isinstance(data["work_authorization"], (str, dict)):
+                raise ValueError("Work authorization must be text or an object")
+        except (ValueError, TypeError):
+            return jsonify({"error": "Invalid profile fields. Check experience, positions and preferences."}), 400
+        if isinstance(data.get("skills"), str):
+            data["skills"] = data["skills"].split(",")
+        if isinstance(data.get("skills"), list):
+            data["skills"] = [str(s).strip().lower() for s in data["skills"] if str(s).strip()]
+        profile = load_profile(user)
+        profile.update({k: v for k, v in data.items() if k in PROFILE_EDITABLE_FIELDS})
+        save_profile(user, profile)
+        return jsonify({"success": True, "profile": profile})
+
+    return jsonify(load_profile(user))
+
+
+# --- Isolated CV Endpoints (upload / status / delete) ---
+_CV_MAGIC = {".pdf": b"%PDF", ".docx": b"PK"}
+
+
+@app.route("/api/cv", methods=["GET"])
+@login_required
+def api_cv_get(user):
+    library = _cv_library(user)
+    status = library.listing()
+    cv = next((item for item in status["cvs"] if item["id"] == status["active_cv_id"]), None)
+    return jsonify({"has_cv": bool(cv), "cv": cv, **status})
+
+
+@app.route("/api/cvs", methods=["GET"])
+@login_required
+def api_cvs_get(user):
+    return jsonify(_cv_library(user).listing())
+
+
+@app.route("/api/cv", methods=["POST"])
+@login_required
+def api_cv_upload(user):
+    upload = request.files.get("cv")
+    if not upload or not upload.filename:
+        return jsonify({"error": "No file uploaded. Choose a CV file first."}), 400
+
+    # Display name only: storage paths never include a client-supplied filename.
+    display_name = display_filename(upload.filename)
+    ext = Path(display_name).suffix.lower()
+    if ext not in ALLOWED_CV_EXTENSIONS:
+        allowed = ", ".join(sorted(ALLOWED_CV_EXTENSIONS))
+        return jsonify({"error": f"Unsupported file type. Allowed: {allowed}"}), 400
+
+    blob = upload.read(MAX_CV_BYTES + 1)
+    if not blob:
+        return jsonify({"error": "The uploaded file is empty."}), 400
+    if len(blob) > MAX_CV_BYTES:
+        return handle_too_large(None)
+    magic = _CV_MAGIC.get(ext)
+    if magic and not blob.startswith(magic):
+        return jsonify({"error": f"The file content does not look like a valid {ext} file."}), 400
+
+    name = request.form.get("name")
+    target_roles = request.form.get("target_roles", "")
+    if target_roles.lstrip().startswith("["):
+        try:
+            target_roles = json.loads(target_roles)
+        except ValueError:
+            return jsonify({"error": "Target roles must be a JSON list or comma-separated text."}), 400
+    activate_value = request.form.get("activate", "true").lower().strip()
+    if activate_value not in {"true", "false", "1", "0"}:
+        return jsonify({"error": "Activate must be true or false."}), 400
+    activate = activate_value in {"true", "1"}
+    cv_dir = get_user_cv_dir(user)
+    descriptor, staging_name = tempfile.mkstemp(prefix=".upload-", suffix=ext, dir=cv_dir)
+    staging = Path(staging_name)
+    try:
+        with os.fdopen(descriptor, "wb") as output:
+            output.write(blob)
+        if ext == ".docx":
+            validate_docx_archive(staging)
+        text = extract_text(staging)
+        if len(text) > MAX_TEXT_CHARS:
+            raise CVExtractionError("The extracted CV exceeds the allowed document length.")
+    except CVExtractionError as e:
+        return jsonify({"error": str(e)}), 422
+    except Exception as e:
+        return jsonify({"error": f"Could not read the file: {e}"}), 422
+    finally:
+        staging.unlink(missing_ok=True)
+
+    parsed = parse_cv(text)
+    if parsed["text_chars"] < 80 and not parsed["skills"]:
+        return jsonify({
+            "error": "No readable text was found in this file. If it is a scanned/image PDF, "
+                     "upload a text-based PDF or a DOCX instead."
+        }), 422
+
+    library = _cv_library(user)
+    cv_meta = library.add(blob=blob, extension=ext, text=text, parsed=parsed,
+                          filename=display_name, name=name, target_roles=target_roles, activate=activate)
+    if cv_meta["is_active"]:
+        profile = save_profile(user, _candidate_context(user, cv_meta["id"]))
+    else:
+        profile = _candidate_context(user)
+    return jsonify({"success": True, "cv": cv_meta, "profile": profile, **library.listing()})
+
+
+@app.route("/api/cv", methods=["DELETE"])
+@login_required
+def api_cv_delete(user):
+    return _delete_original_cv(user)
+
+
+def _delete_original_cv(user, cv_id=None):
+    library = _cv_library(user)
+    deleted = library.delete(cv_id)
+    if deleted and deleted["was_active"]:
+        profile = _candidate_context(user) if deleted["active_cv_id"] else _clear_active_cv_profile(user)
+        save_profile(user, profile)
+    else:
+        profile = _candidate_context(user)
+    return jsonify({"success": True, "profile": profile, **(deleted or {}), **library.listing()})
+
+
+def _clear_active_cv_profile(user):
+    profile = load_profile(user)
+    if profile.get("profile_source") == "cv" or profile.get("cv_id"):
+        profile = apply_cv_to_profile(profile, {})
+    for key in ("profile_source", "cv_updated_at", "cv_id", "cv_name"):
+        profile.pop(key, None)
+    return profile
+
+
+@app.route("/api/cvs/<cv_id>/activate", methods=["POST"])
+@login_required
+def api_cvs_activate(user, cv_id):
+    library = _cv_library(user)
+    cv = library.activate(cv_id)
+    profile = save_profile(user, _candidate_context(user, cv_id))
+    return jsonify({"success": True, "cv": cv, "profile": profile, **library.listing()})
+
+
+@app.route("/api/cvs/<cv_id>", methods=["PATCH", "DELETE"])
+@login_required
+def api_cvs_modify(user, cv_id):
+    if request.method == "DELETE":
+        return _delete_original_cv(user, cv_id)
+    library = _cv_library(user)
+    cv = library.update(cv_id, request.get_json(silent=True))
+    if cv["is_active"]:
+        save_profile(user, _candidate_context(user, cv_id))
+    return jsonify({"success": True, "cv": cv, **library.listing()})
+
+
+@app.route("/api/cvs/<cv_id>/download", methods=["GET"])
+@login_required
+def api_cvs_download(user, cv_id):
+    source, filename = _cv_library(user).source(cv_id)
+    mime = {".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}.get(source.suffix, "text/plain; charset=utf-8")
+    response = send_file(source, mimetype=mime, as_attachment=True, download_name=filename,
+                         conditional=False, etag=False)
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = "sandbox"
+    return response
+
+
+# --- Isolated Application Tracker Endpoints ---
+def _preference_store(user):
+    workspace, _, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    return PreferenceStore(workspace)
+
+
+def _ai_service(user):
+    from ai_service import AIService
+    workspace, _, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    return AIService(db_path=workspace / "ai.sqlite3", spec_root=ROOT)
+
+
+def _candidate_context(user, cv_id=None):
+    profile = dict(load_profile(user))
+    library = _cv_library(user)
+    cv = library.get(cv_id)
+    if not cv:
+        return profile
+    profile = apply_cv_to_profile(profile, cv["parsed"])
+    sections = split_sections(library.text(cv["id"])[:60000])
+    for field, section in (("experience", "experience"), ("projects", "projects"), ("achievements", "awards"),
+                           ("certifications", "certifications")):
+        if sections.get(section):
+            extracted = sections[section][:4500]
+            profile[field] = [line.strip() for line in extracted.splitlines() if line.strip()][:20] if field == "certifications" else extracted
+    profile.update(library.profile_for(cv["id"]))
+    profile["target_roles"] = cv.get("target_roles", [])
+    profile["cv_id"] = cv["id"]
+    profile["cv_name"] = cv["name"]
+    profile["cv_updated_at"] = cv["uploaded_at"]
+    return profile
+
+
+def _ai_meta(result=None, enabled=False):
+    result = result or {}
+    return {"enabled": enabled, "used": bool(result.get("ok")), "cached": bool(result.get("cached")),
+            "code": result.get("code", "LOCAL"), "error": result.get("error"), "usage": result.get("usage", {})}
+
+
+@app.route("/api/preferences", methods=["GET", "POST"])
+@login_required
+def api_preferences(user):
+    store = _preference_store(user)
+    if request.method == "POST":
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Preferences must be an object"}), 400
+        try:
+            store.update(data)
+            if data.get("reset_history") is True:
+                # Cached search plans must not retain forgotten behavioral interests.
+                _ai_service(user).clear_cache(user["id"])
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+    prefs = store.preferences()
+    prefs["suggested_queries"] = suggested_positions(load_profile(user), load_cv_data(user), store.memory())
+    return jsonify(prefs)
+
+
+@app.route("/api/bookmarks", methods=["GET", "POST"])
+@login_required
+def api_bookmarks(user):
+    store = _preference_store(user)
+    if request.method == "POST":
+        data = request.get_json(silent=True)
+        try:
+            job = data.get("job", data) if isinstance(data, dict) else data
+            bookmark = store.bookmark(job)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({"success": True, "bookmark": bookmark})
+    return jsonify({"bookmarks": store.bookmarks()})
+
+
+@app.route("/api/bookmarks/<bookmark_id>", methods=["DELETE"])
+@login_required
+def api_bookmark_delete(bookmark_id, user):
+    removed = _preference_store(user).remove_bookmark(bookmark_id)
+    return jsonify({"success": removed}), 200 if removed else 404
+
+
+@app.route("/api/activity", methods=["POST"])
+@login_required
+def api_activity(user):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Activity must be an object"}), 400
+    try:
+        _preference_store(user).record(data.get("type"), job=data.get("job"), queries=data.get("queries"))
+    except (ValueError, TypeError) as exc:
+        return jsonify({"error": str(exc)}), 400
+    return jsonify({"success": True})
+
+
+@app.route("/api/jobs/detail", methods=["POST"])
+@login_required
+def api_job_detail(user):
+    payload = request.get_json(silent=True)
+    try:
+        if not isinstance(payload, dict):
+            raise ValueError("Job options must be an object")
+        job = compact_job(payload.get("job", payload))
+        portal = job.get("portal", "")
+        identity = job["job_id"]
+        details = run_detail(ROOT, portal, identity)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except (RuntimeError, subprocess.TimeoutExpired, OSError):
+        return jsonify({"job": job, "available": False, "warning": "Full description is temporarily unavailable. Open the original posting."})
+    body = details.get("description") or details.get("body") or ""
+    body = re.sub(r"<(?:script|style)\b[^>]*>[\s\S]*?</(?:script|style)>", "", str(body), flags=re.I)
+    body = re.sub(r"</(?:p|li|div|h[1-6])>|<br\s*/?>", "\n", body, flags=re.I)
+    body = html.unescape(re.sub(r"<[^>]+>", " ", body)).strip()
+    if body:
+        job["description"] = body[:15000] + "\n[Posting excerpt: middle omitted]\n" + body[-15000:] if len(body) > 30000 else body
+    # The public source supplies the body; no supplied job URL is fetched.
+    job["id"] = identity
+    original = payload.get("job", payload)
+    if isinstance(original, dict):
+        for field in ("fit_score", "fit_band", "fit_band_ar", "badge_color", "matched_skills", "bookmarked", "bookmark_id"):
+            if field in original:
+                job[field] = original[field]
+    return jsonify({"job": job, "available": bool(body)})
+
+
+@app.route("/api/ai/status")
+@login_required
+def api_ai_status(user):
+    return jsonify(_ai_service(user).status(user["id"]))
+
+
+# --- Isolated Application Tracker Endpoints ---
+@app.route("/api/tracker", methods=["GET"])
+@login_required
+def api_tracker_get(user):
+    _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    rows = []
+    if tracker_csv.is_file():
+        try:
+            with open(tracker_csv, "r", encoding="utf-8-sig") as f:
+                reader = csv.DictReader(f)
+                for idx, row in enumerate(reader):
+                    row["_id"] = idx
+                    rows.append(row)
+        except Exception:
+            logger.exception("tracker: failed to read tracker csv for %s", user.get("id"))
+            return jsonify({"error": INTERNAL_ERROR, "applications": []}), 500
+
+    stats = {
+        "total": len(rows),
+        "drafted": 0,
+        "applied": 0,
+        "interview": 0,
+        "offer": 0,
+        "hired": 0,
+        "rejected": 0
+    }
+    for r in rows:
+        st = (r.get("status") or "").strip().lower()
+        if st in ("drafted",):
+            stats["drafted"] += 1
+        elif st in ("applied", "active"):
+            stats["applied"] += 1
+        elif st in ("interview",):
+            stats["interview"] += 1
+        elif st in ("offer",):
+            stats["offer"] += 1
+        elif st in ("hired",):
+            stats["hired"] += 1
+        else:
+            stats["rejected"] += 1
+
+    return jsonify({"applications": rows, "stats": stats})
+
+
+@app.route("/api/tracker", methods=["POST"])
+@login_required
+def api_tracker_add(user):
+    _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    data = request.json or {}
+    company = data.get("company", "").strip()
+    role = data.get("role", "").strip()
+    if not company or not role:
+        return jsonify({"error": "Company and role are required"}), 400
+
+    new_row = {
+        "date": data.get("date") or datetime.now().strftime("%Y-%m-%d"),
+        "company": company,
+        "sector": data.get("sector") or "Technology",
+        "role": role,
+        "role_type": data.get("role_type") or "full_time",
+        "channel": data.get("channel") or "portal",
+        "status": data.get("status") or "drafted",
+        "contact_person": data.get("contact_person") or "",
+        "fit_rating": data.get("fit_rating") or "Good Fit",
+        "notes": data.get("notes") or "",
+        "cv_file": data.get("cv_file") or "",
+        "cover_letter_file": data.get("cover_letter_file") or "",
+        "source": data.get("source") or "",
+        "deadline": data.get("deadline") or ""
+    }
+
+    file_exists = tracker_csv.is_file()
+    with open(tracker_csv, "a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=TRACKER_COLUMNS)
+        if not file_exists or os.path.getsize(tracker_csv) == 0:
+            writer.writeheader()
+        writer.writerow(new_row)
+
+    return jsonify({"success": True, "application": new_row})
+
+
+@app.route("/api/tracker/<int:index>", methods=["PUT"])
+@login_required
+def api_tracker_update(index, user):
+    _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    data = request.json or {}
+    if not tracker_csv.is_file():
+        return jsonify({"error": "Tracker file not found"}), 404
+
+    rows = []
+    with open(tracker_csv, "r", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            rows.append(r)
+
+    if index < 0 or index >= len(rows):
+        return jsonify({"error": "Index out of range"}), 404
+
+    target = rows[index]
+    for k, v in data.items():
+        if k in TRACKER_COLUMNS:
+            target[k] = v
+
+    with open(tracker_csv, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=TRACKER_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    return jsonify({"success": True, "application": target})
+
+
+@app.route("/api/tracker/<int:index>", methods=["DELETE"])
+@login_required
+def api_tracker_delete(index, user):
+    _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    if not tracker_csv.is_file():
+        return jsonify({"error": "Tracker file not found"}), 404
+
+    rows = []
+    with open(tracker_csv, "r", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            rows.append(r)
+
+    if index < 0 or index >= len(rows):
+        return jsonify({"error": "Index out of range"}), 404
+
+    removed = rows.pop(index)
+
+    with open(tracker_csv, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=TRACKER_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    return jsonify({"success": True, "deleted": removed})
+
+
+COUNTRY_TO_ISO = {
+    "saudi arabia": "sa", "saudi": "sa", "ksa": "sa", "السعودية": "sa", "المملكة العربية السعودية": "sa",
+    "riyadh": "sa", "الرياض": "sa", "jeddah": "sa", "جدة": "sa", "dammam": "sa", "الدمام": "sa", "khobar": "sa", "الخبر": "sa",
+    "makkah": "sa", "مكة": "sa", "medina": "sa", "المدينة": "sa",
+    "denmark": "dk", "danmark": "dk", "الدنمارك": "dk", "copenhagen": "dk", "aarhus": "dk", "odense": "dk", "aalborg": "dk",
+    "united arab emirates": "ae", "uae": "ae", "الإمارات": "ae", "dubai": "ae", "دبي": "ae", "abu dhabi": "ae", "أبوظبي": "ae",
+    "egypt": "eg", "مصر": "eg", "cairo": "eg", "القاهرة": "eg", "alexandria": "eg", "الإسكندرية": "eg",
+    "qatar": "qa", "قطر": "qa", "doha": "qa", "الدوحة": "qa",
+    "kuwait": "kw", "الكويت": "kw",
+    "bahrain": "bh", "البحرين": "bh",
+    "oman": "om", "عمان": "om", "سلطنة عمان": "om",
+    "united kingdom": "gb", "uk": "gb", "britain": "gb", "london": "gb", "بريطانيا": "gb",
+    "united states": "us", "usa": "us", "أمريكا": "us", "germany": "de", "ألمانيا": "de",
+    "netherlands": "nl", "هولندا": "nl", "sweden": "se", "السويد": "se", "norway": "no", "النرويج": "no"
+}
+
+ISO_TO_COUNTRY_NAME = {
+    "sa": "Saudi Arabia",
+    "ae": "United Arab Emirates",
+    "eg": "Egypt",
+    "qa": "Qatar",
+    "kw": "Kuwait",
+    "bh": "Bahrain",
+    "om": "Oman",
+    "dk": "Denmark",
+    "gb": "United Kingdom",
+    "us": "United States",
+    "de": "Germany",
+    "nl": "Netherlands",
+    "se": "Sweden",
+    "no": "Norway"
+}
+
+ARABIC_CITY_TO_EN = {
+    "الرياض": "Riyadh", "جدة": "Jeddah", "الدمام": "Dammam", "الخبر": "Khobar",
+    "مكة": "Mecca", "المدينة": "Medina", "دبي": "Dubai", "أبوظبي": "Abu Dhabi",
+    "ابوظبي": "Abu Dhabi", "القاهرة": "Cairo", "الإسكندرية": "Alexandria",
+    "الدوحة": "Doha", "المنامة": "Manama", "مسقط": "Muscat", "الكويت": "Kuwait",
+    "عمان": "Amman", "بيروت": "Beirut", "كوبنهاغن": "Copenhagen", "آرهوس": "Aarhus",
+    "أودنسه": "Odense", "ألبورغ": "Aalborg", "لندن": "London", "برلين": "Berlin",
+    "ميونخ": "Munich", "باريس": "Paris", "أمستردام": "Amsterdam"
+}
+
+REMOTE_INDICATORS = [
+    "remote", "worldwide", "anywhere", "global", "عن بعد", "عن بُعد",
+    "عالمي", "الكل", "أي مكان", "اي مكان"
+]
+
+def resolve_country_iso(loc_str):
+    """Maps free-text location or country names to ISO-3166 2-letter codes for APIs."""
+    if not loc_str:
+        return None
+    cleaned = loc_str.strip().lower()
+    if cleaned in COUNTRY_TO_ISO:
+        return COUNTRY_TO_ISO[cleaned]
+    for key, iso in COUNTRY_TO_ISO.items():
+        if key in cleaned:
+            return iso
+    return None
+
+def parse_search_location(raw_loc, remote_pref=""):
+    """
+    Parses a user or profile location string into structured search parameters:
+    (country_iso, city_en, effective_remote, is_pure_remote)
+    """
+    if not raw_loc:
+        return None, None, remote_pref, False
+
+    raw_clean = raw_loc.strip()
+    low = raw_clean.lower()
+
+    # Detect remote intention
+    has_remote_kw = any(k in low for k in REMOTE_INDICATORS)
+    effective_remote = remote_pref
+    if has_remote_kw and remote_pref not in ("onsite", "hybrid"):
+        effective_remote = "remote"
+
+    # Strip remote terms to check for remaining geographical terms
+    cleaned_geo = low
+    for k in REMOTE_INDICATORS:
+        cleaned_geo = re.sub(rf"\b{re.escape(k)}\b", " ", cleaned_geo, flags=re.I)
+    cleaned_geo = re.sub(r"[/|•·–—,\s]+", " ", cleaned_geo).strip()
+
+    is_pure_remote = has_remote_kw and len(cleaned_geo) <= 2
+    if is_pure_remote:
+        return None, None, effective_remote, True
+
+    # Find country ISO
+    country_iso = resolve_country_iso(raw_clean)
+
+    # Find English city if recognized
+    city_en = None
+    for ar_city, en_city in ARABIC_CITY_TO_EN.items():
+        if ar_city in raw_clean:
+            city_en = en_city
+            break
+
+    if not city_en:
+        for en in ["Riyadh", "Jeddah", "Dammam", "Khobar", "Dubai", "Abu Dhabi", "Cairo", "Doha", "Copenhagen", "Aarhus", "Odense", "London", "Berlin", "Munich", "Paris", "Amsterdam", "New York"]:
+            if en.lower() in low:
+                city_en = en
+                break
+
+    # If no country ISO was found, but a city was found with a known country mapping
+    if not country_iso and city_en:
+        country_iso = resolve_country_iso(city_en.lower())
+
+    # If still no country and no recognized city, but cleaned_geo has an unrecognized city
+    if not country_iso and not city_en and len(cleaned_geo) > 2 and not has_remote_kw:
+        city_en = cleaned_geo.title()
+
+    return country_iso, city_en, effective_remote, False
+
+
+CITY_SYNONYMS = {
+    "riyadh": ["riyadh", "الرياض", "ar riyāḑ", "ar riyadh"],
+    "jeddah": ["jeddah", "جدة", "jiddah"],
+    "dammam": ["dammam", "الدمام"],
+    "khobar": ["khobar", "الخبر", "al khobar", "al-khobar"],
+    "mecca": ["mecca", "makkah", "مكة", "مكه", "مكة المكرمة"],
+    "medina": ["medina", "madinah", "المدينة", "المدينة المنورة"],
+    "taif": ["taif", "الطائف"],
+    "tabuk": ["tabuk", "تبوك"],
+    "jubail": ["jubail", "الجبيل", "al jubail"],
+    "yanbu": ["yanbu", "ينبع"],
+    "abha": ["abha", "أبها", "ابها"],
+    "dhahran": ["dhahran", "الظهران"],
+    "dubai": ["dubai", "دبي"],
+    "abu dhabi": ["abu dhabi", "أبوظبي", "ابوظبي", "أبو ظبي"],
+    "cairo": ["cairo", "القاهرة"],
+    "alexandria": ["alexandria", "الإسكندرية", "الاسكندرية"],
+    "doha": ["doha", "الدوحة"],
+    "kuwait": ["kuwait", "الكويت"],
+    "manama": ["manama", "المنامة"],
+    "muscat": ["muscat", "مسقط"],
+    "amman": ["amman", "عمان"],
+    "copenhagen": ["copenhagen", "københavn", "كوبنهاغن"],
+    "aarhus": ["aarhus", "århus", "آرهوس"],
+    "odense": ["odense", "أودنسه"],
+    "aalborg": ["aalborg", "ألبورغ"],
+    "london": ["london", "لندن"],
+    "berlin": ["berlin", "برلين"],
+    "munich": ["munich", "münchen", "ميونخ", "ميونيخ"],
+    "paris": ["paris", "باريس"],
+    "amsterdam": ["amsterdam", "أمستردام"],
+    "new york": ["new york", "نيويورك"]
+}
+
+COUNTRY_SYNONYMS = {
+    "sa": ["saudi arabia", "saudi", "ksa", "السعودية", "المملكة العربية السعودية"],
+    "ae": ["united arab emirates", "uae", "الإمارات", "الامارات"],
+    "eg": ["egypt", "مصر"],
+    "qa": ["qatar", "قطر"],
+    "kw": ["kuwait", "الكويت"],
+    "bh": ["bahrain", "البحرين"],
+    "om": ["oman", "سلطنة عمان"],
+    "jo": ["jordan", "الأردن", "الاردن"],
+    "dk": ["denmark", "danmark", "الدنمارك"],
+    "gb": ["united kingdom", "uk", "britain", "بريطانيا", "المملكة المتحدة"],
+    "us": ["united states", "usa", "أمريكا", "الولايات المتحدة"],
+    "de": ["germany", "deutschland", "ألمانيا"],
+    "nl": ["netherlands", "هولندا"],
+    "se": ["sweden", "السويد"],
+    "no": ["norway", "النرويج"]
+}
+
+def resolve_target_city_root(target):
+    t = (target or "").strip().lower()
+    for root, syns in CITY_SYNONYMS.items():
+        if t == root or t in syns:
+            return root
+    # Check parts if separated like "Riyadh, Saudi Arabia" or "الرياض، السعودية"
+    parts = [p.strip() for p in re.split(r"[,/|•-]", t) if p.strip()]
+    if len(parts) > 1:
+        for p in parts:
+            for root, syns in CITY_SYNONYMS.items():
+                if p == root or p in syns:
+                    return root
+    return None
+
+def resolve_target_country_iso(target):
+    t = (target or "").strip().lower()
+    for iso, syns in COUNTRY_SYNONYMS.items():
+        if t == iso or any(s in t for s in syns):
+            return iso
+    return None
+
+def check_job_matches_locations(job_loc, job_work_mode, selected_locations):
+    """
+    Strict filter: returns True only if job matches at least one of selected_locations.
+    If a specific city is selected, only jobs explicitly located in that city will pass.
+    """
+    if not selected_locations:
+        return True
+
+    loc_clean = (job_loc or "").lower().strip()
+    work_mode_clean = (job_work_mode or "").lower().strip()
+    is_job_remote = "remote" in work_mode_clean or "remote" in loc_clean or "عن بعد" in loc_clean or "عن بُعد" in loc_clean
+
+    for target in selected_locations:
+        t = (target or "").strip().lower()
+        if not t:
+            continue
+
+        # 1. Target is Remote
+        if any(rem in t for rem in ["remote", "عن بعد", "عن بُعد", "worldwide", "anywhere", "عالمي"]):
+            if is_job_remote:
+                return True
+            continue
+
+        # 2. Target is a City -> STRICT match against city synonyms only
+        city_root = resolve_target_city_root(t)
+        if city_root:
+            synonyms = CITY_SYNONYMS[city_root]
+            if any(syn in loc_clean for syn in synonyms):
+                return True
+            continue  # Crucial: If target is a city, do NOT fall back to matching the whole country!
+
+        # 3. Target is a Country (Whole country level)
+        country_iso = resolve_target_country_iso(t)
+        if country_iso:
+            country_syns = COUNTRY_SYNONYMS.get(country_iso, [])
+            if any(syn in loc_clean for syn in country_syns):
+                return True
+            job_country_iso = resolve_country_iso(loc_clean)
+            if job_country_iso and job_country_iso == country_iso:
+                return True
+            continue
+
+        # 4. Fallback for custom user-typed city/keyword
+        if t in loc_clean:
+            return True
+
+    return False
+
+
+def evaluate_job_match(title, company, desc, job_skills, profile, job_location=""):
+    """Calculate match score and details between a job posting and a user profile (including location)."""
+    candidate_skills = {canonical_skill(str(skill)) for skill in profile.get("skills", []) if skill}
+    try:
+        cand_exp = max(0, min(80, float(profile.get("experience_years") or 0)))
+    except (ValueError, TypeError):
+        cand_exp = 0
+    cand_title = (profile.get("title") or "").lower()
+    cand_location = (profile.get("location") or "").lower()
+
+    text = f"{title}\n{desc}".lower()
+
+    COMMON_TECH = [
+        "python", "javascript", "typescript", "react", "vue", "angular", "node.js",
+        "docker", "kubernetes", "sql", "postgresql", "mysql", "mongodb", "redis",
+        "aws", "gcp", "azure", "fastapi", "flask", "django", "graphql", "rest", "api",
+        "apis", "git", "linux", "ci/cd", "machine-learning", "machine learning",
+        "deep learning", "ai", "llm", "llms", "nlp", "pandas", "numpy", "pytorch",
+        "tensorflow", "scikit-learn", "microservices", "kafka", "rabbitmq", "golang",
+        "rust", "c++", "c#", "java", "spring", "ruby", "php", "devops", "cloud",
+        "html", "css", "tailwind", "next.js", "frontend", "backend", "fullstack"
+    ]
+
+    detected_job_skills = set()
+    for s in (job_skills or []):
+        if isinstance(s, str):
+            detected_job_skills.add(canonical_skill(s))
+
+    for tech in COMMON_TECH:
+        pattern = r"\b" + re.escape(tech) + r"\b"
+        if re.search(pattern, text):
+            clean_tech = canonical_skill(tech)
+            detected_job_skills.add(clean_tech)
+
+    matched_skills = []
+    missing_skills = []
+    if detected_job_skills and candidate_skills:
+        for js in detected_job_skills:
+            if canonical_skill(js) in candidate_skills:
+                matched_skills.append(js)
+            else:
+                missing_skills.append(js)
+        tech_ratio = len(matched_skills) / max(1, len(detected_job_skills))
+        tech_score = min(100, int(tech_ratio * 100))
+    elif candidate_skills:
+        # Check if candidate skills are in job text
+        for cs in candidate_skills:
+            if len(cs) > 2 and re.search(r"\b" + re.escape(cs) + r"\b", text):
+                matched_skills.append(cs)
+        if matched_skills:
+            tech_ratio = len(matched_skills) / max(1, min(len(candidate_skills), 8))
+            tech_score = min(100, int(tech_ratio * 100))
+        else:
+            # Job mentions none of the candidate's skills
+            tech_score = 15
+    else:
+        tech_score = 0
+
+    exp_score = 60 if cand_exp else 25
+    if re.search(r"\b(lead|principal|staff|director|head of)\b", title.lower()):
+        exp_score = 40 if cand_exp < 5 else 90
+    elif re.search(r"\b(senior|sr\.?)\b", title.lower()):
+        exp_score = 50 if cand_exp < 3 else 95
+    elif re.search(r"\b(junior|jr\.?|intern|trainee|entry)\b", title.lower()):
+        exp_score = 65 if cand_exp > 5 else 95
+
+    # Career title overlap
+    career_score = 40
+    title_words = set(re.findall(r"\w{3,}", title.lower()))
+    cand_words = set(re.findall(r"\w{3,}", cand_title))
+    overlap = title_words.intersection(cand_words)
+    if overlap:
+        career_score = min(100, 70 + len(overlap) * 15)
+    elif any(kw in title.lower() for kw in ["software", "developer", "engineer", "data", "programmer", "tech"]):
+        if any(kw in cand_title for kw in ["software", "developer", "engineer", "data", "programmer", "tech"]):
+            career_score = 75
+
+    # Location match scoring (bonus/penalty)
+    location_score = 60
+    job_loc_clean = (job_location or "").lower()
+    loc_match = False
+    if cand_location:
+        cand_loc_parts = [p.strip().lower() for p in re.split(r"[,/|•-]", cand_location) if len(p.strip()) > 2]
+        is_remote_candidate = any(kw in cand_location for kw in ["remote", "عن بعد", "worldwide"])
+        is_remote_job = "remote" in job_loc_clean or "remote" in text or not job_loc_clean or "عن بعد" in job_loc_clean
+        
+        # Check country ISO or name match
+        cand_iso = resolve_country_iso(cand_location)
+        job_iso = resolve_country_iso(job_loc_clean)
+
+        if cand_iso and job_iso and cand_iso == job_iso:
+            location_score = 100
+            loc_match = True
+        elif any(part in job_loc_clean for part in cand_loc_parts):
+            location_score = 100
+            loc_match = True
+        elif is_remote_candidate and is_remote_job:
+            location_score = 95
+            loc_match = True
+        elif is_remote_job:
+            location_score = 85
+            loc_match = True
+        else:
+            # Different explicit locations
+            location_score = 20
+            loc_match = False
+    else:
+        location_score = 70
+
+    # If the user specifically targeted a title or skill and there's 0 overlap and 0 location match
+    # Canonical 04-job-evaluation.md weights. Behavior is unknown in this local estimate.
+    behavior_score = 50
+    total_score = round(tech_score * 0.30 + exp_score * 0.25 + behavior_score * 0.15 + career_score * 0.30)
+    total_score = max(0, min(100, total_score))
+
+    if total_score >= 75:
+        fit_band, fit_band_ar, badge_color = "Strong Fit", "توافق قوي جداً", "emerald"
+    elif total_score >= 60:
+        fit_band, fit_band_ar, badge_color = "Good Fit", "توافق جيد", "blue"
+    elif total_score >= 45:
+        fit_band, fit_band_ar, badge_color = "Moderate Fit", "توافق متوسط", "amber"
+    elif total_score >= 30:
+        fit_band, fit_band_ar, badge_color = "Weak Fit", "توافق ضعيف", "orange"
+    else:
+        fit_band, fit_band_ar, badge_color = "Poor Fit", "غير متوافق", "rose"
+
+    strengths = []
+    if matched_skills:
+        strengths.append(f"تطابق تقني في المهارات الأساسية: {', '.join(matched_skills[:6])}")
+    if exp_score >= 80:
+        strengths.append(f"مستوى الخبرة مناسب للدور الوظيفي ({cand_exp} سنوات خبرة)")
+    if career_score >= 75:
+        strengths.append("المسمى الوظيفي متوافق مع مسارك المهني الحالي")
+    if loc_match and cand_location:
+        strengths.append(f"موقع الوظيفة متوافق مع موقعك المفضل ({profile.get('location', '')})")
+
+    gaps = []
+    if missing_skills:
+        gaps.append(f"مهارات مذكورة في الإعلان غير متوفرة في ملفك: {', '.join(missing_skills[:5])}")
+    if exp_score < 60:
+        gaps.append("المستوى الوظيفي يتطلب خبرة إضافية أو مسؤوليات قيادية أعلى")
+    if not loc_match and job_loc_clean and cand_location and "remote" not in job_loc_clean:
+        gaps.append(f"موقع الوظيفة ({job_location}) يختلف عن موقعك المحدد ({profile.get('location', '')})")
+
+    recommendations = [
+        f"ركز في خطاب التقديم على مهاراتك في: {', '.join(matched_skills[:4]) if matched_skills else 'التقنيات الحديثة'}",
+        "قدم أمثلة محددة بصيغة STAR (الموقف، المهمة، الإجراء، النتيجة) لمشاريعك السابقة",
+        "إذا كانت هناك تقنيات غير مألوفة، اذكر قدرتك على التعلم السريع مع أمثلة لأدوات تعلمتها مؤخراً"
+    ]
+
+    return {
+        "score": total_score,
+        "fit_band": fit_band,
+        "fit_band_ar": fit_band_ar,
+        "badge_color": badge_color,
+        "tech_score": tech_score,
+        "exp_score": exp_score,
+        "career_score": career_score,
+        "location_score": location_score,
+        "matched_skills": sorted(matched_skills),
+        "missing_skills": sorted(missing_skills),
+        "behavior_score": behavior_score,
+        "method": "local_estimate",
+        "confidence": "low" if not desc else "medium",
+        "strengths": strengths,
+        "gaps": gaps,
+        "recommendations": recommendations
+    }
+
+
+# --- Job Search API (Multi-Portal, Multi-Position, Personalized) ---
+@app.route("/api/search", methods=["POST"])
+@login_required
+def api_search(user):
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Search options must be an object", "results": []}), 400
+    try:
+        portal = str(payload.get("portal", "freehire")).strip().lower()
+        if portal not in PORTALS:
+            raise ValueError("Unknown job portal")
+        queries = normalize_queries(payload.get("queries", payload.get("positions", payload.get("query", ""))))
+        limit = int(payload.get("limit", 15))
+        page = int(payload.get("page", 1))
+        minimum = int(payload.get("min_match_score", 0))
+        if not 1 <= limit <= 50 or not 1 <= page <= 100 or not 0 <= minimum <= 100:
+            raise ValueError("Invalid result limit, page or match score")
+        remote = str(payload.get("remote") or "").strip().lower()
+        seniority = str(payload.get("seniority") or "").strip().lower()
+        if remote not in ("", "remote", "hybrid", "onsite"):
+            raise ValueError("Invalid work mode")
+        if seniority not in ("", "junior", "middle", "senior", "lead"):
+            raise ValueError("Invalid seniority")
+        locations = payload.get("locations") or []
+        if isinstance(locations, str):
+            locations = [locations]
+        if not locations and payload.get("location"):
+            # Preserve a city-country pair as one location. Multi-select uses the array.
+            locations = [str(payload["location"])]
+        if not isinstance(locations, list) or len(locations) > 4 or any(not isinstance(x, str) or len(x) > 160 for x in locations):
+            raise ValueError("Select up to four locations")
+        locations = list(dict.fromkeys(x.strip() for x in locations if x.strip()))
+        explicit_queries, explicit_locations = list(queries), list(locations)
+    except (ValueError, TypeError) as exc:
+        return jsonify({"error": str(exc), "results": []}), 400
+
+    profile = load_profile(user)
+    cv = load_cv_data(user)
+    store = _preference_store(user)
+    memory = store.memory()
+    personalized = payload.get("personalized") is True
+    tailored = payload.get("cv_tailored") is True or personalized
+    query_source = "explicit"
+    intelligence = _ai_meta()
+    if not queries:
+        queries = suggested_positions(profile, cv, memory)
+        query_source = "profile_and_history" if memory["history_count"] else "profile"
+        if personalized and payload.get("use_ai", True) is not False:
+            service = _ai_service(user)
+            if service.status(user["id"]).get("enabled"):
+                result = service.search_plan(user["id"], _candidate_context(user), positions=queries,
+                                             behavior={k: v for k, v in memory.items() if k in ("roles", "skills")},
+                                             language=payload.get("language", "ar"))
+                intelligence = _ai_meta(result, enabled=True)
+                if result.get("ok"):
+                    try:
+                        planned = normalize_queries(result["data"]["positions"])
+                        if planned:
+                            # Explicit target roles always remain in the search.
+                            targets = normalize_queries(profile.get("target_roles") or [])
+                            queries = list(dict.fromkeys(targets + planned))[:4]
+                            query_source = "ai_profile_and_history"
+                    except (KeyError, TypeError, ValueError):
+                        pass
+        if personalized and not queries:
+            return jsonify({"error": "Add your CV, a target position or profile skills to personalize the search.",
+                            "code": "PROFILE_REQUIRED", "results": []}), 422
+    if tailored and not locations and payload.get("match_location", payload.get("match_location_preference", True)) is not False:
+        desired = profile.get("desired_locations") or []
+        if isinstance(desired, str):
+            desired = [desired]
+        locations = (desired or memory.get("locations") or [profile.get("location", "")])[:4]
+        locations = [loc for loc in locations if isinstance(loc, str) and loc.strip()]
+    if tailored and not seniority and payload.get("use_profile_seniority", True) is not False:
+        preferred = profile.get("seniority") or (cv or {}).get("parsed", {}).get("seniority")
+        if preferred in ("junior", "middle", "senior", "lead"):
+            seniority = preferred
+    try:
+        commands = build_commands(ROOT, portal, queries, locations, remote, seniority, limit, page,
+                                  parse_search_location, ISO_TO_COUNTRY_NAME)
+    except ValueError as exc:
+        return jsonify({"error": str(exc), "results": []}), 400
+    raw_results, warnings, cache_hits = run_searches(ROOT, commands)
+    if raw_results:
+        try:
+            _market_corpus().record_jobs(raw_results, source=portal)
+        except Exception:
+            pass
+    saved_ids = {j["id"] for j in store.bookmarks()}
+    dismissed = set(memory.get("dismissed", []))
+    standardized, seen = [], {}
+    for item in raw_results:
+        title = str(item.get("title") or item.get("jobTitle") or "Untitled Position")[:240]
+        company = str(item.get("company") or item.get("employer") or "Unknown Company")[:240]
+        desc = str(item.get("description") or "")
+        if len(desc) > 30000:
+            desc = desc[:15000] + "\n[Posting excerpt: middle omitted]\n" + desc[-15000:]
+        location = str(item.get("location") or item.get("city") or "Unspecified")[:240]
+        skills = item.get("skills") if isinstance(item.get("skills"), list) else []
+        mode = str(item.get("work_mode") or ("remote" if "remote" in location.lower() else "")).lower()
+        if locations and not check_job_matches_locations(location, mode, locations):
+            continue
+        if remote and mode and remote != mode:
+            continue
+        fit = evaluate_job_match(title, company, desc, skills, profile, job_location=location)
+        if fit["score"] < minimum:
+            continue
+        job = {"id": str(item.get("id") or item.get("jobAdId") or item.get("slug") or ""),
+               "title": title, "company": company, "description": desc, "location": location,
+               "skills": skills, "work_mode": mode or None, "portal": portal,
+               "url": safe_url(item.get("url") or item.get("link")),
+               "date": str(item.get("date") or item.get("postedDate") or item.get("publishDate") or "")[:10],
+               "deadline": item.get("deadline") or None, "fit_score": fit["score"],
+               "fit_band": fit["fit_band"], "fit_band_ar": fit["fit_band_ar"],
+               "badge_color": fit["badge_color"], "matched_skills": fit["matched_skills"],
+               "matched_queries": [item.get("search_query", "")]}
+        identity = job_identity(job)
+        if personalized and identity in dismissed:
+            continue
+        if identity in seen:
+            earlier = seen[identity]
+            earlier["matched_queries"] = sorted(set(earlier["matched_queries"] + job["matched_queries"]))
+            continue
+        job["id"] = job["id"] or identity
+        job["bookmark_id"] = identity
+        job["bookmarked"] = identity in saved_ids
+        interest = 0
+        if personalized:
+            # Interests affect ordering, never qualifications or the displayed fit score.
+            job_text = (title + " " + company).casefold()
+            interest = min(5, sum(2 for role in memory["roles"] if role.casefold() in job_text))
+        job["preference_boost"] = interest
+        seen[identity] = job
+        standardized.append(job)
+    if tailored:
+        standardized.sort(key=lambda job: (job["fit_score"] + job["preference_boost"], job["fit_score"], job["id"]), reverse=True)
+    else:
+        standardized.sort(key=lambda job: (job["date"], job["id"]), reverse=True)
+    total = len(standardized)
+    standardized = standardized[:limit]
+    if explicit_queries or explicit_locations:
+        # Generated suggestions are never counted as the user's own positive intent.
+        store.record("search", queries=explicit_queries, filters={"locations": explicit_locations, "remote": remote,
+                     "seniority": seniority, "portal": portal, "result_count": total, "partial_source_failures": len(warnings)})
+    response = {"portal": portal, "results": standardized, "cv_tailored": tailored,
+                "personalized": personalized, "ai": intelligence,
+                "meta": {"total": total, "returned": len(standardized), "page": page,
+                         "queries_used": queries, "query_source": query_source,
+                         "locations_used": locations, "warnings": warnings,
+                         "source_calls": len(commands), "source_cache_hits": cache_hits}}
+    if not raw_results and warnings:
+        response["error"] = "Job sources are temporarily unavailable. Please try again."
+        return jsonify(response), 503
+    return jsonify(response)
+
+
+# --- Grounded Job Analysis and Application Assistance ---
+def _request_job(payload):
+    source = payload.get("job", payload)
+    job = compact_job(source)
+    if isinstance(source.get("description"), str):
+        raw_description = source["description"]
+        if len(raw_description) > 30000:
+            job["description"] = raw_description[:15000] + "\n[Posting excerpt: middle omitted]\n" + raw_description[-15000:]
+        else:
+            job["description"] = raw_description
+    if not job.get("title"):
+        raise ValueError("Job title is required")
+    job["id"] = job["job_id"] or job_identity(job)
+    # A supplied failure can make assistance more conservative; it never grants a pass.
+    if isinstance(source.get("evaluation"), dict):
+        failures = {key: "FAIL" for key in ("eligibility_gate", "language_gate", "location_gate") if source["evaluation"].get(key) == "FAIL"}
+        if failures:
+            job["evaluation"] = failures
+    return job
+
+
+def _local_gates(job, profile):
+    gates = {"eligibility_gate": "UNKNOWN", "language_gate": "UNKNOWN", "location_gate": "UNKNOWN"}
+    desired = profile.get("desired_locations") or []
+    if isinstance(desired, str):
+        desired = [desired]
+    if desired and job.get("location") and job["location"] != "Unspecified":
+        gates["location_gate"] = "PASS" if check_job_matches_locations(job["location"], job.get("work_mode", ""), desired) else "FAIL"
+    text = re.sub(r"<[^>]+>", " ", job.get("description", "")).lower()
+    languages = " ".join(str(x).casefold() for x in profile.get("languages", []))
+    required = []
+    for name, aliases in {"english": ["english", "الإنجليزية", "الانجليزية"],
+                          "arabic": ["arabic", "العربية"], "danish": ["danish", "dansk"],
+                          "german": ["german", "deutsch"], "french": ["french", "français"]}.items():
+        names = "(?:" + "|".join(re.escape(a) for a in aliases) + ")"
+        before = r"(?:must (?:speak|know)|fluent in|fluency in|proficien(?:t|cy) in|required language[: ]+)\s+" + names
+        after = names + r"\s+(?:language\s+)?(?:is\s+)?(?:required|mandatory|essential)"
+        if re.search(before, text) or re.search(after, text):
+            required.append(any(alias in languages for alias in aliases))
+    if required and languages.strip():
+        gates["language_gate"] = "PASS" if all(required) else "FAIL"
+    if isinstance(job.get("evaluation"), dict):
+        gates.update({key: "FAIL" for key in gates if job["evaluation"].get(key) == "FAIL"})
+    return gates
+
+
+def _fit_labels(score):
+    for threshold, band, ar, color in ((75, "Strong Fit", "توافق قوي جداً", "emerald"),
+                                      (60, "Good Fit", "توافق جيد", "blue"),
+                                      (45, "Moderate Fit", "توافق متوسط", "amber"),
+                                      (30, "Weak Fit", "توافق ضعيف", "orange"),
+                                      (0, "Poor Fit", "غير متوافق", "rose")):
+        if score >= threshold:
+            return {"fit_band": band, "fit_band_ar": ar, "badge_color": color}
+
+
+def _evaluate_for_user(user, job, language="ar", semantic=True):
+    profile = _candidate_context(user)
+    fit = evaluate_job_match(job["title"], job.get("company", ""), job.get("description", ""),
+                             job.get("skills", []), profile, job_location=job.get("location", ""))
+    gates = _local_gates(job, profile)
+    fit.update(gates)
+    fit["score_source"] = "local_estimate"
+    service = _ai_service(user)
+    enabled = service.status(user["id"]).get("enabled", False)
+    result = None
+    if semantic and enabled:
+        result = service.evaluate(user["id"], profile, [job], language=language)
+        if result.get("ok"):
+            evaluation = result["data"]["evaluations"][0]
+            # Deterministic explicit restrictions cannot be reversed by model output.
+            evaluation = {**evaluation, **{key: "FAIL" for key, value in gates.items() if value == "FAIL"}}
+            fit["semantic"] = evaluation
+            scores = evaluation.get("scores", {})
+            failed = any(evaluation.get(key) == "FAIL" for key in gates)
+            score = 0 if failed else evaluation.get("score")
+            if score is not None:
+                fit.update({"score": score, **_fit_labels(score)})
+                fit["score_source"] = "requirement_gate" if failed else "ai_semantic"
+            fit.update({"tech_score": scores.get("technical") if scores.get("technical") is not None else fit["tech_score"],
+                        "exp_score": scores.get("experience") if scores.get("experience") is not None else fit["exp_score"],
+                        "behavior_score": scores.get("behavioral") if scores.get("behavioral") is not None else 50,
+                        "career_score": scores.get("career") if scores.get("career") is not None else fit["career_score"],
+                        "strengths": evaluation.get("strengths", []), "gaps": evaluation.get("gaps", []),
+                        "recommendations": [evaluation.get("recommendation", "")],
+                        "method": "ai_semantic" if score is not None else "ai_assisted_estimate", "confidence": evaluation.get("confidence", "low"),
+                        "unknown_dimensions": [key for key, value in scores.items() if value is None]})
+            fit.update({key: evaluation.get(key, value) for key, value in gates.items()})
+    if any(fit.get(key) == "FAIL" for key in gates):
+        fit.update({"score": 0, **_fit_labels(0)})
+        fit["score_source"] = "requirement_gate"
+        fit["gaps"] = list(fit["gaps"]) + ["A required language or explicit location preference is not met."]
+    fit["ai"] = _ai_meta(result, enabled)
+    return fit
+
+
+@app.route("/api/evaluate", methods=["POST"])
+@login_required
+def api_evaluate(user):
+    payload = request.get_json(silent=True)
+    try:
+        if not isinstance(payload, dict):
+            raise ValueError("Evaluation options must be an object")
+        job = _request_job(payload)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    fit = _evaluate_for_user(user, job, language=payload.get("language", "ar"), semantic=payload.get("semantic", True) is not False)
+    return jsonify(fit)
+
+
+def _local_cover_letter(profile, job, language):
+    # A transparent starter draft using only confirmed fields, with no invented results.
+    skills = [str(skill) for skill in profile.get("skills", []) if canonical_skill(str(skill)) in
+              {canonical_skill(str(s)) for s in job.get("skills", [])}][:5]
+    role, company = job["title"], job.get("company") or "Hiring Team"
+    if language == "ar":
+        body = f"إلى فريق التوظيف في {company}،\n\nأتقدم لشغل وظيفة {role}."
+        if profile.get("title"):
+            body += f" مساري الحالي هو {profile['title']}."
+        if skills:
+            body += " تشمل مهاراتي المرتبطة بالإعلان: " + "، ".join(skills) + "."
+        body += "\n\n[أضف مثالًا حقيقيًا من خبرتك يوضح المهمة التي أنجزتها ونتيجتها، وكيف يرتبط بهذا الدور.]\n\nيسعدني مناقشة متطلبات الوظيفة وخبرتي في مقابلة.\n\nمع التحية،"
+    else:
+        body = f"Dear Hiring Team at {company},\n\nI am applying for the {role} position."
+        if profile.get("title"):
+            body += f" My current professional focus is {profile['title']}."
+        if skills:
+            body += " My skills relevant to this posting include " + ", ".join(skills) + "."
+        body += "\n\n[Add a real example of your work, its outcome, and how it relates to this role.]\n\nI would welcome a conversation about the role and my experience.\n\nSincerely,"
+    return body
+
+
+@app.route("/api/generate-cover-letter", methods=["POST"])
+@login_required
+def api_cover_letter(user):
+    payload = request.get_json(silent=True)
+    try:
+        if not isinstance(payload, dict):
+            raise ValueError("Application options must be an object")
+        job = _request_job(payload)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    language = payload.get("language", "en")
+    profile = _candidate_context(user)
+    # Fit evaluation precedes drafting and hard failures cannot be hidden.
+    evaluation = _evaluate_for_user(user, job, language, semantic=payload.get("semantic", True) is not False)
+    gates = {key: evaluation.get(key, "UNKNOWN") for key in ("eligibility_gate", "language_gate", "location_gate")}
+    if "FAIL" in gates.values():
+        return jsonify({"error": "A mandatory requirement is not met. Review the fit analysis before drafting.",
+                        "code": "REQUIREMENTS_NOT_MET", "evaluation": evaluation}), 422
+    job["evaluation"] = {**gates, "score": evaluation["score"], "gaps": evaluation["gaps"]}
+    service = _ai_service(user)
+    result = service.cover_letter(user["id"], profile, job, language=language)
+    ai = _ai_meta(result, service.status(user["id"]).get("enabled", False))
+    draft = result["data"] if result.get("ok") else {"body": _local_cover_letter(profile, job, language),
+            "subject": f"{job['title']} — {job.get('company', '')}",
+            "cautions": ["Starter draft: complete the bracketed example with real evidence before sending."]}
+    # Append identity locally; it is never sent to the external model.
+    body = draft["body"] + "\n" + (profile.get("name") or user["name"])
+    contacts = [value for value in (profile.get("email"), profile.get("phone")) if value]
+    if contacts:
+        body += "\n" + " | ".join(contacts)
+    return jsonify({"cover_letter": body, "subject": draft.get("subject", ""), "cautions": draft.get("cautions", []),
+                    "ai": ai, "evaluation": evaluation})
+
+
+@app.route("/api/interview", methods=["POST"])
+@login_required
+def api_interview(user):
+    payload = request.get_json(silent=True)
+    try:
+        if not isinstance(payload, dict):
+            raise ValueError("Interview options must be an object")
+        job = _request_job(payload)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    service = _ai_service(user)
+    result = service.interview(user["id"], _candidate_context(user), job, language=payload.get("language", "ar"))
+    return jsonify({**result, "ai": _ai_meta(result, service.status(user["id"]).get("enabled", False))})
+
+
+@app.route("/api/career-insights", methods=["POST"])
+@login_required
+def api_career_insights(user):
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Options must be an object"}), 400
+    service = _ai_service(user)
+    memory = _preference_store(user).memory()
+    result = service.career_insight(user["id"], _candidate_context(user),
+                                    behavior={k: memory[k] for k in ("roles", "skills")}, language=payload.get("language", "ar"))
+    return jsonify({**result, "ai": _ai_meta(result, service.status(user["id"]).get("enabled", False))})
+
+
+# --- CV Review, Grounded Drafts, Comparison and Search Refinement ---
+def _cv_workflow_context(user, cv_id=None):
+    from cv_evidence import build_cv_evidence
+    profile = _candidate_context(user, cv_id)
+    raw = _cv_library(user).text(profile["cv_id"])[:60000] if profile.get("cv_id") else ""
+    evidence = build_cv_evidence(profile, raw)
+    return profile, evidence
+
+
+def _cv_draft_store(user):
+    from cv_drafts import CVDraftStore
+    workspace, _, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    return CVDraftStore(workspace)
+
+
+def _ai_workflow_response(user, result):
+    enabled = _ai_service(user).status(user["id"]).get("enabled", False)
+    return {**result, "ai": _ai_meta(result, enabled)}
+
+
+def _optional_target_job(payload):
+    return _request_job({"job": payload["job"]}) if payload.get("job") is not None else None
+
+
+@app.route("/api/cv/review", methods=["POST"])
+@login_required
+def api_cv_review(user):
+    payload = request.get_json(silent=True)
+    try:
+        if not isinstance(payload, dict):
+            raise ValueError("Review options must be an object")
+        job = _optional_target_job(payload)
+        profile, evidence = _cv_workflow_context(user)
+        if not evidence:
+            return jsonify({"error": "Upload a CV or add confirmed experience and skills to your profile first.", "code": "PROFILE_REQUIRED"}), 422
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    result = _ai_service(user).review_cv(user["id"], profile, evidence=evidence, job=job, language=payload.get("language", "ar"))
+    return jsonify(_ai_workflow_response(user, result))
+
+
+@app.route("/api/cv/assess", methods=["POST"])
+@login_required
+def api_cv_assess(user):
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Assessment options must be an object"}), 400
+    library = _cv_library(user)
+    status = library.listing()
+    cv_id = payload.get("cv_id") or status.get("active_cv_id")
+    if not cv_id:
+        return jsonify({"error": "Upload and select a CV first to run assessment.", "code": "NO_CV"}), 422
+
+    cv = library.get(cv_id)
+    if not cv:
+        return jsonify({"error": "CV not found in library.", "code": "CV_NOT_FOUND"}), 404
+
+    try:
+        raw_text = library.text(cv_id)
+    except Exception:
+        raw_text = ""
+    profile = _candidate_context(user, cv_id)
+    parsed = cv.get("parsed") or {}
+
+    target_job = None
+    if payload.get("job"):
+        try:
+            target_job = _optional_target_job(payload)
+        except Exception:
+            target_job = payload.get("job")
+
+    roles = cv.get("target_roles") or profile.get("target_roles") or []
+    market_report = None
+    try:
+        corpus = _market_corpus()
+        market_report = corpus.report(
+            positions=roles,
+            skills=profile.get("skills"),
+            certifications=profile.get("certifications"),
+            days=90,
+        )
+    except Exception:
+        pass
+
+    evaluation = resume_evaluation(profile, parsed, raw_text, market_report=market_report, target_job=target_job)
+    return jsonify({
+        "ok": True,
+        "data": evaluation,
+        "cv": cv
+    })
+
+
+@app.route("/api/market/insights", methods=["POST"])
+@login_required
+def api_market_insights(user):
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Market insights options must be an object"}), 400
+    try:
+        days = int(payload.get("days", 90))
+        if not 1 <= days <= 365:
+            days = 90
+    except (ValueError, TypeError):
+        days = 90
+
+    positions = payload.get("positions") or []
+    if isinstance(positions, str):
+        positions = [p.strip() for p in re.split(r"[,،;\n]", positions) if p.strip()]
+    locations = payload.get("locations") or []
+    if isinstance(locations, str):
+        locations = [l.strip() for l in re.split(r"[,،;\n]", locations) if l.strip()]
+
+    profile = _candidate_context(user)
+    if not positions and profile.get("target_roles"):
+        positions = profile.get("target_roles")
+    if not locations and profile.get("desired_locations"):
+        locations = profile.get("desired_locations")
+
+    def matcher(job, locs):
+        if not locs:
+            return True
+        job_loc = str(job.get("location") or "")
+        job_mode = str(job.get("work_mode") or "")
+        return check_job_matches_locations(job_loc, job_mode, locs)
+
+    corpus = _market_corpus()
+    report = corpus.report(
+        positions=positions,
+        locations=locations,
+        skills=profile.get("skills"),
+        certifications=profile.get("certifications"),
+        days=days,
+        location_matcher=matcher,
+    )
+
+    use_ai = payload.get("use_ai") is True
+    ai_plan = None
+    intelligence = _ai_meta()
+    if use_ai:
+        service = _ai_service(user)
+        if service.status(user["id"]).get("enabled"):
+            rec_skills = [r["name"] for r in report.get("recommendations", [])[:6] if r.get("kind") == "skill"]
+            result = service.career_insight(
+                user["id"],
+                profile,
+                behavior={"roles": positions or profile.get("target_roles", []),
+                          "skills": rec_skills or profile.get("skills", [])[:6]},
+                language=payload.get("language", "ar")
+            )
+            intelligence = _ai_meta(result, enabled=True)
+            if result.get("ok"):
+                ai_plan = result.get("data")
+
+    return jsonify({
+        "ok": True,
+        "report": report,
+        "ai_plan": ai_plan,
+        "ai": intelligence
+    })
+
+
+@app.route("/api/cv/drafts", methods=["GET", "POST"])
+@login_required
+def api_cv_drafts(user):
+    store = _cv_draft_store(user)
+    if request.method == "GET":
+        return jsonify({"drafts": store.list()})
+    if not store.has_capacity():
+        return jsonify({"error": "Your draft library is full. Delete an older draft before creating another.", "code": "DRAFT_LIMIT"}), 400
+    payload = request.get_json(silent=True)
+    try:
+        if not isinstance(payload, dict):
+            raise ValueError("Draft options must be an object")
+        job = _optional_target_job(payload)
+        profile, evidence = _cv_workflow_context(user)
+        if not evidence:
+            return jsonify({"error": "Upload your CV or complete your profile before creating a grounded draft.", "code": "PROFILE_REQUIRED"}), 422
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    if job:
+        local = _evaluate_for_user(user, job, semantic=False)
+        gates = {key: local.get(key, "UNKNOWN") for key in ("eligibility_gate", "language_gate", "location_gate")}
+        if "FAIL" in gates.values():
+            return jsonify({"error": "A mandatory requirement is not met. Review the job fit first.",
+                            "code": "REQUIREMENTS_NOT_MET", "evaluation": local}), 422
+        job["evaluation"] = gates
+    service = _ai_service(user)
+    result = service.tailor_cv(user["id"], profile, job=job, evidence=evidence, language=payload.get("language", "ar"))
+    response = _ai_workflow_response(user, result)
+    if result.get("ok"):
+        identity = {key: profile.get(key, "") for key in ("name", "email", "phone", "location")}
+        try:
+            response["draft"] = store.create(result["data"], job=job, language=payload.get("language", "ar"), evidence=evidence, identity=identity)
+        except ValueError as exc:
+            return jsonify({"error": str(exc), "code": "DRAFT_NOT_SAVED", "ai": response["ai"]}), 400
+    return jsonify(response)
+
+
+@app.route("/api/cv/drafts/<draft_id>", methods=["GET", "PUT", "DELETE"])
+@login_required
+def api_cv_draft(user, draft_id):
+    try:
+        store = _cv_draft_store(user)
+        if request.method == "DELETE":
+            store.delete(draft_id)
+            return jsonify({"success": True})
+        if request.method == "GET":
+            draft = store.get(draft_id)
+        else:
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict) or not isinstance(payload.get("text"), str):
+                raise ValueError("Edited draft must contain text")
+            draft = store.update(draft_id, payload["text"])
+    except KeyError:
+        return jsonify({"error": "Draft not found"}), 404
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    return jsonify({"draft": draft})
+
+
+@app.route("/api/cv/drafts/<draft_id>/download")
+@login_required
+def api_cv_draft_download(user, draft_id):
+    try:
+        blob, filename, mime = _cv_draft_store(user).download(draft_id, request.args.get("format", "docx"))
+    except KeyError:
+        return jsonify({"error": "Draft not found"}), 404
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    response = Response(blob, content_type=mime)
+    response.headers["Content-Disposition"] = f'attachment; filename="{filename}"'
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@app.route("/api/jobs/compare", methods=["POST"])
+@login_required
+def api_compare_jobs(user):
+    payload = request.get_json(silent=True)
+    try:
+        if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list) or not 2 <= len(payload["jobs"]) <= 4:
+            raise ValueError("Select two to four jobs to compare")
+        priorities = payload.get("priorities") or ""
+        if not isinstance(priorities, str) or len(priorities) > 1000:
+            raise ValueError("Comparison priorities must be at most 1000 characters")
+        jobs = [_request_job({"job": raw}) for raw in payload["jobs"]]
+        display_jobs = {}
+        for job in jobs:
+            identity = job_identity(job)
+            display_jobs[identity] = {**job, "bookmark_id": identity}
+            job.update({"id": identity, "job_id": identity})
+        if len({job["id"] for job in jobs}) != len(jobs):
+            raise ValueError("Choose distinct jobs to compare")
+    except (TypeError, ValueError) as exc:
+        return jsonify({"error": str(exc)}), 400
+    profile = _candidate_context(user)
+    service = _ai_service(user)
+    result = service.compare_jobs(user["id"], profile, jobs, priorities=priorities, language=payload.get("language", "ar"))
+    local_fits = {job["id"]: _evaluate_for_user(user, job, semantic=False) for job in jobs}
+    semantic = {row["job_id"]: row for row in result["data"]["comparisons"]} if result.get("ok") else {}
+    comparisons = []
+    for job in jobs:
+        fit = local_fits[job["id"]]
+        row = dict(semantic.get(job["id"]) or {})
+        local_gates = {key: fit.get(key, "UNKNOWN") for key in ("eligibility_gate", "language_gate", "location_gate")}
+        row.update({key: "FAIL" for key, value in local_gates.items() if value == "FAIL"})
+        for key, value in local_gates.items():
+            row.setdefault(key, value)
+        blocked = any(row[key] == "FAIL" for key in local_gates)
+        if blocked:
+            row["score"] = None
+            row["fit_band"] = "Blocked"
+            row["score_source"] = "requirement_gate"
+            row["scores"] = {key: None for key in ("technical", "experience", "behavioral", "career")}
+        elif not semantic:
+            row.update({"score": fit["score"], "fit_band": fit["fit_band"], "score_source": "local_estimate",
+                        "scores": {"technical": fit["tech_score"], "experience": fit["exp_score"], "behavioral": None, "career": fit["career_score"]}})
+        else:
+            row["score_source"] = "ai_semantic" if row.get("score") is not None else "insufficient_evidence"
+        shown_job = {**display_jobs[job["id"]]}
+        shown_job["evaluation"] = {key: row[key] for key in local_gates}
+        row.update({"job_id": job["id"], "job": shown_job})
+        row.setdefault("strengths", fit["strengths"])
+        row.setdefault("gaps", fit["gaps"])
+        row.setdefault("tradeoffs", [])
+        row.setdefault("best_for", "")
+        row.setdefault("confidence", "low")
+        comparisons.append(row)
+    allowed = {row["job_id"] for row in comparisons if row["fit_band"] != "Blocked"}
+    if result.get("ok"):
+        order = [identity for identity in result["data"]["recommended_order"] if identity in allowed]
+        data = {**result["data"], "comparisons": comparisons, "recommended_order": order}
+    else:
+        ordered = sorted([row for row in comparisons if row["job_id"] in allowed], key=lambda row: row["score"] or 0, reverse=True)
+        arabic = payload.get("language", "ar") == "ar"
+        data = {"comparisons": comparisons, "recommended_order": [row["job_id"] for row in ordered],
+                "summary": "تعتمد المقارنة الأولية على مهاراتك وخبرتك المسجلة. تحليل المفاضلات التفصيلي يحتاج تفعيل المساعد الذكي." if arabic else "Initial comparison uses confirmed skills and experience. Detailed tradeoffs require AI analysis.",
+                "questions_to_resolve": ["تحقق من اللغة المطلوبة والأهلية والراتب وترتيب العمل لكل وظيفة." if arabic else "Confirm required languages, eligibility, compensation and work arrangement from each posting."],
+                "cautions": ["الدرجات المعروضة تقديرات محلية أولية." if arabic else "The displayed scores are preliminary local estimates."]}
+    return jsonify({"ok": True, "data": data, "cached": bool(result.get("cached")), "ai": _ai_meta(result, service.status(user["id"]).get("enabled", False))})
+
+
+@app.route("/api/search/refine", methods=["POST"])
+@login_required
+def api_refine_search(user):
+    payload = request.get_json(silent=True)
+    try:
+        if not isinstance(payload, dict):
+            raise ValueError("Search refinement options must be an object")
+        text = payload.get("request_text") or ""
+        if not isinstance(text, str) or len(text) > 2000:
+            raise ValueError("Describe your search in up to 2000 characters")
+        positions = normalize_queries(payload.get("positions") or [])
+        if not text.strip() and not positions:
+            positions = suggested_positions(load_profile(user), load_cv_data(user), _preference_store(user).memory())
+        if not text.strip() and not positions:
+            raise ValueError("Add a goal, a position or your profile to refine the search")
+    except (TypeError, ValueError) as exc:
+        return jsonify({"error": str(exc)}), 400
+    store = _preference_store(user)
+    memory = store.memory()
+    feedback = {"observed_interests": memory["roles"][:3], "last_search": store.preferences().get("last_search", {})}
+    selected = payload.get("filters")
+    if isinstance(selected, dict):
+        filters = {}
+        for key in ("remote", "seniority", "portal"):
+            if isinstance(selected.get(key), str):
+                filters[key] = selected[key][:100]
+        if isinstance(selected.get("locations"), list):
+            filters["locations"] = [item[:160] for item in selected["locations"][:4] if isinstance(item, str)]
+        feedback["explicit_filters"] = filters
+    result = _ai_service(user).refine_search(user["id"], _candidate_context(user), request_text=text, positions=positions,
+                                             feedback=feedback, language=payload.get("language", "ar"))
+    return jsonify(_ai_workflow_response(user, result))
+
+
+@app.route("/api/salary", methods=["GET"])
+@login_required
+def api_salary(user):
+    company = request.args.get("company", "").strip()
+    cmd = ["python3", str(ROOT / "salary_lookup.py")]
+    if company:
+        cmd.extend([company, "--json"])
+    else:
+        cmd.append("--list-all")
+
+    try:
+        proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=10)
+        stdout = proc.stdout.strip()
+        if company:
+            try:
+                data = json.loads(stdout)
+                return jsonify({"matches": data})
+            except Exception:
+                return jsonify({"raw": stdout})
+        else:
+            return jsonify({"output": stdout})
+    except Exception:
+        logger.exception("salary: lookup failed")
+        return jsonify({"error": INTERNAL_ERROR}), 500
+
+
+@app.route("/")
+def index():
+    return render_template_string(HTML_TEMPLATE)
+
+
+HTML_TEMPLATE = r"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Job Search | لوحة إدارة والبحث عن الوظائف الذكية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    .badge-status-drafted { background-color: #64748b; color: #fff; }
+    .badge-status-applied { background-color: #3b82f6; color: #fff; }
+    .badge-status-interview { background-color: #f59e0b; color: #fff; }
+    .badge-status-offer { background-color: #8b5cf6; color: #fff; }
+    .badge-status-hired { background-color: #10b981; color: #fff; }
+    .badge-status-rejected { background-color: #ef4444; color: #fff; }
+    button:disabled { opacity: .55; cursor: wait; }
+    :focus-visible { outline: 2px solid #6366f1; outline-offset: 3px; }
+    .job-card { scroll-margin-top: 10rem; }
+    @media (max-width: 640px) { #userHeaderBadge { max-width: 120px; } #headerUserName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- LOGIN OVERLAY MODAL -->
+  <div id="loginOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="تسجيل الدخول">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-8 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-lg mb-3">
+          <i class="fa-solid fa-shield-halved text-2xl"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white" data-i18n="static_0">تسجيل الدخول</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="static_1">منصة التوظيف الذكية مع توثيق Keycloak</p>
+      </div>
+
+      <div id="loginErrorAlert" class="hidden mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="loginErrorText"></span>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="static_2">البريد الإلكتروني</label>
+          <div class="relative">
+            <input type="email" id="loginEmail" required placeholder="name@example.com" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl pl-3 pr-10 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+            <i class="fa-solid fa-envelope absolute right-3 top-3 text-slate-400"></i>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="static_3">كلمة المرور</label>
+          <div class="relative">
+            <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl pl-3 pr-10 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+            <i class="fa-solid fa-lock absolute right-3 top-3 text-slate-400"></i>
+          </div>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+          <span data-i18n="static_4">دخول إلى النظام</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700 text-center">
+        <div class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/50 px-3 py-1.5 rounded-full">
+          <i class="fa-solid fa-lock text-emerald-600"></i>
+          <span data-i18n="static_5">التسجيل العام مغلق. تُنشأ الحسابات حصرياً عبر المسؤول.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center space-x-3 space-x-reverse">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-md">
+            <i class="fa-solid fa-briefcase text-xl"></i>
+          </div>
+          <div>
+            <span class="text-base sm:text-xl font-bold bg-gradient-to-r from-brand-600 to-indigo-600 bg-clip-text text-transparent">AI Job Search</span>
+            <span id="aiStatusBadge" class="hidden sm:inline-flex text-xs px-2 py-0.5 ml-1 bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-full font-medium" role="status">جاهز للبحث</span>
+          </div>
+        </div>
+
+        <!-- Controls: User Badge, Language & Theme -->
+        <div class="flex items-center space-x-3 space-x-reverse">
+          <!-- Logged-in User Profile Badge -->
+          <div id="userHeaderBadge" class="hidden items-center gap-2 px-3 py-1 bg-slate-100 dark:bg-slate-700 rounded-xl text-xs font-semibold">
+            <i class="fa-solid fa-circle-user text-brand-600 text-base"></i>
+            <span id="headerUserName" class="text-slate-800 dark:text-slate-200"></span>
+            <span id="headerAdminTag" class="hidden bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 px-1.5 py-0.5 rounded text-[10px] font-bold">Admin</span>
+            <button onclick="handleLogout()" class="text-red-500 hover:text-red-700 mr-1 p-1" title="تسجيل الخروج">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+          </div>
+
+          <button id="langToggle" onclick="toggleLanguage()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+            <i class="fa-solid fa-globe mr-1"></i> <span id="langText">English</span>
+          </button>
+          <button onclick="toggleDarkMode()" aria-label="تغيير المظهر" class="p-2 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition text-slate-600 dark:text-slate-300">
+            <i id="themeIcon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-Nav Tabs -->
+    <div class="bg-white/60 dark:bg-slate-800/60 backdrop-blur border-t border-slate-200 dark:border-slate-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2">
+        <button onclick="switchTab('search')" id="tab-search" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse bg-brand-50 dark:bg-slate-700 text-brand-600 dark:text-brand-300">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span data-i18n="static_6">البحث عن الوظائف</span>
+        </button>
+        <button onclick="switchTab('evaluator')" id="tab-evaluator" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span data-i18n="static_7">تقييم ومطابقة الوظيفة</span>
+        </button>
+        <button onclick="switchTab('bookmarks')" id="tab-bookmarks" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 whitespace-nowrap">
+          <i class="fa-regular fa-bookmark"></i><span data-i18n="savedJobs">الوظائف المحفوظة</span>
+          <span id="bookmarksBadge" class="bg-slate-100 dark:bg-slate-700 text-xs px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('tracker')" id="tab-tracker" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
+          <i class="fa-solid fa-list-check"></i>
+          <span data-i18n="static_8">متابعة الطلبات (خاص)</span>
+          <span id="trackerBadge" class="bg-brand-600 text-white text-xs px-2 py-0.5 rounded-full ml-1">0</span>
+        </button>
+        <button onclick="switchTab('salary')" id="tab-salary" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
+          <i class="fa-solid fa-money-bill-trend-up"></i>
+          <span data-i18n="static_9">استعلام الرواتب</span>
+        </button>
+        <button onclick="switchTab('profile')" id="tab-profile" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
+          <i class="fa-solid fa-user-gear"></i>
+          <span data-i18n="static_10">الملف الشخصي والمهارات</span>
+        </button>
+        <!-- ADMIN ONLY TAB -->
+        <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn hidden px-4 py-2 rounded-lg text-sm font-bold transition items-center space-x-2 space-x-reverse bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+          <i class="fa-solid fa-users-gear"></i>
+          <span data-i18n="static_11">إدارة الحسابات (Admin)</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <div id="sessionStatus" class="hidden mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-sm" role="status"></div>
+
+    <aside id="comparisonPanel" class="hidden mb-5 p-5 bg-white dark:bg-slate-800 rounded-2xl border border-brand-200 dark:border-brand-800" aria-labelledby="comparisonTitle">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 id="comparisonTitle" class="font-bold" data-i18n="compareTitle">قارن الوظائف بملفك</h2><p id="comparisonSelectionCount" class="text-xs text-slate-500 mt-1" role="status"></p></div>
+        <button onclick="clearComparison()" class="text-xs text-slate-500 hover:text-red-600" data-i18n="clearSelection">مسح الاختيار</button>
+      </div>
+      <div id="comparisonChoices" class="flex flex-wrap gap-2 my-3"></div>
+      <label for="comparisonPriorities" class="block text-xs font-semibold mb-1" data-i18n="comparePriorities">ما الذي يهمك أكثر؟ (اختياري)</label>
+      <input id="comparisonPriorities" maxlength="1000" class="w-full p-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl" placeholder="الملاءمة لخبرتي، فرص التطور، العمل عن بُعد...">
+      <div class="flex flex-wrap gap-3 items-center mt-3"><button id="compareJobsBtn" data-ai-request onclick="compareSelectedJobs()" disabled class="px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white disabled:opacity-50" data-i18n="compareAction">قارن الوظائف المختارة</button><p class="text-xs text-slate-500" data-i18n="aiClickOnly">يُطلب التحليل عند الضغط فقط. تعديل المسودات وتنزيلها لا يستهلك النموذج.</p></div>
+      <p id="comparisonMethod" class="text-xs text-slate-500 mt-3" role="status"></p>
+      <div id="comparisonResults" class="mt-3 overflow-x-auto"></div>
+    </aside>
+
+    <!-- 1. JOB SEARCH TAB -->
+    <section id="content-search" class="tab-content block">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 mb-6">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-filter text-brand-600"></i>
+          <span data-i18n="static_12">محرك البحث عن الوظائف متعدد المصادر</span>
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_13">بوابة الوظائف</label>
+            <select id="searchPortal" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2.5 text-sm outline-none">
+              <option value="freehire" data-i18n="static_14">Freehire (عالمي / تقني / Remote)</option>
+              <option value="linkedin" data-i18n="static_15">LinkedIn (عالمي / شامل)</option>
+              <option value="jobindex" data-i18n="static_16">Jobindex (الدنمارك Jobindex.dk)</option>
+              <option value="jobnet" data-i18n="static_17">Jobnet (بوابة الحكومة الدنماركية)</option>
+              <option value="jobdanmark">Jobdanmark.dk</option>
+              <option value="jobbank">Akademikernes Jobbank</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="searchQuery" data-i18n="rolesLabel" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">المسميات الوظيفية / الكلمات الدلالية (متعدد)</label>
+            <div class="relative">
+              <textarea id="searchQuery" rows="2" oninput="updateRolePreview(); persistSearchState()" placeholder="AI Engineer, Data Engineer, Python Developer" aria-describedby="rolesHelp" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl pl-3 pr-10 py-2.5 text-sm outline-none"></textarea>
+              <i class="fa-solid fa-magnifying-glass absolute right-3 top-3 text-slate-400"></i>
+            </div>
+            <p id="rolesHelp" data-i18n="rolesHelp" class="text-[11px] text-slate-500 mt-1">افصل بين المسميات بفاصلة أو سطر جديد. اترك الحقل فارغاً للبحث حسب ملفك.</p>
+            <div id="rolePreview" class="flex flex-wrap gap-1 mt-2" aria-live="polite"></div>
+          </div>
+
+          <!-- Location Multi-Select Dropdown -->
+          <div class="relative" id="locationDropdownContainer">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="static_18">
+                الموقع / المدينة / الدولة (متعدد)
+              </label>
+              <button type="button" id="clearLocationsBtn" onclick="clearSelectedLocations(event)" class="text-[11px] text-brand-600 dark:text-brand-400 hover:underline hidden" data-i18n="static_19">
+                مسح الكل
+              </button>
+            </div>
+            
+            <!-- Hidden input for backwards compatibility -->
+            <input type="hidden" id="searchLocation" value="">
+
+            <!-- Trigger Box -->
+            <div id="locationDropdownTrigger" onclick="toggleLocationDropdown(event)" class="w-full min-h-[42px] bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-1.5 text-xs flex items-center justify-between gap-2 cursor-pointer hover:border-brand-500 transition shadow-sm select-none">
+              <div id="selectedLocationsPills" class="flex flex-wrap items-center gap-1.5 flex-1 max-h-20 overflow-y-auto py-0.5">
+                <span class="text-slate-400 text-xs">اختر المدن أو الدول (متعدد)...</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0 text-slate-400">
+                <span id="selectedLocationsCountBadge" class="hidden text-[10px] font-bold bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300 px-1.5 py-0.5 rounded-full">0</span>
+                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" id="locationChevron"></i>
+              </div>
+            </div>
+
+            <!-- Dropdown Panel -->
+            <div id="locationDropdownPanel" class="hidden absolute left-0 right-0 md:left-auto md:w-96 mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-3 z-50 text-xs">
+              <!-- Search box inside dropdown -->
+              <div class="relative mb-2.5">
+                <input type="text" id="locationSearchInput" oninput="filterLocationOptions()" placeholder="ابحث عن مدينة أو دولة..." class="w-full bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-xl pl-3 pr-8 py-2 text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                <i class="fa-solid fa-magnifying-glass absolute right-2.5 top-2.5 text-slate-400 text-xs"></i>
+              </div>
+
+              <!-- Quick Selection Pills -->
+              <div class="flex flex-wrap gap-1 mb-2.5 pb-2 border-b border-slate-100 dark:border-slate-700">
+                <span class="text-[10px] text-slate-400 font-semibold w-full mb-0.5" data-i18n="static_20">اختيار سريع:</span>
+                <button type="button" onclick="quickToggleLocation('Remote', '🌐 عن بُعد')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-600 dark:bg-slate-700 dark:hover:bg-brand-950 text-[11px] transition">🌐 عن بُعد</button>
+                <button type="button" onclick="quickToggleLocation('Riyadh', '🇸🇦 الرياض')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-600 dark:bg-slate-700 dark:hover:bg-brand-950 text-[11px] transition">🇸🇦 الرياض</button>
+                <button type="button" onclick="quickToggleLocation('Jeddah', '🇸🇦 جدة')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-600 dark:bg-slate-700 dark:hover:bg-brand-950 text-[11px] transition">🇸🇦 جدة</button>
+                <button type="button" onclick="quickToggleLocation('Dammam', '🇸🇦 الدمام')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-600 dark:bg-slate-700 dark:hover:bg-brand-950 text-[11px] transition">🇸🇦 الدمام</button>
+                <button type="button" onclick="quickToggleLocation('Dubai', '🇦🇪 دبي')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-600 dark:bg-slate-700 dark:hover:bg-brand-950 text-[11px] transition">🇦🇪 دبي</button>
+              </div>
+
+              <!-- Scrollable Option Groups -->
+              <div id="locationOptionsList" class="max-h-60 overflow-y-auto space-y-3 pr-1">
+                <!-- Group: Remote -->
+                <div>
+                  <div class="text-[11px] font-bold text-slate-400 mb-1 flex items-center gap-1">
+                    <i class="fa-solid fa-globe text-brand-600"></i>
+                    <span>نمط العمل عن بُعد</span>
+                  </div>
+                  <div class="space-y-0.5">
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="remote عن بعد عالمي worldwide">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Remote" data-label="عن بُعد (Remote)" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">عن بُعد (عالمي / Remote)</span>
+                      </div>
+                      <span class="text-[10px] text-brand-600 bg-brand-50 dark:bg-brand-950/60 px-1.5 py-0.5 rounded">عالمي</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Group: Saudi Arabia -->
+                <div>
+                  <div class="text-[11px] font-bold text-slate-400 mb-1 flex items-center gap-1">
+                    <span>🇸🇦 المملكة العربية السعودية</span>
+                  </div>
+                  <div class="space-y-0.5">
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="saudi arabia السعودية المملكة العربية السعودية ksa">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Saudi Arabia" data-label="السعودية (كافة المناطق)" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">السعودية (كافة المناطق)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="riyadh الرياض">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Riyadh" data-label="الرياض" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">الرياض (Riyadh)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="jeddah جدة">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Jeddah" data-label="جدة" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">جدة (Jeddah)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="dammam الدمام">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Dammam" data-label="الدمام" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">الدمام (Dammam)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="khobar الخبر">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Khobar" data-label="الخبر" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">الخبر (Khobar)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="mecca makkah مكة">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Mecca" data-label="مكة المكرمة" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">مكة المكرمة (Mecca)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="medina madinah المدينة المنورة">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Medina" data-label="المدينة المنورة" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">المدينة المنورة (Medina)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Group: UAE -->
+                <div>
+                  <div class="text-[11px] font-bold text-slate-400 mb-1 flex items-center gap-1">
+                    <span>🇦🇪 الإمارات العربية المتحدة</span>
+                  </div>
+                  <div class="space-y-0.5">
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="uae united arab emirates الإمارات الامارات">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="United Arab Emirates" data-label="الإمارات (كافة المناطق)" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">الإمارات (كافة المناطق)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="dubai دبي">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Dubai" data-label="دبي" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">دبي (Dubai)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="abu dhabi أبوظبي ابوظبي">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Abu Dhabi" data-label="أبوظبي" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">أبوظبي (Abu Dhabi)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Group: Egypt -->
+                <div>
+                  <div class="text-[11px] font-bold text-slate-400 mb-1 flex items-center gap-1">
+                    <span>🇪🇬 مصر</span>
+                  </div>
+                  <div class="space-y-0.5">
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="egypt مصر">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Egypt" data-label="مصر (كافة المناطق)" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">مصر (كافة المناطق)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="cairo القاهرة">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Cairo" data-label="القاهرة" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">القاهرة (Cairo)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="alexandria الإسكندرية الاسكندرية">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Alexandria" data-label="الإسكندرية" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">الإسكندرية (Alexandria)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Group: GCC & Arab -->
+                <div>
+                  <div class="text-[11px] font-bold text-slate-400 mb-1 flex items-center gap-1">
+                    <span>🌍 دول الخليج والدول العربية</span>
+                  </div>
+                  <div class="space-y-0.5">
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="qatar doha قطر الدوحة">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Qatar" data-label="قطر / الدوحة" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">🇶🇦 قطر / الدوحة</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="kuwait الكويت">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Kuwait" data-label="الكويت" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">🇰🇼 الكويت</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="bahrain manama البحرين المنامة">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Bahrain" data-label="البحرين" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">🇧🇭 البحرين / المنامة</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="oman muscat عمان سلطنة عمان مسقط">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Oman" data-label="سلطنة عمان" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">🇴🇲 سلطنة عمان / مسقط</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="jordan amman الأردن الاردن عمان">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Amman" data-label="الأردن / عمان" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">🇯🇴 الأردن / عمان</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Group: Europe & International -->
+                <div>
+                  <div class="text-[11px] font-bold text-slate-400 mb-1 flex items-center gap-1">
+                    <span>🌐 دول وبوابات عالمية</span>
+                  </div>
+                  <div class="space-y-0.5">
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="denmark الدنمارك danmark copenhagen كوبنهاغن">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Denmark" data-label="الدنمارك" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">🇩🇰 الدنمارك (Denmark)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="copenhagen københavn كوبنهاغن">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Copenhagen" data-label="كوبنهاغن" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">🇩🇰 كوبنهاغن (Copenhagen)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="united kingdom uk britain بريطانيا london لندن">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="London" data-label="لندن / بريطانيا" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">🇬🇧 بريطانيا / لندن (London)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">مدينة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="germany deutschland ألمانيا برلين berlin">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="Germany" data-label="ألمانيا" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">🇩🇪 ألمانيا (Germany)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer transition location-opt-row" data-search="united states usa أمريكا">
+                      <div class="flex items-center gap-2">
+                        <input type="checkbox" value="United States" data-label="أمريكا" onchange="handleLocationCheckboxChange(this)" class="rounded text-brand-600 focus:ring-brand-500 cursor-pointer location-checkbox">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">🇺🇸 الولايات المتحدة (USA)</span>
+                      </div>
+                      <span class="text-[10px] text-slate-400">دولة</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Button to add custom location if search term didn't match -->
+              <div id="addCustomLocationContainer" class="hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button type="button" onclick="addCustomLocationFromSearch()" class="w-full text-right py-1.5 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-semibold text-xs flex items-center justify-between transition">
+                  <span><i class="fa-solid fa-plus text-[10px] ml-1"></i> إضافة: "<strong id='customLocationLabel'></strong>"</span>
+                  <span class="text-[10px] bg-brand-200 dark:bg-brand-800 px-1.5 py-0.5 rounded">موقع إضافي</span>
+                </button>
+              </div>
+
+              <!-- Footer with Apply button -->
+              <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                <span id="dropdownSelectedCount" class="text-[11px] text-slate-500">0 محدد</span>
+                <button type="button" onclick="closeLocationDropdown()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-1 px-4 rounded-xl text-xs transition shadow-sm">تم وتطبيق</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_21">نمط العمل</label>
+            <select id="searchRemote" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+              <option value="" data-i18n="static_22">الكل (All)</option>
+              <option value="remote" data-i18n="static_23">عن بُعد (Remote)</option>
+              <option value="hybrid" data-i18n="static_24">هجين (Hybrid)</option>
+              <option value="onsite" data-i18n="static_25">حضوري (Onsite)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_26">المستوى الوظيفي</label>
+            <select id="searchSeniority" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+              <option value="" data-i18n="static_27">الكل</option>
+              <option value="junior" data-i18n="static_28">مبتدئ (Junior / Trainee)</option>
+              <option value="middle" data-i18n="static_29">متوسط (Mid-level)</option>
+              <option value="senior" data-i18n="static_30">خبير (Senior)</option>
+              <option value="lead" data-i18n="static_31">قائد فريق (Lead / Principal)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_32">فلترة حسب التوافق مع سيرتي</label>
+            <select id="searchMinScore" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+              <option value="0" data-i18n="static_33">جميع النتائج</option>
+              <option value="50" data-i18n="static_34">توافق 50%+ (متوسط فأعلى)</option>
+              <option value="70" data-i18n="static_35">توافق 70%+ (جيد وقوي)</option>
+              <option value="85" data-i18n="static_36">توافق 85%+ (أعلى تطابق)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_37">عدد النتائج</label>
+            <select id="searchLimit" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+              <option value="10" data-i18n="static_38">10 وظائف</option>
+              <option value="20" selected data-i18n="static_39">20 وظيفة</option>
+              <option value="40" data-i18n="static_40">40 وظيفة</option>
+            </select>
+          </div>
+
+          <div class="flex items-end gap-2">
+            <button onclick="performSearch(false)" id="searchGeneralBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 text-xs border border-slate-300 dark:border-slate-600">
+              <i class="fa-solid fa-globe"></i>
+              <span data-i18n="static_41">بحث عام</span>
+            </button>
+            <button onclick="performSearch(true)" id="searchTailoredBtn" class="flex-1 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-md transition flex items-center justify-center gap-1.5 text-xs">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span data-i18n="personalSearch">بحث حسب ملفي واهتماماتي</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-3 text-xs"><label for="searchCVSelect" class="font-semibold block mb-1" data-i18n="selectedCV">السيرة المستخدمة في البحث والتحليل</label><select id="searchCVSelect" class="cv-context-select w-full sm:w-auto p-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600" onchange="selectCV(this.value)"><option value="">—</option></select><p id="searchCVContextNote" class="mt-1 text-slate-500" role="status"></p></div>
+        <!-- Personalization & Mode Toggle Bar -->
+        <div class="mb-3 p-3 bg-gradient-to-r from-brand-50 to-indigo-50 dark:from-slate-900/90 dark:to-indigo-950/40 rounded-xl border border-brand-200 dark:border-brand-800 flex items-center justify-between flex-wrap gap-3 text-xs">
+          <div class="flex items-center gap-4 flex-wrap">
+            <span class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-sliders text-brand-600"></i>
+              <span data-i18n="static_42">وضع البحث المختار:</span>
+            </span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 dark:text-slate-300">
+              <input type="radio" name="searchModeOption" value="general" onchange="updateSearchModeUI()" class="text-brand-600 focus:ring-brand-500 cursor-pointer">
+              <span data-i18n="static_43">بحث عام (شامل كل المواقع بدون فلترة لسيرتك)</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-brand-700 dark:text-brand-300">
+              <input type="radio" name="searchModeOption" value="tailored" checked onchange="updateSearchModeUI()" class="text-brand-600 focus:ring-brand-500 cursor-pointer">
+              <span data-i18n="static_44">بحث مخصص (مطابقة بالمهارات، الخبرة، والموقع المفضل) ✨</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">
+              <input type="checkbox" id="matchLocationPref" checked class="rounded text-brand-600 focus:ring-brand-500">
+              <span data-i18n="static_45">تخصيص بحسب موقعي المفضل أيضاً</span>
+            </label>
+            <button type="button" onclick="quickApplyCVParams()" class="text-[11px] font-semibold text-brand-600 hover:underline flex items-center gap-1">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span data-i18n="static_46">تعبئة تلقائية من سيرتي</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/60 text-xs">
+          <span class="text-slate-400 font-medium" data-i18n="static_47">كلمات سريعة:</span>
+          <button onclick="setQuery('Python', 'Remote')" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-brand-100 dark:hover:bg-brand-900 rounded-lg text-slate-600 dark:text-slate-300 transition">Python Remote</button>
+          <button onclick="setQuery('Full Stack Developer', 'Remote')" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-brand-100 dark:hover:bg-brand-900 rounded-lg text-slate-600 dark:text-slate-300 transition">Full Stack</button>
+          <button onclick="setQuery('AI Engineer', '')" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-brand-100 dark:hover:bg-brand-900 rounded-lg text-slate-600 dark:text-slate-300 transition">AI Engineer</button>
+          <button onclick="setQuery('Data Engineer', '')" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-brand-100 dark:hover:bg-brand-900 rounded-lg text-slate-600 dark:text-slate-300 transition">Data Engineer</button>
+          <button onclick="setQuery('DevOps', 'Remote')" class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-brand-100 dark:hover:bg-brand-900 rounded-lg text-slate-600 dark:text-slate-300 transition">DevOps</button>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center gap-3 text-xs">
+          <button id="discoverForMeBtn" onclick="discoverForMe()" class="bg-brand-50 dark:bg-indigo-950 text-brand-700 dark:text-brand-300 px-4 py-2 rounded-xl font-bold flex items-center gap-2"><i class="fa-solid fa-compass"></i><span data-i18n="discoverForMe">اكتشف وظائف لي دون كتابة</span></button>
+          <span id="personalizationHint" class="text-slate-500" role="status"></span>
+          <div id="suggestedRoles" class="flex flex-wrap gap-1"></div>
+        </div>
+        <details class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+          <summary class="text-sm font-bold cursor-pointer text-brand-700 dark:text-brand-300" data-i18n="refineTitle">ساعدني في صياغة بحث أدق</summary>
+          <label for="searchIntent" class="block text-xs text-slate-500 my-2" data-i18n="refineHelp">صف ما تبحث عنه، أو اتركه فارغاً لتحسين المسميات الحالية اعتماداً على ملفك. راجع الاقتراحات ثم ابحث.</label>
+          <textarea id="searchIntent" maxlength="2000" rows="2" class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600"></textarea>
+          <div class="flex flex-wrap items-center gap-3 mt-2"><button id="refineSearchBtn" data-ai-request disabled onclick="refineSearch()" class="px-4 py-2 bg-brand-50 dark:bg-indigo-950 text-brand-700 dark:text-brand-300 rounded-xl text-sm font-bold disabled:opacity-50" data-i18n="refineAction">اقتراح مسميات بحث أفضل</button><span data-i18n="refinePreserves" class="text-xs text-slate-500">تبقى المواقع والمرشحات ووضع البحث التي اخترتها كما هي.</span></div>
+          <div id="searchRefinementBox" class="hidden mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900"><p id="searchRefinementMethod" class="text-xs text-slate-500 mb-2"></p><p id="searchRefinementReason" class="text-sm mb-2"></p><div id="searchRefinementRoles" class="flex flex-wrap gap-2"></div><div id="searchRefinementKeywordsBox" class="hidden mt-3"><p class="text-xs font-semibold mb-2" data-i18n="usefulSearchKeywords">كلمات تساعدك في البحث ومراجعة الإعلانات</p><div id="searchRefinementKeywords" class="flex flex-wrap gap-2"></div><p class="text-xs text-slate-500 mt-2" data-i18n="keywordsHelp">اقتراحات للبحث؛ لا تعني أنك تمتلك هذه المهارات. يُضاف إلى حقل البحث المسميات فقط.</p></div><p id="searchRefinementQuestions" class="text-xs text-slate-500 mt-2"></p><button id="useRefinedRolesBtn" onclick="applyRefinedRoles()" class="mt-3 px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold" data-i18n="useSuggestedRoles">استخدم هذه المسميات ثم ابحث</button></div>
+        </details>
+      </div>
+
+      <div id="resultsCountBar" class="hidden flex items-center justify-between mb-4">
+        <span id="resultsCountText" class="text-sm font-semibold text-slate-600 dark:text-slate-400"></span>
+      </div>
+
+      <details id="marketInsightsPanel" class="mb-5 p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <summary class="font-bold text-brand-700 dark:text-brand-300 cursor-pointer" data-i18n="marketTitle">ماذا تطلب الوظائف من مهارات وشهادات؟</summary>
+        <p class="text-xs text-slate-500 mt-3" data-i18n="marketHelp">حلّل الإعلانات التي جمعتها المنصة. النتائج تصف عينة مرصودة، وليست السوق بأكمله. قارنها بالسيرة المختارة دون اعتبار المعلومات غير المذكورة مهارات لا تمتلكها.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3"><div><label for="marketPositions" class="block text-xs font-semibold mb-1" data-i18n="marketRoles">المسميات المراد تحليلها (حتى 4)</label><input id="marketPositions" maxlength="500" class="w-full p-2 text-xs bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-300 dark:border-slate-600"></div><div><label for="marketLocations" class="block text-xs font-semibold mb-1" data-i18n="marketLocations">المواقع (حتى 4)</label><input id="marketLocations" maxlength="500" class="w-full p-2 text-xs bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-300 dark:border-slate-600"></div><div><label for="marketDays" class="block text-xs font-semibold mb-1" data-i18n="marketPeriod">الإعلانات المرصودة خلال</label><select id="marketDays" class="w-full p-2 text-xs bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-300 dark:border-slate-600"><option value="30" data-i18n="market30">30 يوماً</option><option value="90" selected data-i18n="market90">90 يوماً</option><option value="180" data-i18n="market180">180 يوماً</option></select></div></div>
+        <div class="flex flex-wrap gap-2 mt-3"><button onclick="useSearchMarketFilters()" class="px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-700" data-i18n="marketUseSearch">استخدم مسميات البحث ومواقعه</button><button id="marketRefreshBtn" onclick="loadMarketInsights(false)" class="px-3 py-2 text-xs font-bold rounded-xl bg-brand-50 dark:bg-indigo-950 text-brand-700 dark:text-brand-300" data-i18n="marketRefresh">احسب الطلب والفجوات مجاناً</button><button id="marketAIInsightsBtn" data-ai-request disabled onclick="loadMarketInsights(true)" class="px-3 py-2 text-xs rounded-xl bg-brand-600 text-white disabled:opacity-50" data-i18n="marketAI">اقترح خطة تطوير ذكية لهذه العينة</button></div>
+        <p id="marketContextLabel" class="text-xs text-slate-500 mt-2" role="status"></p><div id="marketInsightsBox" class="hidden mt-4"><p id="marketInsightsMethod" class="text-xs text-slate-500 mb-3"></p><div id="marketInsightsContent" class="space-y-4 text-sm"></div></div>
+      </details>
+      <div id="searchResultsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <section id="content-bookmarks" class="tab-content hidden">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 mb-5 border border-slate-200 dark:border-slate-700 flex flex-wrap justify-between items-center gap-3">
+        <div><h2 class="font-bold text-lg" data-i18n="savedJobs">الوظائف المحفوظة</h2><p class="text-xs text-slate-500 mt-1" data-i18n="savedJobsHelp">احتفظ بالوظائف للعودة إليها لاحقاً. الحفظ لا يسجل تقديم طلب.</p></div>
+        <label class="sr-only" for="bookmarkSearch" data-i18n="searchSaved">البحث في المحفوظات</label><input id="bookmarkSearch" oninput="renderBookmarks()" placeholder="البحث في المحفوظات..." class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div id="bookmarksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 2. JOB EVALUATOR & MATCHER TAB -->
+    <section id="content-evaluator" class="tab-content hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i>
+            <span data-i18n="static_48">تحليل ومطابقة الوظيفة</span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4" data-i18n="static_49">
+            يقيم النظام الوظيفة مع ملفك الشخصي الخاص ويستخرج نقاط القوة ونسب التوافق.
+          </p>
+
+          <div class="space-y-4">
+            <div><label for="evaluatorCVSelect" class="block text-xs font-semibold mb-1" data-i18n="selectedCV">السيرة المستخدمة في البحث والتحليل</label><select id="evaluatorCVSelect" onchange="selectCV(this.value)" class="cv-context-select w-full p-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600"><option value="">—</option></select></div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_50">المسمى الوظيفي</label>
+              <input type="text" id="evalJobTitle" placeholder="مثال: Senior Python Engineer" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2.5 text-sm outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_51">اسم الشركة</label>
+              <input type="text" id="evalCompany" placeholder="مثال: Acme Corp" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2.5 text-sm outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_52">الوصف الوظيفي والمتطلبات</label>
+              <textarea id="evalJobDesc" rows="9" placeholder="الصق الوصف الوظيفي هنا..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl p-3 text-sm outline-none"></textarea>
+              <p id="jobDetailStatus" class="hidden mt-2 text-xs text-slate-500" role="status"></p>
+            </div>
+
+            <button onclick="evaluateJob()" id="evalBtn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span data-i18n="static_53">تحليل التوافق الآن</span>
+            </button>
+            <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400"><input type="checkbox" id="semanticAnalysis" checked class="rounded text-brand-600"><span data-i18n="semanticAnalysis">تحليل ذكي مفصل عند الضغط على التقييم</span></label>
+            <p id="aiCapabilityNote" class="text-xs text-slate-500" role="status"></p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6">
+          <div id="evalEmptyState" class="bg-white dark:bg-slate-800 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-700">
+            <div class="w-16 h-16 mx-auto rounded-full bg-indigo-50 dark:bg-slate-700 flex items-center justify-center text-brand-600 mb-4 text-2xl">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mb-1" data-i18n="static_54">لم يتم إجراء تحليل بعد</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400" data-i18n="static_55">اختر وظيفة من نتائج البحث واضغط على "تقييم"، أو الصق الوصف الوظيفي يدوياً.</p>
+          </div>
+
+          <div id="evalResultCard" class="hidden bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 space-y-6">
+            <p id="evaluationMethod" class="text-xs text-slate-500" role="status"></p>
+            <div class="flex items-center justify-between pb-6 border-b border-slate-100 dark:border-slate-700">
+              <div>
+                <span id="evalFitBandBadge" class="px-3 py-1 text-xs font-bold rounded-full"></span>
+                <h3 id="evalResultJobTitle" class="text-xl font-bold text-slate-900 dark:text-white mt-1"></h3>
+                <p id="evalResultCompany" class="text-sm text-slate-500 dark:text-slate-400"></p>
+              </div>
+              <div class="text-center">
+                <div id="evalScoreNumber" class="text-4xl font-extrabold text-brand-600">--</div>
+                <div class="text-xs text-slate-400 font-semibold" data-i18n="static_56">نسبة التوافق</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4">
+              <div class="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl text-center">
+                <div class="text-xs text-slate-500 mb-1" data-i18n="static_57">التوافق التقني</div>
+                <div id="evalTechScore" class="text-lg font-bold text-slate-800 dark:text-slate-200">0%</div>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl text-center">
+                <div class="text-xs text-slate-500 mb-1" data-i18n="static_58">مستوى الخبرة</div>
+                <div id="evalExpScore" class="text-lg font-bold text-slate-800 dark:text-slate-200">0%</div>
+              </div>
+              <div class="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl text-center">
+                <div class="text-xs text-slate-500 mb-1" data-i18n="static_59">المسار المهني</div>
+                <div id="evalCareerScore" class="text-lg font-bold text-slate-800 dark:text-slate-200">0%</div>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-circle-check"></i>
+                <span data-i18n="static_60">نقاط القوة والتوافق</span>
+              </h4>
+              <ul id="evalStrengthsList" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300"></ul>
+            </div>
+
+            <div>
+              <h4 class="text-sm font-bold text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span data-i18n="static_61">الفجوات أو المتطلبات الناقصة</span>
+              </h4>
+              <ul id="evalGapsList" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300"></ul>
+            </div>
+            <div id="evaluationAdvice" class="hidden text-sm p-3 rounded-xl bg-brand-50 dark:bg-slate-900 whitespace-pre-line"></div>
+
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-700 flex gap-3">
+              <button onclick="generateCoverLetter()" id="coverLetterBtn" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-file-signature"></i>
+                <span data-i18n="static_62">صياغة خطاب تقديم مخصص</span>
+              </button>
+              <button onclick="saveCurrentToTracker()" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 font-semibold py-2.5 px-4 rounded-xl text-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-bookmark"></i>
+                <span data-i18n="static_63">حفظ في جدول تتبعي</span>
+              </button>
+            </div>
+            <button onclick="prepareInterview()" id="interviewBtn" class="w-full py-2.5 px-4 rounded-xl border border-brand-300 dark:border-brand-800 text-brand-600 dark:text-brand-300 font-semibold text-sm"><i class="fa-solid fa-comments mr-1"></i><span data-i18n="prepareInterview">حضّر مقابلة لهذه الوظيفة</span></button>
+
+            <div id="coverLetterBox" class="hidden mt-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <p id="coverLetterMethod" class="text-xs text-slate-500 mb-2"></p>
+              <p id="coverLetterCautions" class="hidden mb-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-xs whitespace-pre-line"></p>
+              <div class="flex items-center justify-between mb-2">
+                <h5 class="text-xs font-bold text-slate-700 dark:text-slate-300" data-i18n="static_64">مسودة خطاب التقديم</h5>
+                <button onclick="copyCoverLetter()" class="text-xs text-brand-600 hover:underline"><i class="fa-regular fa-copy mr-1"></i>نسخ النص</button>
+              </div>
+              <textarea id="coverLetterText" rows="9" class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs font-mono text-slate-800 dark:text-slate-200 outline-none"></textarea>
+            </div>
+            <div id="interviewBox" class="hidden p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><h4 class="font-bold mb-2" data-i18n="interviewPreparation">تحضير المقابلة</h4><p id="interviewMethod" class="text-xs text-slate-500 mb-3"></p><div id="interviewContent" class="space-y-3 text-sm"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. APPLICATIONS TRACKER TAB (ISOLATED) -->
+    <section id="content-tracker" class="tab-content hidden">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 border-l-4 border-l-brand-600">
+          <div class="text-xs text-slate-500 font-medium" data-i18n="static_65">إجمالي تقديماتي</div>
+          <div id="statTotal" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 border-l-4 border-l-slate-400">
+          <div class="text-xs text-slate-500 font-medium" data-i18n="static_66">مسودات (Drafted)</div>
+          <div id="statDrafted" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 border-l-4 border-l-blue-500">
+          <div class="text-xs text-slate-500 font-medium">قيد المتابعة (Active)</div>
+          <div id="statActive" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 border-l-4 border-l-amber-500">
+          <div class="text-xs text-slate-500 font-medium">مقابلات (Interview)</div>
+          <div id="statInterview" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 border-l-4 border-l-purple-500">
+          <div class="text-xs text-slate-500 font-medium">عروض (Offer)</div>
+          <div id="statOffer" class="text-2xl font-bold text-purple-600 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 border-l-4 border-l-emerald-500">
+          <div class="text-xs text-slate-500 font-medium">تم التوظيف (Hired)</div>
+          <div id="statHired" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700 mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 min-w-[280px]">
+          <div class="relative flex-1">
+            <input type="text" id="trackerSearchInput" oninput="filterTrackerTable()" placeholder="بحث بالشركة أو المسمى الوظيفي..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl pl-3 pr-9 py-2 text-sm outline-none">
+            <i class="fa-solid fa-magnifying-glass absolute right-3 top-3 text-slate-400"></i>
+          </div>
+          <select id="trackerStatusFilter" onchange="filterTrackerTable()" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+            <option value="" data-i18n="static_67">جميع الحالات</option>
+            <option value="drafted">Drafted</option>
+            <option value="applied">Applied</option>
+            <option value="interview">Interview</option>
+            <option value="offer">Offer</option>
+            <option value="hired">Hired</option>
+            <option value="rejected">Rejected/Closed</option>
+          </select>
+        </div>
+
+        <button onclick="openAddTrackerModal()" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2 px-4 rounded-xl text-sm transition flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-plus"></i>
+          <span data-i18n="static_68">إضافة تقديم جديد</span>
+        </button>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 text-xs font-semibold border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-3.5 px-4" data-i18n="static_69">التاريخ</th>
+                <th class="py-3.5 px-4" data-i18n="static_70">الشركة</th>
+                <th class="py-3.5 px-4" data-i18n="static_71">الوظيفة</th>
+                <th class="py-3.5 px-4" data-i18n="static_72">الحالة</th>
+                <th class="py-3.5 px-4">التقييم</th>
+                <th class="py-3.5 px-4" data-i18n="static_74">ملاحظات</th>
+                <th class="py-3.5 px-4 text-center" data-i18n="static_75">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="trackerTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SALARY LOOKUP TAB -->
+    <section id="content-salary" class="tab-content hidden">
+      <div class="max-w-3xl mx-auto bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-money-bill-trend-up text-brand-600"></i>
+          <span data-i18n="static_76">أداة الاستعلام ومقارنة الرواتب</span>
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-6" data-i18n="static_77">
+          ابحث عن مؤشرات الرواتب المرجعية للشركات (Index 100 = متوسط السوق).
+        </p>
+
+        <div class="flex gap-3 mb-6">
+          <input type="text" id="salarySearchInput" placeholder="ادخل اسم الشركة (Novo Nordisk, Microsoft, LEGO, Google...)" class="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-4 py-2.5 text-sm outline-none">
+          <button onclick="lookupSalary()" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition" data-i18n="static_78">
+            بحث
+          </button>
+        </div>
+
+        <div id="salaryResultBox" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- 5. CANDIDATE PROFILE TAB (ISOLATED) -->
+    <section id="content-profile" class="tab-content hidden">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 mb-5">
+        <h3 class="font-bold mb-3" data-i18n="personalizationSettings">التخصيص من نشاطي</h3>
+        <label class="flex items-center gap-2 text-sm"><input id="personalizationEnabled" type="checkbox" checked onchange="savePersonalizationPreference()" class="rounded text-brand-600"><span data-i18n="learnFromActivity">تعلم اهتماماتي من الوظائف التي أشاهدها وأحفظها وأتقدم لها</span></label>
+        <div class="flex flex-wrap items-center gap-3 mt-3 text-xs"><span id="historySummary" class="text-slate-500"></span><button onclick="resetPersonalizationHistory()" class="text-red-600 hover:underline" data-i18n="resetHistory">مسح سجل التخصيص</button></div>
+      </div>
+      <div class="max-w-3xl mx-auto bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-user-gear text-brand-600"></i>
+          <span>الملف الشخصي والمهارات (خاص بحسابك فقط)</span>
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">
+          تُحفظ هذه التخصيصات والمهارات وسيرتك الذاتية بشكل معزول تماماً ومحمي داخل حسابك الشخصي (لا يمكن لأي مستخدم آخر رؤيتها أو التأثير عليها).
+        </p>
+
+        <!-- CV Upload & Analysis Card -->
+        <div class="mb-8 p-5 bg-gradient-to-r from-brand-50 to-indigo-50 dark:from-slate-900/80 dark:to-indigo-950/40 rounded-2xl border border-brand-200 dark:border-brand-800">
+          <div class="flex items-start justify-between gap-4 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf text-brand-600"></i>
+                <span>تخصيص الوظائف والبحث بواسطة السيرة الذاتية (CV)</span>
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                ارفع سيرتك لاستخراج معلوماتها وتخصيص البحث محلياً. يمكنك طلب مراجعة ذكية أو مسودة جديدة عند الحاجة.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-2.5 py-1 rounded-full whitespace-nowrap">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>خاص بحسابك</span>
+            </span>
+          </div>
+
+          <!-- Privacy Clarification Banner -->
+          <div class="mb-4 p-3 bg-white/70 dark:bg-slate-800/70 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2.5">
+            <i class="fa-solid fa-lock text-emerald-600 text-sm"></i>
+            <div>
+              <strong>سيرتك وملفك خاصان بحسابك.</strong>
+              عند طلب تحليل ذكي، تُرسل المعلومات اللازمة للتحليل إلى مزود النموذج. تُحفظ المسودة منفصلة عن سيرتك الأصلية لتراجعها وتعدلها.
+            </div>
+          </div>
+
+          <!-- Active CV Status (shown if CV uploaded) -->
+          <div class="mb-4 p-3 rounded-xl bg-white dark:bg-slate-800 space-y-2">
+            <label for="profileCVSelect" class="block text-xs font-bold" data-i18n="cvLibrary">مكتبة سيرتي — اختر السيرة المستخدمة</label>
+            <select id="profileCVSelect" class="cv-context-select w-full p-2 text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" onchange="selectCV(this.value)"><option value="">—</option></select>
+            <p class="text-xs text-slate-500" data-i18n="cvContextHelp">اختر سيرة لكل مسار مهني. البحث والتقييم والمسودات تستخدم السيرة المختارة، وتبقى بقية السير محفوظة.</p>
+            <div class="flex flex-wrap gap-2"><button id="renameCVBtn" onclick="renameSelectedCV()" class="px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-slate-700" data-i18n="renameCV">عدّل اسم السيرة ومسارها</button><button id="downloadOriginalCVBtn" onclick="downloadOriginalCV()" class="px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-slate-700" data-i18n="downloadOriginalCV">نزّل السيرة الأصلية</button></div>
+            <p id="cvContextStatus" class="text-xs text-brand-700 dark:text-brand-300" role="status"></p>
+          </div>
+          <div id="cvActiveStatusBox" class="hidden mb-4 p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-900/50 text-brand-600 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-file-circle-check"></i>
+                </div>
+                <div>
+                  <h4 id="cvFilename" class="text-sm font-bold text-slate-900 dark:text-white"></h4>
+                  <div class="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                    <span id="cvUploadDate"></span>
+                    <span>•</span>
+                    <span id="cvFileSize"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="applyCVSearchKeywords()" class="px-3 py-1.5 text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition flex items-center gap-1 shadow-sm">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span>البحث بوظائف سيرتي</span>
+                </button>
+                <button onclick="deleteUserCV()" class="px-3 py-1.5 text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition flex items-center gap-1">
+                  <i class="fa-regular fa-trash-can"></i>
+                  <span>حذف السيرة</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- CV Extracted Highlights -->
+            <div class="pt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-2 bg-slate-50 dark:bg-slate-900/50 rounded-lg">
+                <span class="text-slate-400 block text-[10px]">المسمى المستخرج:</span>
+                <span id="cvExtractedTitle" class="font-bold text-slate-800 dark:text-slate-200">—</span>
+              </div>
+              <div class="p-2 bg-slate-50 dark:bg-slate-900/50 rounded-lg">
+                <span class="text-slate-400 block text-[10px]">سنوات الخبرة المقدرة:</span>
+                <span id="cvExtractedExp" class="font-bold text-slate-800 dark:text-slate-200">—</span>
+              </div>
+              <div class="p-2 bg-slate-50 dark:bg-slate-900/50 rounded-lg">
+                <span class="text-slate-400 block text-[10px]">المستوى الوظيفي:</span>
+                <span id="cvExtractedSeniority" class="font-bold text-slate-800 dark:text-slate-200 capitalize">—</span>
+              </div>
+            </div>
+
+            <!-- Suggested Queries from CV -->
+            <div id="cvQueriesContainer" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60">
+              <span class="text-[11px] font-semibold text-slate-500 block mb-1.5">كلمات بحث مقترحة ومستخرجة من سيرتك:</span>
+              <div id="cvQueriesList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- File Upload Input Area -->
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label for="cvUploadName" class="block text-xs font-semibold mb-1" data-i18n="cvName">اسم السيرة (اختياري)</label><input id="cvUploadName" maxlength="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs" placeholder="Data engineer / مدير مشروع"></div><div><label for="cvUploadRoles" class="block text-xs font-semibold mb-1" data-i18n="cvRoles">مسميات هذه السيرة (اختياري، حتى 4)</label><input id="cvUploadRoles" maxlength="500" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs" placeholder="Data Engineer, Analytics Engineer"></div></div>
+            <label class="flex gap-2 items-center text-xs"><input id="cvActivateUpload" type="checkbox" checked class="rounded text-brand-600"><span data-i18n="cvActivateUpload">استخدم السيرة الجديدة بعد رفعها</span></label>
+            <div class="flex items-center gap-3">
+              <input type="file" id="cvFileInput" accept=".pdf,.docx,.txt,.md,.tex" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-600 file:text-white hover:file:bg-brand-700 cursor-pointer border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800">
+              <button onclick="uploadCV()" id="cvUploadBtn" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2 px-5 rounded-xl text-xs transition shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span data-i18n="static_86">رفع وتحليل السيرة</span>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              الصيغ المدعومة: PDF، DOCX، TXT، MD، TEX (الحد الأقصى: 5 ميجابايت).
+            </p>
+            <p class="text-xs text-slate-500" data-i18n="cvAddHelp">كل رفع يضيف سيرة جديدة؛ لا يستبدل الملفات السابقة.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-brand-200 dark:border-brand-800 space-y-3">
+            <h4 class="font-bold text-sm" data-i18n="cvAssistant">مساعد السيرة الذاتية</h4>
+            <label class="flex items-center gap-2 text-xs"><input id="cvUseSelectedJob" type="checkbox" onchange="renderCVTarget()" class="rounded text-brand-600"><span data-i18n="cvTargetSelected">خصص للوظيفة الموجودة في التقييم</span></label>
+            <p id="cvTargetLabel" class="text-xs text-slate-500" role="status"></p>
+            <div class="flex flex-wrap gap-2"><button id="reviewCVBtn" data-ai-request disabled onclick="reviewCV()" class="px-4 py-2 text-xs font-bold bg-white dark:bg-slate-800 border border-brand-200 dark:border-brand-800 rounded-xl disabled:opacity-50" data-i18n="reviewCV">راجع سيرتي واقترح تحسينات</button><button id="generateCVBtn" data-ai-request disabled onclick="generateCVDraft()" class="px-4 py-2 text-xs font-bold bg-brand-600 text-white rounded-xl disabled:opacity-50" data-i18n="generateCV">أنشئ مسودة سيرة من معلوماتي</button></div>
+            <p id="cvAIAvailability" class="text-xs text-slate-500" role="status"></p>
+            <p class="text-xs text-slate-500" data-i18n="cvDraftHelp">المسودة تستخدم معلوماتك المثبتة وتحتاج مراجعتك. تبقى السيرة الأصلية محفوظة، وتظهر المعلومات الناقصة لتكملها.</p>
+            <div id="cvReviewBox" class="hidden p-4 rounded-xl bg-white dark:bg-slate-800"><p id="cvReviewMethod" class="text-xs text-slate-500 mb-2"></p><div id="cvReviewContent" class="space-y-3 text-sm"></div></div>
+            <div class="pt-3 border-t border-brand-200 dark:border-brand-800"><button id="assessCVBtn" onclick="assessCV()" class="px-4 py-2 text-xs font-bold bg-white dark:bg-slate-800 rounded-xl border border-brand-200 dark:border-brand-800" data-i18n="assessCV">قيّم اكتمال سيرتي مجاناً</button><p class="text-xs text-slate-500 mt-2" data-i18n="assessmentHelp">فحص محلي للمعلومات ووضوح النص والكلمات المذكورة؛ ليس ضمان قبول أو محاكاة لنظام ATS. يستخدم الوظيفة المختارة عند تفعيل التخصيص.</p><div id="cvAssessmentBox" class="hidden mt-3 p-4 rounded-xl bg-white dark:bg-slate-800"><div id="cvAssessmentContent" class="space-y-3 text-sm"></div></div></div>
+            <div class="pt-3"><label for="cvDraftSelect" class="block text-xs font-bold mb-1" data-i18n="savedCVDrafts">مسودات سيرتي المحفوظة</label><div class="flex gap-2"><select id="cvDraftSelect" onchange="openSavedCVDraft()" class="flex-1 p-2 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600"><option value="">—</option></select><button onclick="loadCVDrafts()" class="px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-800" data-i18n="refreshDrafts">تحديث</button></div></div>
+            <div id="cvDraftBox" class="hidden p-4 bg-white dark:bg-slate-800 rounded-xl space-y-3">
+              <p id="cvDraftStatus" class="text-xs font-semibold text-amber-700 dark:text-amber-300" role="status"></p><p id="cvDraftMethod" class="text-xs text-slate-500"></p><div id="cvDraftCautions" class="text-xs space-y-2"></div>
+              <label for="cvDraftEditor" class="block text-xs font-bold" data-i18n="editCVDraft">راجع المسودة وعدّلها قبل استخدامها</label><textarea id="cvDraftEditor" rows="16" dir="auto" oninput="markCVDraftEdited()" class="w-full p-3 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600"></textarea>
+              <div class="flex flex-wrap gap-2"><button id="saveCVDraftBtn" onclick="saveCVDraft()" class="px-3 py-2 bg-brand-600 text-white rounded-xl text-xs font-bold" data-i18n="saveDraft">احفظ تعديلاتي</button><button id="downloadCVDocxBtn" onclick="downloadCVDraft('docx')" class="px-3 py-2 bg-slate-100 dark:bg-slate-700 rounded-xl text-xs font-bold">DOCX ↓</button><button id="downloadCVMarkdownBtn" onclick="downloadCVDraft('md')" class="px-3 py-2 bg-slate-100 dark:bg-slate-700 rounded-xl text-xs font-bold">Markdown ↓</button><button id="deleteCVDraftBtn" onclick="deleteCVDraft()" class="px-3 py-2 text-red-600 rounded-xl text-xs" data-i18n="deleteDraft">احذف هذه المسودة</button></div>
+            </div>
+          </div>
+        </div>
+
+        <form id="profileForm" onsubmit="saveProfile(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_79">الاسم الكامل</label>
+              <input type="text" id="profName" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_80">المسمى المهني المستهدف</label>
+              <input type="text" id="profTitle" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label for="profTargetRoles" data-i18n="targetRoles" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">المسميات التي أبحث عنها (حتى 4)</label><textarea id="profTargetRoles" rows="2" placeholder="AI Engineer, Data Engineer" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl p-3 text-sm"></textarea></div>
+            <div><label for="profDesiredLocations" data-i18n="desiredLocations" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">المواقع المفضلة (كل موقع في سطر)</label><textarea id="profDesiredLocations" rows="2" placeholder="Riyadh&#10;Remote" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl p-3 text-sm"></textarea></div>
+          </div>
+          <div><label for="profLanguages" data-i18n="languagesLabel" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">اللغات ومستواك فيها (كل لغة في سطر)</label><textarea id="profLanguages" rows="2" placeholder="Arabic: native&#10;English: professional" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl p-3 text-sm"></textarea></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_2">البريد الإلكتروني</label>
+              <input type="email" id="profEmail" readonly class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm text-slate-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_81">رقم الهاتف</label>
+              <input type="text" id="profPhone" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_82">سنوات الخبرة</label>
+              <input type="number" id="profExp" min="0" max="80" step="0.5" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_83">المهارات التقنية (مفصولة بفواصل)</label>
+            <textarea id="profSkills" rows="3" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl p-3 text-sm outline-none" placeholder="python, react, docker, sql, fastapi, git, aws..."></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_84">نبذة عن مسارك المهني</label>
+            <textarea id="profSummary" rows="3" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl p-3 text-sm outline-none"></textarea>
+          </div>
+
+          <details class="p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+            <summary class="font-bold text-sm cursor-pointer" data-i18n="profileEvidence">خبراتي وأمثلة إنجازاتي (اختياري)</summary>
+            <p class="text-xs text-slate-500 mt-2" data-i18n="profileEvidenceHelp">أضف الحقائق التي ترغب باستخدامها في سيرتك إذا لم تكن موجودة في الملف المرفوع. لا حاجة لتكرارها. احفظ الملف قبل طلب المسودة.</p>
+            <div class="space-y-3 mt-3">
+              <div><label for="profExperience" class="block text-xs font-semibold mb-1" data-i18n="experienceFacts">الخبرات الفعلية: المسمى، الشركة، التواريخ، المسؤوليات</label><textarea id="profExperience" maxlength="6000" rows="4" class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600"></textarea></div>
+              <div><label for="profProjects" class="block text-xs font-semibold mb-1" data-i18n="projectFacts">مشروعات نفذتها ودورك فيها</label><textarea id="profProjects" maxlength="6000" rows="3" class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600"></textarea></div>
+              <div><label for="profAchievements" class="block text-xs font-semibold mb-1" data-i18n="achievementFacts">إنجازات ونتائج يمكنك تأكيدها</label><textarea id="profAchievements" maxlength="6000" rows="3" class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600"></textarea></div>
+              <div><label for="profCertifications" class="block text-xs font-semibold mb-1" data-i18n="certificationFacts">الشهادات المكتملة (كل شهادة في سطر)</label><textarea id="profCertifications" maxlength="6000" rows="2" class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600"></textarea></div>
+            </div>
+          </details>
+
+          <div class="pt-2 flex justify-end">
+            <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 px-6 rounded-xl text-sm transition shadow-md" data-i18n="static_85">
+              حفظ الملف الشخصي
+            </button>
+          </div>
+        </form>
+        <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-700">
+          <button id="careerInsightsBtn" onclick="loadCareerInsights()" class="px-4 py-2.5 rounded-xl bg-brand-50 dark:bg-indigo-950 text-brand-700 dark:text-brand-300 text-sm font-bold"><i class="fa-solid fa-route mr-1"></i><span data-i18n="careerPlan">خطة تطويري</span></button>
+          <p class="text-xs text-slate-500 mt-2" data-i18n="careerPlanHelp">احفظ ملفك ثم اطلب خطة للمهارات والخطوات التالية بناءً على خبرتك واهتماماتك.</p>
+          <div id="careerInsightsBox" class="hidden mt-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-900"><p id="careerInsightsMethod" class="text-xs text-slate-500 mb-3"></p><div id="careerInsightsContent" class="space-y-3 text-sm"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ADMIN USER MANAGEMENT TAB (ADMIN ONLY) -->
+    <section id="content-admin" class="tab-content hidden">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-700">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-users-gear text-amber-600"></i>
+              <span>إدارة الحسابات والمستخدمين (Keycloak Realm: ai-job-search)</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              أنت المسؤول الوحيد المخول بإنشاء وإدارة الحسابات. التسجيل العام معطل بالكامل.
+            </p>
+          </div>
+          <button onclick="openCreateUserModal()" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition flex items-center gap-2 shadow-md">
+            <i class="fa-solid fa-user-plus"></i>
+            <span data-i18n="static_97">إنشاء حساب جديد</span>
+          </button>
+        </div>
+
+        <!-- Users Table -->
+        <div class="overflow-x-auto mt-4">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 text-xs font-semibold border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-3.5 px-4" data-i18n="static_104">الاسم</th>
+                <th class="py-3.5 px-4" data-i18n="static_105">البريد الإلكتروني / اسم المستخدم</th>
+                <th class="py-3.5 px-4" data-i18n="static_106">تاريخ الإنشاء</th>
+                <th class="py-3.5 px-4" data-i18n="static_72">الحالة</th>
+                <th class="py-3.5 px-4 text-center" data-i18n="static_75">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Job Details Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex items-start justify-between">
+        <div>
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-900 dark:text-white"></h3>
+          <p id="modalSubtitle" class="text-xs text-slate-500 mt-1"></p>
+        </div>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-1 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed" id="modalBody"></div>
+      <div class="p-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+        <a id="modalApplyLink" href="#" target="_blank" rel="noopener noreferrer" onclick="recordActivity('apply', currentModalJob)" class="text-xs text-brand-600 font-semibold hover:underline flex items-center gap-1">
+          <span data-i18n="static_88">التقديم على الموقع الأصلي</span>
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </a>
+        <div class="flex gap-2">
+          <button onclick="toggleBookmark(currentModalJob)" id="modalBookmarkBtn" class="bg-slate-100 dark:bg-slate-700 text-brand-600 dark:text-brand-300 text-xs font-semibold py-2 px-3.5 rounded-lg" data-i18n="saveJob">حفظ الوظيفة</button>
+          <button onclick="evaluateFromModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold py-2 px-3.5 rounded-lg transition" data-i18n="static_89">تحليل التوافق</button>
+          <button onclick="closeModal()" class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold py-2 px-3.5 rounded-lg" data-i18n="static_90">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Tracker Modal -->
+  <div id="addTrackerModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4" data-i18n="static_91">إضافة طلب توظيف للتتبع</h3>
+      <form onsubmit="submitNewTracker(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_92">اسم الشركة *</label>
+          <input type="text" id="addTrackCompany" required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_93">المسمى الوظيفي *</label>
+          <input type="text" id="addTrackRole" required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_72">الحالة</label>
+            <select id="addTrackStatus" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+              <option value="drafted" selected>Drafted</option>
+              <option value="applied">Applied</option>
+              <option value="interview">Interview</option>
+              <option value="offer">Offer</option>
+              <option value="hired">Hired</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">التقييم</label>
+            <select id="addTrackFit" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+              <option value="" selected data-i18n="notEvaluated">لم يتم التقييم</option>
+              <option value="Strong Fit">Strong Fit</option>
+              <option value="Good Fit">Good Fit</option>
+              <option value="Moderate Fit">Moderate Fit</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_94">رابط الوظيفة</label>
+          <input type="url" id="addTrackSource" placeholder="https://..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_74">ملاحظات</label>
+          <textarea id="addTrackNotes" rows="2" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl p-2 text-sm outline-none"></textarea>
+        </div>
+        <div class="pt-3 flex gap-2 justify-end">
+          <button type="button" onclick="closeAddTrackerModal()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300" data-i18n="static_95">إلغاء</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-brand-600 hover:bg-brand-700 text-white" data-i18n="static_96">إضافة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create User Modal (Admin Only) -->
+  <div id="createUserModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+        <i class="fa-solid fa-user-plus text-amber-600"></i>
+        <span>إنشاء حساب مستخدم جديد</span>
+      </h3>
+      <p class="text-xs text-slate-500 mb-4">سيتم إنشاء الحساب في Keycloak مع تخصيص مساحة بيانات معزولة له بالكامل.</p>
+      
+      <form onsubmit="submitCreateUser(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_98">الاسم الأول *</label>
+            <input type="text" id="newFirstName" required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_100">اسم العائلة</label>
+            <input type="text" id="newLastName" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_101">البريد الإلكتروني *</label>
+          <input type="email" id="newEmail" required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_102">كلمة المرور *</label>
+          <input type="password" id="newPassword" required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+        </div>
+
+        <div class="pt-3 flex gap-2 justify-end">
+          <button type="button" onclick="closeCreateUserModal()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300" data-i18n="static_95">إلغاء</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white" data-i18n="static_103">إنشاء الحساب</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-6 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2" role="status" aria-live="polite"></div>
+
+  <!-- App Script -->
+  <script>
+    let currentUser = null;
+    let currentModalJob = null;
+    let allTrackerApps = [];
+    let allBookmarks = [];
+    let preferences = {personalization_enabled: true, history_count: 0};
+    let aiStatus = {configured: false};
+    let refreshPromise = null;
+    let activeTab = 'search';
+    let stateRestoring = false;
+    let searchInFlight = false;
+    let evaluationInFlight = false;
+    let comparisonJobs = [];
+    let comparisonInFlight = false;
+    let cvAIInFlight = false;
+    let cvDraftSaving = false;
+    let cvDraftDirty = false;
+    let currentCVDraft = null;
+    let savedCVDrafts = [];
+    let refinedPositions = [];
+    let refinementInFlight = false;
+    let selectedCVId = null;
+    let cvLibrary = [];
+    let cvContextChanging = false;
+    let assessmentInFlight = false;
+    let marketInFlight = false;
+    let currentMarketReport = null;
+    let isArabic = localStorage.getItem('ai_job_search_language') !== 'en';
+    const nativeFetch = window.fetch.bind(window);
+    const translations = {
+      cvLibrary: ['مكتبة سيرتي — اختر السيرة المستخدمة', 'My CV library — choose the CV to use'], selectedCV: ['السيرة المستخدمة في البحث والتحليل', 'CV used for search and analysis'], cvContextHelp: ['اختر سيرة لكل مسار مهني. البحث والتقييم والمسودات تستخدم السيرة المختارة، وتبقى بقية السير محفوظة.', 'Choose a CV for each career path. Search, assessment and drafts use the selected CV; your other CVs stay saved.'], renameCV: ['عدّل اسم السيرة ومسارها', 'Edit CV name and target roles'], downloadOriginalCV: ['نزّل السيرة الأصلية', 'Download original CV'], cvName: ['اسم السيرة (اختياري)', 'CV name (optional)'], cvRoles: ['مسميات هذه السيرة (اختياري، حتى 4)', 'Target roles for this CV (optional, up to 4)'], cvActivateUpload: ['استخدم السيرة الجديدة بعد رفعها', 'Use the new CV after uploading'], cvAddHelp: ['كل رفع يضيف سيرة جديدة؛ لا يستبدل الملفات السابقة.', 'Each upload adds a CV; previous files stay saved.'], noCV: ['لا توجد سيرة مرفوعة — يُستخدم ملفك المحفوظ', 'No uploaded CV — using your saved profile'], assessCV: ['قيّم اكتمال سيرتي مجاناً', 'Assess CV completeness for free'], assessmentHelp: ['فحص محلي للمعلومات ووضوح النص والكلمات المذكورة؛ ليس ضمان قبول أو محاكاة لنظام ATS. يستخدم الوظيفة المختارة عند تفعيل التخصيص.', 'A local check of information, text clarity and recorded keywords; it does not predict acceptance or simulate an ATS. Uses the selected job when tailoring is enabled.'], marketTitle: ['ماذا تطلب الوظائف من مهارات وشهادات؟', 'Which skills and certifications are jobs requesting?'], marketHelp: ['حلّل الإعلانات التي جمعتها المنصة. النتائج تصف عينة مرصودة، وليست السوق بأكمله. قارنها بالسيرة المختارة دون اعتبار المعلومات غير المذكورة مهارات لا تمتلكها.', 'Analyze postings collected by the platform. Results describe an observed sample, not the entire market. Compare with the selected CV; unrecorded skills are not proof of missing ability.'], marketRoles: ['المسميات المراد تحليلها (حتى 4)', 'Roles to analyze (up to 4)'], marketLocations: ['المواقع (حتى 4)', 'Locations (up to 4)'], marketPeriod: ['الإعلانات المرصودة خلال', 'Postings observed over'], market30: ['30 يوماً', '30 days'], market90: ['90 يوماً', '90 days'], market180: ['180 يوماً', '180 days'], marketUseSearch: ['استخدم مسميات البحث ومواقعه', 'Use current search roles and locations'], marketRefresh: ['احسب الطلب والفجوات مجاناً', 'Calculate demand and gaps for free'], marketAI: ['اقترح خطة تطوير ذكية لهذه العينة', 'Suggest an AI development plan for this sample'], marketEmpty: ['لا توجد إعلانات مطابقة في العينة المحفوظة. ابحث أولاً عن الوظائف بهذه المسميات والمواقع، ثم حدّث التحليل.', 'No matching postings in the saved sample. Search for jobs in these roles and locations first, then refresh this analysis.'], marketUnrecorded: ['غير مذكور في السيرة المختارة؛ تحقّق هل يحتاج إضافة أم تعلّماً', 'Not recorded in this CV; check whether it needs documenting or learning'], marketRecorded: ['مذكور في السيرة المختارة', 'Recorded in the selected CV'], marketRequired: ['مطلوب صراحة', 'Explicitly required'], marketPreferred: ['مفضّل صراحة', 'Explicitly preferred'], marketMentioned: ['مذكور في الإعلانات', 'Mentioned in postings'], marketSkills: ['المهارات المرصودة', 'Observed skills'], marketCertifications: ['شهادات مذكورة فعلياً في الإعلانات', 'Certifications actually mentioned in postings'], marketSearchKeyword: ['استخدم ككلمة بحث', 'Use as a search keyword'], assessmentNoCV: ['ارفع سيرة ثم اخترها لبدء التقييم المحلي.', 'Upload and select a CV to run a local assessment.'], selectedCVLabel: ['السيرة المختارة', 'Selected CV'], localAssessmentLabel: ['تقييم محلي استرشادي؛ لا يستخدم النموذج', 'Heuristic local assessment; no model call'], marketNoCertifications: ['لم تُذكر شهادات معروفة في هذه العينة؛ هذا لا يعني أن السوق لا يطلب شهادات.', 'No recognized certifications were mentioned in this sample; this does not mean the market never requests certifications.'], marketSample: ['عينة مرصودة، وليست السوق بأكمله', 'Observed sample, not the entire market'], searchScoredCV: ['التوافق في هذه النتائج محسوب باستخدام', 'Fit in these results was scored using'], searchCVChanged: ['غيّرت السيرة. أعد البحث لتحديث التوافق؛ تبقى النتائج الحالية مرجعاً للسيرة السابقة.', 'CV changed. Search again to update fit; existing results retain their original CV context.'], cvSource: ['مصدر هذه المسودة', 'Source of this draft'], noSourceCV: ['ملف الحساب المحفوظ', 'Saved account profile'], cvDeleted: ['تم حذف السيرة المختارة؛ بقيت السير الأخرى محفوظة.', 'Selected CV deleted; other CVs remain saved.'], cvAdded: ['أضيفت السيرة إلى مكتبتك.', 'CV added to your library.'], marketFreeHelp: ['الحساب المحلي مجاني؛ الخطة الذكية تُطلب عند الضغط فقط.', 'Local aggregation is free; the AI plan runs only when you click.'], assessmentScore: ['مؤشر اكتمال النص', 'Text completeness indicator'], marketEvidence: ['أمثلة من العينة', 'Examples from the sample'], cvSwitchBusy: ['انتظر اكتمال العمل الجاري على السيرة ثم غيّرها.', 'Wait for the current CV work to finish, then change CV.'], cvContextChanging: ['جاري تغيير السيرة المستخدمة...', 'Changing the selected CV…'], cvActive: ['مستخدمة', 'In use'], assessmentActions: ['تحسينات عملية', 'Actionable improvements'], assessmentLimits: ['حدود التقييم', 'Assessment limits'], assessmentDimensions: ['أبعاد الفحص', 'Assessment checks'], marketAllLocations: ['كل المواقع المرصودة', 'All observed locations'], marketAllRoles: ['كل المسميات المرصودة', 'All observed roles'], marketNoSkills: ['لا توجد مهارات معروفة قابلة للاستخراج في هذه العينة.', 'No recognized skills could be extracted from this sample.'], marketDate: ['نطاق الرصد', 'Observation period'], marketSources: ['البوابات', 'Portals'], marketCount: ['إعلانات فريدة', 'Unique postings'], marketDescribed: ['إعلانات بوصف متاح', 'Postings with descriptions'], marketThresholdNote: ['النسب من الإعلانات الفريدة في العينة، لا من عدد مرات تكرار الكلمة.', 'Percentages use unique postings in the sample, not keyword repetition.'], cvDraftContextHelp: ['تُعرض هنا مسودات السيرة المختارة. راجع مصدر المعلومات قبل استخدام أي مسودة قديمة.', 'Drafts for the selected CV appear here. Review the information source before using older drafts.'], marketKeywordFilled: ['تمت تعبئة كلمة البحث فقط. لم تتغير المهارات المسجلة في سيرتك.', 'Search keyword filled. Recorded CV skills were unchanged.'], marketFilterLimit: ['اختر حتى 4 مسميات و4 مواقع للتحليل.', 'Choose up to 4 roles and 4 locations to analyze.'], marketQueryBusy: ['جاري تحليل الإعلانات المحفوظة...', 'Analyzing saved postings…'], cvSaveRename: ['تم تحديث اسم السيرة ومسارها.', 'CV name and target roles updated.'], marketScope: ['المجال', 'Scope'], assessmentTarget: ['التوافق بالكلمات مع الوظيفة المختارة', 'Keyword fit with the selected job'], assessmentSource: ['نطاق التقييم', 'Assessment scope'], marketAIPlan: ['خطة تطوير من متطلبات العينة', 'Development plan grounded in this sample'], marketSourcesEmpty: ['لا توجد بوابات في هذه العينة بعد', 'No portals in this sample yet'], cvLibraryLimit: ['استخدم اسماً يوضح المسار المهني لكل سيرة.', 'Use a name that describes the career path of each CV.'], cvDownloadFail: ['تعذر تنزيل السيرة الأصلية.', 'Could not download original CV.'], cvRenamePrompt: ['اسم السيرة', 'CV name'], cvRolesPrompt: ['مسميات هذه السيرة؛ افصل بفاصلة (حتى 4)', 'Target roles for this CV; separate with commas (up to 4)'], cvEmptyName: ['أدخل اسماً للسيرة.', 'Enter a CV name.'], cvUploadRolesLimit: ['يمكن ربط السيرة بأربعة مسميات كحد أقصى.', 'Associate a CV with up to four target roles.'], cvAssessmentMethod: ['تحليل السيرة المختارة فقط', 'Only the selected CV is assessed'], marketCVContext: ['تُقارن المتطلبات بالسيرة المختارة فقط', 'Requirements are compared only with the selected CV'], marketNoRecommendations: ['لا توجد توصيات جاهزة لهذا التحليل.', 'No recommendations are available for this analysis.'], cvLibraryActiveNeeded: ['اختر سيرة من المكتبة أولاً.', 'Choose a CV from the library first.'], cvContextProfileFallback: ['لا توجد سيرة مختارة؛ التخصيص من ملف حسابك.', 'No CV selected; personalization uses your account profile.'], assessmentResult: ['نتيجة التقييم', 'Assessment result'], marketKnownGap: ['غير مثبت في السيرة', 'Not evidenced in the CV'], marketUnspecified: ['درجة الإلزام غير محددة', 'Requirement level unspecified'], marketSeenDates: ['تواريخ الإعلانات', 'Posting dates'], cvDraftOtherContext: ['هذه المسودة تخص سيرة أخرى؛ اختر سيرتها قبل فتحها.', 'This draft belongs to another CV; select its source CV before opening it.'],
+      usefulSearchKeywords: ['كلمات تساعدك في البحث ومراجعة الإعلانات', 'Useful keywords for searching and reading postings'], keywordsHelp: ['اقتراحات للبحث؛ لا تعني أنك تمتلك هذه المهارات. يُضاف إلى حقل البحث المسميات فقط.', 'Search suggestions do not mean you have these skills. Only roles are added to the search field.'], requirementChecks: ['التحقق من الشروط الأساسية', 'Essential requirement checks'], gateEligibility: ['الأهلية', 'Eligibility'], gateLanguage: ['اللغة', 'Language'], gateLocation: ['الموقع', 'Location'], gatePass: ['مستوفى (PASS)', 'Met (PASS)'], gateFail: ['غير مستوفى (FAIL)', 'Not met (FAIL)'], gateFlag: ['يحتاج مراجعة (FLAG)', 'Needs review (FLAG)'], gateUnknown: ['غير معروف (UNKNOWN)', 'Unknown (UNKNOWN)'], scoreLocalEstimate: ['تقدير أولي بناءً على المطابقة المحلية', 'Initial estimate from local matching'], scoreAISemantic: ['تقييم ذكي بناءً على متطلبات الإعلان والأدلة المتاحة', 'AI assessment based on posting requirements and available evidence'], scoreRequirementGate: ['أحد الشروط الأساسية غير مستوفى؛ لا تُحسب نسبة توافق', 'An essential requirement is not met; no fit score is calculated'], scoreInsufficientEvidence: ['المعلومات غير كافية لحساب نسبة توافق', 'Insufficient information to calculate a fit score'], scoreUnknownSource: ['مصدر نسبة التوافق غير محدد', 'Fit score source is unspecified'],
+      deleteDraft: ['احذف هذه المسودة', 'Delete this draft'],
+      profileEvidence: ['خبراتي وأمثلة إنجازاتي (اختياري)', 'My experience and achievements (optional)'], profileEvidenceHelp: ['أضف الحقائق التي ترغب باستخدامها في سيرتك إذا لم تكن موجودة في الملف المرفوع. لا حاجة لتكرارها. احفظ الملف قبل طلب المسودة.', 'Add facts you want in your CV if they are missing from your uploaded file. You do not need to repeat them. Save your profile before requesting a draft.'], experienceFacts: ['الخبرات الفعلية: المسمى، الشركة، التواريخ، المسؤوليات', 'Actual experience: title, company, dates, responsibilities'], projectFacts: ['مشروعات نفذتها ودورك فيها', 'Projects you completed and your role'], achievementFacts: ['إنجازات ونتائج يمكنك تأكيدها', 'Achievements and results you can verify'], certificationFacts: ['الشهادات المكتملة (كل شهادة في سطر)', 'Completed certifications (one per line)'], exploreGap: ['حولها إلى خطة بحث', 'Use this in search planning'],
+      compareTitle: ['قارن الوظائف بملفك', 'Compare jobs with your profile'], compareAction: ['قارن الوظائف المختارة', 'Compare selected jobs'], clearSelection: ['مسح الاختيار', 'Clear selection'], compareCheckbox: ['أضف للمقارنة', 'Add to comparison'], comparePriorities: ['ما الذي يهمك أكثر؟ (اختياري)', 'What matters most to you? (optional)'], compareMaximum: ['يمكن مقارنة أربع وظائف كحد أقصى.', 'Compare up to four jobs.'], compareMinimum: ['اختر وظيفتين إلى أربع وظائف للمقارنة.', 'Select two to four jobs to compare.'], comparisonFit: ['الملاءمة والمتطلبات', 'Fit and requirements'], comparisonTradeoffs: ['الأولويات والمفاضلات', 'Priorities and tradeoffs'], comparisonActions: ['خطوتك التالية', 'Your next step'], questionsToResolve: ['أسئلة تحتاج إجابة', 'Questions to resolve'], missingInformation: ['معلومات تحتاج إكمالها', 'Information to add'], reviewNeeded: ['مسودة تحتاج مراجعتك', 'Draft needs your review'], requirements: ['المتطلبات والفجوات', 'Requirements and gaps'], aiClickOnly: ['يُطلب التحليل عند الضغط فقط. تعديل المسودات وتنزيلها لا يستهلك النموذج.', 'Analysis runs only when you click. Editing and downloading drafts do not use the model.'],
+      refineTitle: ['ساعدني في صياغة بحث أدق', 'Help me build a better search'], refineHelp: ['صف ما تبحث عنه، أو اتركه فارغاً لتحسين المسميات الحالية اعتماداً على ملفك. راجع الاقتراحات ثم ابحث.', 'Describe what you want, or leave this blank to improve your current roles using your profile. Review suggestions before searching.'], refineAction: ['اقتراح مسميات بحث أفضل', 'Suggest better search roles'], refinePreserves: ['تبقى المواقع والمرشحات ووضع البحث التي اخترتها كما هي.', 'Your chosen locations, filters, and search mode stay in place.'], useSuggestedRoles: ['استخدم هذه المسميات ثم ابحث', 'Use these roles, then search'], refinementApplied: ['تمت تعبئة المسميات. راجعها واضغط زر البحث عندما تكون جاهزاً.', 'Roles filled in. Review them and select Search when ready.'],
+      cvAssistant: ['مساعد السيرة الذاتية', 'CV assistant'], cvTargetSelected: ['خصص للوظيفة الموجودة في التقييم', 'Tailor to the job in the evaluator'], reviewCV: ['راجع سيرتي واقترح تحسينات', 'Review my CV and suggest improvements'], generateCV: ['أنشئ مسودة سيرة من معلوماتي', 'Create a CV draft from my information'], cvDraftHelp: ['المسودة تستخدم معلوماتك المثبتة وتحتاج مراجعتك. تبقى السيرة الأصلية محفوظة، وتظهر المعلومات الناقصة لتكملها.', 'Drafts use your recorded information and need your review. Your original CV is preserved; missing details are listed for you to add.'], savedCVDrafts: ['مسودات سيرتي المحفوظة', 'My saved CV drafts'], refreshDrafts: ['تحديث', 'Refresh'], editCVDraft: ['راجع المسودة وعدّلها قبل استخدامها', 'Review and edit the draft before using it'], saveDraft: ['احفظ تعديلاتي', 'Save my edits'], noDrafts: ['لا توجد مسودات محفوظة بعد', 'No saved drafts yet'], cvGeneralTarget: ['المراجعة والمسودة اعتماداً على سيرتك وملفك المحفوظين.', 'Review and draft use your saved CV and profile.'], cvChooseJob: ['اختر وظيفة في التقييم أولاً، أو ألغِ التخصيص.', 'Select a job in the evaluator first, or turn tailoring off.'], draftUnsaved: ['لديك تعديلات غير محفوظة.', 'You have unsaved edits.'], draftSaved: ['تم حفظ تعديلاتك. راجع الحقائق قبل إرسال السيرة.', 'Edits saved. Review the facts before sending your CV.'], keywordCoverage: ['تغطية الكلمات المطلوبة', 'Required keyword coverage'], coveredKeywords: ['مغطاة', 'Covered'], missingKeywords: ['غير مثبتة في ملفك', 'Not evidenced in your profile'], evidenceLabel: ['مرجع المعلومات', 'Information source'],
+      notEvaluated: ['لم يتم التقييم', 'Not evaluated'],
+      static_0: ["تسجيل الدخول", "Sign in"],
+      static_1: ["منصة التوظيف الذكية مع توثيق Keycloak", "Your jobs, applications, and career plans in one place"],
+      static_2: ["البريد الإلكتروني", "Email"],
+      static_3: ["كلمة المرور", "Password"],
+      static_4: ["دخول إلى النظام", "Sign in"],
+      static_5: ["التسجيل العام مغلق. تُنشأ الحسابات حصرياً عبر المسؤول.", "Accounts are created by the administrator."],
+      static_6: ["البحث عن الوظائف", "Find jobs"],
+      static_7: ["تقييم ومطابقة الوظيفة", "Evaluate job fit"],
+      static_8: ["متابعة الطلبات (خاص)", "My applications"],
+      static_9: ["استعلام الرواتب", "Salary lookup"],
+      static_10: ["الملف الشخصي والمهارات", "Profile & skills"],
+      static_11: ["إدارة الحسابات (Admin)", "Account administration"],
+      static_12: ["محرك البحث عن الوظائف متعدد المصادر", "Search jobs across sources"],
+      static_13: ["بوابة الوظائف", "Job portal"],
+      static_14: ["Freehire (عالمي / تقني / Remote)", "Freehire (global / tech / remote)"],
+      static_15: ["LinkedIn (عالمي / شامل)", "LinkedIn (global)"],
+      static_16: ["Jobindex (الدنمارك Jobindex.dk)", "Jobindex (Denmark)"],
+      static_17: ["Jobnet (بوابة الحكومة الدنماركية)", "Jobnet (Denmark public portal)"],
+      static_18: ["الموقع / المدينة / الدولة (متعدد)", "Cities / countries (multiple)"],
+      static_19: ["مسح الكل", "Clear all"],
+      static_20: ["اختيار سريع:", "Quick picks:"],
+      static_21: ["نمط العمل", "Work arrangement"],
+      static_22: ["الكل (All)", "All"],
+      static_23: ["عن بُعد (Remote)", "Remote"],
+      static_24: ["هجين (Hybrid)", "Hybrid"],
+      static_25: ["حضوري (Onsite)", "On-site"],
+      static_26: ["المستوى الوظيفي", "Seniority"],
+      static_27: ["الكل", "All"],
+      static_28: ["مبتدئ (Junior / Trainee)", "Junior / Trainee"],
+      static_29: ["متوسط (Mid-level)", "Mid-level"],
+      static_30: ["خبير (Senior)", "Senior"],
+      static_31: ["قائد فريق (Lead / Principal)", "Lead / Principal"],
+      static_32: ["فلترة حسب التوافق مع سيرتي", "Filter by profile match"],
+      static_33: ["جميع النتائج", "All results"],
+      static_34: ["توافق 50%+ (متوسط فأعلى)", "50%+ initial match"],
+      static_35: ["توافق 70%+ (جيد وقوي)", "70%+ initial match"],
+      static_36: ["توافق 85%+ (أعلى تطابق)", "85%+ initial match"],
+      static_37: ["عدد النتائج", "Result limit"],
+      static_38: ["10 وظائف", "10 jobs"],
+      static_39: ["20 وظيفة", "20 jobs"],
+      static_40: ["40 وظيفة", "40 jobs"],
+      static_41: ["بحث عام", "General search"],
+      static_42: ["وضع البحث المختار:", "Search mode:"],
+      static_43: ["بحث عام (شامل كل المواقع بدون فلترة لسيرتك)", "General (without profile matching)"],
+      static_44: ["بحث مخصص (مطابقة بالمهارات، الخبرة، والموقع المفضل) ✨", "Personalized (skills, experience, preferred location)"],
+      static_45: ["تخصيص بحسب موقعي المفضل أيضاً", "Use my preferred location"],
+      static_46: ["تعبئة تلقائية من سيرتي", "Fill from my CV"],
+      static_47: ["كلمات سريعة:", "Quick roles:"],
+      static_48: ["تحليل ومطابقة الوظيفة", "Analyze job fit"],
+      static_49: ["يقيم النظام الوظيفة مع ملفك الشخصي الخاص ويستخرج نقاط القوة ونسب التوافق.", "Compare the job with your profile and review strengths, gaps, and fit."],
+      static_50: ["المسمى الوظيفي", "Job title"],
+      static_51: ["اسم الشركة", "Company"],
+      static_52: ["الوصف الوظيفي والمتطلبات", "Job description and requirements"],
+      static_53: ["تحليل التوافق الآن", "Analyze fit"],
+      static_54: ["لم يتم إجراء تحليل بعد", "No analysis yet"],
+      static_55: ["اختر وظيفة من نتائج البحث واضغط على \"تقييم\"، أو الصق الوصف الوظيفي يدوياً.", "Choose a job from search results or paste a job description."],
+      static_56: ["نسبة التوافق", "Fit estimate"],
+      static_57: ["التوافق التقني", "Technical skills"],
+      static_58: ["مستوى الخبرة", "Experience"],
+      static_59: ["المسار المهني", "Career alignment"],
+      static_60: ["نقاط القوة والتوافق", "Strengths and matches"],
+      static_61: ["الفجوات أو المتطلبات الناقصة", "Gaps and missing requirements"],
+      static_62: ["صياغة خطاب تقديم مخصص", "Draft a tailored cover letter"],
+      static_63: ["حفظ في جدول تتبعي", "Save application draft"],
+      static_64: ["مسودة خطاب التقديم", "Cover letter draft"],
+      static_65: ["إجمالي تقديماتي", "My applications"],
+      static_66: ["مسودات (Drafted)", "Drafted"],
+      static_67: ["جميع الحالات", "All statuses"],
+      static_68: ["إضافة تقديم جديد", "Add application"],
+      static_69: ["التاريخ", "Date"],
+      static_70: ["الشركة", "Company"],
+      static_71: ["الوظيفة", "Role"],
+      static_72: ["الحالة", "Status"],
+      static_74: ["ملاحظات", "Notes"],
+      static_75: ["إجراءات", "Actions"],
+      static_76: ["أداة الاستعلام ومقارنة الرواتب", "Salary reference lookup"],
+      static_77: ["ابحث عن مؤشرات الرواتب المرجعية للشركات (Index 100 = متوسط السوق).", "Search company salary indices (100 = reference market average)."],
+      static_78: ["بحث", "Search"],
+      static_79: ["الاسم الكامل", "Full name"],
+      static_80: ["المسمى المهني المستهدف", "Professional title"],
+      static_81: ["رقم الهاتف", "Phone"],
+      static_82: ["سنوات الخبرة", "Years of experience"],
+      static_83: ["المهارات التقنية (مفصولة بفواصل)", "Skills (comma separated)"],
+      static_84: ["نبذة عن مسارك المهني", "Career summary"],
+      static_85: ["حفظ الملف الشخصي", "Save profile"],
+      static_86: ["رفع وتحليل السيرة", "Upload and analyze CV"],
+      static_88: ["التقديم على الموقع الأصلي", "Apply on original site"],
+      static_89: ["تحليل التوافق", "Analyze fit"],
+      static_90: ["إغلاق", "Close"],
+      static_91: ["إضافة طلب توظيف للتتبع", "Track an application"],
+      static_92: ["اسم الشركة *", "Company *"],
+      static_93: ["المسمى الوظيفي *", "Job title *"],
+      static_94: ["رابط الوظيفة", "Job URL"],
+      static_95: ["إلغاء", "Cancel"],
+      static_96: ["إضافة", "Add"],
+      static_97: ["إنشاء حساب جديد", "Create account"],
+      static_98: ["الاسم الأول *", "First name *"],
+      static_100: ["اسم العائلة", "Last name"],
+      static_101: ["البريد الإلكتروني *", "Email *"],
+      static_102: ["كلمة المرور *", "Password *"],
+      static_103: ["إنشاء الحساب", "Create account"],
+      static_104: ["الاسم", "Name"],
+      static_105: ["البريد الإلكتروني / اسم المستخدم", "Email / username"],
+      static_106: ["تاريخ الإنشاء", "Created"],
+      savedJobs: ['الوظائف المحفوظة', 'Saved jobs'], rolesLabel: ['المسميات الوظيفية / الكلمات الدلالية (متعدد)', 'Roles / keywords (multiple)'],
+      rolesHelp: ['افصل بين المسميات بفاصلة أو سطر جديد. اترك الحقل فارغاً للبحث حسب ملفك.', 'Separate roles with commas or new lines. Leave empty to search using your profile.'],
+      personalSearch: ['بحث حسب ملفي واهتماماتي', 'Search my profile & interests'], discoverForMe: ['اكتشف وظائف لي دون كتابة', 'Find jobs for me'],
+      savedJobsHelp: ['احتفظ بالوظائف للعودة إليها لاحقاً. الحفظ لا يسجل تقديم طلب.', 'Keep jobs to revisit later. Saving a job does not record an application.'],
+      searchSaved: ['البحث في المحفوظات', 'Search saved jobs'], semanticAnalysis: ['تحليل ذكي مفصل عند الضغط على التقييم', 'Use detailed AI analysis when I evaluate'],
+      prepareInterview: ['حضّر مقابلة لهذه الوظيفة', 'Prepare for this interview'], interviewPreparation: ['تحضير المقابلة', 'Interview preparation'],
+      personalizationSettings: ['التخصيص من نشاطي', 'Personalization from my activity'], learnFromActivity: ['تعلم اهتماماتي من الوظائف التي أشاهدها وأحفظها وأتقدم لها', 'Learn my interests from jobs I view, save, and apply for'],
+      resetHistory: ['مسح سجل التخصيص', 'Clear personalization history'], saveJob: ['حفظ الوظيفة', 'Save job'], saved: ['محفوظة', 'Saved'],
+      removeSaved: ['إزالة من المحفوظات', 'Remove saved job'], details: ['التفاصيل', 'Details'], evaluate: ['تقييم الوظيفة', 'Evaluate job'],
+      apply: ['التقديم ↗', 'Apply ↗'], track: ['تتبع الطلب', 'Track application'], dismiss: ['غير مهتم', 'Not interested'],
+      searching: ['جاري البحث...', 'Searching…'], error: ['تعذر إكمال الطلب: ', 'Request failed: '],
+      emptySearch: ['اختر مسميات ومواقع، أو اضغط «اكتشف وظائف لي» للبدء من ملفك واهتماماتك.', 'Choose roles and locations, or select “Find jobs for me” to use your profile and interests.'],
+      noResults: ['لا توجد وظائف مطابقة. جرّب توسيع الفلاتر أو تغيير بوابة البحث.', 'No matching jobs. Broaden your filters or try another portal.'],
+      noSaved: ['لم تحفظ وظائف بعد. اضغط علامة الحفظ على أي نتيجة للعودة إليها هنا.', 'No saved jobs yet. Use the save button on any result to find it here.'],
+      aiReady: ['المساعد الذكي جاهز', 'AI assistant ready'], aiNotConfigured: ['بحث جاهز · المساعد ينتظر التفعيل', 'Search ready · AI setup pending'],
+      aiAvailable: ['التحليل الذكي والكتابة متاحان عند طلبهما. نتائج البحث تستخدم مطابقة سريعة.', 'AI analysis and writing are available on request. Search results use quick matching.'],
+      aiUnavailable: ['البحث والمطابقة والحفظ تعمل الآن. التحليل الذكي سيتاح بعد ضبط المفتاح على الخادم.', 'Search, matching, and saved jobs work now. AI analysis will be available after server setup.'],
+      aiUsed: ['تم التحليل بالذكاء الاصطناعي', 'Generated with AI'], localUsed: ['نتيجة مبنية على المطابقة المحلية', 'Based on local matching'], cached: [' · نتيجة محفوظة لتقليل التكلفة', ' · Reused result to reduce cost'],
+      outage: ['خدمة الدخول غير متاحة مؤقتاً. سنحاول استعادة جلستك تلقائياً مع الحفاظ على الصفحة.', 'Sign-in service is temporarily unavailable. We will retry restoring your session while keeping this page.'],
+      restored: ['تم استعادة جلستك', 'Session restored'], evaluating: ['جاري التحليل...', 'Analyzing…'], evalAction: ['تحليل التوافق الآن', 'Analyze fit'],
+      coverAction: ['صياغة خطاب تقديم مخصص', 'Draft a tailored cover letter'], drafting: ['جاري إعداد المسودة...', 'Preparing draft…'], interviewLoading: ['جاري تحضير المقابلة...', 'Preparing interview…'],
+      copied: ['تم نسخ الخطاب', 'Letter copied'], bookmarkAdded: ['تم حفظ الوظيفة', 'Job saved'], bookmarkRemoved: ['تمت إزالة الوظيفة من المحفوظات', 'Job removed from saved jobs'],
+      targetRoles: ['المسميات التي أبحث عنها (حتى 4)', 'Target roles (up to 4)'], desiredLocations: ['المواقع المفضلة (كل موقع في سطر)', 'Preferred locations (one per line)'], languagesLabel: ['اللغات ومستواك فيها (كل لغة في سطر)', 'Languages and proficiency (one per line)'],
+      careerPlan: ['خطة تطويري', 'My career plan'], careerPlanHelp: ['احفظ ملفك ثم اطلب خطة للمهارات والخطوات التالية بناءً على خبرتك واهتماماتك.', 'Save your profile, then request a skills and next steps plan based on your experience and interests.'], nextSteps: ['الخطوات التالية', 'Next steps'], suggestedPositions: ['مسميات يمكنك استكشافها', 'Roles to explore'], strengths: ['نقاط القوة', 'Strengths'],
+      profileNeeded: ['أضف مسماك الوظيفي ومهاراتك أو ارفع سيرتك لبدء بحث مناسب لك.', 'Add your role and skills or upload your CV to get relevant jobs.'],
+      candidateQuestions: ['أسئلة تطرحها على الشركة', 'Questions to ask the employer'], preparationPlan: ['خطة التحضير', 'Preparation plan'], gaps: ['نقاط تحتاج تحضيراً', 'Areas to prepare'], cautions: ['ملاحظات للمراجعة', 'Review notes'], evidence: ['أدلة من ملفك', 'Evidence from your profile']
+    };
+    function t(key) { const pair = translations[key]; return pair ? pair[isArabic ? 0 : 1] : key; }
+    function getAuthHeaders() { return {'Content-Type': 'application/json'}; }
+    function setSessionStatus(message) {
+      const box = document.getElementById('sessionStatus');
+      box.textContent = message;
+      box.classList.toggle('hidden', !message);
+    }
+    async function refreshSession() {
+      if (!refreshPromise) {
+        refreshPromise = (async () => {
+          const response = await nativeFetch('/api/auth/refresh', {method:'POST', credentials:'same-origin', headers:getAuthHeaders()});
+          const data = await response.json();
+          if (!response.ok) {
+            const error = new Error(data.error || t('outage')); error.status = response.status; throw error;
+          }
+          if (data.user) currentUser = data.user;
+          return data;
+        })().finally(() => { refreshPromise = null; });
+      }
+      return refreshPromise;
+    }
+    async function apiFetch(url, options = {}, retry = true) {
+      const response = await nativeFetch(url, {...options, credentials:'same-origin'});
+      if (response.status === 401 && retry && !String(url).startsWith('/api/auth/')) {
+        try { await refreshSession(); return await apiFetch(url, options, false); }
+        catch (error) {
+          if (error.status === 401) { currentUser = null; showLoginOverlay(); }
+          else setSessionStatus(t('outage'));
+          throw error;
+        }
+      }
+      if (!response.ok) {
+        let data = {}; try { data = await response.json(); } catch (_) {}
+        const error = new Error(data.error || `HTTP ${response.status}`); error.status = response.status; error.code = data.code;
+        if (response.status === 401) { currentUser = null; showLoginOverlay(); }
+        if (response.status === 503 && (data.code === 'AUTH_UNAVAILABLE' || String(url).startsWith('/api/auth/'))) setSessionStatus(t('outage'));
+        throw error;
+      }
+      return response;
+    }
+    async function initializeUser() {
+      resetAIWorkflows();
+      selectedCVId = null; cvLibrary = []; cvContextChanging = false; userCvData = null;
+      renderCVSelectors();
+      window.lastSearchResults = null; window.lastSearchMeta = {}; window.currentEvaluation = null; window.evaluatorJob = null;
+      jobDetailRequests.clear(); jobDetailCache.clear();
+      currentModalJob = null; allBookmarks = []; allTrackerApps = []; userCvData = null;
+      preferences = {personalization_enabled:true, history_count:0};
+      stateRestoring = true;
+      selectedLocations = []; syncLocationUI();
+      document.getElementById('searchQuery').value = '';
+      document.getElementById('searchPortal').value = 'freehire';
+      document.getElementById('searchRemote').value = '';
+      document.getElementById('searchSeniority').value = '';
+      document.getElementById('searchLimit').value = '20';
+      document.getElementById('searchMinScore').value = '0';
+      document.getElementById('matchLocationPref').checked = true;
+      document.querySelectorAll('[name="searchModeOption"]').forEach(radio => { radio.checked = radio.value === 'tailored'; });
+      ['evalJobTitle','evalCompany','evalJobDesc','coverLetterText','bookmarkSearch'].forEach(id => document.getElementById(id).value = '');
+      ['evalResultCard','coverLetterBox','interviewBox','detailModal','careerInsightsBox','jobDetailStatus'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('evalEmptyState').classList.remove('hidden');
+      stateRestoring = false;
+      restoreComparison();
+      hideLoginOverlay(); renderUserUI(); setSessionStatus('');
+      await Promise.allSettled([loadTracker(), loadProfile(), loadBookmarks(), loadPreferences(), loadAIStatus()]);
+      const restored = restoreSearchState();
+      if (!restored) renderSearchResults([], {initial:true});
+      applyLanguage();
+    }
+    async function checkAuth() {
+      try {
+        const response = await apiFetch('/api/auth/me');
+        const data = await response.json();
+        currentUser = data.user;
+        if (currentUser) await initializeUser(); else showLoginOverlay();
+      } catch (error) {
+        if (error.status === 401) showLoginOverlay(); else setSessionStatus(t('outage'));
+      }
+    }
+    function showLoginOverlay() { document.getElementById('loginOverlay').classList.remove('hidden'); }
+    function hideLoginOverlay() { document.getElementById('loginOverlay').classList.add('hidden'); }
+    async function handleLogin(event) {
+      event.preventDefault();
+      const btn = document.getElementById('loginSubmitBtn');
+      const original = btn.innerHTML; btn.disabled = true; btn.textContent = t('evaluating');
+      const alert = document.getElementById('loginErrorAlert'); alert.classList.add('hidden');
+      try {
+        const response = await nativeFetch('/api/auth/login', {method:'POST', credentials:'same-origin', headers:getAuthHeaders(), body:JSON.stringify({email:document.getElementById('loginEmail').value.trim(), password:document.getElementById('loginPassword').value})});
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || t('error'));
+        currentUser = data.user;
+        document.getElementById('loginPassword').value = '';
+        await initializeUser(); showToast(t('restored'), 'success');
+      } catch (error) {
+        document.getElementById('loginErrorText').textContent = error.message;
+        alert.classList.remove('hidden');
+      } finally { btn.disabled = false; btn.innerHTML = original; }
+    }
+    async function handleLogout() {
+      try {
+        await apiFetch('/api/auth/logout', {method:'POST', headers:getAuthHeaders()}, false);
+        if (currentUser) sessionStorage.removeItem(searchStateKey());
+        if (currentUser) sessionStorage.removeItem(comparisonStateKey());
+        resetAIWorkflows();
+        currentUser = null; window.lastSearchResults = []; allBookmarks = []; allTrackerApps = [];
+        location.reload();
+      } catch (error) { showToast(t('error') + error.message, 'error'); }
+    }
+    function renderUserUI() {
+      if (!currentUser) return;
+      const badge = document.getElementById('userHeaderBadge'); badge.classList.remove('hidden'); badge.classList.add('flex');
+      document.getElementById('headerUserName').textContent = currentUser.name || currentUser.email;
+      document.getElementById('headerAdminTag').classList.toggle('hidden', !currentUser.is_admin);
+      document.getElementById('tab-admin').classList.toggle('hidden', !currentUser.is_admin);
+      document.getElementById('tab-admin').classList.toggle('flex', !!currentUser.is_admin);
+    }
+    function applyLanguage() {
+      document.documentElement.dir = isArabic ? 'rtl' : 'ltr'; document.documentElement.lang = isArabic ? 'ar' : 'en';
+      document.getElementById('langText').textContent = isArabic ? 'English' : 'العربية';
+      document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
+      document.getElementById('bookmarkSearch').placeholder = t('searchSaved');
+      updateRolePreview(); renderAIStatus(); renderPreferenceHints();
+      renderComparison(); renderCVTarget(); renderCVSelectors();
+    }
+    function toggleLanguage() {
+      isArabic = !isArabic; localStorage.setItem('ai_job_search_language', isArabic ? 'ar' : 'en'); applyLanguage();
+      if (window.lastSearchResults) renderSearchResults(window.lastSearchResults, window.lastSearchMeta || {});
+      renderBookmarks();
+    }
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ai_job_search_theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+    function switchTab(tabId, persist = true) {
+      if (!document.getElementById(`content-${tabId}`) || (tabId === 'admin' && !currentUser?.is_admin)) tabId = 'search';
+      document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('bg-brand-50','dark:bg-slate-700','text-brand-600','dark:text-brand-300'); btn.classList.add('text-slate-600','dark:text-slate-400'); btn.setAttribute('aria-selected','false'); });
+      document.querySelectorAll('.tab-content').forEach(section => section.classList.add('hidden'));
+      const btn = document.getElementById(`tab-${tabId}`);
+      btn.classList.add('bg-brand-50','dark:bg-slate-700','text-brand-600','dark:text-brand-300'); btn.classList.remove('text-slate-600','dark:text-slate-400'); btn.setAttribute('aria-selected','true');
+      document.getElementById(`content-${tabId}`).classList.remove('hidden'); activeTab = tabId;
+      if (persist) persistSearchState();
+      if (tabId === 'tracker') loadTracker(); if (tabId === 'profile') { loadProfile(); loadPreferences(); loadCVDrafts(); }
+      if (tabId === 'bookmarks') loadBookmarks(); if (tabId === 'admin') loadAdminUsers();
+    }
+    let toastTimeout;
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.className = `fixed bottom-6 left-6 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-red-600 text-white' : 'bg-slate-800 text-white'}`;
+      toast.textContent = message; clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toast.classList.add('hidden'), 4500);
+    }
+    async function loadAIStatus() {
+      const scope = aiWorkflowScope();
+      try { const result = await (await apiFetch('/api/ai/status')).json(); if (scope === aiWorkflowScope()) { aiStatus = result; renderAIStatus(); } } catch (_) { if (scope === aiWorkflowScope()) renderAIStatus(); }
+    }
+    function renderAIStatus() {
+      const ready = !!(aiStatus.configured ?? aiStatus.enabled);
+      document.getElementById('aiStatusBadge').textContent = t(ready ? 'aiReady' : 'aiNotConfigured');
+      document.getElementById('aiCapabilityNote').textContent = t(ready ? 'aiAvailable' : 'aiUnavailable');
+      document.getElementById('cvAIAvailability').textContent = t(ready ? 'aiClickOnly' : 'aiUnavailable');
+      syncAIActionButtons();
+    }
+    function aiMethodLabel(ai = {}) {
+      return t(ai.used ? 'aiUsed' : 'localUsed') + (ai.cached ? t('cached') : '') + (ai.error ? ` · ${ai.error}` : '');
+    }
+
+    // --- Location Multi-Select State & Management ---
+    let selectedLocations = [];
+
+    function toggleLocationDropdown(e) {
+      if (e) e.stopPropagation();
+      const panel = document.getElementById('locationDropdownPanel');
+      const chevron = document.getElementById('locationChevron');
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        if (chevron) chevron.classList.add('rotate-180');
+        const input = document.getElementById('locationSearchInput');
+        if (input) {
+          input.value = '';
+          filterLocationOptions();
+          setTimeout(() => input.focus(), 60);
+        }
+      } else {
+        closeLocationDropdown();
+      }
+    }
+
+    function closeLocationDropdown() {
+      const panel = document.getElementById('locationDropdownPanel');
+      const chevron = document.getElementById('locationChevron');
+      if (panel) panel.classList.add('hidden');
+      if (chevron) chevron.classList.remove('rotate-180');
+    }
+
+    // Close on click outside
+    document.addEventListener('click', function(e) {
+      const container = document.getElementById('locationDropdownContainer');
+      if (container && !container.contains(e.target)) {
+        closeLocationDropdown();
+      }
+    });
+
+    function addLocationSelection(value, label) {
+      const cleanVal = (value || '').trim();
+      if (!cleanVal) return;
+      const exists = selectedLocations.some(l => l.value.toLowerCase() === cleanVal.toLowerCase());
+      if (!exists) {
+        selectedLocations.push({ value: cleanVal, label: label || cleanVal });
+        syncLocationUI();
+      }
+    }
+
+    function removeLocation(value, e) {
+      if (e) e.stopPropagation();
+      selectedLocations = selectedLocations.filter(l => l.value.toLowerCase() !== (value || '').trim().toLowerCase());
+      syncLocationUI();
+    }
+
+    function quickToggleLocation(val, label) {
+      const cleanVal = (val || '').trim();
+      const idx = selectedLocations.findIndex(l => l.value.toLowerCase() === cleanVal.toLowerCase());
+      if (idx >= 0) {
+        selectedLocations.splice(idx, 1);
+      } else {
+        selectedLocations.push({ value: cleanVal, label: label || cleanVal });
+      }
+      syncLocationUI();
+    }
+
+    function handleLocationCheckboxChange(cb) {
+      const val = cb.value;
+      const label = cb.getAttribute('data-label') || val;
+      if (cb.checked) {
+        addLocationSelection(val, label);
+      } else {
+        removeLocation(val);
+      }
+    }
+
+    function clearSelectedLocations(e) {
+      if (e) e.stopPropagation();
+      selectedLocations = [];
+      syncLocationUI();
+    }
+
+    function addCustomLocationFromSearch() {
+      const input = document.getElementById('locationSearchInput');
+      if (!input) return;
+      const val = input.value.trim();
+      if (val) {
+        addLocationSelection(val, val);
+        input.value = '';
+        filterLocationOptions();
+      }
+    }
+
+    function syncLocationUI() {
+      const pillsContainer = document.getElementById('selectedLocationsPills');
+      const countBadge = document.getElementById('selectedLocationsCountBadge');
+      const clearBtn = document.getElementById('clearLocationsBtn');
+      const dropdownCount = document.getElementById('dropdownSelectedCount');
+      const hiddenInput = document.getElementById('searchLocation');
+
+      if (selectedLocations.length === 0) {
+        if (pillsContainer) pillsContainer.innerHTML = '<span class="text-slate-400 text-xs">اختر المدن أو الدول (متعدد)...</span>';
+        if (countBadge) countBadge.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        if (dropdownCount) dropdownCount.textContent = '0 محدد';
+        if (hiddenInput) hiddenInput.value = '';
+      } else {
+        if (pillsContainer) {
+          pillsContainer.innerHTML = selectedLocations.map(loc => `
+            <span class="inline-flex items-center gap-1 bg-brand-100 dark:bg-brand-950/80 text-brand-800 dark:text-brand-300 text-[11px] font-semibold px-2 py-0.5 rounded-lg border border-brand-200 dark:border-brand-800 shadow-xs">
+              <span>${escapeHtml(loc.label)}</span>
+              <button type="button" data-location="${escapeHtml(loc.value)}" onclick="removeLocation(this.dataset.location, event)" class="hover:text-red-500 hover:bg-brand-200/50 rounded-full w-3.5 h-3.5 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-[9px]"></i>
+              </button>
+            </span>
+          `).join('');
+        }
+        if (countBadge) {
+          countBadge.textContent = selectedLocations.length;
+          countBadge.classList.remove('hidden');
+        }
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        if (dropdownCount) dropdownCount.textContent = `${selectedLocations.length} محدد`;
+        if (hiddenInput) hiddenInput.value = selectedLocations.map(l => l.value).join(', ');
+      }
+
+      persistSearchState();
+      // Sync checkboxes
+      const checkboxes = document.querySelectorAll('.location-checkbox');
+      checkboxes.forEach(cb => {
+        const isChecked = selectedLocations.some(l => l.value.toLowerCase() === cb.value.toLowerCase());
+        cb.checked = isChecked;
+      });
+    }
+
+    function filterLocationOptions() {
+      const input = document.getElementById('locationSearchInput');
+      const query = (input ? input.value : '').toLowerCase().trim();
+      const rows = document.querySelectorAll('.location-opt-row');
+      const addContainer = document.getElementById('addCustomLocationContainer');
+      const customLabel = document.getElementById('customLocationLabel');
+
+      let matchCount = 0;
+      rows.forEach(row => {
+        const searchData = (row.getAttribute('data-search') || '').toLowerCase();
+        const text = (row.textContent || '').toLowerCase();
+        if (!query || searchData.includes(query) || text.includes(query)) {
+          row.classList.remove('hidden');
+          matchCount++;
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+
+      if (query && matchCount === 0) {
+        if (addContainer) addContainer.classList.remove('hidden');
+        if (customLabel) customLabel.textContent = query;
+      } else if (query && !selectedLocations.some(l => l.value.toLowerCase() === query)) {
+        if (addContainer) addContainer.classList.remove('hidden');
+        if (customLabel) customLabel.textContent = query;
+      } else {
+        if (addContainer) addContainer.classList.add('hidden');
+      }
+    }
+
+    function setQuery(q, loc) {
+      document.getElementById('searchQuery').value = q;
+      selectedLocations = [];
+      if (loc) {
+        addLocationSelection(loc, loc);
+      } else {
+        syncLocationUI();
+      }
+      performSearch();
+    }
+
+    function getSelectedSearchMode() {
+      const radios = document.getElementsByName('searchModeOption');
+      for (const r of radios) {
+        if (r.checked) return r.value;
+      }
+      return 'tailored';
+    }
+
+    function updateSearchModeUI() {
+      const mode = getSelectedSearchMode();
+      const minScoreSelect = document.getElementById('searchMinScore');
+      if (mode === 'general') {
+        if (minScoreSelect) minScoreSelect.value = '0';
+      }
+    }
+
+    function quickApplyCVParams() {
+      if (!userCvData || !userCvData.parsed) {
+        showToast('يرجى رفع سيرتك الذاتية أولاً من تبويب الملف الشخصي', 'info');
+        return;
+      }
+      const p = userCvData.parsed;
+      if (p.suggested_queries && p.suggested_queries.length > 0) {
+        document.getElementById('searchQuery').value = p.suggested_queries.slice(0, 4).join(', ');
+      } else if (p.title) {
+        document.getElementById('searchQuery').value = p.title;
+      }
+
+      selectedLocations = [];
+      let loc = p.location || (currentUser && currentUser.location) || '';
+      if (loc) {
+        const parts = loc.split(/[,/|•]+/).map(s => s.trim()).filter(Boolean);
+        parts.forEach(part => addLocationSelection(part, part));
+      } else {
+        syncLocationUI();
+      }
+
+      if (p.seniority && ['junior', 'middle', 'senior', 'lead'].includes(p.seniority)) {
+        document.getElementById('searchSeniority').value = p.seniority;
+      }
+      showToast('تمت تعبئة معايير البحث من سيرتك الذاتية وموقعك!', 'success');
+    }
+
+    // Search state stays in this tab, scoped to the authenticated account.
+    const searchFields = ['searchPortal','searchQuery','searchRemote','searchSeniority','searchLimit','searchMinScore'];
+    function searchStateKey() { return 'ai_job_search_view:' + String(currentUser?.id || currentUser?.sub || currentUser?.email || ''); }
+    function persistSearchState() {
+      if (!currentUser || stateRestoring) return;
+      const values = Object.fromEntries(searchFields.map(id => [id, document.getElementById(id)?.value || '']));
+      const state = {values, locations:selectedLocations, tailored:getSelectedSearchMode() === 'tailored', matchLocation:document.getElementById('matchLocationPref').checked, results:window.lastSearchResults || [], meta:window.lastSearchMeta || {}, tab:activeTab, scroll:window.scrollY};
+      try { sessionStorage.setItem(searchStateKey(), JSON.stringify(state)); } catch (_) { /* Storage may be disabled or full; the current page still works. */ }
+    }
+    function restoreSearchState() {
+      let state; try { state = JSON.parse(sessionStorage.getItem(searchStateKey()) || 'null'); } catch (_) { return false; }
+      if (!state || !state.values) return false;
+      stateRestoring = true;
+      searchFields.forEach(id => { if (state.values[id] !== undefined && document.getElementById(id)) document.getElementById(id).value = state.values[id]; });
+      selectedLocations = Array.isArray(state.locations) ? state.locations.filter(loc => typeof loc.value === 'string' && typeof loc.label === 'string') : [];
+      syncLocationUI();
+      document.querySelectorAll('[name="searchModeOption"]').forEach(radio => { radio.checked = radio.value === (state.tailored ? 'tailored' : 'general'); });
+      document.getElementById('matchLocationPref').checked = state.matchLocation !== false;
+      updateSearchModeUI(); renderSearchResults(Array.isArray(state.results) ? state.results : [], state.meta || {});
+      switchTab(state.tab || 'search', false); stateRestoring = false; updateRolePreview();
+      requestAnimationFrame(() => window.scrollTo(0, Number(state.scroll) || 0));
+      return true;
+    }
+    function parseRoles(text) {
+      return [...new Map(String(text || '').split(/[,،;\n]+/).map(role => role.trim()).filter(Boolean).map(role => [role.toLowerCase(), role])).values()];
+    }
+    function updateRolePreview() {
+      const roles = parseRoles(document.getElementById('searchQuery').value);
+      document.getElementById('rolePreview').innerHTML = roles.map((role,index) => `<span class="inline-flex items-center gap-2 px-2 py-1 rounded-lg bg-brand-50 dark:bg-slate-700 text-brand-700 dark:text-brand-300 text-xs">${escapeHtml(role)}<button onclick="removeSearchRole(${index})" aria-label="${escapeHtml((isArabic ? 'إزالة ' : 'Remove ') + role)}" class="hover:text-red-500">×</button></span>`).join('');
+    }
+    function removeSearchRole(index) { const roles = parseRoles(document.getElementById('searchQuery').value); roles.splice(index,1); document.getElementById('searchQuery').value = roles.join(', '); updateRolePreview(); persistSearchState(); }
+    function addSuggestedRole(index) {
+      const role = (preferences.suggested_queries || [])[index]; if (!role) return;
+      const roles = parseRoles(document.getElementById('searchQuery').value); roles.push(role);
+      document.getElementById('searchQuery').value = parseRoles(roles.join(', ')).join(', '); updateRolePreview(); persistSearchState();
+    }
+    async function loadPreferences() {
+      if (!currentUser) return;
+      try { preferences = await (await apiFetch('/api/preferences')).json(); renderPreferenceHints(); }
+      catch (error) { showToast(t('error') + error.message, 'error'); }
+    }
+    function renderPreferenceHints() {
+      const count = Number(preferences.history_count) || 0;
+      document.getElementById('personalizationEnabled').checked = preferences.personalization_enabled !== false;
+      document.getElementById('historySummary').textContent = isArabic ? `${count} نشاط محفوظ لتخصيص الاقتراحات` : `${count} activities saved to personalize suggestions`;
+      document.getElementById('personalizationHint').textContent = preferences.personalization_enabled === false ? (isArabic ? 'التخصيص من النشاط متوقف · نستخدم ملفك فقط' : 'Activity personalization is off · using your profile only') : (isArabic ? 'من سيرتك وملفك والوظائف التي اهتممت بها' : 'From your CV, profile, and jobs you showed interest in');
+      document.getElementById('suggestedRoles').innerHTML = (preferences.suggested_queries || []).slice(0,6).map((role,index) => `<button onclick="addSuggestedRole(${index})" class="text-[11px] px-2 py-1 rounded-lg border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300">+ ${escapeHtml(role)}</button>`).join('');
+    }
+    async function savePersonalizationPreference() {
+      const enabled = document.getElementById('personalizationEnabled').checked;
+      try { await apiFetch('/api/preferences', {method:'POST', headers:getAuthHeaders(), body:JSON.stringify({personalization_enabled:enabled})}); await loadPreferences(); }
+      catch (error) { document.getElementById('personalizationEnabled').checked = preferences.personalization_enabled !== false; showToast(t('error') + error.message, 'error'); }
+    }
+    async function resetPersonalizationHistory() {
+      if (!confirm(isArabic ? 'مسح سجل التخصيص؟ ستبقى سيرتك والوظائف المحفوظة وطلباتك.' : 'Clear personalization history? Your CV, saved jobs, and applications will stay.')) return;
+      try { await apiFetch('/api/preferences', {method:'POST', headers:getAuthHeaders(), body:JSON.stringify({reset_history:true})}); await loadPreferences(); showToast(isArabic ? 'تم مسح سجل التخصيص' : 'Personalization history cleared', 'success'); }
+      catch (error) { showToast(t('error') + error.message, 'error'); }
+    }
+    async function recordActivity(type, job = null, queries = null) {
+      if (!currentUser || preferences.personalization_enabled === false) return;
+      try { await apiFetch('/api/activity', {method:'POST', headers:getAuthHeaders(), body:JSON.stringify({type, ...(job ? {job} : {}), ...(queries ? {queries} : {})})}); }
+      catch (_) { /* A preference signal must never interrupt opening a job. */ }
+    }
+    function discoverForMe() { document.getElementById('searchQuery').value = ''; updateRolePreview(); switchTab('search'); performSearch(true, true); }
+    async function performSearch(forceTailored = null, personalized = null) {
+      if (searchInFlight) return;
+      if (!currentUser) { showLoginOverlay(); return; }
+      const roles = parseRoles(document.getElementById('searchQuery').value);
+      if (roles.length > 4) { showToast(isArabic ? 'يمكن البحث عن 4 مسميات في المرة الواحدة. قلل المسميات ثم أعد المحاولة.' : 'Search up to 4 roles at once. Remove extra roles and try again.', 'error'); return; }
+      if (selectedLocations.length > 4) { showToast(isArabic ? 'اختر حتى 4 مواقع في المرة الواحدة.' : 'Choose up to 4 locations at once.', 'error'); return; }
+      const tailored = forceTailored !== null ? forceTailored : getSelectedSearchMode() === 'tailored';
+      document.querySelectorAll('[name="searchModeOption"]').forEach(radio => { radio.checked = radio.value === (tailored ? 'tailored' : 'general'); }); updateSearchModeUI();
+      const personal = personalized !== null ? personalized : tailored && roles.length === 0;
+      const payload = {cv_id:selectedCVId,portal:document.getElementById('searchPortal').value, query:roles[0] || '', queries:roles, personalized:personal, location:selectedLocations.map(loc => loc.value).join(', '), locations:selectedLocations.map(loc => loc.value), remote:document.getElementById('searchRemote').value, seniority:document.getElementById('searchSeniority').value, limit:Number(document.getElementById('searchLimit').value), cv_tailored:tailored, match_location:document.getElementById('matchLocationPref').checked, min_match_score:tailored ? Number(document.getElementById('searchMinScore').value) || 0 : 0};
+      const scope = aiWorkflowScope(), sourceCVName = selectedCVName();
+      const buttons = ['searchTailoredBtn','searchGeneralBtn','discoverForMeBtn'].map(id => document.getElementById(id));
+      const originals = buttons.map(btn => btn.innerHTML); searchInFlight = true; buttons.forEach(btn => { btn.disabled = true; });
+      const active = personal ? buttons[2] : tailored ? buttons[0] : buttons[1]; active.textContent = t('searching');
+      document.getElementById('searchResultsGrid').innerHTML = `<div class="col-span-full py-12 text-center text-slate-500" role="status"><i class="fa-solid fa-spinner fa-spin text-2xl mb-3"></i><p>${escapeHtml(t('searching'))}</p></div>`;
+      document.getElementById('resultsCountBar').classList.add('hidden');
+      try {
+        const data = await (await apiFetch('/api/search', {method:'POST', headers:getAuthHeaders(), body:JSON.stringify(payload)})).json();
+        if (scope !== aiWorkflowScope()) return;
+        if (data.error) throw new Error(data.error);
+        const results = Array.isArray(data.results) ? data.results : [];
+        renderSearchResults(results, {tailored, ...data.meta, source_cv_id:data.meta?.source_cv_id ?? payload.cv_id,source_cv_name:data.meta?.source_cv_name || sourceCVName, queries_used:data.queries_used || data.meta?.queries_used || roles, personalized:data.personalized ?? data.meta?.personalized ?? personal, warnings:data.warnings || data.meta?.warnings || []});
+        persistSearchState(); await loadPreferences();
+      } catch (error) {
+        if (scope !== aiWorkflowScope()) return;
+        document.getElementById('searchResultsGrid').innerHTML = `<div class="col-span-full p-4 rounded-xl bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300 text-sm" role="alert">${escapeHtml(t('error') + error.message)}</div>`;
+      } finally { searchInFlight = false; buttons.forEach((btn,index) => { btn.disabled = false; btn.innerHTML = originals[index]; }); }
+    }
+    function safeExternalUrl(value) {
+      try { const url = new URL(String(value || '')); return ['https:','http:'].includes(url.protocol) && !url.username && !url.password ? url.href : ''; }
+      catch (_) { return ''; }
+    }
+    const jobDetailRequests = new Map();
+    const jobDetailCache = new Map();
+    function hasJobDescription(job) { return typeof job?.description === 'string' && job.description.trim().length > 0; }
+    function jobDetailKey(job) { return [job?.portal || '', job?.job_id || job?.id || safeExternalUrl(job?.url)].join('|'); }
+    function mergeJobDetail(original, detail) {
+      const identity = jobIdentity(original); const key = jobDetailKey(original);
+      const candidates = [original, ...(window.lastSearchResults || []), ...allBookmarks, currentModalJob, window.evaluatorJob].filter(Boolean);
+      candidates.forEach(job => {
+        if (job === original || jobIdentity(job) === identity || jobDetailKey(job) === key) {
+          ['title','company','location','url','description','skills','date','portal'].forEach(field => { if (detail[field] !== undefined && detail[field] !== null && detail[field] !== '') job[field] = detail[field]; });
+        }
+      });
+      persistSearchState(); return original;
+    }
+    async function ensureJobDetail(job) {
+      if (hasJobDescription(job)) return {job,available:true};
+      const key = jobDetailKey(job);
+      if (jobDetailCache.has(key)) return {job:mergeJobDetail(job,jobDetailCache.get(key)),available:true};
+      if (!jobDetailRequests.has(key)) {
+        const promise = (async () => {
+          try {
+            const result = await (await apiFetch('/api/jobs/detail',{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({job})})).json();
+            if (result.available && hasJobDescription(result.job)) { jobDetailCache.set(key,result.job); return {job:result.job,available:true}; }
+            return {job,available:false,warning:result.warning || (isArabic ? 'تعذر جلب الوصف الكامل. افتح الإعلان الأصلي أو الصق متطلباته قبل التحليل.' : 'Full description unavailable. Open the original posting or paste its requirements before analysis.')};
+          } catch (error) { return {job,available:false,warning:t('error') + error.message}; }
+        })().finally(() => { jobDetailRequests.delete(key); });
+        jobDetailRequests.set(key,promise);
+      }
+      const result = await jobDetailRequests.get(key);
+      return result.available ? {...result,job:mergeJobDetail(job,result.job)} : result;
+    }
+    function jobIdentity(job) { return safeExternalUrl(job?.url) || [job?.portal || '', job?.job_id || job?.id || '', job?.title || '', job?.company || ''].join('|'); }
+    function findBookmark(job) { return allBookmarks.find(saved => (job.bookmark_id && saved.id === job.bookmark_id) || jobIdentity(saved) === jobIdentity(job)); }
+    function jobFromList(index, list = 'search') { return (list === 'bookmarks' ? window.visibleBookmarks : window.lastSearchResults)?.[index]; }
+    function jobCard(job, index, list = 'search') {
+      const saved = findBookmark(job); const url = safeExternalUrl(job.url);
+      const score = Number(job.fit_score); const hasScore = job.fit_score !== undefined && job.fit_score !== null && Number.isFinite(score);
+      const fit = hasScore ? `<span class="text-[11px] font-bold px-2 py-1 rounded-full ${score >= 60 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}" title="${isArabic ? 'تقدير أولي بالمهارات، وليس تقييماً كاملاً' : 'Preliminary skills estimate, not a full evaluation'}">${Math.max(0,Math.min(100,score))}% ${isArabic ? 'توافق أولي' : 'initial match'}</span>` : '';
+      const escapedList = list === 'bookmarks' ? 'bookmarks' : 'search';
+      const linkAction = `onclick="onJobLinkClick(${index}, '${escapedList}', 'view')"`;
+      const title = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" ${linkAction} class="hover:text-brand-600">${escapeHtml(job.title || 'Job')}</a>` : escapeHtml(job.title || 'Job');
+      return `<article class="job-card bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-700 hover:border-brand-400 transition flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-3"><h3 class="font-bold text-base leading-relaxed">${title}</h3><button onclick="toggleBookmarkFromList(${index}, '${escapedList}', this)" aria-label="${escapeHtml(t(saved ? 'removeSaved' : 'saveJob'))}" aria-pressed="${!!saved}" class="p-2 rounded-lg ${saved ? 'bg-brand-50 dark:bg-indigo-950 text-brand-600' : 'text-slate-400 hover:text-brand-600'}"><i class="${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i></button></div>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500"><span><i class="fa-regular fa-building mr-1"></i>${escapeHtml(job.company || '')}</span><span><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(job.location || (isArabic ? 'الموقع غير محدد' : 'Location not specified'))}</span>${job.date ? `<span>${escapeHtml(job.date)}</span>` : ''}</div>
+        <div class="flex flex-wrap gap-2 items-center">${fit}<span class="text-[11px] rounded-lg bg-slate-100 dark:bg-slate-700 px-2 py-1">${escapeHtml(job.portal || '')}</span>${saved ? `<span class="text-[11px] text-brand-600">${escapeHtml(t('saved'))}</span>` : ''}</div>
+        <label class="inline-flex gap-2 items-center text-xs text-slate-500"><input type="checkbox" class="comparison-checkbox rounded text-brand-600" ${comparisonJobs.some(item => comparisonJobIdentity(item) === comparisonJobIdentity(job)) ? 'checked' : ''} ${comparisonJobs.length >= 4 && !comparisonJobs.some(item => comparisonJobIdentity(item) === comparisonJobIdentity(job)) ? 'disabled' : ''} onchange="toggleComparisonJob(${index}, '${escapedList}', this)"><span>${escapeHtml(t('compareCheckbox'))}</span></label>
+        <div class="flex flex-wrap gap-1">${(Array.isArray(job.skills) ? job.skills : []).slice(0,6).map(skill => `<span class="text-[11px] rounded-lg px-2 py-1 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300">${escapeHtml(skill)}</span>`).join('')}</div>
+        <div class="flex flex-wrap gap-2 mt-auto pt-3 border-t border-slate-100 dark:border-slate-700 text-xs">
+          ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" onclick="onJobLinkClick(${index}, '${escapedList}', 'apply')" class="bg-brand-600 hover:bg-brand-700 text-white rounded-lg px-3 py-2 font-bold">${escapeHtml(t('apply'))}</a>` : ''}
+          <button onclick="viewJobDetail(${index}, '${escapedList}')" class="rounded-lg px-3 py-2 bg-slate-100 dark:bg-slate-700">${escapeHtml(t('details'))}</button>
+          <button onclick="sendToEvaluator(${index}, '${escapedList}')" class="rounded-lg px-3 py-2 bg-brand-50 dark:bg-indigo-950 text-brand-700 dark:text-brand-300">${escapeHtml(t('evaluate'))}</button>
+          <button onclick="trackFromSearch(${index}, '${escapedList}', this)" class="rounded-lg px-3 py-2 text-slate-500 hover:text-brand-600">${escapeHtml(t('track'))}</button>
+          ${list === 'search' ? `<button onclick="dismissJob(${index})" class="rounded-lg px-2 py-2 text-slate-400 hover:text-red-600">${escapeHtml(t('dismiss'))}</button>` : ''}
+        </div></article>`;
+    }
+    function renderSearchResults(results, meta = {}) {
+      window.lastSearchResults = results; window.lastSearchMeta = meta;
+      const grid = document.getElementById('searchResultsGrid'); const count = document.getElementById('resultsCountBar');
+      count.classList.toggle('hidden', !results.length);
+      const queries = (meta.queries_used || []).join(' · ');
+      const warnings = Array.isArray(meta.warnings) ? meta.warnings.map(warning => typeof warning === 'string' ? warning : warning.message || warning.code || '').filter(Boolean).join(' · ') : '';
+      document.getElementById('resultsCountText').textContent = (isArabic ? `${results.length} وظيفة` : `${results.length} jobs`) + (queries ? ` · ${queries}` : '') + (warnings ? ` · ${warnings}` : '');
+      const context = meta.tailored && results.length ? `${t('searchScoredCV')}: ${meta.source_cv_name || (meta.source_cv_id ? cvLibrary.find(cv => cv.id === meta.source_cv_id)?.name || meta.source_cv_id : t('noSourceCV'))}` : '';
+      document.getElementById('searchCVContextNote').textContent = context + (context && meta.source_cv_id !== selectedCVId ? ` · ${t('searchCVChanged')}` : '');
+      grid.innerHTML = results.length ? results.map((job,index) => jobCard(job,index)).join('') : `<div class="col-span-full p-10 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-slate-500"><i class="fa-solid fa-compass text-3xl text-brand-500 mb-4"></i><p>${escapeHtml(t(meta.initial ? 'emptySearch' : 'noResults'))}</p>${warnings ? `<p class="text-xs mt-3">${escapeHtml(warnings)}</p>` : ''}</div>`;
+    }
+    function onJobLinkClick(index, list, type) { persistSearchState(); recordActivity(type, jobFromList(index,list)); }
+    async function loadBookmarks() {
+      if (!currentUser) return;
+      try {
+        const data = await (await apiFetch('/api/bookmarks')).json(); allBookmarks = data.bookmarks || [];
+        document.getElementById('bookmarksBadge').textContent = allBookmarks.length; renderBookmarks();
+        if (window.lastSearchResults) renderSearchResults(window.lastSearchResults, window.lastSearchMeta || {});
+      } catch (error) { showToast(t('error') + error.message, 'error'); }
+    }
+    function renderBookmarks() {
+      const query = (document.getElementById('bookmarkSearch').value || '').trim().toLowerCase();
+      window.visibleBookmarks = allBookmarks.filter(job => `${job.title || ''} ${job.company || ''} ${job.location || ''}`.toLowerCase().includes(query));
+      document.getElementById('bookmarksGrid').innerHTML = window.visibleBookmarks.length ? window.visibleBookmarks.map((job,index) => jobCard(job,index,'bookmarks')).join('') : `<div class="col-span-full text-center py-12 text-slate-500"><i class="fa-regular fa-bookmark text-3xl text-brand-500 mb-4"></i><p>${escapeHtml(t('noSaved'))}</p></div>`;
+    }
+    const pendingBookmarks = new Set();
+    async function toggleBookmark(job) {
+      if (!job) return;
+      const identity = jobIdentity(job); if (pendingBookmarks.has(identity)) return; pendingBookmarks.add(identity);
+      const saved = findBookmark(job);
+      try {
+        if (saved) await apiFetch('/api/bookmarks/' + encodeURIComponent(saved.id || saved.bookmark_id), {method:'DELETE', headers:getAuthHeaders()});
+        else await apiFetch('/api/bookmarks', {method:'POST', headers:getAuthHeaders(), body:JSON.stringify(job)});
+        await loadBookmarks(); await loadPreferences(); persistSearchState();
+        document.getElementById('modalBookmarkBtn').textContent = t(findBookmark(job) ? 'removeSaved' : 'saveJob');
+        showToast(t(saved ? 'bookmarkRemoved' : 'bookmarkAdded'), 'success');
+      } catch (error) { showToast(t('error') + error.message, 'error'); }
+      finally { pendingBookmarks.delete(identity); }
+    }
+    async function toggleBookmarkFromList(index, list, button) { button.disabled = true; try { await toggleBookmark(jobFromList(index,list)); } finally { button.disabled = false; } }
+    function dismissJob(index) { const job = jobFromList(index); if (!job) return; recordActivity('dismiss',job); window.lastSearchResults.splice(index,1); renderSearchResults(window.lastSearchResults,window.lastSearchMeta); persistSearchState(); }
+    function viewJobDetail(index, list = 'search') {
+      const job = jobFromList(index,list); if (!job) return; currentModalJob = job; recordActivity('view',job);
+      document.getElementById('modalTitle').textContent = job.title;
+      document.getElementById('modalSubtitle').textContent = [job.company,job.location,job.portal].filter(Boolean).join(' • ');
+      document.getElementById('modalBody').textContent = job.description || (isArabic ? 'لا يتوفر وصف كامل. يمكنك فتح الوظيفة الأصلية في تبويب جديد.' : 'Full description unavailable. Open the original job in a new tab.');
+      const link = document.getElementById('modalApplyLink'); const url = safeExternalUrl(job.url); link.href = url || '#'; link.classList.toggle('hidden',!url);
+      document.getElementById('modalBookmarkBtn').textContent = t(findBookmark(job) ? 'removeSaved' : 'saveJob');
+      document.getElementById('detailModal').classList.remove('hidden');
+      if (!hasJobDescription(job)) {
+        document.getElementById('modalBody').textContent = isArabic ? 'جاري جلب تفاصيل الإعلان...' : 'Loading the full posting…';
+        ensureJobDetail(job).then(result => {
+          if (currentModalJob !== job) return;
+          document.getElementById('modalBody').textContent = result.available ? result.job.description : result.warning;
+        });
+      }
+    }
+    function closeModal() { document.getElementById('detailModal').classList.add('hidden'); }
+    function populateEvaluator(job) {
+      if (!job) return;
+      if (!evaluationInFlight) document.getElementById('evalBtn').disabled = false;
+      window.evaluatorJob = job; window.currentEvaluation = null;
+      renderCVTarget();
+      document.getElementById('evalJobTitle').value = job.title || ''; document.getElementById('evalCompany').value = job.company || '';
+      document.getElementById('evalJobDesc').value = job.description || `${job.title || ''}. Skills: ${(job.skills || []).join(', ')}`;
+      const descriptionBeforeFetch = document.getElementById('evalJobDesc').value;
+      const detailStatus = document.getElementById('jobDetailStatus'); detailStatus.classList.add('hidden');
+      ['evalResultCard','coverLetterBox','interviewBox'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('evalEmptyState').classList.remove('hidden'); switchTab('evaluator');
+      if (!hasJobDescription(job)) {
+        document.getElementById('evalBtn').disabled = true;
+        detailStatus.textContent = isArabic ? 'جاري جلب المتطلبات الكاملة من الإعلان...' : 'Loading full requirements from the posting…'; detailStatus.classList.remove('hidden');
+        ensureJobDetail(job).then(result => {
+          if (window.evaluatorJob !== job) return;
+          const descriptionField = document.getElementById('evalJobDesc');
+          if (result.available && descriptionField.value === descriptionBeforeFetch) descriptionField.value = result.job.description;
+          detailStatus.textContent = result.available ? (isArabic ? 'تم جلب الإعلان. اضغط التقييم عندما تكون جاهزاً.' : 'Posting loaded. Select Analyze fit when ready.') : result.warning;
+          if (!evaluationInFlight) document.getElementById('evalBtn').disabled = false;
+        });
+      }
+    }
+    function evaluateFromModal() { if (currentModalJob) { closeModal(); populateEvaluator(currentModalJob); } }
+    function sendToEvaluator(index, list = 'search') { populateEvaluator(jobFromList(index,list)); }
+    async function trackFromSearch(index, list = 'search', button = null) {
+      const job = jobFromList(index,list); if (!job) return; if (button) button.disabled = true;
+      try {
+        const data = await (await apiFetch('/api/tracker', {method:'POST', headers:getAuthHeaders(), body:JSON.stringify({company:job.company,role:job.title,channel:'portal',status:'drafted',fit_rating:'',source:safeExternalUrl(job.url),notes:`Saved for follow-up from ${job.portal || 'search'}`})})).json();
+        if (!data.success) throw new Error(data.error || t('error'));
+        showToast(isArabic ? 'تمت إضافة مسودة للمتابعة. حدّثها إلى Applied بعد التقديم.' : 'Added a draft to track. Mark it Applied after submitting.', 'success'); loadTracker();
+      } catch (error) { showToast(t('error') + error.message, 'error'); } finally { if (button) button.disabled = false; }
+    }
+
+    // AI work starts only from an explicit action, never when opening a result.
+    async function evaluateJob() {
+      if (evaluationInFlight) return;
+      const title = document.getElementById('evalJobTitle').value.trim();
+      const company = document.getElementById('evalCompany').value.trim();
+      const description = document.getElementById('evalJobDesc').value.trim();
+      if (!title && !description) { showToast(isArabic ? 'أدخل المسمى أو الوصف للتقييم' : 'Enter a role or description to evaluate', 'error'); return; }
+      const btn = document.getElementById('evalBtn'); btn.disabled = true; btn.textContent = t('evaluating');
+      evaluationInFlight = true;
+      window.currentEvaluation = null;
+      ['coverLetterBox','interviewBox'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      try {
+        const job = {...window.evaluatorJob, title, company, description};
+        const data = await (await apiFetch('/api/evaluate', {method:'POST', headers:getAuthHeaders(), body:JSON.stringify({job,semantic:document.getElementById('semanticAnalysis').checked,language:isArabic ? 'ar' : 'en'})})).json();
+        if (data.error && !data.score && !data.semantic) throw new Error(data.error);
+        document.getElementById('evalEmptyState').classList.add('hidden'); document.getElementById('evalResultCard').classList.remove('hidden');
+        document.getElementById('evalResultJobTitle').textContent = title || 'Job'; document.getElementById('evalResultCompany').textContent = company;
+        const percent = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? `${Math.round(Number(value))}%` : '—';
+        document.getElementById('evalScoreNumber').textContent = percent(data.score);
+        const badge = document.getElementById('evalFitBandBadge'); badge.textContent = (isArabic ? data.fit_band_ar : data.fit_band) || data.fit_band || '';
+        const colors = {emerald:'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',blue:'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',amber:'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',red:'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300'};
+        badge.className = 'px-3 py-1 text-xs font-bold rounded-full ' + (colors[data.badge_color] || 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300');
+        document.getElementById('evalTechScore').textContent = percent(data.tech_score); document.getElementById('evalExpScore').textContent = percent(data.exp_score); document.getElementById('evalCareerScore').textContent = percent(data.career_score);
+        renderTextList('evalStrengthsList',data.strengths); renderTextList('evalGapsList',data.gaps);
+        document.getElementById('evaluationMethod').textContent = aiMethodLabel(data.ai) + (data.score_source === 'local_estimate' ? (isArabic ? ' · نسبة التوافق تقدير أولي بالمهارات' : ' · Fit score is an initial skills estimate') : '');
+        const semantic = data.semantic || {}; const gates = ['eligibility_gate','language_gate','location_gate'].map(key => semantic[key] || data[key]).filter(Boolean);
+        const gateNotes = gates.map(gate => typeof gate === 'string' ? gate : [gate.verdict || gate.status, gate.reason || gate.note].filter(Boolean).join(': ')).filter(Boolean);
+        const noteTexts = notes => Array.isArray(notes) ? notes : notes && typeof notes === 'object' ? Object.values(notes) : notes ? [notes] : [];
+        const unknown = (semantic.unknown_dimensions || []).length ? (isArabic ? 'لا توجد أدلة كافية لتقييم: ' : 'Insufficient evidence to assess: ') + semantic.unknown_dimensions.join(', ') : '';
+        const advice = [semantic.recommendation, ...noteTexts(data.gate_notes), ...noteTexts(semantic.gate_notes), ...gateNotes, unknown].filter(Boolean).join('\n'); const adviceBox = document.getElementById('evaluationAdvice'); adviceBox.textContent = advice; adviceBox.classList.toggle('hidden',!advice);
+        const failed = gates.some(gate => String(typeof gate === 'string' ? gate : gate.verdict || gate.status || '').toUpperCase() === 'FAIL');
+        document.getElementById('coverLetterBtn').disabled = failed;
+        window.currentEvaluation = {title,company,description,job,matched_skills:data.matched_skills || [],fit_band:data.fit_band,gatesFailed:failed,semantic:document.getElementById('semanticAnalysis').checked};
+      } catch (error) { showToast(t('error') + error.message,'error'); }
+      finally { evaluationInFlight = false; btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-chart-pie"></i> <span>${escapeHtml(t('evalAction'))}</span>`; }
+    }
+    function renderTextList(id,items) {
+      document.getElementById(id).innerHTML = (Array.isArray(items) ? items : []).map(item => `<li class="flex gap-2 items-start"><span class="text-brand-500">•</span><span>${escapeHtml(typeof item === 'string' ? item : JSON.stringify(item))}</span></li>`).join('') || `<li class="text-slate-400">—</li>`;
+    }
+    async function generateCoverLetter() {
+      if (!window.currentEvaluation || window.currentEvaluation.gatesFailed) return;
+      const btn = document.getElementById('coverLetterBtn'); btn.disabled = true; btn.textContent = t('drafting');
+      try {
+        const data = await (await apiFetch('/api/generate-cover-letter',{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({...window.currentEvaluation,language:isArabic ? 'ar' : 'en'})})).json();
+        if (!data.cover_letter) throw new Error(data.error || t('error'));
+        document.getElementById('coverLetterBox').classList.remove('hidden'); document.getElementById('coverLetterText').value = data.cover_letter;
+        document.getElementById('coverLetterText').dir = isArabic ? 'rtl' : 'ltr';
+        document.getElementById('coverLetterMethod').textContent = aiMethodLabel(data.ai) + (isArabic ? ' · راجع الحقائق والتفاصيل قبل الإرسال.' : ' · Review facts and details before sending.');
+        const cautions = Array.isArray(data.cautions) ? data.cautions.join('\n') : '';
+        document.getElementById('coverLetterCautions').textContent = cautions;
+        document.getElementById('coverLetterCautions').classList.toggle('hidden', !cautions);
+      } catch (error) { showToast(t('error') + error.message,'error'); }
+      finally { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-file-signature"></i> <span>${escapeHtml(t('coverAction'))}</span>`; }
+    }
+    async function prepareInterview() {
+      if (!window.currentEvaluation) return;
+      const btn = document.getElementById('interviewBtn'); btn.disabled = true; btn.textContent = t('interviewLoading');
+      try {
+        const job = {...window.evaluatorJob,...window.currentEvaluation};
+        const result = await (await apiFetch('/api/interview',{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({job,language:isArabic ? 'ar' : 'en'})})).json();
+        if (result.ok === false && !result.data) throw new Error(result.error || t('error'));
+        const data = result.data || {};
+        document.getElementById('interviewBox').classList.remove('hidden'); document.getElementById('interviewMethod').textContent = aiMethodLabel(result.ai);
+        const blocks = (data.questions || []).map((question,index) => `<details class="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700" ${index === 0 ? 'open' : ''}><summary class="font-semibold cursor-pointer">${escapeHtml(question.question)}</summary><p class="mt-3 whitespace-pre-line">${escapeHtml(question.answer_outline || '')}</p>${question.evidence?.length ? `<p class="font-semibold text-xs text-brand-600 mt-3">${escapeHtml(t('evidence'))}</p><ul class="list-disc list-inside text-xs mt-1">${question.evidence.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}</details>`);
+        [['candidate_questions','candidateQuestions'],['preparation_plan','preparationPlan'],['gaps','gaps'],['cautions','cautions']].forEach(([key,label]) => { if (Array.isArray(data[key]) && data[key].length) blocks.push(`<div class="p-3"><h5 class="font-bold mb-2">${escapeHtml(t(label))}</h5><ul class="space-y-2 list-disc list-inside">${data[key].map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>`); });
+        document.getElementById('interviewContent').innerHTML = blocks.join('') || `<p>${escapeHtml(result.error || (isArabic ? 'لا توجد خطة جاهزة. أكمل ملفك وأعد المحاولة.' : 'No plan available. Complete your profile and try again.'))}</p>`;
+      } catch (error) { showToast(t('error') + error.message,'error'); }
+      finally { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-comments"></i> <span>${escapeHtml(t('prepareInterview'))}</span>`; }
+    }
+    async function copyCoverLetter() {
+      try { await navigator.clipboard.writeText(document.getElementById('coverLetterText').value); showToast(t('copied'),'success'); }
+      catch (_) { document.getElementById('coverLetterText').select(); showToast(isArabic ? 'حدد النص وانسخه من الحقل' : 'Select and copy the text from the field'); }
+    }
+    async function saveCurrentToTracker() {
+      if (!window.currentEvaluation) return;
+      const {title,company,fit_band} = window.currentEvaluation;
+      try {
+        const data = await (await apiFetch('/api/tracker',{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({company:company || 'Company',role:title || 'Role',fit_rating:fit_band || '',status:'drafted',source:safeExternalUrl(window.evaluatorJob?.url),notes:'Evaluated in Web UI'})})).json();
+        if (!data.success) throw new Error(data.error || t('error'));
+        showToast(isArabic ? 'تم حفظ مسودة الطلب في جدول المتابعة' : 'Application draft added to tracking','success'); loadTracker();
+      } catch (error) { showToast(t('error') + error.message,'error'); }
+    }
+
+    // --- Tracker Logic (Isolated) ---
+    async function loadTracker() {
+      if (!currentUser) return;
+      try {
+        const res = await apiFetch('/api/tracker', { headers: getAuthHeaders() });
+        const data = await res.json();
+        allTrackerApps = data.applications || [];
+
+        const s = data.stats || {};
+        document.getElementById('statTotal').innerText = s.total || 0;
+        document.getElementById('statDrafted').innerText = s.drafted || 0;
+        document.getElementById('statActive').innerText = s.applied || 0;
+        document.getElementById('statInterview').innerText = s.interview || 0;
+        document.getElementById('statOffer').innerText = s.offer || 0;
+        document.getElementById('statHired').innerText = s.hired || 0;
+        document.getElementById('trackerBadge').innerText = s.total || 0;
+
+        filterTrackerTable();
+      } catch (e) {
+        showToast('فشل تحميل جدول التتبع: ' + e.message, 'error');
+      }
+    }
+
+    function filterTrackerTable() {
+      const query = (document.getElementById('trackerSearchInput').value || '').toLowerCase();
+      const statusFilter = (document.getElementById('trackerStatusFilter').value || '').toLowerCase();
+
+      const filtered = allTrackerApps.filter(app => {
+        const matchQuery = (app.company || '').toLowerCase().includes(query) || (app.role || '').toLowerCase().includes(query);
+        const matchStatus = !statusFilter || (app.status || '').toLowerCase() === statusFilter;
+        return matchQuery && matchStatus;
+      });
+
+      renderTrackerRows(filtered);
+    }
+
+    function renderTrackerRows(apps) {
+      const tbody = document.getElementById('trackerTableBody');
+      if (apps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">لا توجد طلبات مسجلة في حسابك تطابق البحث.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = apps.map((app) => {
+        const st = (app.status || 'applied').toLowerCase();
+        let badgeClass = 'badge-status-applied';
+        if (st === 'drafted') badgeClass = 'badge-status-drafted';
+        else if (st === 'interview') badgeClass = 'badge-status-interview';
+        else if (st === 'offer') badgeClass = 'badge-status-offer';
+        else if (st === 'hired') badgeClass = 'badge-status-hired';
+        else if (['rejected', 'no_response', 'withdrawn'].includes(st)) badgeClass = 'badge-status-rejected';
+
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-700/40 transition">
+            <td class="py-3 px-4 font-mono text-xs text-slate-500">${escapeHtml(app.date || '—')}</td>
+            <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">${escapeHtml(app.company || '—')}</td>
+            <td class="py-3 px-4 text-slate-700 dark:text-slate-300">${escapeHtml(app.role || '—')}</td>
+            <td class="py-3 px-4">
+              <select onchange="updateAppStatus(${app._id}, this.value)" class="text-xs font-semibold px-2.5 py-1 rounded-full ${badgeClass} outline-none cursor-pointer">
+                <option value="drafted" ${st === 'drafted' ? 'selected' : ''}>Drafted</option>
+                <option value="applied" ${st === 'applied' ? 'selected' : ''}>Applied</option>
+                <option value="interview" ${st === 'interview' ? 'selected' : ''}>Interview</option>
+                <option value="offer" ${st === 'offer' ? 'selected' : ''}>Offer</option>
+                <option value="hired" ${st === 'hired' ? 'selected' : ''}>Hired</option>
+                <option value="rejected" ${st === 'rejected' ? 'selected' : ''}>Rejected</option>
+              </select>
+            </td>
+            <td class="py-3 px-4 text-xs font-medium text-slate-600 dark:text-slate-400">${escapeHtml(app.fit_rating || '—')}</td>
+            <td class="py-3 px-4 text-xs text-slate-500 max-w-[200px] truncate" title="${escapeHtml(app.notes || '')}">${escapeHtml(app.notes || '—')}</td>
+            <td class="py-3 px-4 text-center">
+              <button onclick="deleteTrackerApp(${app._id})" class="text-red-500 hover:text-red-700 p-1" title="حذف">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function updateAppStatus(id, newStatus) {
+      try {
+        const res = await apiFetch(`/api/tracker/${id}`, {
+          method: 'PUT',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ status: newStatus })
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast('تم تحديث حالة الطلب بنجاح', 'success');
+          loadTracker();
+        }
+      } catch (e) {
+        showToast('تعذر التحديث: ' + e.message, 'error');
+      }
+    }
+
+    async function deleteTrackerApp(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا السجل من جدولك؟')) return;
+      try {
+        const res = await apiFetch(`/api/tracker/${id}`, { method: 'DELETE', headers: getAuthHeaders() });
+        const d = await res.json();
+        if (d.success) {
+          showToast('تم حذف السجل بنجاح', 'success');
+          loadTracker();
+        }
+      } catch (e) {
+        showToast('تعذر الحذف: ' + e.message, 'error');
+      }
+    }
+
+    function openAddTrackerModal() { document.getElementById('addTrackerModal').classList.remove('hidden'); }
+    function closeAddTrackerModal() { document.getElementById('addTrackerModal').classList.add('hidden'); }
+
+    async function submitNewTracker(e) {
+      e.preventDefault();
+      const company = document.getElementById('addTrackCompany').value;
+      const role = document.getElementById('addTrackRole').value;
+      const status = document.getElementById('addTrackStatus').value;
+      const fit_rating = document.getElementById('addTrackFit').value;
+      const source = document.getElementById('addTrackSource').value;
+      const notes = document.getElementById('addTrackNotes').value;
+
+      try {
+        const res = await apiFetch('/api/tracker', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ company, role, status, fit_rating, source, notes })
+        });
+        const d = await res.json();
+        if (d.success) {
+          closeAddTrackerModal();
+          showToast('تمت إضافة التقديم بنجاح!', 'success');
+          loadTracker();
+        }
+      } catch (err) {
+        showToast('خطأ: ' + err.message, 'error');
+      }
+    }
+
+    // --- Salary Lookup ---
+    async function lookupSalary() {
+      const company = document.getElementById('salarySearchInput').value.trim();
+      const box = document.getElementById('salaryResultBox');
+      box.innerHTML = `<div class="py-8 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin text-2xl mb-2"></i><p>جاري الاستعلام عن بيانات الرواتب...</p></div>`;
+
+      try {
+        const res = await apiFetch(`/api/salary?company=${encodeURIComponent(company)}`, { headers: getAuthHeaders() });
+        const data = await res.json();
+
+        if (data.matches && data.matches.length > 0) {
+          box.innerHTML = data.matches.map(m => `
+            <div class="bg-slate-50 dark:bg-slate-900/60 rounded-xl p-5 border border-slate-200 dark:border-slate-700">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-bold text-base text-slate-900 dark:text-white">${escapeHtml(m.company)}</h4>
+                <span class="text-xs text-slate-500"><i class="fa-solid fa-location-dot mr-1"></i> ${escapeHtml(m.city || 'المركز الرئيسي')}</span>
+              </div>
+              <div class="space-y-2">
+                ${Object.entries(m.categories || {}).map(([cat, val]) => `
+                  <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-200/50 dark:border-slate-700/50">
+                    <span class="font-medium text-slate-700 dark:text-slate-300 capitalize">${escapeHtml(cat.replace('_', ' '))}</span>
+                    <div class="flex items-center gap-3">
+                      <span class="text-slate-400">${Number(val.count) || 0} موظف</span>
+                      <span class="font-bold px-2 py-0.5 rounded ${val.index >= 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                        Index: ${Number(val.index) || 0} (${val.index >= 100 ? '+' : ''}${((Number(val.index) || 0) - 100).toFixed(1)}%)
+                      </span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('');
+        } else {
+          box.innerHTML = `<div class="p-4 rounded-xl bg-amber-50 text-amber-700 text-xs">لم يتم العثور على بيانات رواتب محددة لهذه الشركة في قاعدة البيانات المرجعية.</div>`;
+        }
+      } catch (e) {
+        box.innerHTML = `<div class="p-4 rounded-xl bg-red-50 text-red-600 text-xs">تعذر الاستعلام: ${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    // --- Profile & CV Logic (Isolated per User) ---
+    let userCvData = null;
+
+    // AI work is requested explicitly. Draft edits and exports use stored artifacts.
+    let aiWorkflowEpoch = 0;
+    function aiWorkflowScope() { return `${currentUser?.id || currentUser?.sub || currentUser?.email || ''}:${aiWorkflowEpoch}`; }
+    function resetAIWorkflows() {
+      aiWorkflowEpoch++; comparisonJobs = []; currentCVDraft = null; savedCVDrafts = []; refinedPositions = [];
+      comparisonInFlight = false; cvAIInFlight = false; cvDraftSaving = false; cvDraftDirty = false; refinementInFlight = false;
+      aiStatus = {configured:false};
+      assessmentInFlight = false; marketInFlight = false; currentMarketReport = null;
+      ['cvAssessmentBox','marketInsightsBox'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['cvAssessmentContent','marketInsightsContent','marketInsightsMethod'].forEach(id => document.getElementById(id).textContent = '');
+      ['marketPositions','marketLocations','cvUploadName','cvUploadRoles'].forEach(id => document.getElementById(id).value = '');
+      ['cvReviewBox','cvDraftBox','searchRefinementBox','comparisonPanel'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['cvReviewContent','comparisonResults','comparisonMethod','searchRefinementReason','searchRefinementRoles','searchRefinementKeywords','searchRefinementQuestions','cvDraftCautions','cvDraftMethod'].forEach(id => document.getElementById(id).textContent = '');
+      document.getElementById('searchRefinementKeywordsBox').classList.add('hidden');
+      ['cvDraftEditor','searchIntent','comparisonPriorities'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('cvUseSelectedJob').checked = false;
+      window.currentComparisonRows = []; window.careerSuggestedRoles = []; window.careerSkillGaps = [];
+      document.getElementById('careerInsightsBtn').disabled = false;
+      renderDraftOptions(); renderComparison(); syncAIActionButtons();
+    }
+    function syncAIActionButtons() {
+      const ready = !!currentUser && !!(aiStatus.configured ?? aiStatus.enabled);
+      document.getElementById('refineSearchBtn').disabled = !ready || refinementInFlight;
+      document.getElementById('marketAIInsightsBtn').disabled = !ready || marketInFlight || cvContextChanging;
+      document.getElementById('marketRefreshBtn').disabled = !currentUser || marketInFlight || cvContextChanging;
+      document.getElementById('assessCVBtn').disabled = !selectedCVId || assessmentInFlight || cvContextChanging;
+      document.getElementById('reviewCVBtn').disabled = !ready || cvAIInFlight || cvDraftSaving;
+      document.getElementById('generateCVBtn').disabled = !ready || cvAIInFlight || cvDraftSaving;
+      document.getElementById('compareJobsBtn').disabled = !ready || comparisonInFlight || comparisonJobs.length < 2;
+      ['saveCVDraftBtn','downloadCVDocxBtn','downloadCVMarkdownBtn','deleteCVDraftBtn'].forEach(id => document.getElementById(id).disabled = !currentCVDraft || cvDraftSaving);
+      document.getElementById('cvDraftSelect').disabled = cvDraftSaving || cvAIInFlight;
+      document.getElementById('cvDraftEditor').disabled = cvAIInFlight;
+      document.getElementById('cvUseSelectedJob').disabled = cvAIInFlight;
+      document.getElementById('comparisonPriorities').disabled = comparisonInFlight;
+      document.getElementById('useRefinedRolesBtn').disabled = refinementInFlight;
+      document.getElementById('refineSearchBtn').textContent = t(refinementInFlight ? 'evaluating' : 'refineAction');
+      document.getElementById('compareJobsBtn').textContent = t(comparisonInFlight ? 'evaluating' : 'compareAction');
+      document.getElementById('cvAIAvailability').textContent = t(cvAIInFlight ? 'evaluating' : ready ? 'aiClickOnly' : 'aiUnavailable');
+      document.querySelectorAll('.comparison-checkbox').forEach(checkbox => { checkbox.disabled = comparisonInFlight || comparisonJobs.length >= 4 && !checkbox.checked; });
+    }
+    async function requestAIWorkflow(path, payload) {
+      if (!currentUser) throw new Error(t('profileNeeded'));
+      if (!(aiStatus.configured ?? aiStatus.enabled)) throw new Error(t('aiUnavailable'));
+      const result = await (await apiFetch(path,{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({...payload,cv_id:selectedCVId,language:isArabic ? 'ar' : 'en'})})).json();
+      if (!result.ok || !result.data) throw new Error(result.error || t('aiUnavailable'));
+      return result;
+    }
+    function textList(items) { return Array.isArray(items) ? items.filter(item => typeof item === 'string') : []; }
+    function aiListBlock(label, items) {
+      const values = textList(items);
+      return values.length ? `<div><h4 class="font-bold mb-1">${escapeHtml(label)}</h4><ul class="list-disc list-inside space-y-1">${values.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>` : '';
+    }
+    function prepareSearchRoles(roles) {
+      document.getElementById('searchQuery').value = parseRoles(textList(roles).join(', ')).slice(0,4).join(', ');
+      updateRolePreview(); switchTab('search'); persistSearchState(); showToast(t('refinementApplied'),'success');
+    }
+    async function refineSearch() {
+      if (refinementInFlight) return;
+      const scope = aiWorkflowScope(); refinementInFlight = true; syncAIActionButtons();
+      try {
+        const filters = {locations:selectedLocations.map(location => location.value),remote:document.getElementById('searchRemote').value,seniority:document.getElementById('searchSeniority').value,portal:document.getElementById('searchPortal').value};
+        const result = await requestAIWorkflow('/api/search/refine',{request_text:document.getElementById('searchIntent').value.trim(),positions:parseRoles(document.getElementById('searchQuery').value).slice(0,4),filters});
+        if (scope !== aiWorkflowScope()) return;
+        refinedPositions = textList(result.data.positions).slice(0,4);
+        if (!refinedPositions.length) throw new Error(isArabic ? 'لم تتوفر مسميات مناسبة. أضف تفاصيل أكثر عن خبرتك.' : 'No suitable roles returned. Add more information about your experience.');
+        document.getElementById('searchRefinementMethod').textContent = aiMethodLabel(result.ai);
+        document.getElementById('searchRefinementReason').textContent = result.data.rationale || '';
+        document.getElementById('searchRefinementRoles').innerHTML = refinedPositions.map(role => `<span class="px-2 py-1 text-xs rounded-lg bg-brand-50 dark:bg-slate-700 text-brand-700 dark:text-brand-300">${escapeHtml(role)}</span>`).join('');
+        const keywords = textList(result.data.keywords).slice(0,8);
+        document.getElementById('searchRefinementKeywords').innerHTML = keywords.map(keyword => `<span class="px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700">${escapeHtml(keyword)}</span>`).join('');
+        document.getElementById('searchRefinementKeywordsBox').classList.toggle('hidden',keywords.length === 0);
+        document.getElementById('searchRefinementQuestions').textContent = textList(result.data.missing_information).join(' · ');
+        document.getElementById('searchRefinementBox').classList.remove('hidden');
+      } catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
+      finally { if (scope === aiWorkflowScope()) { refinementInFlight = false; syncAIActionButtons(); } }
+    }
+    function applyRefinedRoles() { if (!refinementInFlight && refinedPositions.length) prepareSearchRoles(refinedPositions); }
+
+    function comparisonJobIdentity(job) {
+      return job?.bookmark_id || (job?.portal && (job?.job_id || job?.id) ? `${job.portal}:${job.job_id || job.id}` : jobIdentity(job));
+    }
+    function comparisonStateKey() { return 'ai_job_search_compare:' + String(currentUser?.id || currentUser?.sub || currentUser?.email || ''); }
+    function persistComparison() { if (currentUser) try { sessionStorage.setItem(comparisonStateKey(),JSON.stringify(comparisonJobs)); } catch (_) {} }
+    function restoreComparison() {
+      if (!currentUser) return;
+      try { const items = JSON.parse(sessionStorage.getItem(comparisonStateKey()) || '[]'); comparisonJobs = Array.isArray(items) ? items.filter(job => job && typeof job === 'object' && typeof job.title === 'string').slice(0,4) : []; } catch (_) { comparisonJobs = []; }
+      renderComparison();
+    }
+    function rerenderComparisonCards() {
+      if (window.lastSearchResults) renderSearchResults(window.lastSearchResults,window.lastSearchMeta || {});
+      renderBookmarks();
+    }
+    function toggleComparisonJob(index, list, checkbox) {
+      const job = jobFromList(index,list); if (!job) return;
+      if (comparisonInFlight) { checkbox.checked = comparisonJobs.some(item => comparisonJobIdentity(item) === comparisonJobIdentity(job)); return; }
+      const identity = comparisonJobIdentity(job), selected = comparisonJobs.findIndex(item => comparisonJobIdentity(item) === identity);
+      if (selected >= 0) comparisonJobs.splice(selected,1);
+      else if (comparisonJobs.length < 4) comparisonJobs.push({...job});
+      else { checkbox.checked = false; showToast(t('compareMaximum'),'error'); return; }
+      document.getElementById('comparisonResults').textContent = ''; document.getElementById('comparisonMethod').textContent = '';
+      persistComparison(); renderComparison(); rerenderComparisonCards();
+    }
+    function removeComparisonJob(index) {
+      if (comparisonInFlight) return;
+      comparisonJobs.splice(index,1); document.getElementById('comparisonResults').textContent = ''; document.getElementById('comparisonMethod').textContent = '';
+      persistComparison(); renderComparison(); rerenderComparisonCards();
+    }
+    function clearComparison() { if (comparisonInFlight) return; comparisonJobs = []; persistComparison(); document.getElementById('comparisonResults').textContent = ''; document.getElementById('comparisonMethod').textContent = ''; renderComparison(); rerenderComparisonCards(); }
+    function renderComparison() {
+      document.getElementById('comparisonPanel').classList.toggle('hidden',comparisonJobs.length === 0);
+      document.getElementById('comparisonSelectionCount').textContent = isArabic ? `${comparisonJobs.length} من 4 وظائف مختارة · اختر وظيفتين على الأقل` : `${comparisonJobs.length} of 4 jobs selected · select at least two`;
+      document.getElementById('comparisonChoices').innerHTML = comparisonJobs.map((job,index) => `<span class="inline-flex items-center gap-2 p-2 rounded-lg text-xs bg-brand-50 dark:bg-slate-700">${escapeHtml(job.title)}<button onclick="removeComparisonJob(${index})" aria-label="${escapeHtml((isArabic ? 'إزالة ' : 'Remove ') + job.title)}">×</button></span>`).join('');
+      document.getElementById('comparisonPriorities').placeholder = isArabic ? 'الملاءمة لخبرتي، فرص التطور، العمل عن بُعد...' : 'Fit with my experience, growth opportunities, remote work…';
+      syncAIActionButtons();
+    }
+    function comparisonGateLines(row) {
+      return [['eligibility','gateEligibility'],['language','gateLanguage'],['location','gateLocation']].map(([key,label]) => {
+        const gate = row[key + '_gate'] ?? row.gates?.[key];
+        const status = String(typeof gate === 'string' ? gate : gate?.verdict || gate?.status || 'UNKNOWN').toUpperCase();
+        const statusKey = {PASS:'gatePass',FAIL:'gateFail',FLAG:'gateFlag',UNKNOWN:'gateUnknown'}[status] || 'gateUnknown';
+        return `${t(label)}: ${t(statusKey)}`;
+      });
+    }
+    function comparisonGateNotes(row) {
+      const notes = row.gate_notes ?? row.gates?.notes;
+      return typeof notes === 'string' ? [notes] : textList(Array.isArray(notes) ? notes : notes && typeof notes === 'object' ? Object.values(notes) : []);
+    }
+    function comparisonScoreSourceLabel(source) {
+      return t({local_estimate:'scoreLocalEstimate',ai_semantic:'scoreAISemantic',requirement_gate:'scoreRequirementGate',insufficient_evidence:'scoreInsufficientEvidence'}[source] || 'scoreUnknownSource');
+    }
+    async function compareSelectedJobs() {
+      if (comparisonInFlight) return;
+      if (comparisonJobs.length < 2) { showToast(t('compareMinimum'),'error'); return; }
+      const scope = aiWorkflowScope(); const choices = comparisonJobs.map(job => ({...job}));
+      comparisonInFlight = true; syncAIActionButtons(); document.getElementById('comparisonMethod').textContent = t('evaluating');
+      try {
+        await Promise.all(choices.map(job => ensureJobDetail(job)));
+        if (scope !== aiWorkflowScope()) return;
+        const result = await requestAIWorkflow('/api/jobs/compare',{jobs:choices,priorities:document.getElementById('comparisonPriorities').value.trim()});
+        if (scope !== aiWorkflowScope()) return;
+        const data = result.data;
+        const rows = Array.isArray(data.comparisons) ? data.comparisons : [];
+        window.currentComparisonRows = rows;
+        const order = textList(data.recommended_order);
+        const ordered = rows.map((row,index) => ({row,index})).sort((a,b) => { const rank = row => {const pos = order.indexOf(row.job_id);return pos < 0 ? rows.length : pos;}; return rank(a.row)-rank(b.row); });
+        document.getElementById('comparisonMethod').textContent = aiMethodLabel(result.ai);
+        document.getElementById('comparisonResults').innerHTML = `<p class="mb-3 text-sm whitespace-pre-line">${escapeHtml(data.summary || '')}</p><table class="w-full text-xs border-collapse"><thead><tr class="text-start"><th class="p-3 text-start">${escapeHtml(t('comparisonFit'))}</th><th class="p-3 text-start">${escapeHtml(t('comparisonTradeoffs'))}</th><th class="p-3 text-start">${escapeHtml(t('comparisonActions'))}</th></tr></thead><tbody>${ordered.map(({row,index},rank) => {
+          const job = row.job || choices.find(job => comparisonJobIdentity(job) === row.job_id) || choices[index] || {};
+          row.job = job;
+          const url = safeExternalUrl(job.url); const score = row.score === null || row.score === undefined ? '—' : `${Math.max(0,Math.min(100,Number(row.score) || 0))}%`;
+          const gateNotes = comparisonGateNotes(row);
+          return `<tr class="border-t border-slate-200 dark:border-slate-700"><td class="p-3 align-top min-w-[220px]"><p class="font-bold">${rank + 1}. ${escapeHtml(job.title || row.job_id)}</p><p class="text-slate-500">${escapeHtml(job.company || '')}</p><p class="my-2">${escapeHtml(score)} · ${escapeHtml(row.fit_band || '')}</p><p class="text-slate-500">${escapeHtml(comparisonScoreSourceLabel(row.score_source))}</p>${aiListBlock(t('requirementChecks'),comparisonGateLines(row))}${aiListBlock(t('cautions'),gateNotes)}${aiListBlock(t('strengths'),row.strengths)}${aiListBlock(t('requirements'),row.gaps)}</td><td class="p-3 align-top min-w-[220px]"><p class="mb-2">${escapeHtml(row.best_for || '')}</p>${aiListBlock(t('comparisonTradeoffs'),row.tradeoffs)}</td><td class="p-3 align-top min-w-[150px]"><div class="flex flex-wrap gap-2"><button onclick="populateEvaluator(window.currentComparisonRows[${index}].job)" class="p-2 rounded-lg bg-brand-50 dark:bg-indigo-950 text-brand-700 dark:text-brand-300">${escapeHtml(t('evaluate'))}</button><button onclick="tailorCVForComparison(${index})" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700">${escapeHtml(t('cvAssistant'))}</button>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="p-2 rounded-lg bg-brand-600 text-white">${escapeHtml(t('apply'))}</a>` : ''}</div></td></tr>`;
+        }).join('')}</tbody></table><div class="text-xs mt-4 space-y-3">${aiListBlock(t('questionsToResolve'),data.questions_to_resolve)}${aiListBlock(t('cautions'),data.cautions)}</div>`;
+      } catch (error) { if (scope === aiWorkflowScope()) { document.getElementById('comparisonMethod').textContent = error.message; showToast(t('error') + error.message,'error'); } }
+      finally { if (scope === aiWorkflowScope()) { comparisonInFlight = false; syncAIActionButtons(); } }
+    }
+    function tailorCVForComparison(index) {
+      const job = window.currentComparisonRows?.[index]?.job; if (!job) return;
+      populateEvaluator(job); document.getElementById('cvUseSelectedJob').checked = true; renderCVTarget(); switchTab('profile');
+      document.getElementById('generateCVBtn').focus();
+    }
+
+    function selectedCVJob() {
+      if (!document.getElementById('cvUseSelectedJob').checked) return null;
+      const title = document.getElementById('evalJobTitle').value.trim(), description = document.getElementById('evalJobDesc').value.trim();
+      if (!title || !description) throw new Error(t('cvChooseJob'));
+      return {...(window.evaluatorJob || {}),title,company:document.getElementById('evalCompany').value.trim(),description};
+    }
+    function renderCVTarget() {
+      const tailored = document.getElementById('cvUseSelectedJob').checked;
+      const title = document.getElementById('evalJobTitle').value.trim();
+      document.getElementById('cvTargetLabel').textContent = !tailored ? t('cvGeneralTarget') : title ? `${isArabic ? 'الوظيفة المستهدفة' : 'Target job'}: ${title}` : t('cvChooseJob');
+    }
+    async function reviewCV() {
+      if (cvAIInFlight) return;
+      const scope = aiWorkflowScope(); cvAIInFlight = true; syncAIActionButtons();
+      try {
+        const job = selectedCVJob();
+        const result = await requestAIWorkflow('/api/cv/review',job ? {job} : {});
+        if (scope !== aiWorkflowScope()) return;
+        const data = result.data, coverage = data.keyword_coverage || {};
+        document.getElementById('cvReviewMethod').textContent = aiMethodLabel(result.ai);
+        document.getElementById('cvReviewContent').innerHTML = `<p class="whitespace-pre-line">${escapeHtml(data.summary || '')}</p>${aiListBlock(t('strengths'),data.strengths)}${(Array.isArray(data.issues) ? data.issues : []).map(issue => `<div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900"><h4 class="font-bold">${escapeHtml(issue.section || '')}</h4><p>${escapeHtml(issue.issue || '')}</p><p class="text-brand-700 dark:text-brand-300 mt-1">${escapeHtml(issue.suggestion || '')}</p>${textList(issue.evidence_ids).length ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(t('evidenceLabel'))}: ${escapeHtml(issue.evidence_ids.join(', '))}</p>` : ''}</div>`).join('')}<div class="space-y-2">${aiListBlock(t('coveredKeywords'),coverage.covered)}${aiListBlock(t('missingKeywords'),coverage.missing)}</div>${aiListBlock(t('missingInformation'),data.missing_information)}${aiListBlock(t('cautions'),data.cautions)}`;
+        document.getElementById('cvReviewBox').classList.remove('hidden');
+      } catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
+      finally { if (scope === aiWorkflowScope()) { cvAIInFlight = false; syncAIActionButtons(); } }
+    }
+    function confirmDiscardCVDraft() {
+      return !cvDraftDirty || confirm(isArabic ? 'لديك تعديلات غير محفوظة. هل تريد فتح مسودة أخرى دون حفظها؟' : 'You have unsaved edits. Open another draft without saving them?');
+    }
+    async function generateCVDraft() {
+      if (cvAIInFlight || cvDraftSaving || !confirmDiscardCVDraft()) return;
+      const scope = aiWorkflowScope(); cvAIInFlight = true; syncAIActionButtons();
+      try {
+        const job = selectedCVJob(); const result = await requestAIWorkflow('/api/cv/drafts',job ? {job} : {});
+        if (scope !== aiWorkflowScope()) return;
+        if (!result.draft?.id) throw new Error(isArabic ? 'تعذر حفظ مسودة السيرة.' : 'Could not store the CV draft.');
+        showCVDraft(result.draft,result.ai); await loadCVDrafts();
+      } catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
+      finally { if (scope === aiWorkflowScope()) { cvAIInFlight = false; syncAIActionButtons(); } }
+    }
+    function renderDraftOptions() {
+      document.getElementById('cvDraftSelect').innerHTML = `<option value="">${escapeHtml(t('noDrafts'))}</option>` + savedCVDrafts.map(draft => `<option value="${escapeHtml(draft.id)}">${escapeHtml(draft.headline || draft.title || draft.target?.title || draft.target_title || (isArabic ? 'مسودة سيرة' : 'CV draft'))}${draft.updated_at ? ` · ${escapeHtml(draft.updated_at.slice(0,10))}` : ''}</option>`).join('');
+      if (currentCVDraft) document.getElementById('cvDraftSelect').value = currentCVDraft.id;
+    }
+    async function loadCVDrafts() {
+      if (!currentUser) return;
+      const scope = aiWorkflowScope();
+      try { const result = await (await apiFetch('/api/cv/drafts' + (selectedCVId ? '?cv_id=' + encodeURIComponent(selectedCVId) : ''))).json(); if (scope !== aiWorkflowScope()) return; savedCVDrafts = (Array.isArray(result.drafts) ? result.drafts : []).filter(draft => !draft.source_cv_id || draft.source_cv_id === selectedCVId); renderDraftOptions(); }
+      catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
+    }
+    async function openSavedCVDraft() {
+      if (cvDraftSaving || cvAIInFlight) { renderDraftOptions(); return; }
+      const id = document.getElementById('cvDraftSelect').value; if (!id) return;
+      if (!confirmDiscardCVDraft()) { renderDraftOptions(); return; }
+      const scope = aiWorkflowScope();
+      try { const result = await (await apiFetch('/api/cv/drafts/' + encodeURIComponent(id))).json(); if (scope === aiWorkflowScope() && result.draft) { if (result.draft.source_cv_id && result.draft.source_cv_id !== selectedCVId) throw new Error(t('cvDraftOtherContext')); showCVDraft(result.draft); } }
+      catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
+    }
+    function showCVDraft(draft, ai = null) {
+      currentCVDraft = draft; cvDraftDirty = false;
+      document.getElementById('cvDraftEditor').value = draft.body_markdown || '';
+      document.getElementById('cvDraftStatus').textContent = t('reviewNeeded');
+      document.getElementById('cvDraftMethod').textContent = ai ? aiMethodLabel(ai) : (isArabic ? 'مسودة محفوظة في حسابك. لا يتم طلب النموذج عند فتحها.' : 'Saved in your account. Opening a draft does not call the model.');
+      document.getElementById('cvDraftMethod').textContent += ` · ${t('cvSource')}: ${draft.source_cv_name || cvLibrary.find(cv => cv.id === draft.source_cv_id)?.name || (draft.source_cv_id ? draft.source_cv_id : t('noSourceCV'))}`;
+      document.getElementById('cvDraftCautions').innerHTML = aiListBlock(t('missingInformation'),draft.data?.missing_information) + aiListBlock(t('cautions'),draft.data?.cautions);
+      if (Array.isArray(draft.evidence) && draft.evidence.length) {
+        document.getElementById('cvDraftCautions').insertAdjacentHTML('beforeend',`<details class="mt-3"><summary class="font-semibold cursor-pointer">${escapeHtml(isArabic ? 'المعلومات الأصلية المستخدمة في المسودة' : 'Original information used in this draft')}</summary><ul class="mt-2 space-y-2">${draft.evidence.map(item => `<li class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900"><p class="font-semibold">${escapeHtml(item.id || '')} · ${escapeHtml(item.section || '')}</p><p class="whitespace-pre-line">${escapeHtml(item.text || '')}</p></li>`).join('')}</ul></details>`);
+      }
+      document.getElementById('cvDraftBox').classList.remove('hidden'); renderDraftOptions(); syncAIActionButtons();
+    }
+    function markCVDraftEdited() { cvDraftDirty = true; document.getElementById('cvDraftStatus').textContent = t('draftUnsaved'); }
+    async function saveCVDraft() {
+      if (!currentCVDraft || cvDraftSaving) return false;
+      const scope = aiWorkflowScope(), draftId = currentCVDraft.id, text = document.getElementById('cvDraftEditor').value;
+      cvDraftSaving = true; syncAIActionButtons();
+      try {
+        const result = await (await apiFetch('/api/cv/drafts/' + encodeURIComponent(draftId),{method:'PUT',headers:getAuthHeaders(),body:JSON.stringify({text})})).json();
+        if (scope !== aiWorkflowScope() || currentCVDraft?.id !== draftId) return false;
+        currentCVDraft = result.draft || currentCVDraft;
+        cvDraftDirty = document.getElementById('cvDraftEditor').value !== text;
+        document.getElementById('cvDraftStatus').textContent = t(cvDraftDirty ? 'draftUnsaved' : 'draftSaved'); await loadCVDrafts(); return !cvDraftDirty;
+      } catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); return false; }
+      finally { if (scope === aiWorkflowScope()) { cvDraftSaving = false; syncAIActionButtons(); } }
+    }
+    async function downloadCVDraft(format) {
+      if (!currentCVDraft || cvDraftSaving || !['docx','md'].includes(format)) return;
+      const scope = aiWorkflowScope(), id = currentCVDraft.id;
+      if (cvDraftDirty && !await saveCVDraft()) return;
+      if (scope !== aiWorkflowScope() || currentCVDraft?.id !== id) return;
+      cvDraftSaving = true; syncAIActionButtons();
+      try {
+        const response = await apiFetch('/api/cv/drafts/' + encodeURIComponent(id) + '/download?format=' + format);
+        const blob = await response.blob(); if (scope !== aiWorkflowScope()) return;
+        const url = URL.createObjectURL(blob), anchor = document.createElement('a'); anchor.href = url; anchor.download = `cv-draft.${format}`;
+        document.body.appendChild(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url),1000);
+      } catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
+      finally { if (scope === aiWorkflowScope()) { cvDraftSaving = false; syncAIActionButtons(); } }
+    }
+    async function deleteCVDraft() {
+      if (!currentCVDraft || cvDraftSaving) return;
+      if (!confirm(isArabic ? 'حذف هذه المسودة وتعديلاتها؟ ستبقى سيرتك الأصلية محفوظة.' : 'Delete this draft and its edits? Your original CV stays saved.')) return;
+      const scope = aiWorkflowScope(), id = currentCVDraft.id; cvDraftSaving = true; syncAIActionButtons();
+      try {
+        await apiFetch('/api/cv/drafts/' + encodeURIComponent(id),{method:'DELETE',headers:getAuthHeaders()});
+        if (scope !== aiWorkflowScope()) return;
+        currentCVDraft = null; cvDraftDirty = false; document.getElementById('cvDraftEditor').value = ''; document.getElementById('cvDraftCautions').textContent = ''; document.getElementById('cvDraftBox').classList.add('hidden');
+        await loadCVDrafts();
+      } catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
+      finally { if (scope === aiWorkflowScope()) { cvDraftSaving = false; syncAIActionButtons(); } }
+    }
+
+    function selectedCVName() { return userCvData?.name || userCvData?.filename || t('noSourceCV'); }
+    function renderCVSelectors() {
+      const options = cvLibrary.length ? cvLibrary.map(cv => `<option value="${escapeHtml(cv.id)}">${escapeHtml(cv.name || cv.filename || cv.id)}${textList(cv.target_roles).length ? ` · ${escapeHtml(cv.target_roles.join(', '))}` : ''}</option>`).join('') : `<option value="">${escapeHtml(t('noCV'))}</option>`;
+      document.querySelectorAll('.cv-context-select').forEach(select => { select.innerHTML = options; select.value = selectedCVId || ''; select.disabled = cvContextChanging || !cvLibrary.length; });
+      ['renameCVBtn','downloadOriginalCVBtn'].forEach(id => document.getElementById(id).disabled = !selectedCVId || cvContextChanging);
+      document.getElementById('cvContextStatus').textContent = cvContextChanging ? t('cvContextChanging') : `${t('selectedCVLabel')}: ${selectedCVName()}`;
+      document.getElementById('marketContextLabel').textContent = `${t('selectedCVLabel')}: ${selectedCVName()} · ${t('marketFreeHelp')}`;
+      syncAIActionButtons();
+    }
+    function clearCVAnalysis() {
+      aiWorkflowEpoch++; window.currentEvaluation = null; currentCVDraft = null; savedCVDrafts = []; cvDraftDirty = false; refinedPositions = []; currentMarketReport = null;
+      cvAIInFlight = false; assessmentInFlight = false; marketInFlight = false; comparisonInFlight = false; refinementInFlight = false; cvDraftSaving = false;
+      ['evalResultCard','coverLetterBox','interviewBox','cvReviewBox','cvDraftBox','cvAssessmentBox','marketInsightsBox','careerInsightsBox','searchRefinementBox'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['cvReviewContent','cvAssessmentContent','marketInsightsContent','marketInsightsMethod','comparisonResults','comparisonMethod','careerInsightsContent'].forEach(id => document.getElementById(id).textContent = '');
+      document.getElementById('cvDraftEditor').value = ''; document.getElementById('coverLetterText').value = '';
+      document.getElementById('evalEmptyState').classList.remove('hidden');
+      window.currentComparisonRows = []; window.careerSuggestedRoles = []; window.careerSkillGaps = [];
+      renderDraftOptions(); renderComparison(); syncAIActionButtons();
+      if (window.lastSearchResults) renderSearchResults(window.lastSearchResults, window.lastSearchMeta || {});
+    }
+    async function selectCV(id) {
+      if (!id || id === selectedCVId || cvContextChanging) { renderCVSelectors(); return; }
+      if (cvAIInFlight || cvDraftSaving || evaluationInFlight || comparisonInFlight || refinementInFlight || searchInFlight || assessmentInFlight || marketInFlight) { showToast(t('cvSwitchBusy')); renderCVSelectors(); return; }
+      if (!confirmDiscardCVDraft()) { renderCVSelectors(); return; }
+      const scope = aiWorkflowScope(); cvContextChanging = true; renderCVSelectors();
+      try {
+        await apiFetch('/api/cvs/' + encodeURIComponent(id) + '/activate',{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({})});
+        if (scope !== aiWorkflowScope()) return;
+        clearCVAnalysis(); await loadCVStatus(); await loadCVDrafts();
+        persistSearchState();
+      } catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
+      finally { cvContextChanging = false; renderCVSelectors(); }
+    }
+    async function renameSelectedCV() {
+      if (!selectedCVId || cvContextChanging) return;
+      const name = prompt(t('cvRenamePrompt'),userCvData?.name || userCvData?.filename || ''); if (name === null) return;
+      if (!name.trim()) { showToast(t('cvEmptyName'),'error'); return; }
+      const roles = prompt(t('cvRolesPrompt'),textList(userCvData?.target_roles).join(', ')); if (roles === null) return;
+      const target_roles = parseRoles(roles); if (target_roles.length > 4) { showToast(t('cvUploadRolesLimit'),'error'); return; }
+      const scope = aiWorkflowScope();
+      try { await apiFetch('/api/cvs/' + encodeURIComponent(selectedCVId),{method:'PATCH',headers:getAuthHeaders(),body:JSON.stringify({name:name.trim(),target_roles})}); if (scope === aiWorkflowScope()) { await loadCVStatus(); showToast(t('cvSaveRename'),'success'); } }
+      catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
+    }
+    async function downloadOriginalCV() {
+      if (!selectedCVId) return;
+      const scope = aiWorkflowScope(), id = selectedCVId, filename = userCvData?.filename || 'cv.txt';
+      try { const response = await apiFetch('/api/cvs/' + encodeURIComponent(id) + '/download'); const blob = await response.blob(); if (scope !== aiWorkflowScope()) return; const url = URL.createObjectURL(blob), anchor = document.createElement('a'); anchor.href = url; anchor.download = filename; document.body.appendChild(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url),1000); }
+      catch (error) { if (scope === aiWorkflowScope()) showToast(t('cvDownloadFail') + ' ' + error.message,'error'); }
+    }
+
+    async function loadCVStatus() {
+      if (!currentUser) return;
+      const scope = aiWorkflowScope();
+      try {
+        const res = await apiFetch('/api/cv', { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (scope !== aiWorkflowScope()) return;
+        const previousId = selectedCVId;
+        selectedCVId = data.active_cv_id || data.cv?.id || null;
+        cvLibrary = Array.isArray(data.cvs) ? data.cvs : data.has_cv && data.cv?.id ? [data.cv] : [];
+        if (previousId && previousId !== selectedCVId) clearCVAnalysis();
+        const box = document.getElementById('cvActiveStatusBox');
+
+        if (data.has_cv && data.cv) {
+          userCvData = data.cv;
+          const parsed = data.cv.parsed || {};
+          box.classList.remove('hidden');
+          document.getElementById('cvFilename').innerText = data.cv.name || data.cv.filename || 'السيرة الذاتية';
+          document.getElementById('cvUploadDate').innerText = `تم الرفع: ${data.cv.uploaded_at ? new Date(data.cv.uploaded_at).toLocaleDateString() : 'مؤخراً'}`;
+          document.getElementById('cvFileSize').innerText = `${Math.round((data.cv.size || 0) / 1024)} KB`;
+
+          document.getElementById('cvExtractedTitle').innerText = parsed.title || 'غير محدد';
+          document.getElementById('cvExtractedExp').innerText = parsed.experience_years !== null ? `${parsed.experience_years} سنوات` : 'غير محدد';
+          document.getElementById('cvExtractedSeniority').innerText = parsed.seniority || 'غير محدد';
+
+          const queriesList = document.getElementById('cvQueriesList');
+          const queries = parsed.suggested_queries || [];
+          if (queries.length > 0) {
+            queriesList.innerHTML = queries.map(q => `
+              <button type="button" data-keyword="${escapeHtml(q)}" onclick="searchWithKeyword(this.dataset.keyword)" class="px-2.5 py-1 text-[11px] font-medium bg-brand-50 hover:bg-brand-100 dark:bg-slate-700 dark:hover:bg-slate-600 text-brand-700 dark:text-brand-300 rounded-lg transition border border-brand-200/50">
+                <i class="fa-solid fa-magnifying-glass text-[9px] mr-1"></i> ${escapeHtml(q)}
+              </button>
+            `).join('');
+          } else {
+            queriesList.innerHTML = `<span class="text-xs text-slate-400">لا توجد اقتراحات مباشرة</span>`;
+          }
+        } else {
+          userCvData = null;
+          box.classList.add('hidden');
+        }
+        renderCVSelectors(); renderCVTarget();
+      } catch (e) {
+        console.error('Error loading CV status:', e);
+      }
+    }
+
+    async function uploadCV() {
+      const fileInput = document.getElementById('cvFileInput');
+      if (!fileInput.files || fileInput.files.length === 0) {
+        showToast('يرجى اختيار ملف السيرة الذاتية أولاً', 'error');
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const formData = new FormData();
+      formData.append('cv', file);
+
+      const cvName = (document.getElementById('cvUploadName')?.value || '').trim();
+      const cvRoles = (document.getElementById('cvUploadRoles')?.value || '').trim();
+      const cvActivate = document.getElementById('cvActivateUpload')?.checked !== false;
+      if (cvName) formData.append('name', cvName);
+      if (cvRoles) formData.append('target_roles', cvRoles);
+      formData.append('activate', cvActivate ? 'true' : 'false');
+
+      const btn = document.getElementById('cvUploadBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الاستخراج والتحليل...</span>`;
+
+      try {
+        const headers = {};
+
+        const res = await apiFetch('/api/cv', {
+          method: 'POST',
+          headers: headers,
+          body: formData
+        });
+        const data = await res.json();
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> <span>رفع وتحليل السيرة</span>`;
+
+        if (!res.ok || !data.success) {
+          showToast(data.error || 'تعذر معالجة السيرة الذاتية', 'error');
+          return;
+        }
+
+        showToast('تم تحليل وتخصيص سيرتك الذاتية بنجاح داخل حسابك الشخصي!', 'success');
+        fileInput.value = '';
+        if (document.getElementById('cvUploadName')) document.getElementById('cvUploadName').value = '';
+        if (document.getElementById('cvUploadRoles')) document.getElementById('cvUploadRoles').value = '';
+        await loadProfile();
+        await loadCVStatus();
+
+        // Ask user if they'd like to perform tailored search now
+        if (confirm('تم تحديث مهاراتك وخبراتك بناءً على سيرتك الذاتية! هل تريد الانتقال لنتائج البحث المخصصة الآن؟')) {
+          switchTab('search');
+          if (data.cv && data.cv.parsed && data.cv.parsed.suggested_queries && data.cv.parsed.suggested_queries.length > 0) {
+            document.getElementById('searchQuery').value = data.cv.parsed.suggested_queries.slice(0, 4).join(', ');
+            updateRolePreview();
+          }
+          performSearch();
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> <span>رفع وتحليل السيرة</span>`;
+        showToast('خطأ أثناء الرفع: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteUserCV() {
+      if (!selectedCVId) return;
+      if (!confirm(isArabic ? 'هل أنت متأكد من حذف هذه السيرة الذاتية من مكتبتك؟ لن يؤثر ذلك على أي حساب آخر.' : 'Delete this CV from your library? Other accounts and CVs are unaffected.')) return;
+      try {
+        const res = await apiFetch('/api/cvs/' + encodeURIComponent(selectedCVId), {
+          method: 'DELETE',
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(t('cvDeleted'), 'success');
+          clearCVAnalysis();
+          await loadCVStatus();
+          await loadPreferences();
+        }
+      } catch (e) {
+        showToast(t('error') + e.message, 'error');
+      }
+    }
+
+    function useSearchMarketFilters() {
+      const q = document.getElementById('searchQuery')?.value || '';
+      const locs = (window.selectedLocations || []).join(', ');
+      document.getElementById('marketPositions').value = q;
+      document.getElementById('marketLocations').value = locs;
+      showToast(isArabic ? 'تم نسخ مسميات ومواقع البحث إلى التحليل' : 'Search roles and locations copied to analysis', 'info');
+    }
+
+    async function loadMarketInsights(useAI = false) {
+      if (marketInFlight || cvContextChanging) return;
+      const positionsRaw = document.getElementById('marketPositions')?.value || '';
+      const locationsRaw = document.getElementById('marketLocations')?.value || '';
+      const days = parseInt(document.getElementById('marketDays')?.value || '90', 10);
+      const positions = parseRoles(positionsRaw);
+      const locations = parseRoles(locationsRaw);
+      if (positions.length > 4 || locations.length > 4) {
+        showToast(t('marketFilterLimit'), 'error');
+        return;
+      }
+      const box = document.getElementById('marketInsightsBox');
+      const btn = useAI ? document.getElementById('marketAIInsightsBtn') : document.getElementById('marketRefreshBtn');
+      const origText = btn.innerHTML;
+      marketInFlight = true;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${t('marketQueryBusy')}</span>`;
+      const scope = aiWorkflowScope();
+      try {
+        const res = await apiFetch('/api/market/insights', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            positions,
+            locations,
+            days,
+            use_ai: useAI,
+            language: isArabic ? 'ar' : 'en'
+          })
+        });
+        const data = await res.json();
+        if (scope !== aiWorkflowScope()) return;
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'تعذر تحميل تحليلات السوق', 'error');
+          return;
+        }
+        currentMarketReport = data.report;
+        renderMarketInsights(data.report, data.ai_plan, data.ai);
+        box.classList.remove('hidden');
+      } catch (err) {
+        if (scope === aiWorkflowScope()) showToast(t('error') + err.message, 'error');
+      } finally {
+        marketInFlight = false;
+        btn.disabled = false;
+        btn.innerHTML = origText;
+        syncAIActionButtons();
+      }
+    }
+
+    function renderMarketInsights(report, aiPlan, ai) {
+      const content = document.getElementById('marketInsightsContent');
+      const methodEl = document.getElementById('marketInsightsMethod');
+      const sample = report?.sample || {};
+      const denominator = sample.denominator || 0;
+
+      methodEl.textContent = `${t('marketSample')}: ${denominator} ${t('marketCount')} · ${sample.days || 90} ${t('marketPeriod')} · ${t('marketCVContext')}`;
+
+      if (denominator === 0) {
+        content.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center">
+            <i class="fa-solid fa-database text-slate-400 text-2xl mb-2"></i>
+            <p class="font-semibold text-slate-700 dark:text-slate-300 text-sm mb-1">${t('marketEmpty')}</p>
+            <p class="text-xs text-slate-500">${t('marketFreeHelp')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+
+      html += `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <span class="text-slate-400 block mb-1">${t('marketCount')}</span>
+            <span class="text-base font-bold text-slate-800 dark:text-slate-100">${denominator}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <span class="text-slate-400 block mb-1">${t('marketSources')}</span>
+            <span class="text-xs font-semibold text-slate-800 dark:text-slate-100">${(sample.portals || []).map(p => `${escapeHtml(p.portal)} (${p.jobs})`).join(', ') || t('marketSourcesEmpty')}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <span class="text-slate-400 block mb-1">${t('marketRoles')}</span>
+            <span class="text-xs font-semibold text-slate-800 dark:text-slate-100">${(sample.positions || []).map(r => escapeHtml(r)).join(', ') || t('marketAllRoles')}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <span class="text-slate-400 block mb-1">${t('marketLocations')}</span>
+            <span class="text-xs font-semibold text-slate-800 dark:text-slate-100">${(sample.locations || []).map(l => escapeHtml(l)).join(', ') || t('marketAllLocations')}</span>
+          </div>
+        </div>
+      `;
+
+      if (aiPlan) {
+        html += `
+          <div class="p-4 rounded-xl bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <h5 class="font-bold text-brand-900 dark:text-brand-200 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i> ${t('marketAIPlan')}
+              </h5>
+              <span class="text-[11px] text-brand-600 dark:text-brand-400">${aiMethodLabel(ai)}</span>
+            </div>
+            ${aiPlan.summary ? `<p class="text-xs text-brand-800 dark:text-brand-300 leading-relaxed">${escapeHtml(aiPlan.summary)}</p>` : ''}
+            ${Array.isArray(aiPlan.next_steps) && aiPlan.next_steps.length ? `
+              <div class="mt-2 space-y-1">
+                <span class="text-[11px] font-bold text-slate-700 dark:text-slate-300">${isArabic ? 'خطوات التنفيذ الموصى بها:' : 'Recommended next steps:'}</span>
+                <ul class="list-disc list-inside text-xs space-y-1 text-slate-600 dark:text-slate-300">
+                  ${aiPlan.next_steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      const recs = report.recommendations || [];
+      if (recs.length > 0) {
+        html += `
+          <div class="space-y-2">
+            <h5 class="font-bold text-slate-800 dark:text-slate-200 text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> ${isArabic ? 'مهارات وشهادات مطلوبة في السوق وغير مثبتة في سيرتك:' : 'Demanded skills/certifications missing in your CV:'}
+            </h5>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${recs.map(rec => `
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-amber-200/60 dark:border-amber-800/40 space-y-1.5 shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-xs text-slate-900 dark:text-slate-100">${escapeHtml(rec.name)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${rec.kind === 'certification' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'}">
+                      ${rec.kind === 'certification' ? (isArabic ? 'شهادة' : 'Certification') : (isArabic ? 'مهارة' : 'Skill')} · ${rec.percent}%
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(rec.action)}</p>
+                  <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                    <span>${rec.jobs} ${t('marketMentioned')}</span>
+                    ${rec.required_jobs ? `<span>· ${rec.required_jobs} ${t('marketRequired')}</span>` : ''}
+                    ${rec.preferred_jobs ? `<span>· ${rec.preferred_jobs} ${t('marketPreferred')}</span>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const skills = (report.skill_demand || []).slice(0, 16);
+      if (skills.length > 0) {
+        html += `
+          <div class="space-y-2">
+            <h5 class="font-bold text-slate-800 dark:text-slate-200 text-xs">${t('marketSkills')} (${t('marketThresholdNote')})</h5>
+            <div class="flex flex-wrap gap-2">
+              ${skills.map(s => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs border ${s.not_evidenced ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'}">
+                  <i class="fa-solid ${s.not_evidenced ? 'fa-circle-xmark text-amber-500' : 'fa-circle-check text-emerald-500'} text-[10px]"></i>
+                  <span class="font-semibold">${escapeHtml(s.skill)}</span>
+                  <span class="text-[10px] opacity-75">${s.percent}%</span>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const certs = (report.certification_demand || []).slice(0, 10);
+      if (certs.length > 0) {
+        html += `
+          <div class="space-y-2">
+            <h5 class="font-bold text-slate-800 dark:text-slate-200 text-xs">${t('marketCertifications')}</h5>
+            <div class="flex flex-wrap gap-2">
+              ${certs.map(c => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs border ${c.not_evidenced ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800 text-purple-800 dark:text-purple-300' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'}">
+                  <i class="fa-solid fa-certificate text-[10px] ${c.not_evidenced ? 'text-purple-500' : 'text-emerald-500'}"></i>
+                  <span class="font-semibold">${escapeHtml(c.certification)}</span>
+                  <span class="text-[10px] opacity-75">${c.percent}%</span>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const examples = (report.job_examples || []).slice(0, 4);
+      if (examples.length > 0) {
+        html += `
+          <details class="pt-2 text-xs">
+            <summary class="font-bold text-slate-600 dark:text-slate-400 cursor-pointer mb-2">${t('marketEvidence')} (${examples.length})</summary>
+            <div class="space-y-2 mt-2">
+              ${examples.map(ex => `
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <div class="flex items-center justify-between mb-1">
+                    <a href="${escapeHtml(ex.url)}" target="_blank" rel="noopener noreferrer" class="font-bold text-brand-600 hover:underline">${escapeHtml(ex.title)} — ${escapeHtml(ex.company)}</a>
+                    <span class="text-slate-400">${escapeHtml(ex.location)}</span>
+                  </div>
+                  <p class="text-slate-600 dark:text-slate-400 whitespace-pre-line text-[11px]">${escapeHtml(ex.snippet)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+        `;
+      }
+
+      content.innerHTML = html;
+    }
+
+    async function assessCV() {
+      if (!selectedCVId || assessmentInFlight || cvContextChanging) return;
+      const box = document.getElementById('cvAssessmentBox');
+      const content = document.getElementById('cvAssessmentContent');
+      const btn = document.getElementById('assessCVBtn');
+      const origText = btn.innerHTML;
+      assessmentInFlight = true;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري التقييم...</span>`;
+      const scope = aiWorkflowScope();
+      const useJob = document.getElementById('cvUseSelectedJob')?.checked;
+      const job = useJob && window.currentEvaluation?.job ? window.currentEvaluation.job : null;
+      try {
+        const res = await apiFetch('/api/cv/assess', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            cv_id: selectedCVId,
+            job: job
+          })
+        });
+        const data = await res.json();
+        if (scope !== aiWorkflowScope()) return;
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'تعذر تقييم السيرة', 'error');
+          return;
+        }
+        renderCVAssessment(data.data, data.cv);
+        box.classList.remove('hidden');
+      } catch (err) {
+        if (scope === aiWorkflowScope()) showToast(t('error') + err.message, 'error');
+      } finally {
+        assessmentInFlight = false;
+        btn.disabled = false;
+        btn.innerHTML = origText;
+        syncAIActionButtons();
+      }
+    }
+
+    function renderCVAssessment(ev, cv) {
+      const content = document.getElementById('cvAssessmentContent');
+      if (!ev) { content.innerHTML = ''; return; }
+
+      const score = ev.score !== null ? ev.score : '—';
+      const max = ev.maximum || 100;
+      const scorePercent = ev.score !== null ? Math.round((ev.score / max) * 100) : 0;
+      const scoreColor = scorePercent >= 80 ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' : scorePercent >= 60 ? 'text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800' : 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800';
+
+      let html = `
+        <div class="p-4 rounded-xl border ${scoreColor} flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <span class="text-xs font-semibold block">${t('assessmentScore')}</span>
+            <h3 class="text-2xl font-black">${score} <span class="text-xs font-normal text-slate-500">/ ${max}</span></h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(ev.summary || '')}</p>
+          </div>
+          <div class="text-right text-xs text-slate-500">
+            <span>${t('cvSource')}: <strong>${escapeHtml(cv?.name || cv?.filename || '')}</strong></span><br>
+            <span class="text-[10px]">${t('localAssessmentLabel')}</span>
+          </div>
+        </div>
+      `;
+
+      if (Array.isArray(ev.dimensions) && ev.dimensions.length > 0) {
+        html += `
+          <div class="space-y-2 mt-3">
+            <h5 class="text-xs font-bold text-slate-800 dark:text-slate-200">${t('assessmentDimensions')}</h5>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              ${ev.dimensions.map(d => {
+                const badgeColor = d.status === 'good' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : d.status === 'review' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400';
+                return `
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-slate-800 dark:text-slate-200">${escapeHtml(d.label)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">
+                        ${d.score !== null ? `${d.score}/${d.maximum}` : '—'}
+                      </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-normal">${escapeHtml(d.finding)}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (Array.isArray(ev.issues) && ev.issues.length > 0) {
+        html += `
+          <div class="space-y-2 mt-3">
+            <h5 class="text-xs font-bold text-slate-800 dark:text-slate-200">${t('assessmentActions')}</h5>
+            <div class="space-y-2">
+              ${ev.issues.map(iss => `
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-amber-200/60 dark:border-amber-800/40 text-xs space-y-1">
+                  <div class="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>${escapeHtml(iss.section || '')}: ${escapeHtml(iss.issue || '')}</span>
+                  </div>
+                  <p class="text-slate-600 dark:text-slate-300 text-[11px]">${escapeHtml(iss.suggestion || '')}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (ev.keyword_coverage && ev.keyword_coverage.denominator > 0) {
+        const cov = ev.keyword_coverage;
+        html += `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs space-y-2 mt-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 dark:text-slate-200">${t('assessmentTarget')}</span>
+              <span class="font-bold text-brand-600">${cov.covered.length} / ${cov.denominator}</span>
+            </div>
+            ${cov.covered.length ? `
+              <div>
+                <span class="text-[10px] text-emerald-600 font-semibold block mb-1">${t('coveredKeywords')}:</span>
+                <div class="flex flex-wrap gap-1">
+                  ${cov.covered.map(k => `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px]">${escapeHtml(k)}</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+            ${cov.missing.length ? `
+              <div>
+                <span class="text-[10px] text-amber-600 font-semibold block mb-1">${t('missingKeywords')}:</span>
+                <div class="flex flex-wrap gap-1">
+                  ${cov.missing.map(k => `<span class="px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px]">${escapeHtml(k)}</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (Array.isArray(ev.cautions) && ev.cautions.length > 0) {
+        html += `
+          <details class="mt-3 text-xs">
+            <summary class="text-slate-400 cursor-pointer font-semibold">${t('assessmentLimits')}</summary>
+            <ul class="list-disc list-inside mt-2 space-y-1 text-[11px] text-slate-500">
+              ${ev.cautions.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
+            </ul>
+          </details>
+        `;
+      }
+
+      content.innerHTML = html;
+    }
+
+    function searchWithKeyword(keyword) {
+      switchTab('search');
+      document.getElementById('searchQuery').value = keyword;
+      updateRolePreview();
+      performSearch(true);
+    }
+
+    function applyCVSearchKeywords() {
+      if (userCvData && userCvData.parsed && userCvData.parsed.suggested_queries && userCvData.parsed.suggested_queries.length > 0) {
+        searchWithKeyword(userCvData.parsed.suggested_queries.slice(0, 4).join(', '));
+      } else {
+        switchTab('search');
+        performSearch();
+      }
+    }
+
+    async function loadProfile() {
+      if (!currentUser) return;
+      try {
+        const res = await apiFetch('/api/profile', { headers: getAuthHeaders() });
+        const p = await res.json();
+        document.getElementById('profName').value = p.name || (currentUser ? currentUser.name : '') || '';
+        document.getElementById('profTitle').value = p.title || '';
+        document.getElementById('profTargetRoles').value = (p.target_roles || []).join(', ');
+        document.getElementById('profDesiredLocations').value = (p.desired_locations || []).join('\n');
+        document.getElementById('profLanguages').value = (p.languages || []).join('\n');
+        document.getElementById('profEmail').value = (currentUser ? currentUser.email : '') || '';
+        document.getElementById('profPhone').value = p.phone || '';
+        document.getElementById('profExp').value = p.experience_years !== undefined && p.experience_years !== null ? p.experience_years : '';
+        document.getElementById('profSkills').value = (p.skills || []).join(', ');
+        document.getElementById('profSummary').value = p.summary || '';
+        document.getElementById('profExperience').value = p.experience || '';
+        document.getElementById('profProjects').value = p.projects || '';
+        document.getElementById('profAchievements').value = p.achievements || '';
+        document.getElementById('profCertifications').value = (p.certifications || []).join('\n');
+        await loadCVStatus();
+      } catch (e) {
+        showToast('تعذر تحميل الملف الشخصي: ' + e.message, 'error');
+      }
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const targetRoles = parseRoles(document.getElementById('profTargetRoles').value);
+      if (targetRoles.length > 4) { showToast(isArabic ? 'اختر حتى 4 مسميات مستهدفة.' : 'Choose up to 4 target roles.', 'error'); return; }
+      const p = {
+        name: document.getElementById('profName').value,
+        title: document.getElementById('profTitle').value,
+        target_roles: targetRoles,
+        desired_locations: document.getElementById('profDesiredLocations').value.split('\n').map(value => value.trim()).filter(Boolean),
+        languages: document.getElementById('profLanguages').value.split('\n').map(value => value.trim()).filter(Boolean),
+        phone: document.getElementById('profPhone').value,
+        experience_years: document.getElementById('profExp').value.trim() === '' ? null : Number(document.getElementById('profExp').value),
+        skills: document.getElementById('profSkills').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
+        summary: document.getElementById('profSummary').value,
+        experience: document.getElementById('profExperience').value,
+        projects: document.getElementById('profProjects').value,
+        achievements: document.getElementById('profAchievements').value,
+        certifications: document.getElementById('profCertifications').value.split('\n').map(value => value.trim()).filter(Boolean)
+      };
+
+      try {
+        const res = await apiFetch('/api/profile', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(p)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast('تم حفظ الملف الشخصي في مساحة حسابك بنجاح!', 'success');
+          loadPreferences();
+        }
+      } catch (err) {
+        showToast('تعذر حفظ الملف الشخصي: ' + err.message, 'error');
+      }
+    }
+
+    async function loadCareerInsights() {
+      const scope = aiWorkflowScope();
+      const btn = document.getElementById('careerInsightsBtn'); btn.disabled = true; btn.textContent = t('evaluating');
+      try {
+        const result = await (await apiFetch('/api/career-insights',{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({language:isArabic ? 'ar' : 'en'})})).json();
+        if (!result.ok || !result.data) throw new Error(result.error || (isArabic ? 'تحتاج هذه الميزة إلى تفعيل المساعد الذكي.' : 'This feature needs the AI assistant to be configured.'));
+        if (scope !== aiWorkflowScope()) return;
+        const data = result.data;
+        const blocks = [`<p class="whitespace-pre-line">${escapeHtml(data.summary || '')}</p>`];
+        [['strengths','strengths'],['next_steps','nextSteps'],['cautions','cautions']].forEach(([key,label]) => {
+          if (Array.isArray(data[key]) && data[key].length) blocks.push(`<div><h4 class="font-bold mb-2">${escapeHtml(t(label))}</h4><ul class="list-disc list-inside space-y-1">${data[key].map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>`);
+        });
+        window.careerSuggestedRoles = textList(data.suggested_positions); window.careerSkillGaps = textList(data.skill_gaps);
+        if (window.careerSuggestedRoles.length) blocks.push(`<div><h4 class="font-bold mb-2">${escapeHtml(t('suggestedPositions'))}</h4><div class="flex flex-wrap gap-2">${window.careerSuggestedRoles.map((role,index) => `<button onclick="prepareSearchRoles([window.careerSuggestedRoles[${index}]])" class="px-3 py-2 rounded-lg bg-brand-50 dark:bg-slate-700 text-brand-700 dark:text-brand-300">${escapeHtml(role)} <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></button>`).join('')}</div></div>`);
+        if (window.careerSkillGaps.length) blocks.push(`<div><h4 class="font-bold mb-2">${escapeHtml(t('gaps'))}</h4><ul class="space-y-2">${window.careerSkillGaps.map((gap,index) => `<li>${escapeHtml(gap)} <button onclick="planSearchForGap(${index})" class="px-2 py-1 text-xs rounded-lg border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300">${escapeHtml(t('exploreGap'))}</button></li>`).join('')}</ul></div>`);
+        document.getElementById('careerInsightsMethod').textContent = aiMethodLabel(result.ai);
+        document.getElementById('careerInsightsContent').innerHTML = blocks.join('');
+        document.getElementById('careerInsightsBox').classList.remove('hidden');
+      } catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
+      finally { if (scope === aiWorkflowScope()) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-route mr-1"></i><span>${escapeHtml(t('careerPlan'))}</span>`; } }
+    }
+    function planSearchForGap(index) {
+      const gap = window.careerSkillGaps?.[index]; if (!gap) return;
+      switchTab('search'); document.getElementById('searchIntent').value = isArabic ? `اقترح وظائف مناسبة لخبرتي يمكن أن أطور فيها مهارة ${gap}. لا تفترض أنني أتقنها بالفعل.` : `Suggest roles suitable for my experience where I can develop ${gap}. Do not assume I already have this skill.`;
+      document.getElementById('searchIntent').closest('details').open = true; document.getElementById('searchIntent').focus();
+    }
+
+    // --- Admin User Management Logic ---
+    async function loadAdminUsers() {
+      if (!currentUser || !currentUser.is_admin) return;
+      const tbody = document.getElementById('adminUsersTableBody');
+      tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>جاري جلب قائمة المستخدمين من Keycloak...</td></tr>`;
+
+      try {
+        const res = await apiFetch('/api/admin/users', { headers: getAuthHeaders() });
+        const data = await res.json();
+        const users = data.users || [];
+
+        if (users.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">لا يوجد مستخدمين مسجلين في هذا الـ Realm.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = users.map(u => {
+          const isSelf = u.id === currentUser.id;
+          const createdDate = u.createdTimestamp ? new Date(u.createdTimestamp).toLocaleDateString() : '—';
+          return `
+            <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-700/40 transition">
+              <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">
+                ${escapeHtml((u.firstName + ' ' + u.lastName).trim() || u.username)}
+                ${isSelf ? '<span class="text-[10px] bg-brand-100 dark:bg-brand-950 text-brand-600 px-2 py-0.5 rounded-full mr-1.5 font-bold">أنت (المسؤول)</span>' : ''}
+              </td>
+              <td class="py-3 px-4 text-xs font-mono text-slate-600 dark:text-slate-300">${escapeHtml(u.email || u.username)}</td>
+              <td class="py-3 px-4 text-xs text-slate-500">${createdDate}</td>
+              <td class="py-3 px-4">
+                <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${u.enabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-red-100 text-red-700'}">
+                  ${u.enabled ? 'نشط (Active)' : 'معطل'}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-center">
+                ${!isSelf ? `
+                  <button data-user-id="${escapeHtml(u.id)}" data-email="${escapeHtml(u.email)}" onclick="deleteKeycloakUser(this.dataset.userId, this.dataset.email)" class="text-red-500 hover:text-red-700 p-1.5 transition text-xs font-semibold flex items-center gap-1 mx-auto" title="حذف الحساب">
+                    <i class="fa-regular fa-trash-can"></i>
+                    <span>حذف الحساب</span>
+                  </button>
+                ` : '<span class="text-xs text-slate-400">المسؤول الرئيسي</span>'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-red-500">فشل جلب المستخدمين: ${escapeHtml(e.message)}</td></tr>`;
+      }
+    }
+
+    function openCreateUserModal() { document.getElementById('createUserModal').classList.remove('hidden'); }
+    function closeCreateUserModal() { document.getElementById('createUserModal').classList.add('hidden'); }
+
+    async function submitCreateUser(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('newFirstName').value.trim();
+      const lastName = document.getElementById('newLastName').value.trim();
+      const email = document.getElementById('newEmail').value.trim();
+      const password = document.getElementById('newPassword').value;
+
+      try {
+        const res = await apiFetch('/api/admin/users', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ firstName, lastName, email, password })
+        });
+        const d = await res.json();
+        if (res.ok && d.success) {
+          closeCreateUserModal();
+          showToast(`تم إنشاء حساب "${email}" بنجاح في Keycloak!`, 'success');
+          loadAdminUsers();
+        } else {
+          showToast(d.error || 'تعذر إنشاء الحساب', 'error');
+        }
+      } catch (err) {
+        showToast('خطأ: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteKeycloakUser(userId, email) {
+      if (!confirm(`هل أنت متأكد تماماً من حذف حساب ${email}؟ سيتم حذف حسابه من Keycloak وكافة ملفاته وبياناته المعزولة.`)) return;
+      try {
+        const res = await apiFetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders()
+        });
+        const d = await res.json();
+        if (res.ok && d.success) {
+          showToast('تم حذف الحساب وبياناته بنجاح!', 'success');
+          loadAdminUsers();
+        } else {
+          showToast(d.error || 'تعذر حذف الحساب', 'error');
+        }
+      } catch (err) {
+        showToast('خطأ: ' + err.message, 'error');
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let heartbeatInFlight = false;
+    async function keepSessionAlive() {
+      if (document.hidden || heartbeatInFlight) return;
+      heartbeatInFlight = true;
+      try {
+        if (!currentUser) { await checkAuth(); return; }
+        const data = await (await apiFetch('/api/auth/me')).json();
+        if (data.user) currentUser = data.user;
+        setSessionStatus('');
+      } catch (error) { if (error.status !== 401) setSessionStatus(t('outage')); }
+      finally { heartbeatInFlight = false; }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) keepSessionAlive(); });
+    window.addEventListener('pagehide', persistSearchState);
+    window.addEventListener('keydown', event => { if (event.key === 'Escape') { closeModal(); closeLocationDropdown(); closeAddTrackerModal(); closeCreateUserModal(); } });
+    window.addEventListener('DOMContentLoaded', () => {
+      localStorage.removeItem('ai_job_search_token');
+      const dark = localStorage.getItem('ai_job_search_theme') === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('themeIcon').className = dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      searchFields.forEach(id => document.getElementById(id)?.addEventListener('change', persistSearchState));
+      document.getElementById('matchLocationPref').addEventListener('change', persistSearchState);
+      document.querySelectorAll('[name="searchModeOption"]').forEach(radio => radio.addEventListener('change', persistSearchState));
+      document.getElementById('searchQuery').addEventListener('keydown', event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) performSearch(); });
+      document.getElementById('evalJobDesc').addEventListener('input', () => { if (!evaluationInFlight) document.getElementById('evalBtn').disabled = false; });
+      applyLanguage(); checkAuth();
+      setInterval(keepSessionAlive, 4 * 60 * 1000);
+    });
+  </script>
+</body>
+</html>
+"""
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    print(f"Starting Multi-User AI Job Search Web Interface on http://0.0.0.0:{port}")
+    app.run(host="0.0.0.0", port=port, debug=False)

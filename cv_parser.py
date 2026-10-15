@@ -757,7 +757,10 @@ def _guess_title(sections: dict[str, str], lines: list[str]) -> str:
                 continue
             # نُزيل النطاقات الزمنية أولاً: السطور الحقيقية للمسمّى تحمل تواريخ،
             # وكان رفضها بسبب وجود التاريخ يُفرغ المسمّى الوظيفي تماماً.
-            stripped = re.sub(r"\(?(?:19|20)\d{2}.*$", "", line).strip(" \t-–—|,")
+            stripped = re.sub(r"\(?(?:19|20)\d{2}.*$", "", line)
+            # وبقايا تواريخ بصيغة شهر/سنة أو يوم/شهر تُترك كذيل مشوّه (", 02/")
+            stripped = re.sub(r"[\s,|()–—-]*\d{1,2}/\d{0,4}.*$", "", stripped)
+            stripped = stripped.strip(" \t-–—|,")
             if not stripped:
                 continue
             parts = [p.strip() for p in re.split(r"\s[|•·–—-]\s|\s{2,}|\|", stripped) if p.strip()]

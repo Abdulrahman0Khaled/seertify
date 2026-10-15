@@ -61,10 +61,9 @@ class IntelligentPlatformTests(unittest.TestCase):
     def test_explicit_positions_skip_planning_and_location_expansion(self):
         with patch.object(web_app, "_ai_service") as ai, patch.object(web_app, "run_searches", return_value=([self.job], [], 0)):
             response = self.client.post("/api/search", json={"personalized": True, "queries": ["Accountant"], "locations": ["Riyadh"]})
-        # نية الاختبار: الاستعلام الصريح لا يُعاد صياغته بالتخطيط الذكي.
-        ai.return_value.search_plan.assert_not_called()
-        # أما الترتيب الذكي فيعمل لكل بحث (ميزة مستقلة عن التخطيط).
-        ai.return_value.evaluate.assert_called_once()
+        # لا تخطيط (استعلام صريح) ولا ترتيب بالموديل (اختياري الآن) ⇒ لا استدعاء
+        # ذكاء في المسار الافتراضي، فالترتيب حتمي وفوري.
+        ai.assert_not_called()
         self.assertEqual(response.json["meta"]["queries_used"], ["Accountant"])
         self.assertEqual(response.json["meta"]["locations_used"], ["Riyadh"])
 

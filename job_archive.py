@@ -137,6 +137,16 @@ def extract_requirements(title: str, description: str, skills=None) -> dict[str,
     return out
 
 
+def required_years(text: str) -> int:
+    """أقل عدد سنوات خبرة مطلوب صراحةً في نص الإعلان (0 إن لم يُذكر)."""
+    years = []
+    for match in _EXPERIENCE_RE.finditer(text or ""):
+        for group in match.groups():
+            if group and group.isdigit() and 0 < int(group) <= 40:
+                years.append(int(group))
+    return min(years) if years else 0
+
+
 class JobArchive:
     """أرشيف SQLite دائم لكل وظيفة عُرضت. الكتابة idempotent بالتحديد على job_id."""
 

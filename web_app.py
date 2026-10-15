@@ -57,7 +57,7 @@ from cv_library import CVLibrary, CVLibraryError, CV_MATCHING_FIELDS, MAX_TEXT_C
 from market_insights import MarketCorpus, resume_evaluation
 
 from app_config import load_environment
-from job_archive import JobArchive
+from job_archive import CERTIFICATES, JobArchive, required_years
 from personalization import (
     PreferenceStore, compact_job, job_identity, normalize_queries, safe_url,
     suggested_positions,
@@ -2068,10 +2068,42 @@ def api_search(user):
     else:
         standardized.sort(key=lambda job: (job["date"], job["id"]), reverse=True)
     total = len(standardized)
-    # ── ترتيب بالذكاء الاصطناعي: أعلى النتائج تُقيَّم فعلياً وتُرتَّب بالملاءمة ──
-    # (مُفعّل افتراضياً؛ يُعطَّل بـ"ai_rank": false. التخزين المؤقت 24 ساعة يجعل
-    #  تكرار نفس البحث بلا تكلفة.)
-    if standardized and payload.get("ai_rank", True) is not False:
+    # ── ترتيب ذكي حتمي: فوري وبلا تكلفة ──────────────────────────────
+    # لا نعتمد على الموديل لترتيب النتائج (كان يضيف دقائق ويُبطئ كل بحث).
+    # الترتيب هنا يقوم على إشارات محسوبة محلياً وفوراً:
+    #   • تطابق المهارات والمسمّى (يُحسب في fit_score)
+    #   • سنوات الخبرة مقابل ما يطلبه الإعلان صراحةً
+    #   • الشهادات المطلوبة مقابل شهادات المستخدم
+    #   • القرب من أدوار تفاعل معها سابقاً (تقديم/حفظ/متابعة)
+    # الذكاء الاصطناعي يبقى متاحاً كتحسين اختياري عند الطلب (ai_rank=true).
+    profile_years = profile.get("experience_years")
+    cand_certs = {str(cert).strip().lower() for cert in (profile.get("certifications") or []) if str(cert).strip()}
+    known_roles = [str(role).strip().lower() for role in (memory.get("roles") or []) if str(role).strip()]
+    for job in standardized:
+        boost = 0
+        title = str(job.get("title") or "")
+        text = f"{title} {job.get('description') or ''}"
+        needed = required_years(text)
+        if isinstance(profile_years, (int, float)) and needed:
+            if profile_years >= needed:
+                boost += 8
+            elif profile_years >= needed - 2:
+                boost += 3
+            else:
+                boost -= 6
+        wanted = {name for pattern, name in CERTIFICATES if re.search(pattern, text, re.IGNORECASE)}
+        if wanted and cand_certs:
+            boost += min(10, 5 * len(cand_certs & {name.lower() for name in wanted}))
+        if known_roles:
+            lowered = title.lower()
+            if any(role in lowered for role in known_roles):
+                boost += 6
+        job["rank_boost"] = boost
+        job["rank_score"] = (job.get("fit_score") or 0) + boost
+    standardized.sort(key=lambda item: (item.get("rank_score"), item.get("fit_score") or 0), reverse=True)
+
+    # تحسين اختياري بالموديل (أبطأ): يُطلَب صراحةً فقط حتى لا يُبطئ كل بحث
+    if standardized and payload.get("ai_rank") is True:
         standardized, rank_meta = _ai_rank_results(user, standardized, profile, payload.get("language", "ar"))
         intelligence = dict(intelligence or {})
         intelligence["ranking"] = rank_meta

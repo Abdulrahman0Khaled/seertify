@@ -247,6 +247,232 @@ SKILL_ALIASES: dict[str, list[str]] = {
     "digital-marketing": [r"digital marketing"],
 }
 
+# ---------------------------------------------------------------------------
+#  مهارات غير تقنية — أُضيفت لأن القاموس الأصلي كان برمجياً بالكامل (115 مهارة
+#  تقنية) فكان يُسقط مهارات أي مستخدم يعمل خارج البرمجة: مصمّم، مسوّق، محاسب،
+#  إداري، معلّم، صحّي… وهذا يجعل المنصة عديمة الفائدة لأكثر مستخدميها العرب.
+# ---------------------------------------------------------------------------
+DOMAIN_SKILL_ALIASES: dict[str, list[str]] = {
+    # ── التصميم والهوية البصرية ──────────────────────────────────────────
+    "graphic-design": [r"graphic\s+design", r"graphic\s+designer", r"visual\s+design"],
+    "brand-identity": [r"brand\s+identity", r"visual\s+identity", r"corporate\s+identity"],
+    "logo-design": [r"logo\s+design", r"logotype"],
+    "branding": [r"branding", r"brand\s+management", r"rebranding"],
+    "adobe-photoshop": [r"adobe\s+photoshop", r"photoshop"],
+    "adobe-illustrator": [r"adobe\s+illustrator", r"illustrator"],
+    "adobe-indesign": [r"adobe\s+indesign", r"indesign"],
+    "after-effects": [r"after\s+effects"],
+    "premiere-pro": [r"premiere\s+pro"],
+    "canva": [r"canva"],
+    "typography": [r"typograph"],
+    "print-production": [r"print\s+production", r"print[-\s]?ready", r"print\s+design"],
+    "packaging-design": [r"packaging\s+design", r"packaging"],
+    "motion-graphics": [r"motion\s+graphics", r"motion\s+design"],
+    "art-direction": [r"art\s+direction", r"art\s+director"],
+    "illustration": [r"illustration", r"digital\s+illustration"],
+    "video-editing": [r"video\s+editing", r"video\s+editor", r"video\s+production"],
+    "photography": [r"photograph", r"photo\s+editing", r"lightroom"],
+    "3d-design": [r"\b3d\s+(?:design|modeling|rendering)", r"blender", r"autocad", r"sketchup", r"3ds\s+max"],
+    "ui-design": [r"\bui\s+design", r"interface\s+design"],
+    "ux-design": [r"\bux\s+design", r"user\s+experience", r"wireframe", r"prototyp"],
+    "adobe-creative-suite": [r"creative\s+suite", r"adobe\s+(?:cc|creative\s+cloud)"],
+    # ── التسويق ───────────────────────────────────────────────────────────
+    "social-media-management": [r"social\s+media\s+(?:management|manager)", r"community\s+management"],
+    "social-media-marketing": [r"social\s+media\s+marketing", r"social\s+media"],
+    "content-marketing": [r"content\s+marketing", r"content\s+creation", r"content\s+strategy"],
+    "copywriting": [r"copy\s?writing", r"copywriter", r"content\s+writing"],
+    "google-ads": [r"google\s+ads", r"adwords", r"google\s+analytics", r"\bga4\b"],
+    "facebook-ads": [r"facebook\s+ads", r"meta\s+ads", r"instagram\s+ads"],
+    "email-marketing": [r"email\s+marketing", r"mailchimp", r"newsletter"],
+    "marketing-strategy": [r"marketing\s+strategy", r"marketing\s+plan", r"marketing\s+campaign"],
+    "market-research": [r"market\s+research", r"competitor\s+analysis"],
+    "influencer-marketing": [r"influencer\s+marketing", r"influencer"],
+    "media-buying": [r"media\s+buying", r"media\s+planning"],
+    "public-relations": [r"public\s+relations", r"\bpr\b"],
+    "marketing-materials": [r"marketing\s+materials", r"promotional\s+materials", r"advertising\s+materials"],
+    "event-management": [r"event\s+management", r"event\s+planning"],
+    # ── الأعمال والإدارة ──────────────────────────────────────────────────
+    "business-development": [r"business\s+development"],
+    "operations-management": [r"operations\s+management", r"operational\s+efficiency"],
+    "administrative-support": [r"administrative\s+(?:support|work|assistant)", r"office\s+administration"],
+    "office-management": [r"office\s+management", r"office\s+manager"],
+    "data-entry": [r"data\s+entry"],
+    "customer-service": [r"customer\s+service", r"customer\s+support", r"customer\s+satisfaction"],
+    "client-relations": [r"client\s+relations", r"client\s+management", r"account\s+management"],
+    "executive-assistance": [r"executive\s+(?:assistant|secretary)", r"executive\s+secretary"],
+    "documentation": [r"documentation", r"record\s+keeping", r"filing"],
+    "reporting": [r"reporting", r"report\s+preparation", r"performance\s+analysis"],
+    "negotiation": [r"negotiation"],
+    "strategic-planning": [r"strategic\s+planning", r"strategic\s+objectives"],
+    "supply-chain": [r"supply\s+chain"],
+    "procurement": [r"procurement", r"purchasing"],
+    "inventory-management": [r"inventory\s+management"],
+    "logistics": [r"logistics", r"shipping\s+and\s+receiving"],
+    "quality-assurance": [r"quality\s+assurance", r"quality\s+control", r"\bqaqc\b"],
+    "risk-management": [r"risk\s+management"],
+    "iso-standards": [r"\biso\s?\d{4,5}\b", r"iso\s+standards"],
+    "scheduling": [r"scheduling", r"calendar\s+management"],
+    # ── الموارد البشرية ──────────────────────────────────────────────────
+    "recruitment": [r"recruit", r"talent\s+acquisition", r"hiring"],
+    "onboarding": [r"onboarding", r"new\s+hire"],
+    "performance-management": [r"performance\s+management", r"performance\s+(?:review|appraisal)"],
+    "hr-policies": [r"hr\s+(?:policies|policy|management|operations)", r"human\s+resources\s+(?:department|management|policies)"],
+    "payroll": [r"payroll"],
+    "employee-relations": [r"employee\s+relations", r"labor\s+law"],
+    "training-development": [r"training\s+and\s+development", r"training\s+of\s+trainers", r"employee\s+training"],
+    # ── المحاسبة والمالية ────────────────────────────────────────────────
+    "accounting": [r"accounting", r"accountant", r"bookkeeping"],
+    "financial-reporting": [r"financial\s+reporting", r"financial\s+statements"],
+    "financial-analysis": [r"financial\s+analysis", r"financial\s+analyst"],
+    "budgeting": [r"budgeting", r"budget\s+preparation"],
+    "forecasting": [r"forecast"],
+    "auditing": [r"audit"],
+    "taxation": [r"taxation", r"\bvat\b", r"zakat", r"tax\s+compliance"],
+    "invoicing": [r"invoic", r"accounts\s+receivable", r"accounts\s+payable"],
+    "reconciliation": [r"reconcil"],
+    "ifrs": [r"\bifrs\b", r"gaap"],
+    "quickbooks": [r"quickbooks"],
+    "oracle-erp": [r"oracle"],
+    # ── التعليم والتدريب ─────────────────────────────────────────────────
+    "teaching": [r"teaching", r"tutor", r"instructor", r"\bteacher\b"],
+    "curriculum-development": [r"curriculum", r"lesson\s+plan"],
+    "classroom-management": [r"classroom\s+management", r"student\s+assessment"],
+    "e-learning": [r"e-?learning", r"online\s+training"],
+    "instructional-design": [r"instructional\s+design"],
+    # ── الصحة ────────────────────────────────────────────────────────────
+    "patient-care": [r"patient\s+care", r"patient\s+safety"],
+    "nursing": [r"nursing", r"\bnurse\b"],
+    "medical-coding": [r"medical\s+coding", r"\bicd-?10\b"],
+    "clinical-research": [r"clinical\s+(?:research|trials?)"],
+    "pharmacy": [r"pharmac"],
+    "first-aid": [r"first\s+aid", r"\bcpr\b", r"bls\s+certified"],
+    "health-safety": [r"health\s+and\s+safety", r"\bhse\b", r"occupational\s+safety"],
+    # ── القانون ──────────────────────────────────────────────────────────
+    "legal-research": [r"legal\s+research"],
+    "contract-drafting": [r"contract\s+(?:drafting|management)", r"legal\s+drafting"],
+    "compliance": [r"compliance", r"regulatory"],
+    "litigation": [r"litigation", r"legal\s+consult"],
+    # ── المبيعات ─────────────────────────────────────────────────────────
+    "sales-management": [r"sales\s+management", r"sales\s+strategy"],
+    "lead-generation": [r"lead\s+generation", r"prospecting"],
+    "b2b-sales": [r"b2b\s+sales", r"business\s+to\s+business"],
+    "retail-sales": [r"retail\s+sales", r"point\s+of\s+sale", r"merchandising"],
+    "crm": [r"\bcrm\b", r"customer\s+relationship"],
+    "upselling": [r"upsell", r"cross[-\s]?sell"],
+    # ── الهندسة (غير البرمجية) ───────────────────────────────────────────
+    "civil-engineering": [r"civil\s+engineering"],
+    "mechanical-engineering": [r"mechanical\s+engineering"],
+    "electrical-engineering": [r"electrical\s+engineering"],
+    "hvac": [r"\bhvac\b"],
+    "maintenance": [r"preventive\s+maintenance", r"maintenance\s+(?:management|planning)"],
+    "safety-standards": [r"safety\s+standards", r"safety\s+procedures"],
+    # ── مهارات شخصية (كانت مُسقطة تماماً) ────────────────────────────────
+    "communication": [r"communication\s+skills", r"effective\s+communication"],
+    "teamwork": [r"teamwork", r"team\s+collaboration", r"cross[-\s]?functional\s+teams"],
+    "leadership": [r"leadership", r"team\s+leadership"],
+    "time-management": [r"time\s+management", r"meeting\s+deadlines"],
+    "problem-solving": [r"problem\s+solving"],
+    "critical-thinking": [r"critical\s+thinking"],
+    "adaptability": [r"adaptability", r"flexibility"],
+    "attention-to-detail": [r"attention\s+to\s+detail", r"detail[-\s]?oriented"],
+    "presentation-skills": [r"presentation\s+skills", r"public\s+speaking"],
+    "creativity": [r"creativity", r"creative\s+thinking"],
+    "working-under-pressure": [r"under\s+pressure", r"fast[-\s]?paced"],
+    "multitasking": [r"multi[-\s]?tasking"],
+    "microsoft-office": [r"microsoft\s+office", r"ms\s+office", r"\bmsword\b"],
+    "microsoft-powerpoint": [r"\bpowerpoint\b", r"ms\s+powerpoint"],
+    "microsoft-outlook": [r"\boutlook\b"],
+}
+
+# دمج إضافي (لا يُلغي أي مهارة قائمة)
+for _canon, _aliases in DOMAIN_SKILL_ALIASES.items():
+    SKILL_ALIASES.setdefault(_canon, [])
+    for _alias in _aliases:
+        if _alias not in SKILL_ALIASES[_canon]:
+            SKILL_ALIASES[_canon].append(_alias)
+
+# ---------------------------------------------------------------------------
+#  مرادفات عربية — المنصة عربية لكن كل الأنماط كانت إنجليزية، فسيرة عربية
+#  صحيحة تماماً كانت تُخرج صفر مهارات. (الحدود \b لا تعمل مع العربية، لذلك
+#  نعتمد على الجذر مع مسافة اختيارية.)
+# ---------------------------------------------------------------------------
+ARABIC_SKILL_ALIASES: dict[str, list[str]] = {
+    "graphic-design": [r"تصميم\s*جرافيك", r"التصميم\s*الجرافيكي", r"مصمم\s*جرافيك"],
+    "brand-identity": [r"هوية\s*بصرية", r"الهوية\s*البصرية", r"هوية\s*الشركة", r"هوية\s*تجارية"],
+    "logo-design": [r"تصميم\s*شعار", r"الشعارات", r"شعار\s*تجاري"],
+    "branding": [r"العلامة\s*التجارية", r"بناء\s*العلامة", r"إدارة\s*العلامة"],
+    "adobe-photoshop": [r"فوتوشوب"],
+    "adobe-illustrator": [r"إليستريتور", r"اليستريتور"],
+    "after-effects": [r"أفتر\s*إفكت", r"موشن\s*جرافيك"],
+    "social-media-marketing": [r"وسائل\s*التواصل\s*الاجتماعي", r"سوشيال\s*ميديا", r"التسويق\s*الرقمي"],
+    "social-media-management": [r"إدارة\s*حسابات", r"إدارة\s*منصات\s*التواصل"],
+    "copywriting": [r"كتابة\s*المحتوى", r"كتابة\s*الإعلانات", r"صياغة\s*المحتوى"],
+    "content-marketing": [r"تسويق\s*المحتوى", r"إنتاج\s*المحتوى"],
+    "market-research": [r"دراسة\s*السوق", r"بحوث\s*السوق", r"تحليل\s*المنافسين"],
+    "marketing-strategy": [r"الخطة\s*التسويقية", r"الاستراتيجية\s*التسويقية", r"الحملات\s*التسويقية"],
+    "project-management": [r"إدارة\s*المشاريع", r"إدارة\s*المشروعات"],
+    "business-development": [r"تطوير\s*الأعمال", r"تطوير\s*الاعمال"],
+    "operations-management": [r"إدارة\s*العمليات", r"العمليات\s*التشغيلية"],
+    "administrative-support": [r"أعمال\s*إدارية", r"الاعمال\s*الادارية", r"السكرتارية\s*الإدارية"],
+    "office-management": [r"إدارة\s*المكتب", r"إدارة\s*المكاتب"],
+    "data-entry": [r"إدخال\s*البيانات"],
+    "customer-service": [r"خدمة\s*العملاء", r"دعم\s*العملاء", r"رضا\s*العملاء"],
+    "client-relations": [r"علاقات\s*العملاء", r"إدارة\s*العملاء"],
+    "executive-assistance": [r"سكرتير\s*تنفيذي", r"السكرتارية", r"مساعد\s*تنفيذي"],
+    "documentation": [r"الأرشفة", r"المحفوظات", r"حفظ\s*المستندات"],
+    "reporting": [r"إعداد\s*التقارير", r"التقارير\s*الإدارية"],
+    "strategic-planning": [r"التخطيط\s*الاستراتيجي"],
+    "negotiation": [r"التفاوض", r"المفاوضات"],
+    "procurement": [r"المشتريات", r"التوريد"],
+    "inventory-management": [r"إدارة\s*المخزون", r"الجرد"],
+    "logistics": [r"اللوجستيات", r"الشحن\s*والتخليص"],
+    "quality-assurance": [r"ضبط\s*الجودة", r"ضمان\s*الجودة", r"مراقبة\s*الجودة"],
+    "health-safety": [r"الصحة\s*والسلامة", r"السلامة\s*المهنية"],
+    "recruitment": [r"التوظيف", r"استقطاب\s*الكفاءات", r"الاستقطاب"],
+    "payroll": [r"الرواتب", r"مسير\s*الرواتب"],
+    "training-development": [r"التدريب", r"تدريب\s*الموظفين", r"تطوير\s*الموظفين"],
+    "performance-management": [r"تقييم\s*الأداء", r"إدارة\s*الأداء"],
+    "accounting": [r"محاسب", r"المحاسبة", r"مسك\s*الدفاتر"],
+    "financial-reporting": [r"التقارير\s*المالية", r"القوائم\s*المالية"],
+    "financial-analysis": [r"التحليل\s*المالي"],
+    "budgeting": [r"إعداد\s*الميزانية", r"الميزانيات"],
+    "auditing": [r"المراجعة\s*الداخلية", r"التدقيق"],
+    "taxation": [r"الضرائب", r"ضريبة\s*القيمة\s*المضافة", r"الزكاة"],
+    "invoicing": [r"الفواتير", r"التحصيل", r"المدينون", r"الدائنون"],
+    "teaching": [r"التدريس", r"معلم", r"مدرّس", r"مدرس"],
+    "curriculum-development": [r"المناهج", r"إعداد\s*الدروس"],
+    "e-learning": [r"التعليم\s*عن\s*بعد", r"التعليم\s*الإلكتروني"],
+    "nursing": [r"التمريض", r"ممرض"],
+    "patient-care": [r"رعاية\s*المرضى"],
+    "pharmacy": [r"الصيدلة", r"صيدلي"],
+    "legal-research": [r"البحث\s*القانوني", r"الاستشارات\s*القانونية"],
+    "contract-drafting": [r"صياغة\s*العقود", r"إعداد\s*العقود"],
+    "compliance": [r"الالتزام\s*التنظيمي", r"الامتثال"],
+    "sales-management": [r"إدارة\s*المبيعات", r"المبيعات"],
+    "lead-generation": [r"جلب\s*العملاء", r"توليد\s*العملاء\s*المحتملين"],
+    "crm": [r"إدارة\s*علاقات\s*العملاء"],
+    "microsoft-office": [r"أوفيس", r"مايكروسوفت\s*أوفيس"],
+    "excel": [r"إكسل", r"اكسل"],
+    "communication": [r"مهارات\s*التواصل", r"التواصل\s*الفعال"],
+    "teamwork": [r"العمل\s*الجماعي", r"العمل\s*بروح\s*الفريق"],
+    "leadership": [r"القيادة", r"مهارات\s*القيادة"],
+    "time-management": [r"إدارة\s*الوقت", r"الالتزام\s*بالمواعيد"],
+    "problem-solving": [r"حل\s*المشكلات", r"حل\s*المشاكل"],
+    "critical-thinking": [r"التفكير\s*النقدي"],
+    "creativity": [r"الإبداع", r"الابداع", r"التفكير\s*الإبداعي"],
+    "attention-to-detail": [r"الاهتمام\s*بالتفاصيل", r"الدقة\s*في\s*التفاصيل"],
+    "presentation-skills": [r"مهارات\s*العرض", r"العرض\s*والتقديم"],
+    "working-under-pressure": [r"العمل\s*تحت\s*الضغط"],
+    "adaptability": [r"المرونة", r"القدرة\s*على\s*التكيف"],
+    "data-analysis": [r"تحليل\s*البيانات"],
+}
+
+for _canon, _aliases in ARABIC_SKILL_ALIASES.items():
+    SKILL_ALIASES.setdefault(_canon, [])
+    for _alias in _aliases:
+        if _alias not in SKILL_ALIASES[_canon]:
+            SKILL_ALIASES[_canon].append(_alias)
+
 _B = r"(?<![A-Za-z0-9_])"
 _E = r"(?![A-Za-z0-9_])"
 _SKILL_PATTERNS = {
@@ -296,6 +522,39 @@ def extract_skills(text: str) -> dict[str, int]:
         if js_only + bare_js == 0:
             counts.pop("javascript")
     return counts
+
+
+# ---------------------------------------------------------------------------
+#  إصلاح النص المكسور من استخراج PDF
+#  ملفات PDF كثيرة تُخرج الكلمة مقطوعة: "Marketi ng" و"Afte r Effects" — فيفشل
+#  أي مطابقة. نُعيد وصلها فقط عندما تكون الكلمة الناتجة مهارة معروفة.
+# ---------------------------------------------------------------------------
+_VOCAB_WORDS: set[str] = set()
+for _aliases in SKILL_ALIASES.values():
+    for _a in _aliases:
+        _plain = _a.lower().replace(r"[\s-]", " ").replace(r"\s", " ")
+        _plain = re.sub(r"[^a-z ]", " ", _plain)
+        for _w in _plain.split():
+            if len(_w) >= 3:
+                _VOCAB_WORDS.add(_w)
+
+_SPLIT_WORD_RE = re.compile(r"\b([A-Za-z]{2,})\s+([a-z]{1,4})\b")
+
+
+def repair_text(text: str, passes: int = 3) -> str:
+    """يعيد وصل الكلمات المقطوعة: 'Marketi ng' → 'Marketing'، 'Afte r' → 'After'."""
+    if not text:
+        return text
+    for _ in range(passes):
+        def _join(match: re.Match) -> str:
+            head, tail = match.group(1), match.group(2)
+            return head + tail if (head + tail).lower() in _VOCAB_WORDS else match.group(0)
+
+        updated = _SPLIT_WORD_RE.sub(_join, text)
+        if updated == text:
+            break
+        text = updated
+    return text
 
 
 # ---------------------------------------------------------------------------
@@ -494,18 +753,22 @@ def _guess_title(sections: dict[str, str], lines: list[str]) -> str:
     def pick(candidates):
         for raw in candidates:
             line = _clean_line(raw)
-            if not line or "@" in line or len(line) > 90 or _HEADER_RE["experience"].match(line):
+            if not line or "@" in line or len(line) > 130 or _HEADER_RE["experience"].match(line):
                 continue
-            # A line like "Jane Doe | Senior Data Engineer | Copenhagen"
-            parts = [p.strip() for p in re.split(r"\s[|•·–—]\s|\s{2,}|\|", line) if p.strip()]
-            for part in parts or [line]:
-                if _ROLE_WORDS.search(part) and len(part) <= 70 and not _RANGE_RE.search(part):
-                    return _clean_line(re.sub(r"\(?(?:19|20)\d{2}.*$", "", part))
+            # نُزيل النطاقات الزمنية أولاً: السطور الحقيقية للمسمّى تحمل تواريخ،
+            # وكان رفضها بسبب وجود التاريخ يُفرغ المسمّى الوظيفي تماماً.
+            stripped = re.sub(r"\(?(?:19|20)\d{2}.*$", "", line).strip(" \t-–—|,")
+            if not stripped:
+                continue
+            parts = [p.strip() for p in re.split(r"\s[|•·–—-]\s|\s{2,}|\|", stripped) if p.strip()]
+            for part in parts or [stripped]:
+                if _ROLE_WORDS.search(part) and len(part) <= 70:
+                    return _clean_line(part)
         return ""
 
     title = pick(lines[:10])
     if not title and sections.get("experience"):
-        title = pick(sections["experience"].split("\n")[:12])
+        title = pick(sections["experience"].split("\n")[:14])
     return title
 
 
@@ -600,6 +863,8 @@ def parse_cv(text: str, today: date | None = None) -> dict:
             "upload a text-based PDF or a DOCX instead."
         )
 
+    # إصلاح كلمات فكّها استخراج PDF قبل أي مطابقة أو استخراج
+    text = repair_text(text)
     sections = split_sections(text)
     lines = [l for l in text.split("\n") if l.strip()]
 

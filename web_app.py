@@ -61,6 +61,7 @@ from personalization import (
     suggested_positions,
 )
 from search_sources import build_commands, run_searches, run_detail, PORTALS
+from tracker_store import TrackerError, TrackerStore
 
 load_environment(Path(__file__).resolve().parent / ".env")
 
@@ -243,10 +244,7 @@ def get_user_workspace(user_id, user_email="user@example.com", user_name="User")
     tracker_csv = user_dir / "job_search_tracker.csv"
     profile_json = user_dir / "profile.json"
 
-    if not tracker_csv.is_file():
-        with open(tracker_csv, "w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            writer.writerow(TRACKER_COLUMNS)
+    TrackerStore(tracker_csv, TRACKER_COLUMNS).initialize()
 
     if not profile_json.is_file():
         default_profile = {
@@ -1214,21 +1212,20 @@ def api_ai_status(user):
 
 
 # --- Isolated Application Tracker Endpoints ---
+@app.errorhandler(TrackerError)
+def handle_tracker_error(error):
+    return jsonify({"error": str(error), "code": error.code}), error.status
+
+
 @app.route("/api/tracker", methods=["GET"])
 @login_required
 def api_tracker_get(user):
     _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
-    rows = []
-    if tracker_csv.is_file():
-        try:
-            with open(tracker_csv, "r", encoding="utf-8-sig") as f:
-                reader = csv.DictReader(f)
-                for idx, row in enumerate(reader):
-                    row["_id"] = idx
-                    rows.append(row)
-        except Exception:
-            logger.exception("tracker: failed to read tracker csv for %s", user.get("id"))
-            return jsonify({"error": INTERNAL_ERROR, "applications": []}), 500
+    try:
+        rows, revision = TrackerStore(tracker_csv, TRACKER_COLUMNS).snapshot()
+    except OSError:
+        logger.exception("tracker: failed to read tracker csv for %s", user.get("id"))
+        return jsonify({"error": INTERNAL_ERROR, "applications": []}), 500
 
     stats = {
         "total": len(rows),
@@ -1254,14 +1251,21 @@ def api_tracker_get(user):
         else:
             stats["rejected"] += 1
 
-    return jsonify({"applications": rows, "stats": stats})
+    response = jsonify({"applications": rows, "stats": stats, "revision": revision})
+    response.set_etag(revision)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.route("/api/tracker", methods=["POST"])
 @login_required
 def api_tracker_add(user):
     _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
-    data = request.json or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Application fields must be an object"}), 400
+    if any(not isinstance(value, str) for key, value in data.items() if key in TRACKER_COLUMNS):
+        return jsonify({"error": "Application fields must be text"}), 400
     company = data.get("company", "").strip()
     role = data.get("role", "").strip()
     if not company or not role:
@@ -1284,12 +1288,7 @@ def api_tracker_add(user):
         "deadline": data.get("deadline") or ""
     }
 
-    file_exists = tracker_csv.is_file()
-    with open(tracker_csv, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=TRACKER_COLUMNS)
-        if not file_exists or os.path.getsize(tracker_csv) == 0:
-            writer.writeheader()
-        writer.writerow(new_row)
+    TrackerStore(tracker_csv, TRACKER_COLUMNS).add(new_row)
 
     return jsonify({"success": True, "application": new_row})
 
@@ -1298,28 +1297,8 @@ def api_tracker_add(user):
 @login_required
 def api_tracker_update(index, user):
     _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
-    data = request.json or {}
-    if not tracker_csv.is_file():
-        return jsonify({"error": "Tracker file not found"}), 404
-
-    rows = []
-    with open(tracker_csv, "r", encoding="utf-8-sig") as f:
-        reader = csv.DictReader(f)
-        for r in reader:
-            rows.append(r)
-
-    if index < 0 or index >= len(rows):
-        return jsonify({"error": "Index out of range"}), 404
-
-    target = rows[index]
-    for k, v in data.items():
-        if k in TRACKER_COLUMNS:
-            target[k] = v
-
-    with open(tracker_csv, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=TRACKER_COLUMNS)
-        writer.writeheader()
-        writer.writerows(rows)
+    data = request.get_json(silent=True)
+    target = TrackerStore(tracker_csv, TRACKER_COLUMNS).update(index, data, request.headers.get("If-Match"))
 
     return jsonify({"success": True, "application": target})
 
@@ -1328,24 +1307,7 @@ def api_tracker_update(index, user):
 @login_required
 def api_tracker_delete(index, user):
     _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
-    if not tracker_csv.is_file():
-        return jsonify({"error": "Tracker file not found"}), 404
-
-    rows = []
-    with open(tracker_csv, "r", encoding="utf-8-sig") as f:
-        reader = csv.DictReader(f)
-        for r in reader:
-            rows.append(r)
-
-    if index < 0 or index >= len(rows):
-        return jsonify({"error": "Index out of range"}), 404
-
-    removed = rows.pop(index)
-
-    with open(tracker_csv, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=TRACKER_COLUMNS)
-        writer.writeheader()
-        writer.writerows(rows)
+    removed = TrackerStore(tracker_csv, TRACKER_COLUMNS).delete(index, request.headers.get("If-Match"))
 
     return jsonify({"success": True, "deleted": removed})
 
@@ -1587,10 +1549,20 @@ def check_job_matches_locations(job_loc, job_work_mode, selected_locations):
 
 
 def evaluate_job_match(title, company, desc, job_skills, profile, job_location=""):
-    """Calculate match score and details between a job posting and a user profile (including location)."""
+    """Rank local text overlap while keeping unsupported dimensions unknown.
+
+    The legacy total is a heuristic for ordering results, not a complete
+    canonical assessment or a hiring probability. Its assumptions are exposed
+    separately so incomplete evidence cannot masquerade as a measured match.
+    """
     candidate_skills = {canonical_skill(str(skill)) for skill in profile.get("skills", []) if skill}
+    experience_known = False
     try:
-        cand_exp = max(0, min(80, float(profile.get("experience_years") or 0)))
+        raw_experience = profile.get("experience_years")
+        cand_exp = float(raw_experience) if raw_experience not in (None, "") else 0
+        experience_known = not isinstance(raw_experience, bool) and raw_experience not in (None, "") and 0 <= cand_exp <= 80
+        if not experience_known:
+            cand_exp = 0
     except (ValueError, TypeError):
         cand_exp = 0
     cand_title = (profile.get("title") or "").lower()
@@ -1670,7 +1642,7 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
     if cand_location:
         cand_loc_parts = [p.strip().lower() for p in re.split(r"[,/|•-]", cand_location) if len(p.strip()) > 2]
         is_remote_candidate = any(kw in cand_location for kw in ["remote", "عن بعد", "worldwide"])
-        is_remote_job = "remote" in job_loc_clean or "remote" in text or not job_loc_clean or "عن بعد" in job_loc_clean
+        is_remote_job = "remote" in job_loc_clean or "remote" in text or "عن بعد" in job_loc_clean
         
         # Check country ISO or name match
         cand_iso = resolve_country_iso(cand_location)
@@ -1700,8 +1672,22 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
     behavior_score = 50
     total_score = round(tech_score * 0.30 + exp_score * 0.25 + behavior_score * 0.15 + career_score * 0.30)
     total_score = max(0, min(100, total_score))
+    unknown_dimensions = ["behavioral"]
+    if not candidate_skills or not detected_job_skills:
+        unknown_dimensions.append("technical")
+    if not experience_known or not re.search(
+            r"\b(lead|principal|staff|director|head of|senior|sr\.?|junior|jr\.?|intern|trainee|entry)\b", title.lower()):
+        unknown_dimensions.append("experience")
+    if not cand_title or not title.strip():
+        unknown_dimensions.append("career")
+    candidate_known = bool(candidate_skills or cand_title or experience_known)
+    posting_known = bool(title.strip() or desc.strip() or detected_job_skills)
+    if not candidate_known or not posting_known:
+        total_score = None
 
-    if total_score >= 75:
+    if total_score is None:
+        fit_band, fit_band_ar, badge_color = "Needs review", "يحتاج مراجعة", "slate"
+    elif total_score >= 75:
         fit_band, fit_band_ar, badge_color = "Strong Fit", "توافق قوي جداً", "emerald"
     elif total_score >= 60:
         fit_band, fit_band_ar, badge_color = "Good Fit", "توافق جيد", "blue"
@@ -1715,7 +1701,7 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
     strengths = []
     if matched_skills:
         strengths.append(f"تطابق تقني في المهارات الأساسية: {', '.join(matched_skills[:6])}")
-    if exp_score >= 80:
+    if exp_score >= 80 and "experience" not in unknown_dimensions:
         strengths.append(f"مستوى الخبرة مناسب للدور الوظيفي ({cand_exp} سنوات خبرة)")
     if career_score >= 75:
         strengths.append("المسمى الوظيفي متوافق مع مسارك المهني الحالي")
@@ -1725,7 +1711,7 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
     gaps = []
     if missing_skills:
         gaps.append(f"مهارات مذكورة في الإعلان غير متوفرة في ملفك: {', '.join(missing_skills[:5])}")
-    if exp_score < 60:
+    if exp_score < 60 and "experience" not in unknown_dimensions:
         gaps.append("المستوى الوظيفي يتطلب خبرة إضافية أو مسؤوليات قيادية أعلى")
     if not loc_match and job_loc_clean and cand_location and "remote" not in job_loc_clean:
         gaps.append(f"موقع الوظيفة ({job_location}) يختلف عن موقعك المحدد ({profile.get('location', '')})")
@@ -1741,15 +1727,22 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
         "fit_band": fit_band,
         "fit_band_ar": fit_band_ar,
         "badge_color": badge_color,
-        "tech_score": tech_score,
-        "exp_score": exp_score,
-        "career_score": career_score,
-        "location_score": location_score,
+        "tech_score": None if "technical" in unknown_dimensions else tech_score,
+        "exp_score": None if "experience" in unknown_dimensions else exp_score,
+        "career_score": None if "career" in unknown_dimensions else career_score,
+        "location_score": location_score if cand_location and job_loc_clean else None,
         "matched_skills": sorted(matched_skills),
         "missing_skills": sorted(missing_skills),
-        "behavior_score": behavior_score,
+        "behavior_score": None,
         "method": "local_estimate",
-        "confidence": "low" if not desc else "medium",
+        "score_kind": "heuristic_ranking",
+        "confidence": "low",
+        "unknown_dimensions": unknown_dimensions,
+        "limitations": [
+            "Local ordering uses skill/title overlap and seniority heuristics, including defaults for missing evidence; it is not a hiring probability.",
+            "Behavioral and company culture fit cannot be established by local keyword matching.",
+            "An unknown dimension means evidence is missing, not that the candidate lacks the capability.",
+        ],
         "strengths": strengths,
         "gaps": gaps,
         "recommendations": recommendations
@@ -1823,7 +1816,12 @@ def api_search(user):
         if personalized and not queries:
             return jsonify({"error": "Add your CV, a target position or profile skills to personalize the search.",
                             "code": "PROFILE_REQUIRED", "results": []}), 422
-    if tailored and not locations and payload.get("match_location", payload.get("match_location_preference", True)) is not False:
+    # ── الافتراضي الجغرافي لكل بحث ──────────────────────────────────────
+    # كان مشروطاً بـ"التخصيص" وحده، فكان أي مستخدم لا يفعّله يبحث عالمياً
+    # ويحصل على إعلانات في أمريكا والفلبين لا يستطيع التقديم عليها. الآن:
+    # بلد المستخدم (من ملفه أو سيرته) يُستخدم افتراضياً لكل بحث، ما لم يحدّد
+    # المستخدم موقعاً بنفسه أو يعطّل مطابقة الموقع صراحةً.
+    if not locations and payload.get("match_location", payload.get("match_location_preference", True)) is not False:
         desired = profile.get("desired_locations") or []
         if isinstance(desired, str):
             desired = [desired]
@@ -1991,13 +1989,18 @@ def _evaluate_for_user(user, job, language="ar", semantic=True):
             if score is not None:
                 fit.update({"score": score, **_fit_labels(score)})
                 fit["score_source"] = "requirement_gate" if failed else "ai_semantic"
-            fit.update({"tech_score": scores.get("technical") if scores.get("technical") is not None else fit["tech_score"],
-                        "exp_score": scores.get("experience") if scores.get("experience") is not None else fit["exp_score"],
-                        "behavior_score": scores.get("behavioral") if scores.get("behavioral") is not None else 50,
-                        "career_score": scores.get("career") if scores.get("career") is not None else fit["career_score"],
+            else:
+                fit.update({"score": None, "fit_band": "Needs review", "fit_band_ar": "يحتاج مراجعة", "badge_color": "slate"})
+                fit["score_source"] = "insufficient_evidence"
+            fit.update({"tech_score": scores.get("technical"),
+                        "exp_score": scores.get("experience"),
+                        "behavior_score": scores.get("behavioral"),
+                        "career_score": scores.get("career"),
                         "strengths": evaluation.get("strengths", []), "gaps": evaluation.get("gaps", []),
                         "recommendations": [evaluation.get("recommendation", "")],
-                        "method": "ai_semantic" if score is not None else "ai_assisted_estimate", "confidence": evaluation.get("confidence", "low"),
+                        "method": "ai_semantic", "score_kind": "evidence_assessment", "confidence": evaluation.get("confidence", "low") if score is not None else "low",
+                        "limitations": ["AI assessments use the supplied evidence and are not hiring probabilities."] +
+                                        (["Some assessment dimensions lack sufficient evidence; the total is unknown."] if score is None else []),
                         "unknown_dimensions": [key for key, value in scores.items() if value is None]})
             fit.update({key: evaluation.get(key, value) for key, value in gates.items()})
     if any(fit.get(key) == "FAIL" for key in gates):
@@ -2515,19 +2518,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     button:disabled { opacity: .55; cursor: wait; }
     :focus-visible { outline: 2px solid #6366f1; outline-offset: 3px; }
     .job-card { scroll-margin-top: 10rem; }
+    .tab-btn { white-space: nowrap; flex-shrink: 0; }
     @media (max-width: 640px) { #userHeaderBadge { max-width: 120px; } #headerUserName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
   <!-- LOGIN OVERLAY MODAL -->
-  <div id="loginOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="تسجيل الدخول">
-    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-8 shadow-2xl border border-slate-200 dark:border-slate-700">
+  <div id="loginOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="loginTitle" tabindex="-1">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-8 shadow-2xl border border-slate-200 dark:border-slate-700">
       <div class="text-center mb-6">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-lg mb-3">
           <i class="fa-solid fa-shield-halved text-2xl"></i>
         </div>
-        <h2 class="text-2xl font-bold text-slate-900 dark:text-white" data-i18n="static_0">تسجيل الدخول</h2>
+        <h2 id="loginTitle" class="text-2xl font-bold text-slate-900 dark:text-white" data-i18n="static_0">تسجيل الدخول</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="static_1">منصة التوظيف الذكية مع توثيق Keycloak</p>
       </div>
 
@@ -2606,7 +2610,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <!-- Sub-Nav Tabs -->
     <div class="bg-white/60 dark:bg-slate-800/60 backdrop-blur border-t border-slate-200 dark:border-slate-700">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2">
+      <div id="mainTabs" role="tablist" aria-label="أقسام المنصة" data-i18n-label="navigationSections" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2">
         <button onclick="switchTab('search')" id="tab-search" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse bg-brand-50 dark:bg-slate-700 text-brand-600 dark:text-brand-300">
           <i class="fa-solid fa-magnifying-glass"></i>
           <span data-i18n="static_6">البحث عن الوظائف</span>
@@ -2693,7 +2697,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <!-- Location Multi-Select Dropdown -->
           <div class="relative" id="locationDropdownContainer">
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="static_18">
+              <label for="locationDropdownTrigger" class="block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="static_18">
                 الموقع / المدينة / الدولة (متعدد)
               </label>
               <button type="button" id="clearLocationsBtn" onclick="clearSelectedLocations(event)" class="text-[11px] text-brand-600 dark:text-brand-400 hover:underline hidden" data-i18n="static_19">
@@ -2705,21 +2709,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <input type="hidden" id="searchLocation" value="">
 
             <!-- Trigger Box -->
-            <div id="locationDropdownTrigger" onclick="toggleLocationDropdown(event)" class="w-full min-h-[42px] bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-1.5 text-xs flex items-center justify-between gap-2 cursor-pointer hover:border-brand-500 transition shadow-sm select-none">
-              <div id="selectedLocationsPills" class="flex flex-wrap items-center gap-1.5 flex-1 max-h-20 overflow-y-auto py-0.5">
-                <span class="text-slate-400 text-xs">اختر المدن أو الدول (متعدد)...</span>
-              </div>
-              <div class="flex items-center gap-1.5 flex-shrink-0 text-slate-400">
+            <button type="button" id="locationDropdownTrigger" onclick="toggleLocationDropdown(event)" aria-expanded="false" aria-controls="locationDropdownPanel" class="w-full min-h-[42px] bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-1.5 text-xs flex items-center justify-between gap-2 cursor-pointer hover:border-brand-500 transition shadow-sm select-none">
+              <span data-i18n="chooseLocations">اختر المدن أو الدول</span>
+              <span class="flex items-center gap-1.5 flex-shrink-0 text-slate-400">
                 <span id="selectedLocationsCountBadge" class="hidden text-[10px] font-bold bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300 px-1.5 py-0.5 rounded-full">0</span>
                 <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" id="locationChevron"></i>
-              </div>
-            </div>
+              </span>
+            </button>
+            <div id="selectedLocationsPills" class="flex flex-wrap items-center gap-1.5 max-h-20 overflow-y-auto py-0.5"></div>
 
             <!-- Dropdown Panel -->
             <div id="locationDropdownPanel" class="hidden absolute left-0 right-0 md:left-auto md:w-96 mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-3 z-50 text-xs">
               <!-- Search box inside dropdown -->
               <div class="relative mb-2.5">
-                <input type="text" id="locationSearchInput" oninput="filterLocationOptions()" placeholder="ابحث عن مدينة أو دولة..." class="w-full bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-xl pl-3 pr-8 py-2 text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                <input type="text" id="locationSearchInput" oninput="filterLocationOptions()" aria-label="ابحث عن مدينة أو دولة" data-i18n-label="searchLocations" placeholder="ابحث عن مدينة أو دولة..." class="w-full bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-xl pl-3 pr-8 py-2 text-xs outline-none focus:ring-2 focus:ring-brand-500">
                 <i class="fa-solid fa-magnifying-glass absolute right-2.5 top-2.5 text-slate-400 text-xs"></i>
               </div>
 
@@ -3560,22 +3563,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </main>
 
   <!-- Job Details Modal -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
     <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700">
       <div class="p-6 border-b border-slate-100 dark:border-slate-700 flex items-start justify-between">
         <div>
           <h3 id="modalTitle" class="text-lg font-bold text-slate-900 dark:text-white"></h3>
           <p id="modalSubtitle" class="text-xs text-slate-500 mt-1"></p>
         </div>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button onclick="closeModal()" aria-label="إغلاق" data-i18n-label="static_90" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div class="p-6 overflow-y-auto flex-1 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed" id="modalBody"></div>
-      <div class="p-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+      <div class="p-4 border-t border-slate-100 dark:border-slate-700 flex flex-wrap gap-3 items-center justify-between">
         <a id="modalApplyLink" href="#" target="_blank" rel="noopener noreferrer" onclick="recordActivity('apply', currentModalJob)" class="text-xs text-brand-600 font-semibold hover:underline flex items-center gap-1">
           <span data-i18n="static_88">التقديم على الموقع الأصلي</span>
           <i class="fa-solid fa-arrow-up-right-from-square"></i>
         </a>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button onclick="toggleBookmark(currentModalJob)" id="modalBookmarkBtn" class="bg-slate-100 dark:bg-slate-700 text-brand-600 dark:text-brand-300 text-xs font-semibold py-2 px-3.5 rounded-lg" data-i18n="saveJob">حفظ الوظيفة</button>
           <button onclick="evaluateFromModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold py-2 px-3.5 rounded-lg transition" data-i18n="static_89">تحليل التوافق</button>
           <button onclick="closeModal()" class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold py-2 px-3.5 rounded-lg" data-i18n="static_90">إغلاق</button>
@@ -3585,9 +3588,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <!-- Add Tracker Modal -->
-  <div id="addTrackerModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
-      <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4" data-i18n="static_91">إضافة طلب توظيف للتتبع</h3>
+  <div id="addTrackerModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="addTrackerTitle" tabindex="-1">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <h3 id="addTrackerTitle" class="text-base font-bold text-slate-900 dark:text-white mb-4" data-i18n="static_91">إضافة طلب توظيف للتتبع</h3>
       <form onsubmit="submitNewTracker(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_92">اسم الشركة *</label>
@@ -3636,9 +3639,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <!-- Create User Modal (Admin Only) -->
-  <div id="createUserModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
-      <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+  <div id="createUserModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="createUserTitle" tabindex="-1">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <h3 id="createUserTitle" class="text-base font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
         <i class="fa-solid fa-user-plus text-amber-600"></i>
         <span>إنشاء حساب مستخدم جديد</span>
       </h3>
@@ -3682,6 +3685,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     let currentUser = null;
     let currentModalJob = null;
     let allTrackerApps = [];
+    let trackerRevision = '', trackerOwner = null, trackerLoadSequence = 0;
     let allBookmarks = [];
     let preferences = {personalization_enabled: true, history_count: 0};
     let aiStatus = {configured: false};
@@ -3708,6 +3712,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     let isArabic = localStorage.getItem('ai_job_search_language') !== 'en';
     const nativeFetch = window.fetch.bind(window);
     const translations = {
+      navigationSections: ['أقسام المنصة', 'Workspace sections'], chooseLocations: ['اختر المدن أو الدول', 'Choose cities or countries'], searchLocations: ['ابحث عن مدينة أو دولة', 'Search cities or countries'], removeLocationLabel: ['إزالة الموقع', 'Remove location'],
       cvLibrary: ['مكتبة سيرتي — اختر السيرة المستخدمة', 'My CV library — choose the CV to use'], selectedCV: ['السيرة المستخدمة في البحث والتحليل', 'CV used for search and analysis'], cvContextHelp: ['اختر سيرة لكل مسار مهني. البحث والتقييم والمسودات تستخدم السيرة المختارة، وتبقى بقية السير محفوظة.', 'Choose a CV for each career path. Search, assessment and drafts use the selected CV; your other CVs stay saved.'], renameCV: ['عدّل اسم السيرة ومسارها', 'Edit CV name and target roles'], downloadOriginalCV: ['نزّل السيرة الأصلية', 'Download original CV'], cvName: ['اسم السيرة (اختياري)', 'CV name (optional)'], cvRoles: ['مسميات هذه السيرة (اختياري، حتى 4)', 'Target roles for this CV (optional, up to 4)'], cvActivateUpload: ['استخدم السيرة الجديدة بعد رفعها', 'Use the new CV after uploading'], cvAddHelp: ['كل رفع يضيف سيرة جديدة؛ لا يستبدل الملفات السابقة.', 'Each upload adds a CV; previous files stay saved.'], noCV: ['لا توجد سيرة مرفوعة — يُستخدم ملفك المحفوظ', 'No uploaded CV — using your saved profile'], assessCV: ['قيّم اكتمال سيرتي مجاناً', 'Assess CV completeness for free'], assessmentHelp: ['فحص محلي للمعلومات ووضوح النص والكلمات المذكورة؛ ليس ضمان قبول أو محاكاة لنظام ATS. يستخدم الوظيفة المختارة عند تفعيل التخصيص.', 'A local check of information, text clarity and recorded keywords; it does not predict acceptance or simulate an ATS. Uses the selected job when tailoring is enabled.'], marketTitle: ['ماذا تطلب الوظائف من مهارات وشهادات؟', 'Which skills and certifications are jobs requesting?'], marketHelp: ['حلّل الإعلانات التي جمعتها المنصة. النتائج تصف عينة مرصودة، وليست السوق بأكمله. قارنها بالسيرة المختارة دون اعتبار المعلومات غير المذكورة مهارات لا تمتلكها.', 'Analyze postings collected by the platform. Results describe an observed sample, not the entire market. Compare with the selected CV; unrecorded skills are not proof of missing ability.'], marketRoles: ['المسميات المراد تحليلها (حتى 4)', 'Roles to analyze (up to 4)'], marketLocations: ['المواقع (حتى 4)', 'Locations (up to 4)'], marketPeriod: ['الإعلانات المرصودة خلال', 'Postings observed over'], market30: ['30 يوماً', '30 days'], market90: ['90 يوماً', '90 days'], market180: ['180 يوماً', '180 days'], marketUseSearch: ['استخدم مسميات البحث ومواقعه', 'Use current search roles and locations'], marketRefresh: ['احسب الطلب والفجوات مجاناً', 'Calculate demand and gaps for free'], marketAI: ['اقترح خطة تطوير ذكية لهذه العينة', 'Suggest an AI development plan for this sample'], marketEmpty: ['لا توجد إعلانات مطابقة في العينة المحفوظة. ابحث أولاً عن الوظائف بهذه المسميات والمواقع، ثم حدّث التحليل.', 'No matching postings in the saved sample. Search for jobs in these roles and locations first, then refresh this analysis.'], marketUnrecorded: ['غير مذكور في السيرة المختارة؛ تحقّق هل يحتاج إضافة أم تعلّماً', 'Not recorded in this CV; check whether it needs documenting or learning'], marketRecorded: ['مذكور في السيرة المختارة', 'Recorded in the selected CV'], marketRequired: ['مطلوب صراحة', 'Explicitly required'], marketPreferred: ['مفضّل صراحة', 'Explicitly preferred'], marketMentioned: ['مذكور في الإعلانات', 'Mentioned in postings'], marketSkills: ['المهارات المرصودة', 'Observed skills'], marketCertifications: ['شهادات مذكورة فعلياً في الإعلانات', 'Certifications actually mentioned in postings'], marketSearchKeyword: ['استخدم ككلمة بحث', 'Use as a search keyword'], assessmentNoCV: ['ارفع سيرة ثم اخترها لبدء التقييم المحلي.', 'Upload and select a CV to run a local assessment.'], selectedCVLabel: ['السيرة المختارة', 'Selected CV'], localAssessmentLabel: ['تقييم محلي استرشادي؛ لا يستخدم النموذج', 'Heuristic local assessment; no model call'], marketNoCertifications: ['لم تُذكر شهادات معروفة في هذه العينة؛ هذا لا يعني أن السوق لا يطلب شهادات.', 'No recognized certifications were mentioned in this sample; this does not mean the market never requests certifications.'], marketSample: ['عينة مرصودة، وليست السوق بأكمله', 'Observed sample, not the entire market'], searchScoredCV: ['التوافق في هذه النتائج محسوب باستخدام', 'Fit in these results was scored using'], searchCVChanged: ['غيّرت السيرة. أعد البحث لتحديث التوافق؛ تبقى النتائج الحالية مرجعاً للسيرة السابقة.', 'CV changed. Search again to update fit; existing results retain their original CV context.'], cvSource: ['مصدر هذه المسودة', 'Source of this draft'], noSourceCV: ['ملف الحساب المحفوظ', 'Saved account profile'], cvDeleted: ['تم حذف السيرة المختارة؛ بقيت السير الأخرى محفوظة.', 'Selected CV deleted; other CVs remain saved.'], cvAdded: ['أضيفت السيرة إلى مكتبتك.', 'CV added to your library.'], marketFreeHelp: ['الحساب المحلي مجاني؛ الخطة الذكية تُطلب عند الضغط فقط.', 'Local aggregation is free; the AI plan runs only when you click.'], assessmentScore: ['مؤشر اكتمال النص', 'Text completeness indicator'], marketEvidence: ['أمثلة من العينة', 'Examples from the sample'], cvSwitchBusy: ['انتظر اكتمال العمل الجاري على السيرة ثم غيّرها.', 'Wait for the current CV work to finish, then change CV.'], cvContextChanging: ['جاري تغيير السيرة المستخدمة...', 'Changing the selected CV…'], cvActive: ['مستخدمة', 'In use'], assessmentActions: ['تحسينات عملية', 'Actionable improvements'], assessmentLimits: ['حدود التقييم', 'Assessment limits'], assessmentDimensions: ['أبعاد الفحص', 'Assessment checks'], marketAllLocations: ['كل المواقع المرصودة', 'All observed locations'], marketAllRoles: ['كل المسميات المرصودة', 'All observed roles'], marketNoSkills: ['لا توجد مهارات معروفة قابلة للاستخراج في هذه العينة.', 'No recognized skills could be extracted from this sample.'], marketDate: ['نطاق الرصد', 'Observation period'], marketSources: ['البوابات', 'Portals'], marketCount: ['إعلانات فريدة', 'Unique postings'], marketDescribed: ['إعلانات بوصف متاح', 'Postings with descriptions'], marketThresholdNote: ['النسب من الإعلانات الفريدة في العينة، لا من عدد مرات تكرار الكلمة.', 'Percentages use unique postings in the sample, not keyword repetition.'], cvDraftContextHelp: ['تُعرض هنا مسودات السيرة المختارة. راجع مصدر المعلومات قبل استخدام أي مسودة قديمة.', 'Drafts for the selected CV appear here. Review the information source before using older drafts.'], marketKeywordFilled: ['تمت تعبئة كلمة البحث فقط. لم تتغير المهارات المسجلة في سيرتك.', 'Search keyword filled. Recorded CV skills were unchanged.'], marketFilterLimit: ['اختر حتى 4 مسميات و4 مواقع للتحليل.', 'Choose up to 4 roles and 4 locations to analyze.'], marketQueryBusy: ['جاري تحليل الإعلانات المحفوظة...', 'Analyzing saved postings…'], cvSaveRename: ['تم تحديث اسم السيرة ومسارها.', 'CV name and target roles updated.'], marketScope: ['المجال', 'Scope'], assessmentTarget: ['التوافق بالكلمات مع الوظيفة المختارة', 'Keyword fit with the selected job'], assessmentSource: ['نطاق التقييم', 'Assessment scope'], marketAIPlan: ['خطة تطوير من متطلبات العينة', 'Development plan grounded in this sample'], marketSourcesEmpty: ['لا توجد بوابات في هذه العينة بعد', 'No portals in this sample yet'], cvLibraryLimit: ['استخدم اسماً يوضح المسار المهني لكل سيرة.', 'Use a name that describes the career path of each CV.'], cvDownloadFail: ['تعذر تنزيل السيرة الأصلية.', 'Could not download original CV.'], cvRenamePrompt: ['اسم السيرة', 'CV name'], cvRolesPrompt: ['مسميات هذه السيرة؛ افصل بفاصلة (حتى 4)', 'Target roles for this CV; separate with commas (up to 4)'], cvEmptyName: ['أدخل اسماً للسيرة.', 'Enter a CV name.'], cvUploadRolesLimit: ['يمكن ربط السيرة بأربعة مسميات كحد أقصى.', 'Associate a CV with up to four target roles.'], cvAssessmentMethod: ['تحليل السيرة المختارة فقط', 'Only the selected CV is assessed'], marketCVContext: ['تُقارن المتطلبات بالسيرة المختارة فقط', 'Requirements are compared only with the selected CV'], marketNoRecommendations: ['لا توجد توصيات جاهزة لهذا التحليل.', 'No recommendations are available for this analysis.'], cvLibraryActiveNeeded: ['اختر سيرة من المكتبة أولاً.', 'Choose a CV from the library first.'], cvContextProfileFallback: ['لا توجد سيرة مختارة؛ التخصيص من ملف حسابك.', 'No CV selected; personalization uses your account profile.'], assessmentResult: ['نتيجة التقييم', 'Assessment result'], marketKnownGap: ['غير مثبت في السيرة', 'Not evidenced in the CV'], marketUnspecified: ['درجة الإلزام غير محددة', 'Requirement level unspecified'], marketSeenDates: ['تواريخ الإعلانات', 'Posting dates'], cvDraftOtherContext: ['هذه المسودة تخص سيرة أخرى؛ اختر سيرتها قبل فتحها.', 'This draft belongs to another CV; select its source CV before opening it.'],
       usefulSearchKeywords: ['كلمات تساعدك في البحث ومراجعة الإعلانات', 'Useful keywords for searching and reading postings'], keywordsHelp: ['اقتراحات للبحث؛ لا تعني أنك تمتلك هذه المهارات. يُضاف إلى حقل البحث المسميات فقط.', 'Search suggestions do not mean you have these skills. Only roles are added to the search field.'], requirementChecks: ['التحقق من الشروط الأساسية', 'Essential requirement checks'], gateEligibility: ['الأهلية', 'Eligibility'], gateLanguage: ['اللغة', 'Language'], gateLocation: ['الموقع', 'Location'], gatePass: ['مستوفى (PASS)', 'Met (PASS)'], gateFail: ['غير مستوفى (FAIL)', 'Not met (FAIL)'], gateFlag: ['يحتاج مراجعة (FLAG)', 'Needs review (FLAG)'], gateUnknown: ['غير معروف (UNKNOWN)', 'Unknown (UNKNOWN)'], scoreLocalEstimate: ['تقدير أولي بناءً على المطابقة المحلية', 'Initial estimate from local matching'], scoreAISemantic: ['تقييم ذكي بناءً على متطلبات الإعلان والأدلة المتاحة', 'AI assessment based on posting requirements and available evidence'], scoreRequirementGate: ['أحد الشروط الأساسية غير مستوفى؛ لا تُحسب نسبة توافق', 'An essential requirement is not met; no fit score is calculated'], scoreInsufficientEvidence: ['المعلومات غير كافية لحساب نسبة توافق', 'Insufficient information to calculate a fit score'], scoreUnknownSource: ['مصدر نسبة التوافق غير محدد', 'Fit score source is unspecified'],
       deleteDraft: ['احذف هذه المسودة', 'Delete this draft'],
@@ -3888,6 +3893,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return response;
     }
     async function initializeUser() {
+      ['detailModal', 'addTrackerModal', 'createUserModal'].forEach(id => hideDialog(id, false));
       resetAIWorkflows();
       selectedCVId = null; cvLibrary = []; cvContextChanging = false; userCvData = null;
       renderCVSelectors();
@@ -3926,8 +3932,45 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         if (error.status === 401) showLoginOverlay(); else setSessionStatus(t('outage'));
       }
     }
-    function showLoginOverlay() { document.getElementById('loginOverlay').classList.remove('hidden'); }
-    function hideLoginOverlay() { document.getElementById('loginOverlay').classList.add('hidden'); }
+    // Shared modal behavior: one active dialog, contained focus, and an inert background.
+    let activeDialog = null;
+    let dialogReturnFocus = null;
+    const dialogBackgroundState = new Map();
+    function dialogFocusable(dialog) {
+      return [...dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]')]
+        .filter(element => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length && !element.closest('[inert]'));
+    }
+    function showDialog(id, initialFocusId = null) {
+      const dialog = document.getElementById(id);
+      if (!dialog || activeDialog === dialog) return;
+      const previousFocus = document.activeElement;
+      if (activeDialog) hideDialog(activeDialog.id, false);
+      dialogReturnFocus = previousFocus;
+      activeDialog = dialog;
+      dialog.classList.remove('hidden');
+      for (const element of document.body.children) {
+        if (element === dialog || ['SCRIPT', 'STYLE'].includes(element.tagName)) continue;
+        dialogBackgroundState.set(element, element.inert);
+        element.inert = true;
+      }
+      const initial = initialFocusId && document.getElementById(initialFocusId);
+      (initial || dialogFocusable(dialog)[0] || dialog).focus();
+    }
+    function hideDialog(id, restoreFocus = true) {
+      const dialog = document.getElementById(id);
+      if (!dialog) return;
+      dialog.classList.add('hidden');
+      if (activeDialog !== dialog) return;
+      activeDialog = null;
+      for (const [element, wasInert] of dialogBackgroundState) element.inert = wasInert;
+      dialogBackgroundState.clear();
+      const target = dialogReturnFocus;
+      dialogReturnFocus = null;
+      if (restoreFocus && target?.isConnected && target.tabIndex >= 0 && target.getClientRects().length && !target.closest('[inert]')) target.focus();
+      else if (restoreFocus) document.getElementById(`tab-${activeTab}`)?.focus();
+    }
+    function showLoginOverlay() { showDialog('loginOverlay', 'loginEmail'); }
+    function hideLoginOverlay() { hideDialog('loginOverlay'); }
     async function handleLogin(event) {
       event.preventDefault();
       const btn = document.getElementById('loginSubmitBtn');
@@ -3967,6 +4010,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.documentElement.dir = isArabic ? 'rtl' : 'ltr'; document.documentElement.lang = isArabic ? 'ar' : 'en';
       document.getElementById('langText').textContent = isArabic ? 'English' : 'العربية';
       document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
+      document.querySelectorAll('[data-i18n-label]').forEach(element => { element.setAttribute('aria-label', t(element.dataset.i18nLabel)); });
       document.getElementById('bookmarkSearch').placeholder = t('searchSaved');
       updateRolePreview(); renderAIStatus(); renderPreferenceHints();
       renderComparison(); renderCVTarget(); renderCVSelectors();
@@ -3983,10 +4027,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     function switchTab(tabId, persist = true) {
       if (!document.getElementById(`content-${tabId}`) || (tabId === 'admin' && !currentUser?.is_admin)) tabId = 'search';
-      document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('bg-brand-50','dark:bg-slate-700','text-brand-600','dark:text-brand-300'); btn.classList.add('text-slate-600','dark:text-slate-400'); btn.setAttribute('aria-selected','false'); });
+      document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('bg-brand-50','dark:bg-slate-700','text-brand-600','dark:text-brand-300'); btn.classList.add('text-slate-600','dark:text-slate-400'); btn.setAttribute('aria-selected','false'); btn.tabIndex = -1; });
       document.querySelectorAll('.tab-content').forEach(section => section.classList.add('hidden'));
       const btn = document.getElementById(`tab-${tabId}`);
-      btn.classList.add('bg-brand-50','dark:bg-slate-700','text-brand-600','dark:text-brand-300'); btn.classList.remove('text-slate-600','dark:text-slate-400'); btn.setAttribute('aria-selected','true');
+      btn.classList.add('bg-brand-50','dark:bg-slate-700','text-brand-600','dark:text-brand-300'); btn.classList.remove('text-slate-600','dark:text-slate-400'); btn.setAttribute('aria-selected','true'); btn.tabIndex = 0;
       document.getElementById(`content-${tabId}`).classList.remove('hidden'); activeTab = tabId;
       if (persist) persistSearchState();
       if (tabId === 'tracker') loadTracker(); if (tabId === 'profile') { loadProfile(); loadPreferences(); loadCVDrafts(); }
@@ -4024,23 +4068,28 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const isHidden = panel.classList.contains('hidden');
       if (isHidden) {
         panel.classList.remove('hidden');
+        document.getElementById('locationDropdownTrigger').setAttribute('aria-expanded', 'true');
         if (chevron) chevron.classList.add('rotate-180');
         const input = document.getElementById('locationSearchInput');
         if (input) {
           input.value = '';
           filterLocationOptions();
-          setTimeout(() => input.focus(), 60);
+          input.focus();
         }
       } else {
         closeLocationDropdown();
       }
     }
 
-    function closeLocationDropdown() {
+    function closeLocationDropdown(restoreFocus = false) {
       const panel = document.getElementById('locationDropdownPanel');
       const chevron = document.getElementById('locationChevron');
+      const trigger = document.getElementById('locationDropdownTrigger');
+      const wasOpen = panel && !panel.classList.contains('hidden');
       if (panel) panel.classList.add('hidden');
       if (chevron) chevron.classList.remove('rotate-180');
+      trigger?.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && wasOpen) trigger?.focus();
     }
 
     // Close on click outside
@@ -4113,7 +4162,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const hiddenInput = document.getElementById('searchLocation');
 
       if (selectedLocations.length === 0) {
-        if (pillsContainer) pillsContainer.innerHTML = '<span class="text-slate-400 text-xs">اختر المدن أو الدول (متعدد)...</span>';
+        if (pillsContainer) pillsContainer.textContent = '';
         if (countBadge) countBadge.classList.add('hidden');
         if (clearBtn) clearBtn.classList.add('hidden');
         if (dropdownCount) dropdownCount.textContent = '0 محدد';
@@ -4123,7 +4172,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           pillsContainer.innerHTML = selectedLocations.map(loc => `
             <span class="inline-flex items-center gap-1 bg-brand-100 dark:bg-brand-950/80 text-brand-800 dark:text-brand-300 text-[11px] font-semibold px-2 py-0.5 rounded-lg border border-brand-200 dark:border-brand-800 shadow-xs">
               <span>${escapeHtml(loc.label)}</span>
-              <button type="button" data-location="${escapeHtml(loc.value)}" onclick="removeLocation(this.dataset.location, event)" class="hover:text-red-500 hover:bg-brand-200/50 rounded-full w-3.5 h-3.5 flex items-center justify-center transition">
+              <button type="button" data-location="${escapeHtml(loc.value)}" aria-label="${escapeHtml(t('removeLocationLabel') + ': ' + loc.label)}" onclick="removeLocation(this.dataset.location, event)" class="hover:text-red-500 hover:bg-brand-200/50 rounded-full w-6 h-6 flex items-center justify-center transition">
                 <i class="fa-solid fa-xmark text-[9px]"></i>
               </button>
             </span>
@@ -4430,7 +4479,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('modalBody').textContent = job.description || (isArabic ? 'لا يتوفر وصف كامل. يمكنك فتح الوظيفة الأصلية في تبويب جديد.' : 'Full description unavailable. Open the original job in a new tab.');
       const link = document.getElementById('modalApplyLink'); const url = safeExternalUrl(job.url); link.href = url || '#'; link.classList.toggle('hidden',!url);
       document.getElementById('modalBookmarkBtn').textContent = t(findBookmark(job) ? 'removeSaved' : 'saveJob');
-      document.getElementById('detailModal').classList.remove('hidden');
+      showDialog('detailModal');
       if (!hasJobDescription(job)) {
         document.getElementById('modalBody').textContent = isArabic ? 'جاري جلب تفاصيل الإعلان...' : 'Loading the full posting…';
         ensureJobDetail(job).then(result => {
@@ -4439,9 +4488,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         });
       }
     }
-    function closeModal() { document.getElementById('detailModal').classList.add('hidden'); }
+    function closeModal() { hideDialog('detailModal'); }
     function populateEvaluator(job) {
       if (!job) return;
+      if (activeDialog?.id === 'detailModal') closeModal();
       if (!evaluationInFlight) document.getElementById('evalBtn').disabled = false;
       window.evaluatorJob = job; window.currentEvaluation = null;
       renderCVTarget();
@@ -4560,10 +4610,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     // --- Tracker Logic (Isolated) ---
     async function loadTracker() {
       if (!currentUser) return;
+      const owner = currentUser.id, sequence = ++trackerLoadSequence;
       try {
         const res = await apiFetch('/api/tracker', { headers: getAuthHeaders() });
         const data = await res.json();
+        if (currentUser?.id !== owner || sequence !== trackerLoadSequence) return;
+        if (!res.ok) throw new Error(data.error || (isArabic ? 'تعذر تحميل الطلبات.' : 'Could not load applications.'));
         allTrackerApps = data.applications || [];
+        trackerRevision = data.revision || ''; trackerOwner = owner;
 
         const s = data.stats || {};
         document.getElementById('statTotal').innerText = s.total || 0;
@@ -4576,7 +4630,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         filterTrackerTable();
       } catch (e) {
-        showToast('فشل تحميل جدول التتبع: ' + e.message, 'error');
+        if (currentUser?.id === owner && sequence === trackerLoadSequence) {
+          showToast((isArabic ? 'فشل تحميل جدول التتبع: ' : 'Could not load tracker: ') + e.message, 'error');
+        }
       }
     }
 
@@ -4637,38 +4693,60 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     async function updateAppStatus(id, newStatus) {
+      if (!trackerRevision || trackerOwner !== currentUser?.id) { await loadTracker(); return; }
+      const owner = currentUser.id;
       try {
         const res = await apiFetch(`/api/tracker/${id}`, {
           method: 'PUT',
-          headers: getAuthHeaders(),
+          headers: {...getAuthHeaders(), 'If-Match': `"${trackerRevision}"`},
           body: JSON.stringify({ status: newStatus })
         });
         const d = await res.json();
+        if (currentUser?.id !== owner) return;
+        if (res.status === 409 && d.code === 'TRACKER_CHANGED') { await reloadChangedTracker(); return; }
+        if (!res.ok || !d.success) throw new Error(d.error || (isArabic ? 'تعذر حفظ التغيير.' : 'Could not save this change.'));
         if (d.success) {
-          showToast('تم تحديث حالة الطلب بنجاح', 'success');
-          loadTracker();
+          showToast(isArabic ? 'تم تحديث حالة الطلب بنجاح' : 'Application status updated.', 'success');
+          await loadTracker();
         }
       } catch (e) {
-        showToast('تعذر التحديث: ' + e.message, 'error');
+        if (currentUser?.id === owner) {
+          if (e.status === 409 && e.code === 'TRACKER_CHANGED') { await reloadChangedTracker(); return; }
+          showToast((isArabic ? 'تعذر التحديث: ' : 'Could not update application: ') + e.message, 'error');
+          await loadTracker();
+        }
       }
+    }
+
+    async function reloadChangedTracker() {
+      showToast(isArabic ? 'تغيّر الجدول في نافذة أخرى. راجع القائمة المحدّثة وأعد المحاولة.' : 'The tracker changed in another window. Review the refreshed list and try again.', 'error');
+      await loadTracker();
     }
 
     async function deleteTrackerApp(id) {
-      if (!confirm('هل أنت متأكد من حذف هذا السجل من جدولك؟')) return;
+      if (!trackerRevision || trackerOwner !== currentUser?.id) { await loadTracker(); return; }
+      if (!confirm(isArabic ? 'هل أنت متأكد من حذف هذا السجل من جدولك؟' : 'Delete this application from your tracker?')) return;
+      const owner = currentUser.id;
       try {
-        const res = await apiFetch(`/api/tracker/${id}`, { method: 'DELETE', headers: getAuthHeaders() });
+        const res = await apiFetch(`/api/tracker/${id}`, { method: 'DELETE', headers: {...getAuthHeaders(), 'If-Match': `"${trackerRevision}"`} });
         const d = await res.json();
+        if (currentUser?.id !== owner) return;
+        if (res.status === 409 && d.code === 'TRACKER_CHANGED') { await reloadChangedTracker(); return; }
+        if (!res.ok || !d.success) throw new Error(d.error || (isArabic ? 'تعذر حذف الطلب.' : 'Could not delete this application.'));
         if (d.success) {
-          showToast('تم حذف السجل بنجاح', 'success');
-          loadTracker();
+          showToast(isArabic ? 'تم حذف السجل بنجاح' : 'Application deleted.', 'success');
+          await loadTracker();
         }
       } catch (e) {
-        showToast('تعذر الحذف: ' + e.message, 'error');
+        if (currentUser?.id === owner) {
+          if (e.status === 409 && e.code === 'TRACKER_CHANGED') { await reloadChangedTracker(); return; }
+          showToast((isArabic ? 'تعذر الحذف: ' : 'Could not delete application: ') + e.message, 'error');
+        }
       }
     }
 
-    function openAddTrackerModal() { document.getElementById('addTrackerModal').classList.remove('hidden'); }
-    function closeAddTrackerModal() { document.getElementById('addTrackerModal').classList.add('hidden'); }
+    function openAddTrackerModal() { showDialog('addTrackerModal', 'addTrackCompany'); }
+    function closeAddTrackerModal() { hideDialog('addTrackerModal'); }
 
     async function submitNewTracker(e) {
       e.preventDefault();
@@ -5697,8 +5775,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
-    function openCreateUserModal() { document.getElementById('createUserModal').classList.remove('hidden'); }
-    function closeCreateUserModal() { document.getElementById('createUserModal').classList.add('hidden'); }
+    function openCreateUserModal() { showDialog('createUserModal', 'newFirstName'); }
+    function closeCreateUserModal() { hideDialog('createUserModal'); }
 
     async function submitCreateUser(e) {
       e.preventDefault();
@@ -5769,8 +5847,46 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) keepSessionAlive(); });
     window.addEventListener('pagehide', persistSearchState);
-    window.addEventListener('keydown', event => { if (event.key === 'Escape') { closeModal(); closeLocationDropdown(); closeAddTrackerModal(); closeCreateUserModal(); } });
+    document.addEventListener('focusin', event => {
+      if (activeDialog && !activeDialog.contains(event.target)) (dialogFocusable(activeDialog)[0] || activeDialog).focus();
+    });
+    window.addEventListener('keydown', event => {
+      if (activeDialog) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          if (activeDialog.id !== 'loginOverlay') hideDialog(activeDialog.id);
+        } else if (event.key === 'Tab') {
+          const focusable = dialogFocusable(activeDialog);
+          const first = focusable[0] || activeDialog, last = focusable.at(-1) || activeDialog;
+          if (event.shiftKey && (document.activeElement === first || !focusable.includes(document.activeElement))) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && (document.activeElement === last || !focusable.includes(document.activeElement))) { event.preventDefault(); first.focus(); }
+        }
+        return;
+      }
+      if (event.key === 'Escape') closeLocationDropdown(true);
+    });
+    function initializeAccessibility() {
+      document.querySelectorAll('.tab-btn').forEach(button => {
+        const tabId = button.id.slice(4), panel = document.getElementById(`content-${tabId}`);
+        button.setAttribute('role', 'tab'); button.setAttribute('aria-controls', panel.id);
+        button.setAttribute('aria-selected', String(tabId === activeTab)); button.tabIndex = tabId === activeTab ? 0 : -1;
+        panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', button.id); panel.tabIndex = 0;
+      });
+      document.getElementById('mainTabs').addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) || !event.target.matches('[role="tab"]')) return;
+        const tabs = [...document.querySelectorAll('#mainTabs [role="tab"]')].filter(button => !button.classList.contains('hidden'));
+        const current = tabs.indexOf(event.target), step = (event.key === 'ArrowRight' ? 1 : -1) * (isArabic ? -1 : 1);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + step + tabs.length) % tabs.length;
+        event.preventDefault(); switchTab(tabs[next].id.slice(4)); tabs[next].focus(); tabs[next].scrollIntoView({block:'nearest', inline:'nearest'});
+      });
+      // Associate the existing visible labels in dialog forms with their controls.
+      document.querySelectorAll('[role="dialog"] label:not([for])').forEach(label => {
+        const control = label.parentElement.querySelector('input[id], select[id], textarea[id]');
+        if (control) label.htmlFor = control.id;
+      });
+    }
     window.addEventListener('DOMContentLoaded', () => {
+      initializeAccessibility();
       localStorage.removeItem('ai_job_search_token');
       const dark = localStorage.getItem('ai_job_search_theme') === 'dark';
       document.documentElement.classList.toggle('dark', dark);

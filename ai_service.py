@@ -27,7 +27,7 @@ import requests
 
 ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
-PROMPT_VERSION = "job-assistant-2"
+PROMPT_VERSION = "job-assistant-3"
 SAFE_USER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 PHONE = re.compile(r"(?<!\w)(?:\+?\d[\s().-]*){8,15}(?!\w)")
@@ -66,6 +66,10 @@ class AIConfig:
     completion_price_per_million: float = 1.50
     max_input_tokens: int = 32_000
     max_output_tokens: int = 3_200
+    # سقف حجم الرد المتدفّق. كان 512KB ثابتاً، وهو ضيّق جداً: رد واحد طويل
+    # (وصف وظيفة ضخم + مخرجات الموديل) يتجاوزه فيُقطع الطلب ويُخصم رصيد
+    # المستخدم بلا نتيجة. صار قابلاً للضبط من البيئة ومعقولاً افتراضياً.
+    max_response_bytes: int = 2_000_000
     timeout_seconds: float = 35
     cache_ttl_seconds: int = 86_400
     reasoning_enabled: bool = True
@@ -92,6 +96,7 @@ class AIConfig:
             completion_price_per_million=_number("AI_MAX_COMPLETION_PRICE", 1.50, 0, 500),
             max_input_tokens=_number("AI_MAX_INPUT_TOKENS", 32_000, 1_000, 100_000, True),
             max_output_tokens=_number("AI_MAX_OUTPUT_TOKENS", 3_200, 256, 8_000, True),
+            max_response_bytes=int(_number("AI_MAX_RESPONSE_BYTES", 2_000_000, 100_000, 20_000_000, True)),
             timeout_seconds=_number("AI_TIMEOUT_SECONDS", 35, 2, 60),
             cache_ttl_seconds=_number("AI_CACHE_TTL_SECONDS", 86_400, 60, 604_800, True),
             reasoning_enabled=os.environ.get("AI_REASONING_ENABLED", "true").lower() in ("true", "1", "yes"),
@@ -185,6 +190,10 @@ def compact_job(job, index=0, names=(), description_limit=4000):
     if not isinstance(job, dict):
         raise AIError("invalid_input", "A job object is required")
     result = {key: _sanitize(job[key], names=names) for key in JOB_FIELDS if key in job}
+    # A caller may already have shortened the source before it reaches us.
+    # Preserve that loss of evidence even when this excerpt fits our budget.
+    if job.get("description_truncated") is True:
+        result["description_truncated"] = True
     for key in ("description", "desc"):
         if key in job:
             result[key], truncated = _posting_excerpt(job[key], description_limit)
@@ -699,7 +708,7 @@ class AIService:
                 blob = bytearray()
                 for chunk in response.iter_content(chunk_size=16_384):
                     blob.extend(chunk)
-                    if len(blob) > 512_000 or time.monotonic() - started > config.timeout_seconds + 5:
+                    if len(blob) > config.max_response_bytes or time.monotonic() - started > config.timeout_seconds + 5:
                         raise AIError("upstream_limit", "AI response exceeded its delivery limits")
                 try:
                     return json.loads(blob.decode("utf-8"))
@@ -823,20 +832,23 @@ class AIService:
                 raise AIError("invalid_response", "AI evaluation did not match the requested jobs")
             originals = {job["job_id"]: job for job in context["jobs"]}
             for row in rows:
-                if task == "compare_jobs":
-                    original = originals[row["job_id"]]
-                    for field_name in ("evaluation", "ai_evaluation"):
-                        prior = original.get(field_name)
-                        if isinstance(prior, dict):
-                            for gate in ("eligibility_gate", "language_gate", "location_gate"):
-                                if prior.get(gate) == "FAIL":
-                                    row[gate] = "FAIL"
+                original = originals[row["job_id"]]
+                # An existing explicit restriction is binding for every
+                # evaluation entry point, not just the comparison workflow.
+                for field_name in ("evaluation", "ai_evaluation"):
+                    prior = original.get(field_name)
+                    if isinstance(prior, dict):
+                        for gate in ("eligibility_gate", "language_gate", "location_gate"):
+                            if prior.get(gate) == "FAIL":
+                                row[gate] = "FAIL"
                 blocked = any(row[key] == "FAIL" for key in ("eligibility_gate", "language_gate", "location_gate"))
                 if blocked:
                     row["scores"] = {key: None for key in row["scores"]}
                 weights = {"technical": .30, "experience": .25, "behavioral": .15, "career": .30}
                 row["score"] = (round(sum(row["scores"][key] * weight for key, weight in weights.items()))
                                 if all(type(value) is int for value in row["scores"].values()) else None)
+                if original.get("description_truncated") or (not blocked and row["score"] is None):
+                    row["confidence"] = "low"
                 score = row["score"]
                 row["fit_band"] = ("Blocked" if blocked else "Needs review" if score is None else
                     "Strong Fit" if score >= 75 else "Good Fit" if score >= 60 else "Moderate Fit" if score >= 45 else "Weak Fit" if score >= 30 else "Poor Fit")

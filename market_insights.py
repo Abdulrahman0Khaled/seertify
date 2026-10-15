@@ -281,7 +281,11 @@ class MarketCorpus:
                     description_parts.append("Requirements\n" + requirements)
                 description, truncated = _public_text("\n".join(str(item) for item in description_parts))
                 skills = [canonical_skill(item) for item in _strings(job.get("skills")) if not _EMAIL.search(item) and not _SECRET.search(item)]
-                posted = _timestamp(job.get("posted_at") or job.get("posted_date") or job.get("date_posted") or job.get("published_at")) if any(job.get(key) for key in ("posted_at", "posted_date", "date_posted", "published_at")) else ""
+                # Installed portal CLIs normalize publication dates to `date`.
+                # Keep that source date distinct from when we retrieved a job;
+                # otherwise an old listing looks fresh whenever it is searched.
+                posted = next((parsed for key in ("posted_at", "posted_date", "date_posted", "published_at", "date", "postedDate", "publishDate")
+                               if job.get(key) and (parsed := _timestamp(job[key]))), "")
                 deadline = _timestamp(job.get("deadline")) if job.get("deadline") else ""
                 mode = _public_text(job.get("work_mode"), 80)[0]
                 if identity:

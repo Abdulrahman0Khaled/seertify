@@ -58,6 +58,7 @@ from market_insights import MarketCorpus, resume_evaluation
 
 from app_config import load_environment
 from job_archive import CERTIFICATES, JobArchive, required_years
+import tanqeeb_search
 from personalization import (
     PreferenceStore, compact_job, job_identity, normalize_queries, safe_url,
     suggested_positions,
@@ -1921,10 +1922,13 @@ def api_search(user):
         # المدينة)، فبدل بناء كاشط جديد لكل بوابة نجعل التغطية السعودية
         # خياراً صريحاً بضغطة واحدة.
         saudi_only = False
-        if portal in ("freehire_sa", "linkedin_sa"):
+        if portal in ("tanqeeb", "tanqeeb_sa"):
+            # تنقيب: يُجلب عبر فهرس Brave (خوادمه تحجب عناوين السيرفرات — 403)
+            saudi_only = True
+        elif portal in ("freehire_sa", "linkedin_sa"):
             saudi_only = True
             portal = "linkedin" if portal == "linkedin_sa" else "freehire"
-        if portal not in PORTALS:
+        if portal not in PORTALS and portal != "tanqeeb":
             raise ValueError("Unknown job portal")
         queries = normalize_queries(payload.get("queries", payload.get("positions", payload.get("query", ""))))
         limit = int(payload.get("limit", 15))
@@ -2006,12 +2010,18 @@ def api_search(user):
         preferred = profile.get("seniority") or (cv or {}).get("parsed", {}).get("seniority")
         if preferred in ("junior", "middle", "senior", "lead"):
             seniority = preferred
+    commands = []
     try:
-        commands = build_commands(ROOT, portal, queries, locations, remote, seniority, limit, page,
-                                  parse_search_location, ISO_TO_COUNTRY_NAME)
+        if portal == "tanqeeb":
+            # تنقيب عبر فهرس Brave: خوادمه تحجب عناوين السيرفرات (403) فلا
+            # نستطيع جلبها مباشرة، لكن فهرس محرك البحث متاح.
+            raw_results, warnings, cache_hits = tanqeeb_search.search(queries, limit=limit)
+        else:
+            commands = build_commands(ROOT, portal, queries, locations, remote, seniority, limit, page,
+                                      parse_search_location, ISO_TO_COUNTRY_NAME)
+            raw_results, warnings, cache_hits = run_searches(ROOT, commands)
     except ValueError as exc:
         return jsonify({"error": str(exc), "results": []}), 400
-    raw_results, warnings, cache_hits = run_searches(ROOT, commands)
     if raw_results:
         try:
             _market_corpus().record_jobs(raw_results, source=portal)
@@ -2896,6 +2906,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_13">بوابة الوظائف</label>
             <select id="searchPortal" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2.5 text-sm outline-none">
+              <option value="tanqeeb">🇸🇦 تنقيب — السعودية (عبر فهرس البحث)</option>
               <option value="freehire_sa">🇸🇦 Freehire — السعودية فقط</option>
               <option value="linkedin_sa">🇸🇦 LinkedIn — السعودية فقط</option>
               <option value="freehire" data-i18n="static_14">Freehire (عالمي / تقني / Remote)</option>
@@ -4127,7 +4138,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       stateRestoring = true;
       selectedLocations = []; syncLocationUI();
       document.getElementById('searchQuery').value = '';
-      document.getElementById('searchPortal').value = 'freehire_sa';
+      document.getElementById('searchPortal').value = 'tanqeeb';
       document.getElementById('searchRemote').value = '';
       document.getElementById('searchSeniority').value = '';
       document.getElementById('searchLimit').value = '20';

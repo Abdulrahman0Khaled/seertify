@@ -70,6 +70,10 @@ class AIConfig:
     # (وصف وظيفة ضخم + مخرجات الموديل) يتجاوزه فيُقطع الطلب ويُخصم رصيد
     # المستخدم بلا نتيجة. صار قابلاً للضبط من البيئة ومعقولاً افتراضياً.
     max_response_bytes: int = 2_000_000
+    # مهلة قراءة الرد المتدفّق. كانت مرتبطة بمهلة الطلب (35+5=40s)، وتقييم
+    # ٦ وظائف بأوصافها يستغرق أطول فيُقطع الطلب بلا نتيجة. المهلة الآن مستقلة
+    # وقابلة للضبط — وحدود الميزانية اليومية تبقى الحارس الحقيقي للتكلفة.
+    max_stream_seconds: float = 150
     timeout_seconds: float = 35
     cache_ttl_seconds: int = 86_400
     reasoning_enabled: bool = True
@@ -97,6 +101,7 @@ class AIConfig:
             max_input_tokens=_number("AI_MAX_INPUT_TOKENS", 32_000, 1_000, 100_000, True),
             max_output_tokens=_number("AI_MAX_OUTPUT_TOKENS", 3_200, 256, 8_000, True),
             max_response_bytes=int(_number("AI_MAX_RESPONSE_BYTES", 2_000_000, 100_000, 20_000_000, True)),
+            max_stream_seconds=_number("AI_MAX_STREAM_SECONDS", 150, 20, 600),
             timeout_seconds=_number("AI_TIMEOUT_SECONDS", 35, 2, 60),
             cache_ttl_seconds=_number("AI_CACHE_TTL_SECONDS", 86_400, 60, 604_800, True),
             reasoning_enabled=os.environ.get("AI_REASONING_ENABLED", "true").lower() in ("true", "1", "yes"),
@@ -742,7 +747,7 @@ class AIService:
                 blob = bytearray()
                 for chunk in response.iter_content(chunk_size=16_384):
                     blob.extend(chunk)
-                    if len(blob) > config.max_response_bytes or time.monotonic() - started > config.timeout_seconds + 5:
+                    if len(blob) > config.max_response_bytes or time.monotonic() - started > config.max_stream_seconds:
                         raise AIError("upstream_limit", "AI response exceeded its delivery limits")
                 try:
                     return json.loads(blob.decode("utf-8"))

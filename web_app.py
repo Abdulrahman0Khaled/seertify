@@ -1914,13 +1914,10 @@ def api_search(user):
             raise ValueError("Select up to four locations")
         locations = list(dict.fromkeys(x.strip() for x in locations if x.strip()))
         if saudi_only:
-            # كل السعودية لا الرياض وحدها:
-            #  • LinkedIn يحتاج مدينة لكل بحث ⇒ نبحث في المدن الرئيسية الأربع
-            #    (والنتائج تشمل نطاق كل مدينة: مكة تُعيد جدة والمحافظات… إلخ)
-            #  • freehire يقبل فلتر البلد ⇒ فتح واحدة تغطي المملكة كاملة
-            locations = (["Riyadh, Saudi Arabia", "Jeddah, Saudi Arabia",
-                          "Makkah, Saudi Arabia", "Madinah, Saudi Arabia"]
-                         if portal == "linkedin" else ["Saudi Arabia"])
+            # السعودية كاملة بلا حصر بمدينة: بحث واحد على مستوى الدولة يعيد
+            # إعلانات من الرياض وجدة والمدينة والدمام… (مُختبر فعلياً على
+            # المصدرين). وعميل البحث يستطيع تضييق المدينة من حقل الموقع إن أراد.
+            locations = ["Saudi Arabia"]
         explicit_queries, explicit_locations = list(queries), list(locations)
     except (ValueError, TypeError) as exc:
         return jsonify({"error": str(exc), "results": []}), 400

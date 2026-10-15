@@ -645,8 +645,9 @@ _EXPLICIT_YEARS_RES = [
 _ROLE_WORDS = re.compile(
     r"\b(engineer|developer|scientist|analyst|manager|designer|consultant|architect|specialist"
     r"|administrator|director|officer|accountant|teacher|nurse|technician|programmer|researcher"
-    r"|intern|coordinator|executive|strategist|marketer|lead|devops|sre|tester|writer|product owner)s?\b"
-    r"|مهندس|مطور|مبرمج|محلل|مدير|مصمم|مستشار|أخصائي|اخصائي|باحث|محاسب|معلم|فني",
+    r"|intern|trainee|apprentice|assistant|associate|supervisor|representative|operator|clerk"
+    r"|coordinator|executive|strategist|marketer|lead|devops|sre|tester|writer|product owner)s?\b"
+    r"|مهندس|مطور|مبرمج|محلل|مدير|مصمم|مستشار|أخصائي|اخصائي|باحث|محاسب|معلم|فني|متدرج|متدرب",
     re.IGNORECASE,
 )
 _DEGREE_RE = re.compile(
@@ -837,23 +838,373 @@ def _guess_location(sections: dict[str, str], lines: list[str]) -> str:
     return ""
 
 
-def build_suggested_queries(title: str, skills: list[str]) -> list[str]:
+_BULLET_RE = re.compile(
+    r"^\s*[•·▪◦‣●○∙*+>\uf0b7\uf0a7\uf0d8\uf0fc\u25aa\u25cf\u2043\u2219]\s*|\s*[-–—]\s+(?=\S)"
+)
+
+
+def _is_bullet(line: str) -> bool:
+    return bool(_BULLET_RE.match(line))
+
+
+def _clean_bullet(line: str) -> str:
+    return _clean_line(_BULLET_RE.sub("", line, count=1))
+
+
+# كلمات تدلّ على أن السطر اسم جهة/شركة لا مسمّى وظيفي
+_COMPANY_HINT_RE = re.compile(
+    r"\b(?:company|inc\.?|llc|ltd\.?|corp(?:oration)?|group|holding|bank|academy"
+    r"|universit|institute|hospital|services?|solutions?|systems?|technolog|labs?"
+    r"|consult(?:ing|ancy)|agency|factory|industries|retail|airlines?|smart\s+platform"
+    r"|ministry|authority|fund|center|centre|club|school|college"
+    r"|شركة|مؤسسة|مجموعة|أكاديمية|اكاديمية|جامعة|مستشفى|بنك|هيئة|وزارة|مركز|شركه|مؤسسه)",
+    re.IGNORECASE,
+)
+
+# كلمات تدلّ على موقع جغرافي (لموقع العمل داخل مدخل الخبرة)
+_LOCATION_HINT_RE = re.compile(
+    r"\b(?:remote|hybrid|online|onsite|on-?site|jeddah|riyadh|dammam|mecca|makkah|medina"
+    r"|khobar|abha|tabuk|buraydah|taif|jazan|najran|hail|yanbu|saudi|ksa|uae|dubai|doha|kuwait"
+    r"|cairo|amman|manama|muscat|london|berlin|paris|copenhagen|aarhus|toronto|york"
+    r"|الرياض|جدة|الدمام|مكة|المدينة|الخبر|أبها|تبوك|بريدة|الطائف|جيزان|نجران|حائل|ينبع"
+    r"|عن\s+بعد|عن\s+بُعد|اونلاين|أونلاين)\b",
+    re.IGNORECASE,
+)
+
+
+def _split_title_line(line: str) -> tuple[str, str, str, bool]:
+    """«Tamheer Trainee, 11/2025 - 05/2026» ⇒ (المسمّى، بداية، نهاية، جارية؟).
+
+    ويتعامل أيضاً مع «المسمّى - الشركة 2022–2023» (الشركة على سطر المسمّى).
+    """
+    match = _RANGE_RE.search(line)
+    start = end = ""
+    present = False
+    if match:
+        title_part = line[: match.start()]
+        present = bool(match.group("present"))
+        start = _fmt_month_year(match.group("sn"), match.group("sy"))
+        end = "" if present else _fmt_month_year(match.group("en"), match.group("ey"))
+    else:
+        simple = re.search(
+            r"[\(\[]?\s*((?:19|20)\d{2})\s*(?:[-–—]\s*((?:19|20)\d{2}|present|current|now|الآن|حاليا|حاليًا|حتى\s+الآن))?\s*[\)\]]?",
+            line,
+            re.IGNORECASE,
+        )
+        if not simple:
+            return _clean_line(line).strip(" \t([{,"), "", "", False
+        title_part = line[: simple.start()]
+        end_raw = simple.group(2) or ""
+        present = end_raw.lower() in {"present", "current", "now", "الآن", "حاليا", "حاليًا", "حتى الآن"}
+        start = simple.group(1)
+        end = "" if present else end_raw
+
+    title = _clean_line(title_part).strip(" \t([{,")
+    # «Graphic Designer - Maawan Company» ⇒ فصل الشركة عن المسمّى
+    for sep in (r"\s[-–—]\s", r"\s+\|\s+", r"\s+at\s+"):
+        parts = re.split(sep, title, maxsplit=1)
+        if len(parts) == 2 and _COMPANY_HINT_RE.search(parts[1]) and _ROLE_WORDS.search(parts[0]):
+            title = _clean_line(parts[0])
+            break
+    return title, start, end, present
+
+
+def _fmt_month_year(month: str | None, year: str | None) -> str:
+    """«11»,«2025» ⇒ «11/2025»؛ وبسنة فقط ⇒ «2025»."""
+    if not year:
+        return ""
+    if not month:
+        return str(year)
+    value = str(month).zfill(2)
+    return f"{value}/{year}"
+
+
+def _split_company_line(line: str) -> tuple[str, str]:
+    """«Savola | Panda Retail Company - Jeddah, Saudi Arabia» ⇒ (الشركة، الموقع)."""
+    line = _clean_line(line)
+    if not line:
+        return "", ""
+    for sep in (r"\s[-–—]\s", r"\s[–—]\s", r"\s+at\s+", r"\s+في\s+"):
+        parts = re.split(sep, line, maxsplit=1)
+        if len(parts) == 2 and parts[0].strip() and parts[1].strip():
+            left, right = _clean_line(parts[0]), _clean_line(parts[1])
+            # لو الجزء الأيسر يحوي كلمة مسمّى واليمين لا، فاليسار مسمّى لا شركة
+            if _LOCATION_HINT_RE.search(right) or _COMPANY_HINT_RE.search(left):
+                return left[:140], right[:90]
+    parts = [p.strip() for p in line.split(",") if p.strip()]
+    if len(parts) >= 2 and _LOCATION_HINT_RE.search(parts[-1]):
+        return _clean_line(",".join(parts[:-1]))[:140], parts[-1][:90]
+    return _clean_line(line)[:140], ""
+
+
+def extract_experience_entries(sections: dict[str, str]) -> list[dict]:
+    """يستخرج **كل** مدخلات الخبرة (لا مسمّى واحداً) مع الشركة والموقع والتواريخ.
+
+    يعمل مع الصيغ الشائعة:
+        «Tamheer Trainee, 11/2025 - 05/2026» ثم سطر الشركة/الموقع
+        «Senior ML Engineer (2019 - Present)» ثم سطر الشركة
+        «Title» ثم «Company - City» (بلا تواريخ)
+    """
+    body = sections.get("experience") or ""
+    if not body.strip():
+        return []
+    entries: list[dict] = []
+    current: dict | None = None
+    for raw in body.split("\n"):
+        if not raw.strip():
+            continue
+        line = _clean_line(raw)
+        if _is_bullet(raw):
+            if current is not None:
+                text = _clean_bullet(raw)[:400]
+                if text:
+                    current["bullets"].append(text)
+            continue
+        # سطر يحمل مدى زمني ⇒ بداية مدخل جديد
+        if _RANGE_RE.search(line):
+            title, start, end, present = _split_title_line(line)
+            if title and _ROLE_WORDS.search(title):
+                if current is not None:
+                    entries.append(current)
+                current = {"title": title, "company": "", "location": "",
+                           "start": start, "end": end, "current": present, "bullets": []}
+                continue
+        # سطر مسمّى بلا تواريخ (يليه عادةً سطر الشركة)
+        if _ROLE_WORDS.search(line) and not _COMPANY_HINT_RE.search(line) and "@" not in line \
+                and len(line) <= 70 and (current is None or current["company"]):
+            if current is not None:
+                entries.append(current)
+            current = {"title": _clean_line(line).strip(" \t([{,"), "company": "", "location": "",
+                       "start": "", "end": "", "current": False, "bullets": []}
+            continue
+        # سطر الشركة/الموقع للمدخل الجاري
+        if current is not None and not current["company"]:
+            company, location = _split_company_line(line)
+            if company and not _looks_like_prose(company):
+                current["company"] = company
+                current["location"] = location
+                continue
+        if current is not None:
+            current["bullets"].append(line[:300])
+    if current is not None:
+        entries.append(current)
+    # تنظيف: مدخلات بلا مسمّى أو بلا محتوى تُهمل
+    return [entry for entry in entries if entry["title"]]
+
+
+def _role_similarity(left: str, right: str) -> bool:
+    """هل المسمّيان يقصدان الدور نفسه؟ (لمنع تكرار «Analyst» و«Data Analyst»)."""
+    words_left = {w for w in re.findall(r"[A-Za-z\u0600-\u06FF]{3,}", left.lower())}
+    words_right = {w for w in re.findall(r"[A-Za-z\u0600-\u06FF]{3,}", right.lower())}
+    if not words_left or not words_right:
+        return left.strip().lower() == right.strip().lower()
+    overlap = words_left & words_right
+    return bool(overlap) and len(overlap) / min(len(words_left), len(words_right)) >= 0.5
+
+
+def collect_titles(entries: list[dict], primary: str) -> list[str]:
+    """كل المسمّيات الفريدة: المسمّى الأساسي أولاً ثم مدخلات الخبرة بالترتيب."""
+    titles: list[str] = []
+    for candidate in [primary] + [entry["title"] for entry in entries]:
+        value = " ".join(str(candidate or "").split())[:70]
+        if not value or len(value) < 3:
+            continue
+        if _role_similarity(value, " ".join(titles)) and any(_role_similarity(value, t) for t in titles):
+            continue
+        titles.append(value)
+    return titles[:8]
+
+
+def _looks_like_prose(line: str) -> bool:
+    """يبدو جملة وصفية لا اسم جهة؟ (يبدأ بحرف صغير / ينتهي بنقطة / طويل)."""
+    text = line.strip()
+    if not text:
+        return True
+    if len(text.split()) > 9 or len(text) > 90:
+        return True
+    if text.endswith((".", "،", "؛", "!", "?")):
+        return True
+    first = text.lstrip("\uf0b7\uf0a7•·-–— ").split(" ")[0] if text.strip() else ""
+    if first and first[0].islower():
+        return True
+    return False
+
+
+def collect_companies(entries: list[dict]) -> list[str]:
+    """جهات العمل الفريدة، مع تجاهل ما ليس شركة (مثل «online» أو نص وصفي)."""
+    companies: list[str] = []
+    for entry in entries:
+        value = " ".join(str(entry.get("company") or "").split())[:90]
+        if not value or value.lower() in {"online", "remote", "عن بعد"}:
+            continue
+        if _looks_like_prose(value):
+            continue
+        if _LOCATION_HINT_RE.search(value) and not _COMPANY_HINT_RE.search(value):
+            continue
+        if value.lower() not in {item.lower() for item in companies}:
+            companies.append(value)
+    return companies[:12]
+
+
+def extract_certifications(sections: dict[str, str]) -> list[dict]:
+    """الشهادات والدورات: «DevOps Foundation, PeopleCert, 2025/07»."""
+    body = sections.get("certifications") or ""
+    if not body.strip():
+        return []
+    certs: list[dict] = []
+    seen: set[str] = set()
+    for raw in body.split("\n"):
+        text = _clean_bullet(raw) if _is_bullet(raw) else _clean_line(raw)
+        if not text or len(text) < 4 or len(text) > 220:
+            continue
+        if _HEADER_RE["certifications"].match(text):
+            continue
+        date_match = re.search(r"((?:19|20)\d{2})(?:\s*[/\-.]\s*(\d{1,2}))?", text)
+        name = text
+        issuer = ""
+        year = ""
+        if date_match:
+            year = date_match.group(1)
+            name = _clean_line(text[: date_match.start()]).strip(" ,|–—-(")
+        parts = [p.strip() for p in name.split(",") if p.strip()]
+        if len(parts) >= 2:
+            name = parts[0]
+            issuer = " / ".join(parts[1:])[:120]
+        name = name[:140]
+        if not name or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        certs.append({"name": name, "issuer": issuer, "year": year})
+    return certs[:20]
+
+
+def _looks_like_heading(line: str) -> bool:
+    """سطر عنوان مشروع؟ قصير، بلا نقطة نهائية، ولا يبدأ بكلمة ربط صغيرة."""
+    words = line.split()
+    if not words or len(words) > 8 or line.rstrip().endswith((".", "،", ":", ";")):
+        return False
+    lowered = words[0].lower()
+    if lowered in {"and", "or", "the", "with", "using", "built", "developed", "created", "led",
+                   "managed", "designed", "implemented", "worked", "also", "then", "في", "و", "كما"}:
+        return False
+    return True
+
+
+def extract_projects(sections: dict[str, str]) -> list[dict]:
+    """المشاريع: «DevOps Capstone Project | SDA Bootcamp» مع وصفها."""
+    body = sections.get("projects") or ""
+    if not body.strip():
+        return []
+    projects: list[dict] = []
+    current: dict | None = None
+    last_ended_sentence = True
+    for raw in body.split("\n"):
+        if not raw.strip():
+            continue
+        if _is_bullet(raw):
+            item = _clean_bullet(raw)
+            head = re.split(r"\s[|–—]\s", item, maxsplit=1)[0]
+            # نقطية قصيرة بلا نقطة نهائية ⇒ عنوان مشروع جديد
+            if _looks_like_heading(head) and len(item.split()) <= 12:
+                if current is not None:
+                    projects.append(current)
+                current = {"name": _clean_line(head)[:140], "description": item[:600]}
+                continue
+            if current is not None:
+                current["description"] = (current["description"] + " " + item)[:800]
+                continue
+            projects.append({"name": _clean_line(head)[:140], "description": item[:600]})
+            continue
+        # سطر بلا نقطية: عنوان جديد فقط لو بدا عنواناً، وللمشروع الحالي وصف،
+        # وكان السطر السابق قد أنهى جملة (يمنع قطع فقرة الوصف في منتصفها)
+        text = _clean_line(raw)
+        if _looks_like_heading(text) and current is not None and current["description"] \
+                and last_ended_sentence:
+            projects.append(current)
+            current = {"name": text[:140], "description": ""}
+            last_ended_sentence = False
+            continue
+        if current is None:
+            current = {"name": text[:140], "description": ""}
+        else:
+            current["description"] = (current["description"] + " " + text)[:800]
+        last_ended_sentence = text.rstrip().endswith((".", "!", "?", "؛", ":"))
+    if current is not None:
+        projects.append(current)
+    # نظّف: بلا وصف وبلا اسم واضح تُهمل
+    return [p for p in projects if p["name"] and (len(p["name"].split()) >= 2 or len(p["description"]) >= 40)][:12]
+
+
+def derive_industries(entries: list[dict], companies: list[str], titles: list[str]) -> list[str]:
+    """يستنبط القطاعات من أسماء الجهات ومسمّيات الوظائف."""
+    haystack = " ".join(companies + titles + [e.get("company", "") for e in entries]).lower()
+    catalog = {
+        "Retail / E-commerce": r"retail|panda|e-?commerce|store|shop|merchandis",
+        "Banking / Financial Services": r"bank|finance|financial|insurance|investment|بنك|مصرف|مالي",
+        "Technology / Cloud": r"technolog|software|cloud|digital|azure|aws|data|platform|smart|tqni|تقني",
+        "Aviation / Ground Handling": r"aviation|airline|ground\s+service|airport|flight|طيران|مطار",
+        "Healthcare / Pharma": r"health|hospital|clinic|pharma|medical|صح|مستشفى|صيدل",
+        "Education / Training": r"academy|universit|institute|school|college|training|تعليم|أكاديمية|جامعة|تدريب",
+        "Government / Public Sector": r"ministry|authority|government|municipal|fund|هيئة|وزارة|حكوم",
+        "Telecom": r"telecom|stc|mobily|zain|اتصال",
+        "Consulting / Professional Services": r"consult|advisory|audit|legal|استشار|محاسب",
+        "Manufacturing / Industrial": r"factory|manufactur|industrial|steel|plant|مصنع|صناع",
+        "Energy / Oil & Gas": r"energy|oil|gas|petro|aramco|sabic|طاقة|نفط",
+        "Logistics / Supply Chain": r"logistic|supply\s+chain|freight|courier|shipping|نقل|لوجست",
+        "Media / Marketing": r"media|market|advertis|brand|creative|إعلام|تسويق",
+        "Hospitality / Tourism": r"hotel|tourism|hospitality|restaurant|travel|فندق|سياح",
+        "Real Estate / Construction": r"real\s+estate|construction|contracting|properties|عقار|مقاول",
+    }
+    found: list[str] = []
+    for industry, pattern in catalog.items():
+        if re.search(pattern, haystack, re.IGNORECASE):
+            found.append(industry)
+    return found[:8]
+
+
+def build_suggested_queries(title: str, skills: list[str], titles: list[str] | None = None,
+                            certifications: list[dict] | None = None,
+                            industries: list[str] | None = None) -> list[str]:
+    """استعلامات البحث المقترحة — تُبنى من **كل** ما استُخرج، لا من مسمّى واحد.
+
+    الترتيب: المسمّيات (الأساسي ثم بقية أدوار الخبرة) ← القطاعات ← الشهادات ←
+    المهارات القوية ← تركيبات مهارتين.
+    """
     queries: list[str] = []
-    if title:
-        short = re.sub(r"\b(senior|junior|sr\.?|jr\.?|lead|principal|staff)\b", "", title, flags=re.I)
-        short = _clean_line(re.sub(r"\s+", " ", short))
-        for q in (short, title):
-            if q and q.lower() not in {x.lower() for x in queries}:
-                queries.append(q)
-    generic = {"ai", "apis", "rest", "git", "cloud", "linux", "agile", "scrum", "jira", "excel", "sql", "html", "css"}
+
+    def _push(value: str) -> None:
+        text = " ".join(str(value or "").split())[:70]
+        if text and text.lower() not in {q.lower() for q in queries}:
+            queries.append(text)
+
+    primary = _clean_line(title or "")
+    if primary:
+        short = _clean_line(re.sub(r"\b(senior|junior|sr\.?|jr\.?|lead|principal|staff|trainee|intern)\b", "", primary, flags=re.I))
+        _push(short)
+        _push(primary)
+
+    # بقية أدوار الخبرة — كانت تُهمَل تماماً قبل هذا
+    for extra in (titles or []):
+        if extra and extra.lower() != primary.lower():
+            _push(extra)
+
+    # القطاعات: تُفيد في اكتشاف الوظائف داخل المجال نفسه
+    for industry in (industries or [])[:3]:
+        _push(re.split(r"\s*/\s*", industry)[0])
+
+    # الشهادات: اسم الشهادة دلالة قوية على التخصص (PMP، SOCPA، DevOps…)
+    for cert in (certifications or [])[:3]:
+        name = re.sub(r"\b(foundation|introduction to|bootcamp|course|certificate|certification)\b", "", str(cert.get("name") or ""), flags=re.I)
+        _push(_clean_line(name))
+
+    generic = {"ai", "apis", "rest", "git", "cloud", "linux", "agile", "scrum", "jira", "excel", "sql",
+               "html", "css", "figma", "javascript", "communication", "teamwork", "creativity", "adaptability"}
     strong = [s for s in skills if s not in generic]
-    for s in strong[:4]:
-        q = s.replace("-", " ")
-        if q.lower() not in {x.lower() for x in queries}:
-            queries.append(q)
+    for skill in strong[:5]:
+        _push(skill.replace("-", " "))
     if len(strong) >= 2:
-        queries.append(f"{strong[0].replace('-', ' ')} {strong[1].replace('-', ' ')}")
-    return queries[:7]
+        _push(f"{strong[0].replace('-', ' ')} {strong[1].replace('-', ' ')}")
+    return queries[:14]
 
 
 def parse_cv(text: str, today: date | None = None) -> dict:
@@ -891,6 +1242,14 @@ def parse_cv(text: str, today: date | None = None) -> dict:
         years, source = None, None
 
     title = _guess_title(sections, lines)
+
+    # ── استخراج موسّع: كل الوظائف والجهات والشهادات والمشاريع والقطاعات ──
+    experience_entries = extract_experience_entries(sections)
+    all_titles = collect_titles(experience_entries, title)
+    companies = collect_companies(experience_entries)
+    certifications = extract_certifications(sections)
+    projects = extract_projects(sections)
+    industries = derive_industries(experience_entries, companies, all_titles)
 
     edu_lines = []
     for l in (sections.get("education", "") or text).split("\n"):
@@ -939,7 +1298,13 @@ def parse_cv(text: str, today: date | None = None) -> dict:
         "languages": languages,
         "summary": summary,
         "sections_found": sorted(k for k in sections if k != "header"),
-        "suggested_queries": build_suggested_queries(title, skills),
+        "titles": all_titles,
+        "companies": companies,
+        "experience_entries": experience_entries,
+        "certifications": certifications,
+        "projects": projects,
+        "industries": industries,
+        "suggested_queries": build_suggested_queries(title, skills, all_titles, certifications, industries),
         "text_chars": len(text),
         "warnings": warnings,
     }

@@ -17,6 +17,7 @@
 
 import argparse
 import json
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -82,17 +83,30 @@ def _to_job(item: dict, portal: str, query: str) -> dict:
     }
 
 
-def dynamic_queries(limit: int = 40) -> list[str]:
-    """استعلامات مستخرجة من سير المستخدمين وبحوثهم الفعلية — تنمو مع الاستخدام.
+def dynamic_queries(limit: int = 120) -> list[str]:
+    """استعلامات مستخرجة من سير المستخدمين وبحثهم الفعلي — تنمو مع الاستخدام.
 
-    كلما أضاف مستخدم سيرة أو مهارة أو كتب كلمة في البحث، تدخل تلقائياً في
-    الجولة التالية، فيتوسّع ما تعرفه المنصة عن السوق بلا أي إعداد يدوي.
+    الترتيب بالأهمية لأن بعض المصطلحات أفضل للبحث من غيرها:
+      1. المسمّى المهني (أصدق وصف للمجال)
+      2. الأدوار الهدف التي كتبها المستخدم
+      3. مواضع البحث التي استخرجها الذكاء من السيرة
+      4. كلمات البحث الفعلية
+      5. المهارات — وتُرجَّح المتعدّدة الكلمات والمشتركة بين أكثر من مستخدم
     """
     import sqlite3
 
-    queries: list[str] = []
+    titles: list[str] = []
+    roles: list[str] = []
+    positions: list[str] = []
+    certificate_terms: list[str] = []
+    searched: list[str] = []
+    skill_counts: dict[str, int] = {}
 
-    # 1) من ملفات المستخدمين: المسمّى المهني، الأدوار الهدف، والمهارات
+    def _add(target: list[str], value) -> None:
+        text = " ".join(str(value or "").split())[:80]
+        if text and text.lower() not in {item.lower() for item in target}:
+            target.append(text)
+
     for profile_path in sorted((ROOT / "user_spaces").glob("*/profile.json")):
         try:
             profile = json.loads(profile_path.read_text(encoding="utf-8"))
@@ -100,16 +114,15 @@ def dynamic_queries(limit: int = 40) -> list[str]:
             continue
         if not isinstance(profile, dict):
             continue
-        if profile.get("title"):
-            queries.append(str(profile["title"]))
-        for role in (profile.get("target_roles") or [])[:4]:
-            if str(role).strip():
-                queries.append(str(role))
-        for skill in (profile.get("skills") or [])[:8]:
-            if str(skill).strip():
-                queries.append(str(skill))
+        _add(titles, profile.get("title"))
+        for role in (profile.get("target_roles") or []):
+            _add(roles, role)
+        # كل المهارات (لا حدّ مصطنع)، مع عدّ التكرار بين المستخدمين
+        for skill in (profile.get("skills") or []):
+            value = " ".join(str(skill or "").split())[:60].lower()
+            if len(value) >= 4 and not value.isdigit():
+                skill_counts[value] = skill_counts.get(value, 0) + 1
 
-    # 2) من مواضع البحث التي استخرجها الذكاء لسير المستخدمين
     for library_path in sorted((ROOT / "user_spaces").glob("*/cv/library.json")):
         try:
             library = json.loads(library_path.read_text(encoding="utf-8"))
@@ -117,32 +130,62 @@ def dynamic_queries(limit: int = 40) -> list[str]:
             continue
         for cv in (library.get("cvs") or []):
             parsed = cv.get("parsed") or {}
-            for position in ((parsed.get("ai") or {}).get("positions") or [])[:4]:
-                if str(position).strip():
-                    queries.append(str(position))
+            ai = parsed.get("ai") or {}
+            for position in (ai.get("positions") or []):
+                _add(positions, position)
+            for industry in (ai.get("industries") or []):
+                _add(positions, industry)
+            # ── الحقول الموسّعة: كل مسمّيات الخبرة والقطاعات والشهادات ──
+            for title in (parsed.get("titles") or []):
+                _add(roles, title)
+            for entry in (parsed.get("experience_entries") or []):
+                _add(roles, (entry or {}).get("title"))
+            for industry in (parsed.get("industries") or []):
+                _add(positions, industry)
+            for cert in (parsed.get("certifications") or []):
+                name = str((cert or {}).get("name") or "")
+                # اسم الشهادة دلالة تخصص (PMP · SOCPA · DevOps · Azure…)
+                if not re.search(r"(?i)introduction|bootcamp|virtual work|coursera", name):
+                    _add(certificate_terms, re.sub(r"(?i)\b(foundation|certificate|certification|course)\b", "", name))
 
-    # 3) من كلمات البحث التي كتبها المستخدمون فعلاً
     for prefs_path in sorted((ROOT / "user_spaces").glob("*/preferences.sqlite3")):
         try:
             con = sqlite3.connect(f"file:{prefs_path}?mode=ro", uri=True, timeout=10)
             for (payload,) in con.execute("SELECT payload FROM events WHERE type = 'search'"):
                 try:
                     for query in (json.loads(payload).get("queries") or []):
-                        if str(query).strip():
-                            queries.append(str(query))
+                        _add(searched, query)
                 except (ValueError, TypeError):
                     continue
             con.close()
         except sqlite3.Error:
             continue
 
-    # تنظيف: بلا تكرار، بلا فراغ، وبحد أقصى
-    cleaned: list[str] = []
-    for query in queries:
-        value = " ".join(str(query).split())[:80]
-        if value and value.lower() not in {item.lower() for item in cleaned}:
-            cleaned.append(value)
-    return cleaned[:limit]
+    # المهارات: مرتّبة بالمشترك بين المستخدمين، ثم المتعدّدة الكلمات (أدقّ)، ثم الطول
+    skills = sorted(
+        skill_counts.items(),
+        key=lambda item: (-item[1], -len(item[0].split()), -len(item[0])),
+    )
+
+    ordered: list[str] = []
+    for bucket in (titles, roles, positions, certificate_terms, searched):
+        ordered.extend(bucket)
+    ordered.extend(skill for skill, _ in skills)
+
+    # إزالة التكرار مع الحفاظ على الترتيب
+    unique: list[str] = []
+    seen: set[str] = set()
+    for query in ordered:
+        key = query.lower()
+        if key and key not in seen:
+            seen.add(key)
+            unique.append(query)
+    return unique[:limit]
+
+
+def dynamic_report(limit: int = 120) -> dict[str, list[str]]:
+    """تفصيل ما استُخرج من الاستخدام (للتشخيص والعرض)."""
+    return {"all": dynamic_queries(limit)}
 
 
 def main() -> int:
@@ -153,6 +196,8 @@ def main() -> int:
     parser.add_argument("--global", dest="worldwide", action="store_true", help="بلا فلتر بلد")
     parser.add_argument("--limit", type=int, default=20, help="نتائج لكل استعلام")
     parser.add_argument("--sleep", type=float, default=1.5, help="ثوانٍ بين الاستعلامات (رفقاً بالمصادر)")
+    parser.add_argument("--dynamic-limit", type=int, default=40, dest="dynamic_limit",
+                        help="أقصى عدد مصطلحات مستخرجة من السير/البحث لكل جولة (حصص محرك البحث)")
     args = parser.parse_args()
 
     selected = [name.strip() for name in args.fields.split(",") if name.strip()] or list(FIELDS)
@@ -162,7 +207,7 @@ def main() -> int:
 
     # ── الجولة تتعلّم من الاستخدام: مصطلح من كل سيرة/مهارة/بحث فعلي ──
     field_queries = {name: list(FIELDS[name]) for name in selected}
-    dynamic = dynamic_queries()
+    dynamic = dynamic_queries(limit=max(1, args.dynamic_limit))
     if dynamic:
         field_queries["الاستخدام الفعلي (سير وبحوث المستخدمين)"] = dynamic
     portals = [name.strip() for name in args.portals.split(",") if name.strip()] or ["freehire"]

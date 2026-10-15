@@ -1,10 +1,11 @@
 {
-  "ran_at": "2026-10-15T16:57:17+00:00",
+  "ran_at": "2026-10-15T17:27:31+00:00",
   "fields": {
-    "design": 58
+    "ai": 10,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 81
   },
-  "queries": 12,
-  "written": 58,
+  "queries": 45,
+  "written": 91,
   "failures": 0,
-  "archive_total": 1644
+  "archive_total": 1653
 }

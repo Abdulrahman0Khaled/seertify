@@ -1612,6 +1612,99 @@ def check_job_matches_locations(job_loc, job_work_mode, selected_locations):
     return False
 
 
+# --- توحيد أسماء الجهات والتقارب معها (حتمي · بلا أي استدعاء ذكاء) ---
+# الغرض: البحث بالجهة، وفلترتها، وزيادة تقارب الجهات التي قدّم المستخدم عليها
+# أكثر من مرة. كل ذلك من بيانات محفوظة، فيمكن التحقق من كل رقم.
+_COMPANY_NOISE_RE = re.compile(
+    r"\b(co\.?|company|corp(?:oration)?|inc\.?|llc|ltd\.?|limited|plc|group|holdings?|"
+    r"establishment|enterprises?|شركة|مؤسسة|مجموعة|ش\.ذ\.م\.م)\b\.?",
+    re.IGNORECASE,
+)
+_APPLIED_STATUSES = {"applied", "active", "interview", "interviewing", "offer", "assessment", "screening"}
+_SAVED_STATUSES = {"drafted", "saved", "bookmarked", "wishlist", "interested", "follow-up"}
+
+
+def company_key(name: str) -> str:
+    """مفتاح موحّد لاسم الجهة: بلا حالة أحرف ولا لواحق قانونية ولا ترقيم.
+
+    يجعل «Panda Retail Company» و«panda retail» مفتاحاً واحداً.
+    """
+    value = str(name or "").lower()
+    value = re.sub(r"[^\w\u0600-\u06FF\s&.+-]", " ", value)
+    value = _COMPANY_NOISE_RE.sub(" ", value)
+    value = re.sub(r"\b(unknown|confidential|غير معروف|سري)\b", " ", value)
+    return re.sub(r"\s+", " ", value).strip(" .-&+,")
+
+
+def company_matches(job_company: str, wanted: str) -> bool:
+    """هل هذا الإعلان لجهة المستخدم المطلوبة؟ مطابقة على حدود الكلمات.
+
+    تُطابق «alfanar» مع «alfanar Electric» ولا تُطابق «panda» مع «Pandagram».
+    """
+    left, right = company_key(job_company), company_key(wanted)
+    if not left or not right or len(right) < 3:
+        return False
+    if left == right:
+        return True
+    left_words, right_words = set(left.split()), set(right.split())
+    if right_words <= left_words or left_words <= right_words:
+        return True
+    # اسم مختصر داخل اسم أطول بحدّ كلمة
+    return re.search(rf"(?<!\w){re.escape(right)}(?!\w)", left) is not None \
+        or re.search(rf"(?<!\w){re.escape(left)}(?!\w)", right) is not None
+
+
+def company_affinity(tracker_csv) -> dict[str, dict[str, int]]:
+    """تقارب المستخدم مع كل جهة من سجلّه: تقديم متكرر ⇒ تقارب أعلى.
+
+    يُحسب من متتبّع التقديمات (job_search_tracker.csv) — تقديمات وحفظ.
+    لا نموذج ولا تخمين: كل رقم يُعاد حسابه من صفوف المستخدم نفسه.
+    """
+    affinity: dict[str, dict[str, int]] = {}
+    try:
+        rows, _revision = TrackerStore(tracker_csv, TRACKER_COLUMNS).snapshot()
+    except Exception:  # noqa: BLE001 - لا يُسقط البحث بسبب سجلّ تالف
+        return affinity
+    for row in rows or []:
+        key = company_key(row.get("company") or "")
+        if not key:
+            continue
+        status = str(row.get("status") or "").strip().lower()
+        entry = affinity.setdefault(key, {"applied": 0, "saved": 0})
+        if status in _APPLIED_STATUSES:
+            entry["applied"] += 1
+        elif status in _SAVED_STATUSES:
+            entry["saved"] += 1
+
+    # دمج صيغ الجهة نفسها: «Alfanar» و«alfanar Electric» جهة واحدة، وتشتيتهما
+    # كانت تُشتّت التقارب وتُظهر «قدّمت 3» لصيغة و«0» لأخرى.
+    merged: dict[str, dict[str, int]] = {}
+    for key, entry in affinity.items():
+        target = next((known for known in merged if company_matches(key, known)), None)
+        if target is None:
+            merged[key] = dict(entry)
+        else:
+            merged[target]["applied"] += entry["applied"]
+            merged[target]["saved"] += entry["saved"]
+    return merged
+
+
+def affinity_for(job_company: str, affinity: dict[str, dict[str, int]]) -> dict[str, int] | None:
+    """يبحث عن تقارب الجهة بمطابقة مرنة (أسماء الجهات تُكتب بصيغ مختلفة)."""
+    if not affinity:
+        return None
+    key = company_key(job_company)
+    if not key:
+        return None
+    direct = affinity.get(key)
+    if direct:
+        return direct
+    for known, entry in affinity.items():
+        if company_matches(job_company, known):
+            return entry
+    return None
+
+
 def evaluate_job_match(title, company, desc, job_skills, profile, job_location=""):
     """Rank local text overlap while keeping unsupported dimensions unknown.
 
@@ -2003,6 +2096,16 @@ def api_search(user):
     store = _preference_store(user)
     memory = store.memory()
     personalized = payload.get("personalized") is True
+    # فلتر الجهة: يعمل لكل مستخدم (بحثاً أو حصراً على جهة بعينها)
+    company_filter = str(payload.get("company") or "").strip()
+    # تقارب الجهات من سجلّ التقديمات — يُحسب مرة واحدة لكل بحث
+    affinity: dict[str, dict[str, int]] = {}
+    if personalized:
+        try:
+            _udir, tracker_csv, _pj = get_user_workspace(user["id"], user["email"], user["name"])
+            affinity = company_affinity(tracker_csv)
+        except Exception:  # noqa: BLE001 - التقارب تحسين، لا يُسقط البحث
+            affinity = {}
     tailored = payload.get("cv_tailored") is True or personalized
     query_source = "explicit"
     intelligence = _ai_meta()
@@ -2085,6 +2188,8 @@ def api_search(user):
             continue
         if remote and mode and remote != mode:
             continue
+        if company_filter and not company_matches(company, company_filter):
+            continue
         fit = evaluate_job_match(title, company, desc, skills, profile, job_location=location)
         if fit["score"] < minimum:
             continue
@@ -2150,6 +2255,17 @@ def api_search(user):
             lowered = title.lower()
             if any(role in lowered for role in known_roles):
                 boost += 6
+        # ── تقارب الجهة: تقديم متكرر أو حفظ متكرر ⇒ ترتيب أعلى لوظائفها ──
+        # إشارة حتمية من سجلّ المستخدم نفسه (لا ذكاء، ولا تُغيّر درجة الملاءمة
+        # المعروضة — تُغيّر الترتيب فقط، مثل بقية إشارات الترتيب المحلي).
+        entry = affinity_for(job.get("company") or "", affinity)
+        if entry:
+            applied_n = int(entry.get("applied") or 0)
+            saved_n = int(entry.get("saved") or 0)
+            if applied_n or saved_n:
+                boost += min(14, 5 * applied_n + 2 * saved_n)
+                job["company_applications"] = applied_n
+                job["company_saves"] = saved_n
         job["rank_boost"] = boost
         job["rank_score"] = (job.get("fit_score") or 0) + boost
     standardized.sort(key=lambda item: (item.get("rank_score"), item.get("fit_score") or 0), reverse=True)
@@ -2170,12 +2286,14 @@ def api_search(user):
     if explicit_queries or explicit_locations:
         # Generated suggestions are never counted as the user's own positive intent.
         store.record("search", queries=explicit_queries, filters={"locations": explicit_locations, "remote": remote,
-                     "seniority": seniority, "portal": portal, "result_count": total, "partial_source_failures": len(warnings)})
+                     "seniority": seniority, "portal": portal, "company": company_filter,
+                     "result_count": total, "partial_source_failures": len(warnings)})
     response = {"portal": portal, "results": standardized, "cv_tailored": tailored,
                 "personalized": personalized, "ai": intelligence,
                 "meta": {"total": total, "returned": len(standardized), "page": page,
                          "queries_used": queries, "query_source": query_source,
                          "locations_used": locations, "warnings": warnings,
+                         "company_filter": company_filter or None,
                          "source_calls": len(commands), "source_cache_hits": cache_hits}}
     if not raw_results and warnings:
         response["error"] = "Job sources are temporarily unavailable. Please try again."
@@ -3266,6 +3384,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <option value="hybrid" data-i18n="static_24">هجين (Hybrid)</option>
               <option value="onsite" data-i18n="static_25">حضوري (Onsite)</option>
             </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">الجهة (اختياري)</label>
+            <input id="searchCompany" type="text" list="companySuggestions" placeholder="اسم الجهة — مثال: alfanar"
+                   class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
+            <datalist id="companySuggestions"></datalist>
           </div>
 
           <div>
@@ -4559,7 +4684,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     // Search state stays in this tab, scoped to the authenticated account.
-    const searchFields = ['searchPortal','searchQuery','searchRemote','searchSeniority','searchLimit','searchMinScore'];
+    const searchFields = ['searchPortal','searchQuery','searchCompany','searchRemote','searchSeniority','searchLimit','searchMinScore'];
+    // اقتراحات الجهات في حقل البحث: من سجلّ تقديماتك وسيرك — بلا أي طلب خارجي
+    const companySuggestionSet = new Set();
+    function addCompanySuggestions(names) {
+      (Array.isArray(names) ? names : []).forEach(name => {
+        const clean = String(name || '').trim();
+        if (clean && clean.toLowerCase() !== 'unknown company') companySuggestionSet.add(clean);
+      });
+      const list = document.getElementById('companySuggestions');
+      if (!list) return;
+      list.innerHTML = Array.from(companySuggestionSet).sort((a, b) => a.localeCompare(b)).slice(0, 150)
+        .map(name => `<option value="${escapeHtml(name)}"></option>`).join('');
+    }
     function searchStateKey() { return 'ai_job_search_view:' + String(currentUser?.id || currentUser?.sub || currentUser?.email || ''); }
     function persistSearchState() {
       if (!currentUser || stateRestoring) return;
@@ -4631,7 +4768,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const tailored = forceTailored !== null ? forceTailored : getSelectedSearchMode() === 'tailored';
       document.querySelectorAll('[name="searchModeOption"]').forEach(radio => { radio.checked = radio.value === (tailored ? 'tailored' : 'general'); }); updateSearchModeUI();
       const personal = personalized !== null ? personalized : tailored && roles.length === 0;
-      const payload = {cv_id:selectedCVId,portal:document.getElementById('searchPortal').value, query:roles[0] || '', queries:roles, personalized:personal, location:selectedLocations.map(loc => loc.value).join(', '), locations:selectedLocations.map(loc => loc.value), remote:document.getElementById('searchRemote').value, seniority:document.getElementById('searchSeniority').value, limit:Number(document.getElementById('searchLimit').value), cv_tailored:tailored, match_location:document.getElementById('matchLocationPref').checked, min_match_score:tailored ? Number(document.getElementById('searchMinScore').value) || 0 : 0};
+      const payload = {cv_id:selectedCVId,portal:document.getElementById('searchPortal').value, query:roles[0] || '', queries:roles, company:document.getElementById('searchCompany').value.trim(), personalized:personal, location:selectedLocations.map(loc => loc.value).join(', '), locations:selectedLocations.map(loc => loc.value), remote:document.getElementById('searchRemote').value, seniority:document.getElementById('searchSeniority').value, limit:Number(document.getElementById('searchLimit').value), cv_tailored:tailored, match_location:document.getElementById('matchLocationPref').checked, min_match_score:tailored ? Number(document.getElementById('searchMinScore').value) || 0 : 0};
       const scope = aiWorkflowScope(), sourceCVName = selectedCVName();
       const buttons = ['searchTailoredBtn','searchGeneralBtn','discoverForMeBtn'].map(id => document.getElementById(id));
       const originals = buttons.map(btn => btn.innerHTML); searchInFlight = true; buttons.forEach(btn => { btn.disabled = true; });
@@ -4697,13 +4834,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const hasAi = job.ai_score !== undefined && job.ai_score !== null && Number.isFinite(aiScore);
       const aiFit = hasAi ? `<span class="text-[11px] font-bold px-2 py-1 rounded-full bg-brand-600 text-white" title="${isArabic ? 'تقييم الذكاء الاصطناعي: قراءة فعلية للوصف والمتطلبات' : 'AI evaluation: actual reading of the posting and requirements'}"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>${Math.max(0,Math.min(100,aiScore))}% ${isArabic ? 'ملاءمة' : 'AI fit'}</span>` : '';
       const aiReasons = hasAi ? `<details class="text-xs rounded-xl bg-brand-50/60 dark:bg-indigo-950/40 px-3 py-2"><summary class="cursor-pointer font-semibold text-brand-700 dark:text-brand-300">${isArabic ? 'لماذا هذه الدرجة؟' : 'Why this score?'}${job.ai_confidence ? ` · ${escapeHtml(isArabic ? (job.ai_confidence === 'high' ? 'ثقة عالية' : job.ai_confidence === 'medium' ? 'ثقة متوسطة' : 'ثقة منخفضة') : job.ai_confidence)}` : ''}</summary><div class="mt-2 space-y-1">${(Array.isArray(job.ai_strengths) ? job.ai_strengths : []).slice(0,3).map(item => `<p class="text-emerald-700 dark:text-emerald-400">✅ ${escapeHtml(item)}</p>`).join('')}${(Array.isArray(job.ai_gaps) ? job.ai_gaps : []).slice(0,3).map(item => `<p class="text-amber-700 dark:text-amber-400">⚠️ ${escapeHtml(item)}</p>`).join('')}${job.ai_recommendation ? `<p class="mt-1 text-slate-600 dark:text-slate-300">${escapeHtml(job.ai_recommendation)}</p>` : ''}</div></details>` : '';
+      // تقارب الجهة: تقديمات/حفظ سابقة في الجهة نفسها (إشارة ترتيب حتمية من سجلّك)
+      const appliedHere = Number(job.company_applications || 0), savedHere = Number(job.company_saves || 0);
+      const affinityChip = (appliedHere || savedHere) ? `<span class="text-[11px] font-bold px-2 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300" title="${isArabic ? 'جهة قدّمت أو حفظت فيها سابقاً — تظهر وظائفها أولاً' : 'A company you applied to or saved before'}"><i class="fa-solid fa-handshake mr-1"></i>${appliedHere ? (isArabic ? `قدّمت ${appliedHere}` : `applied ${appliedHere}`) : ''}${appliedHere && savedHere ? ' · ' : ''}${savedHere ? (isArabic ? `حفظت ${savedHere}` : `saved ${savedHere}`) : ''}</span>` : '';
       const escapedList = list === 'bookmarks' ? 'bookmarks' : 'search';
       const linkAction = `onclick="onJobLinkClick(${index}, '${escapedList}', 'view')"`;
       const title = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" ${linkAction} class="hover:text-brand-600">${escapeHtml(job.title || 'Job')}</a>` : escapeHtml(job.title || 'Job');
       return `<article class="job-card bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-700 hover:border-brand-400 transition flex flex-col gap-3">
         <div class="flex items-start justify-between gap-3"><h3 class="font-bold text-base leading-relaxed">${title}</h3><button onclick="toggleBookmarkFromList(${index}, '${escapedList}', this)" aria-label="${escapeHtml(t(saved ? 'removeSaved' : 'saveJob'))}" aria-pressed="${!!saved}" class="p-2 rounded-lg ${saved ? 'bg-brand-50 dark:bg-indigo-950 text-brand-600' : 'text-slate-400 hover:text-brand-600'}"><i class="${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i></button></div>
         <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500"><span><i class="fa-regular fa-building mr-1"></i>${escapeHtml(job.company || '')}</span><span><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(job.location || (isArabic ? 'الموقع غير محدد' : 'Location not specified'))}</span>${job.date ? `<span>${escapeHtml(job.date)}</span>` : ''}</div>
-        <div class="flex flex-wrap gap-2 items-center">${aiFit}${fit}<span class="text-[11px] rounded-lg bg-slate-100 dark:bg-slate-700 px-2 py-1">${escapeHtml(job.portal || '')}</span>${saved ? `<span class="text-[11px] text-brand-600">${escapeHtml(t('saved'))}</span>` : ''}</div>
+        <div class="flex flex-wrap gap-2 items-center">${aiFit}${fit}${affinityChip}<span class="text-[11px] rounded-lg bg-slate-100 dark:bg-slate-700 px-2 py-1">${escapeHtml(job.portal || '')}</span>${saved ? `<span class="text-[11px] text-brand-600">${escapeHtml(t('saved'))}</span>` : ''}</div>
         <label class="inline-flex gap-2 items-center text-xs text-slate-500"><input type="checkbox" class="comparison-checkbox rounded text-brand-600" ${comparisonJobs.some(item => comparisonJobIdentity(item) === comparisonJobIdentity(job)) ? 'checked' : ''} ${comparisonJobs.length >= 4 && !comparisonJobs.some(item => comparisonJobIdentity(item) === comparisonJobIdentity(job)) ? 'disabled' : ''} onchange="toggleComparisonJob(${index}, '${escapedList}', this)"><span>${escapeHtml(t('compareCheckbox'))}</span></label>
         <div class="flex flex-wrap gap-1">${(Array.isArray(job.skills) ? job.skills : []).slice(0,6).map(skill => `<span class="text-[11px] rounded-lg px-2 py-1 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300">${escapeHtml(skill)}</span>`).join('')}</div>
         ${aiReasons}
@@ -4902,6 +5042,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         if (currentUser?.id !== owner || sequence !== trackerLoadSequence) return;
         if (!res.ok) throw new Error(data.error || (isArabic ? 'تعذر تحميل الطلبات.' : 'Could not load applications.'));
         allTrackerApps = data.applications || [];
+        addCompanySuggestions(allTrackerApps.map(app => app && app.company));
         trackerRevision = data.revision || ''; trackerOwner = owner;
 
         const s = data.stats || {};
@@ -5940,6 +6081,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const p = await res.json();
         document.getElementById('profName').value = p.name || (currentUser ? currentUser.name : '') || '';
         document.getElementById('profTitle').value = p.title || '';
+        addCompanySuggestions(p.companies);
         document.getElementById('profTargetRoles').value = (p.target_roles || []).join(', ');
         document.getElementById('profDesiredLocations').value = (p.desired_locations || []).join('\n');
         document.getElementById('profLanguages').value = (p.languages || []).join('\n');

@@ -46,6 +46,7 @@ INTERNAL_ERROR = "An internal error occurred. Please try again."
 from cv_parser import (
     ALLOWED_CV_EXTENSIONS,
     CVExtractionError,
+    build_suggested_queries,
     canonical_skill,
     extract_skills,
     extract_text,
@@ -1010,6 +1011,9 @@ def api_cv_upload(user):
                      "upload a text-based PDF or a DOCX instead."
         }), 422
 
+    # تحليل ذكي بالسيرة بالذكاء الاصطناعي (اختياري: يتدهور بهدوء عند الفشل)
+    parsed = _ai_enrich_cv(user, parsed, text)
+
     library = _cv_library(user)
     cv_meta = library.add(blob=blob, extension=ext, text=text, parsed=parsed,
                           filename=display_name, name=name, target_roles=target_roles, activate=activate)
@@ -1090,6 +1094,62 @@ def _ai_service(user):
     from ai_service import AIService
     workspace, _, _ = get_user_workspace(user["id"], user["email"], user["name"])
     return AIService(db_path=workspace / "ai.sqlite3", spec_root=ROOT)
+
+
+def _ai_enrich_cv(user, parsed, text):
+    """يُثري نتيجة المحلّل الحتمي بتحليل الموديل لسيرة المستخدم.
+
+    المحلّل يعرف 233 مهارة بالمطابقة لكنه لا يفهم السياق: لا يفصل الأدوات،
+    ولا يستنتج المجال أو القطاعات، ولا يقترح مسمّيات وظيفية، ويُسقط ما لا يعرفه.
+    ندمج مخرجات الموديل مع الحتمي (اتحاد المهارات + العنوان المهني الأصدق).
+    اختياري دائماً: أي فشل (ميزانية/شبكة/تعطيل) يُبقي نتيجة المحلّل كما هي.
+    """
+    try:
+        workspace, _, _ = get_user_workspace(user["id"], user["email"], user["name"])
+        from ai_service import AIService  # noqa: PLC0415
+
+        service = AIService(db_path=workspace / "ai.sqlite3", spec_root=ROOT)
+        if not service.status(user["id"]).get("enabled"):
+            return parsed
+        result = service.extract_cv(user["id"], text, language="ar")
+    except Exception as exc:  # noqa: BLE001 - الإثراء لا يُسقط رفع السيرة أبداً
+        parsed.setdefault("warnings", []).append(f"AI enrichment skipped ({type(exc).__name__})")
+        return parsed
+
+    if not result.get("ok"):
+        parsed.setdefault("warnings", []).append(f"AI enrichment unavailable ({result.get('code')})")
+        return parsed
+
+    data = result.get("data") or {}
+    skills = list(parsed.get("skills") or [])
+    seen = {s.casefold() for s in skills}
+    for raw in list(data.get("skills") or []) + list(data.get("tools") or []):
+        name = canonical_skill(str(raw))
+        if name and name.casefold() not in seen:
+            seen.add(name.casefold())
+            skills.append(name)
+
+    parsed["skills"] = skills
+    if data.get("title"):
+        # تحليل الموديل أصدق من مطابقة نمط: يعرف المهنة من السياق لا من سطر العنوان.
+        parsed["title"] = str(data["title"])[:320]
+    if data.get("seniority") in ("junior", "middle", "senior", "lead"):
+        parsed["seniority"] = data["seniority"]
+    parsed["ai"] = {
+        "field": str(data.get("field") or "")[:320],
+        "tools": [str(t)[:320] for t in (data.get("tools") or [])][:20],
+        "industries": [str(i)[:320] for i in (data.get("industries") or [])][:6],
+        "positions": [str(p)[:320] for p in (data.get("search_positions") or [])][:4],
+        "strengths": [str(s)[:320] for s in (data.get("strengths") or [])][:8],
+        "cautions": [str(c)[:320] for c in (data.get("cautions") or [])][:8],
+    }
+    parsed["skills_source"] = "dictionary+ai"
+    # مواضع الموديل هي أفضل استعلامات بحث (أسماء مهنية إنجليزية معيارية)،
+    # تُقدَّم على ما يستخرجه بناء الجملة من المهارات والعنوان.
+    ai_positions = [str(p)[:120] for p in (data.get("search_positions") or []) if str(p).strip()]
+    parsed["suggested_queries"] = list(dict.fromkeys(
+        ai_positions + build_suggested_queries(parsed.get("title", ""), skills)))[:8]
+    return parsed
 
 
 def _candidate_context(user, cv_id=None):

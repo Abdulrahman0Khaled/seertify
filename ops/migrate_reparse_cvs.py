@@ -24,6 +24,8 @@ sys.path.insert(0, str(ROOT))
 import cv_parser  # noqa: E402
 
 APPLY = "--apply" in sys.argv
+USE_AI = "--no-ai" not in sys.argv   # الإثراء الذكي مُفعّل افتراضياً
+FORCE = "--force" in sys.argv        # إعادة الكتابة حتى لو بدا لا تغيير
 STAMP = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
 BACKUPS = ROOT / "runtime" / f"reparse-backup-{STAMP}"
 
@@ -58,7 +60,26 @@ for uid, email in USERS.items():
         print(f"  • {cv.get('name')}")
         print(f"      المهارات: {len(old_skills)} → {len(new_skills)}  (+{len(gained)})")
         print(f"      المسمّى : {old.get('title')!r} → {new.get('title')!r}")
-        if not gained and old.get("title") == new.get("title"):
+
+        # إثراء بالذكاء الاصطناعي (فهم السياق: المجال، الأدوات، القطاعات، مواضع البحث)
+        if USE_AI:
+            try:
+                import web_app  # noqa: PLC0415
+
+                user = {"id": uid, "email": email, "name": (old.get("name") or email)}
+                new = web_app._ai_enrich_cv(user, new, text_path.read_text(encoding="utf-8"))
+                ai = new.get("ai") or {}
+                if ai:
+                    print(f"      🤖 المسمّى الذكي: {new.get('title')!r}")
+                    print(f"      🤖 المجال: {ai.get('field')!r} | القطاعات: {ai.get('industries')}")
+                    print(f"      🤖 الأدوات: {', '.join((ai.get('tools') or [])[:6])}")
+                    print(f"      🤖 مواضع البحث: {ai.get('positions')}")
+                else:
+                    print(f"      ⚠️ لم يُثرَ (تحذيرات: {new.get('warnings')})")
+            except Exception as exc:  # noqa: BLE001
+                print(f"      ⚠️ تعذّر الإثراء: {type(exc).__name__}: {exc}")
+
+        if not FORCE and not gained and old.get("title") == new.get("title") and not (new.get("ai") and not old.get("ai")):
             print("      لا تغيير — لن يُكتب")
             continue
 

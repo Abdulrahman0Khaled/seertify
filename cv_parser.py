@@ -94,6 +94,89 @@ def _extract_tex(path: Path) -> str:
     return raw
 
 
+_TERMINAL_CHARS = ".!?:;،؛»)]\"'”’"
+_CONTACT_LINE_RE = re.compile(r"^(?:https?://|www\.|[\w.+-]+@|(?:\+|00)?\d[\d\s().-]{6,}\d)", re.I)
+_PUA_RE = re.compile(r"[\ue000-\uf8ff]")
+_SYMBOL_BULLETS = "\uf0b7\uf0a7\uf0d8\uf0fc\uf0a8\uf076\uf0e0"
+
+
+def canonicalize_symbols(text: str) -> str:
+    """يُبدّل رموز الخطوط الرمزية (Wingdings) ويُنظّف المحارف الخفية."""
+    for ch in _SYMBOL_BULLETS:
+        text = text.replace(ch, "• ")
+    text = (text.replace("\xad", "").replace("\u200b", "").replace("\ufeff", "")
+                .replace("\u00a0", " ").replace("\u2028", "\n").replace("\u2029", "\n"))
+    text = _PUA_RE.sub("", text)
+    # الرمز يليه مسافة واحدة دائماً (المصدر قد يحمل مسافة أصلاً فيتضاعف)
+    return re.sub(r"•[ \t]+", "• ", text)
+
+
+def _ends_mid_word(line: str) -> bool:
+    return line.rstrip().endswith(("-", "‐", "–"))
+
+
+def _is_structural(line: str) -> bool:
+    """سطر بنيوي لا يُدمج: قائمة · عنوان قسم · بيانات اتصال."""
+    stripped = line.strip()
+    if not stripped:
+        return True
+    if _BULLET_RE.match(stripped) or _CONTACT_LINE_RE.match(stripped):
+        return True
+    return len(stripped) <= 45 and any(rx.match(stripped) for rx in _HEADER_RE.values())
+
+
+def wrapped_line_ratio(text: str) -> float:
+    """نسبة الأسطر المكسورة في منتصف الجملة — مؤشر على تنسيق ضبط الحافة."""
+    lines = [ln.strip() for ln in canonicalize_symbols(text).split("\n") if ln.strip()]
+    if len(lines) < 3:
+        return 0.0
+    broken = sum(
+        1 for i in range(len(lines) - 1)
+        if lines[i][-1] not in _TERMINAL_CHARS and lines[i + 1][:1].islower()
+    )
+    return broken / (len(lines) - 1)
+
+
+def normalize_extracted_text(text: str) -> str:
+    """يعيد تكوين أسطر السيرة المكسورة من استخراج PDF — إصلاح الجذر.
+
+    المشكلة: استخراج PDF يعيد جملة واحدة على ٢-٣ أسطر (نص مضبوط الحافة)، ومعها
+    رموز قوائم من خطوط رمزية. فكل تحليل لاحق يعامل «السطر» كوحدة معنى فينهار.
+
+    القاعدة: ندمج السطر التالي في الحالي عندما لم ينتهِ الأول بترقيم ختامي
+    (أو انتهى بشَرطة قطع كلمة) وكان التالي يبدأ بحرف صغير — علامة الالتفاف في
+    اللغات اللاتينية. ولا ندمج الأسطر البنيوية: قوائم · عناوين أقسام · اتصال.
+
+    تُطبَّق على كل رفع جديد تلقائياً، فلا تتكرر المشكلة مع أي سيرة مستقبلاً.
+    """
+    text = canonicalize_symbols(text).replace("\r\n", "\n").replace("\r", "\n")
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.split("\n")]
+
+    out: list[str] = []
+    for line in lines:
+        if not line:
+            out.append("")
+            continue
+        if out and out[-1].strip():
+            prev = out[-1]
+            # لا نمنع الدمج لأن السطر السابق قائمة: البند النقطي يُلتفّ أيضاً.
+            # نمنع فقط أن يكون التالي بنيوياً (بند جديد · عنوان · اتصال).
+            if (
+                not _is_structural(line)
+                and len(prev.split()) >= 5
+                and (prev.rstrip()[-1:] not in _TERMINAL_CHARS or _ends_mid_word(prev))
+                and line[:1].islower()
+            ):
+                joiner = "" if _ends_mid_word(prev) else " "
+                out[-1] = prev.rstrip().rstrip("-‐") + joiner + line
+                continue
+        out.append(line)
+
+    text = "\n".join(out)
+    text = re.sub(r"\n\s*\n+", "\n\n", text)
+    return text.strip()
+
+
 def extract_text(path: Path) -> str:
     """Return the plain text of a CV file. Raises CVExtractionError."""
     path = Path(path)
@@ -108,10 +191,9 @@ def extract_text(path: Path) -> str:
         text = _extract_tex(path)
     else:
         text = path.read_text(encoding="utf-8", errors="replace")
-    # Normalise whitespace but keep line structure (section detection needs it).
-    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u00a0", " ")
+    # إصلاح الجذر أولاً (الالتفاف والرموز الرمزية)، ثم ضغط المسافات
+    text = normalize_extracted_text(text)
     text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r"\n\s*\n+", "\n\n", text)
     return text.strip()
 
 
@@ -857,7 +939,9 @@ _COMPANY_HINT_RE = re.compile(
     r"|universit|institute|hospital|services?|solutions?|systems?|technolog|labs?"
     r"|consult(?:ing|ancy)|agency|factory|industries|retail|airlines?|smart\s+platform"
     r"|ministry|authority|fund|center|centre|club|school|college"
-    r"|شركة|مؤسسة|مجموعة|أكاديمية|اكاديمية|جامعة|مستشفى|بنك|هيئة|وزارة|مركز|شركه|مؤسسه)",
+    r"|firm|law|legal|partners|associates|studio|bureau|media|digital|establishment"
+    r"|enterprises|ventures|trading|contracting|tailoring|consultations"
+    r"|شركة|مؤسسة|مجموعة|أكاديمية|اكاديمية|جامعة|مستشفى|بنك|هيئة|وزارة|مركز|شركه|مؤسسه|مكتب)",
     re.IGNORECASE,
 )
 
@@ -872,10 +956,10 @@ _LOCATION_HINT_RE = re.compile(
 )
 
 
-def _split_title_line(line: str) -> tuple[str, str, str, bool]:
-    """«Tamheer Trainee, 11/2025 - 05/2026» ⇒ (المسمّى، بداية، نهاية، جارية؟).
+def _split_title_line(line: str) -> tuple[str, str, str, str, bool]:
+    """«المسمّى - الشركة | 11/2025 - 05/2026» ⇒ (المسمّى، الشركة، بداية، نهاية، جارية؟).
 
-    ويتعامل أيضاً مع «المسمّى - الشركة 2022–2023» (الشركة على سطر المسمّى).
+    كثير من السير تضع المسمّى والجهة على سطر واحد؛ كانت الجهة تُهمَل تماماً.
     """
     match = _RANGE_RE.search(line)
     start = end = ""
@@ -892,7 +976,7 @@ def _split_title_line(line: str) -> tuple[str, str, str, bool]:
             re.IGNORECASE,
         )
         if not simple:
-            return _clean_line(line).strip(" \t([{,"), "", "", False
+            return _clean_line(line).strip(" \t([{,"), "", "", "", False
         title_part = line[: simple.start()]
         end_raw = simple.group(2) or ""
         present = end_raw.lower() in {"present", "current", "now", "الآن", "حاليا", "حاليًا", "حتى الآن"}
@@ -900,13 +984,17 @@ def _split_title_line(line: str) -> tuple[str, str, str, bool]:
         end = "" if present else end_raw
 
     title = _clean_line(title_part).strip(" \t([{,")
-    # «Graphic Designer - Maawan Company» ⇒ فصل الشركة عن المسمّى
-    for sep in (r"\s[-–—]\s", r"\s+\|\s+", r"\s+at\s+"):
+    company = ""
+    # «المسمّى - الجهة» أو «المسمّى | الجهة» أو «المسمّى at الجهة»
+    for sep in (r"\s[-–—]\s", r"\s+\|\s+", r"\s+at\s+", r"\s+في\s+"):
         parts = re.split(sep, title, maxsplit=1)
-        if len(parts) == 2 and _COMPANY_HINT_RE.search(parts[1]) and _ROLE_WORDS.search(parts[0]):
-            title = _clean_line(parts[0])
-            break
-    return title, start, end, present
+        if len(parts) == 2 and parts[0].strip() and parts[1].strip():
+            left, right = _clean_line(parts[0]), _clean_line(parts[1]).strip(" |,")
+            # اليسار مسمّى واليمين جهة: لا كلمات مسمّى في اليمين وقصير
+            if _ROLE_WORDS.search(left) and not _ROLE_WORDS.search(right) and len(right.split()) <= 6:
+                title, company = left, right
+                break
+    return title, company, start, end, present
 
 
 def _fmt_month_year(month: str | None, year: str | None) -> str:
@@ -962,11 +1050,11 @@ def extract_experience_entries(sections: dict[str, str]) -> list[dict]:
             continue
         # سطر يحمل مدى زمني ⇒ بداية مدخل جديد
         if _RANGE_RE.search(line):
-            title, start, end, present = _split_title_line(line)
+            title, company, start, end, present = _split_title_line(line)
             if title and _ROLE_WORDS.search(title):
                 if current is not None:
                     entries.append(current)
-                current = {"title": title, "company": "", "location": "",
+                current = {"title": title, "company": company, "location": "",
                            "start": start, "end": end, "current": present, "bullets": []}
                 continue
         # سطر مسمّى بلا تواريخ (يليه عادةً سطر الشركة)
@@ -993,24 +1081,37 @@ def extract_experience_entries(sections: dict[str, str]) -> list[dict]:
 
 
 def _role_similarity(left: str, right: str) -> bool:
-    """هل المسمّيان يقصدان الدور نفسه؟ (لمنع تكرار «Analyst» و«Data Analyst»)."""
-    words_left = {w for w in re.findall(r"[A-Za-z\u0600-\u06FF]{3,}", left.lower())}
-    words_right = {w for w in re.findall(r"[A-Za-z\u0600-\u06FF]{3,}", right.lower())}
-    if not words_left or not words_right:
-        return left.strip().lower() == right.strip().lower()
-    overlap = words_left & words_right
-    return bool(overlap) and len(overlap) / min(len(words_left), len(words_right)) >= 0.5
+    """هل المسمّيان يقصدان الدور نفسه بعد تجاهل كلمات المستوى؟
+
+    «Data Analyst» و«Senior Data Analyst» دور واحد، أما «Junior Analyst»
+    فدور مختلف يستحق بحثاً مستقلاً — كان يُحذف خطأً قبل هذا.
+    """
+    return _title_key(left) == _title_key(right)
+
+
+_LEVEL_WORDS_RE = re.compile(
+    r"\b(senior|junior|sr|jr|lead|principal|staff|head|chief|mid|entry|trainee|intern"
+    r"|assistant|associate|graduate|experienced)\b\.?", re.IGNORECASE)
+
+
+def _title_key(title: str) -> str:
+    """مفتاح المقارنة: المسمّى بلا كلمات المستوى، موحّد الحالة والمسافات."""
+    cleaned = _LEVEL_WORDS_RE.sub("", title or "")
+    return " ".join(cleaned.split()).lower().strip(" -–—|,.")
 
 
 def collect_titles(entries: list[dict], primary: str) -> list[str]:
     """كل المسمّيات الفريدة: المسمّى الأساسي أولاً ثم مدخلات الخبرة بالترتيب."""
     titles: list[str] = []
+    seen: set[str] = set()
     for candidate in [primary] + [entry["title"] for entry in entries]:
         value = " ".join(str(candidate or "").split())[:70]
         if not value or len(value) < 3:
             continue
-        if _role_similarity(value, " ".join(titles)) and any(_role_similarity(value, t) for t in titles):
+        key = _title_key(value)
+        if key and key in seen:
             continue
+        seen.add(key)
         titles.append(value)
     return titles[:8]
 
@@ -1207,9 +1308,54 @@ def build_suggested_queries(title: str, skills: list[str], titles: list[str] | N
     return queries[:14]
 
 
+def assess_extraction_quality(raw_text: str, text: str, sections: dict, entries: list[dict],
+                              titles: list[str], certifications: list[dict]) -> tuple[dict, list[str]]:
+    """بوّابة جودة: تكشف انهيار البنية وتُعلنه بدل إنتاج ملف ناقص بصمت.
+
+    كانت المشكلة الأصلية تمرّ صامتة: سيرة غنية تُختزل إلى مسمّى واحد بلا أي تحذير.
+    """
+    notes: list[str] = []
+    ratio = wrapped_line_ratio(raw_text)
+    symbol_chars = len(_PUA_RE.findall(raw_text))
+    quality = {
+        "wrapped_line_ratio": round(ratio, 3),
+        "symbol_chars_cleaned": symbol_chars,
+        "sections": len(sections),
+        "experience_entries": len(entries),
+        "titles": len(titles),
+        "certifications": len(certifications),
+        "text_chars": len(text),
+        "suspect": False,
+    }
+    if ratio >= 0.15:
+        notes.append(
+            f"{ratio:.0%} من أسطر السيرة كانت مقطوعة في منتصف الجملة (تنسيق مضبوط الحافة "
+            f"أو أعمدة) — أُعيد تكوينها تلقائياً قبل التحليل."
+        )
+    if symbol_chars:
+        notes.append(
+            f"أُزيلت {symbol_chars} محارف رسومية من خط رمزي (Wingdings) كانت تُفسد قراءة السطور."
+        )
+    if sections.get("experience") and not entries:
+        quality["suspect"] = True
+        notes.append(
+            "قسم الخبرات موجود لكن لم نقرأ منه أي وظيفة — صيغة السيرة غير معتادة. "
+            "أعد رفعها بصيغة نصّية واضحة إن كانت النتيجة ناقصة."
+        )
+    if len(text) >= 800 and not titles:
+        quality["suspect"] = True
+        notes.append("لم نتمكّن من تحديد أي مسمّى وظيفي رغم أن نص السيرة طويل.")
+    if entries and all(not entry.get("company") for entry in entries):
+        notes.append("قرأنا الوظائف لكن بلا أسماء جهات — قد تكون مدمجة في سطر المسمّى.")
+    if len(titles) == 1 and len(entries) <= 1 and len(text) >= 1500:
+        notes.append("يبدو أن السيرة تحمل وظيفة واحدة فقط — إن كان غير صحيح فراجع الصيغة.")
+    return quality, notes
+
+
 def parse_cv(text: str, today: date | None = None) -> dict:
     """Turn raw CV text into a structured, JSON-serialisable profile."""
     text = (text or "").translate(_ARABIC_DIGITS)
+    raw_text = text
     warnings: list[str] = []
     if len(text.strip()) < 80:
         warnings.append(
@@ -1217,8 +1363,9 @@ def parse_cv(text: str, today: date | None = None) -> dict:
             "upload a text-based PDF or a DOCX instead."
         )
 
-    # إصلاح كلمات فكّها استخراج PDF قبل أي مطابقة أو استخراج
-    text = repair_text(text)
+    # إصلاح الجذر: نُعيد تكوين الأسطر المكسورة والرموز الرمزية قبل أي تحليل،
+    # ثم نُصلح الكلمات التي فكّها استخراج PDF
+    text = repair_text(normalize_extracted_text(text))
     sections = split_sections(text)
     lines = [l for l in text.split("\n") if l.strip()]
 
@@ -1283,7 +1430,7 @@ def parse_cv(text: str, today: date | None = None) -> dict:
     summary = _first_paragraph(sections.get("summary", ""))
     location = _guess_location(sections, lines)
 
-    return {
+    result = {
         "name": _guess_name(lines),
         "email": email,
         "phone": phone,
@@ -1308,3 +1455,11 @@ def parse_cv(text: str, today: date | None = None) -> dict:
         "text_chars": len(text),
         "warnings": warnings,
     }
+    quality, quality_notes = assess_extraction_quality(
+        raw_text, text, sections, experience_entries, all_titles, certifications
+    )
+    result["extraction_quality"] = quality
+    for note in quality_notes:
+        if note not in result["warnings"]:
+            result["warnings"].append(note)
+    return result

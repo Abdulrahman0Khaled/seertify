@@ -104,6 +104,34 @@ Bachelor of Computer Science, King Saud University (2021)
         dimension_keys = [d["key"] for d in eval_result["dimensions"]]
         self.assertEqual(dimension_keys, ["readability", "sections", "evidence", "outcomes", "contact", "skills"])
 
+    def test_portal_publication_date_is_not_replaced_by_recent_retrieval(self):
+        job = {"id": "old-job", "title": "Python Engineer", "company": "Acme", "location": "Riyadh",
+               "description": "Python required", "url": "https://example.com/old-job", "date": "2026-08-01"}
+        self.corpus.record_jobs([job], source="freehire", fetched_at="2026-10-14T12:00:00Z")
+        report = self.corpus.report(days=30, now="2026-10-15T12:00:00Z")
+        self.assertEqual(report["sample"]["jobs"], 0)
+        self.assertEqual(report["sample"]["retrieval_coverage"]["stored_in_window"], 1)
+        self.assertEqual(report["skill_demand"], [])
+
+    def test_supported_publication_dates_and_unknown_dates_are_reported_honestly(self):
+        date_fields = ("posted_at", "posted_date", "date_posted", "published_at", "date", "postedDate", "publishDate")
+        jobs = [{"id": field, "title": "Python Engineer", "company": "Acme", "location": "Riyadh",
+                 "url": f"https://example.com/{field}", field: "2026-10-10"} for field in date_fields]
+        jobs.append({"id": "unknown", "title": "Python Engineer", "company": "Acme", "location": "Riyadh",
+                     "url": "https://example.com/unknown", "date": "3 days ago"})
+        self.corpus.record_jobs(jobs, source="freehire", fetched_at="2026-10-14T12:00:00Z")
+        report = self.corpus.report(days=30, now="2026-10-15T12:00:00Z")
+        self.assertEqual(report["sample"]["jobs"], 8)
+        self.assertEqual(report["sample"]["retrieval_coverage"]["unknown_publication_dates"], 1)
+
+    def test_refresh_backfills_an_unknown_date_without_rewriting_first_seen(self):
+        job = {"id": "same-job", "title": "Python Engineer", "company": "Acme", "location": "Riyadh",
+               "url": "https://example.com/same-job"}
+        self.corpus.record_jobs([job], source="freehire", fetched_at="2026-10-10T12:00:00Z")
+        self.corpus.record_jobs([{**job, "date": "2026-08-01"}], source="freehire", fetched_at="2026-10-14T12:00:00Z")
+        report = self.corpus.report(days=30, now="2026-10-15T12:00:00Z")
+        self.assertEqual(report["sample"]["jobs"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

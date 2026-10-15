@@ -1810,6 +1810,64 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
 
 
 # --- Job Search API (Multi-Portal, Multi-Position, Personalized) ---
+def _ai_rank_results(user, jobs, profile, language="ar", top=6):
+    """يرتّب نتائج البحث بالذكاء الاصطناعي: تقييم حقيقي لأعلى النتائج.
+
+    الترتيب المحلي يعتمد على تطابق الكلمات، وهو أفضل من لا شيء لكنه لا يقرأ
+    الوصف ولا يفهم المتطلبات. هنا نُرسل أعلى النتائج إلى الموديل ليقيّمها
+    بالمصفوفة المعيارية ويعيد: درجة + نقاط قوة + فجوات + توصية لكل وظيفة،
+    ثم نُعيد الترتيب. يتدهور بهدوء: أي فشل يُبقي الترتيب المحلي كما هو.
+    """
+    if not jobs:
+        return jobs, {"enabled": False, "reason": "no_results"}
+    try:
+        service = _ai_service(user)
+        if not service.status(user["id"]).get("enabled"):
+            return jobs, {"enabled": False, "reason": "disabled"}
+        head = [dict(job) for job in jobs[:top]]
+        result = service.evaluate(user["id"], profile, head, language=language)
+    except Exception as exc:  # noqa: BLE001 - الترتيب الذكي لا يُسقط البحث
+        return jobs, {"enabled": False, "reason": type(exc).__name__}
+    if not result.get("ok"):
+        return jobs, {"enabled": True, "ok": False, "code": result.get("code"), "error": result.get("error")}
+    if not isinstance(result.get("data"), dict):
+        return jobs, {"enabled": True, "ok": False, "code": "invalid_response"}
+
+    def _texts(value, limit=6):
+        if not isinstance(value, (list, tuple)):
+            return []
+        return [str(item)[:400] for item in value if isinstance(item, (str, int, float))][:limit]
+
+    rows = {str(row.get("job_id")): row for row in (result["data"].get("evaluations") or [])
+            if isinstance(row, dict)}
+    ranked = []
+    for job in jobs[:top]:
+        row = rows.get(str(job.get("id")))
+        if isinstance(row, dict):
+            score = row.get("score")
+            # لا نُمرّر إلا قيماً قابلة للتسلسل: أي شكل غير متوقع يُتجاهل بهدوء.
+            if isinstance(score, int) and 0 <= score <= 100:
+                job["ai_score"] = score
+            job["ai_band"] = str(row.get("fit_band") or "")[:120]
+            job["ai_band_ar"] = str(row.get("fit_band_ar") or "")[:120]
+            job["ai_recommendation"] = str(row.get("recommendation") or "")[:1200]
+            job["ai_strengths"] = _texts(row.get("strengths"))
+            job["ai_gaps"] = _texts(row.get("gaps"))
+            job["ai_confidence"] = str(row.get("confidence") or "")[:40]
+            job["ai_gates"] = {key: str(row.get(key) or "UNKNOWN")[:20]
+                               for key in ("eligibility_gate", "language_gate", "location_gate")}
+        ranked.append(job)
+
+    # المُقيَّم فعلياً أولاً بترتيب الموديل، وغير المُقيَّم يبقى بترتيبه المحلي.
+    ranked.sort(key=lambda j: (j.get("ai_score") if isinstance(j.get("ai_score"), int) else -1), reverse=True)
+    usage = result.get("usage") if isinstance(result.get("usage"), dict) else None
+    meta = {"enabled": True, "ok": True, "evaluated": len(ranked),
+            "model_ranked": sum(1 for j in ranked if isinstance(j.get("ai_score"), int))}
+    if usage:
+        meta["usage"] = {key: usage[key] for key in ("tokens", "usd", "charged") if key in usage}
+    return ranked + list(jobs[top:]), meta
+
+
 @app.route("/api/search", methods=["POST"])
 @login_required
 def api_search(user):
@@ -1818,6 +1876,14 @@ def api_search(user):
         return jsonify({"error": "Search options must be an object", "results": []}), 400
     try:
         portal = str(payload.get("portal", "freehire")).strip().lower()
+        # ── أوضاع السعودية: نفس المصدر بتركيز سعودي إلزامي ──────────────
+        # freehire يفهرس وظائف سعودية (بفلتر البلد) وLinkedIn كذلك (بفلتر
+        # المدينة)، فبدل بناء كاشط جديد لكل بوابة نجعل التغطية السعودية
+        # خياراً صريحاً بضغطة واحدة.
+        saudi_only = False
+        if portal in ("freehire_sa", "linkedin_sa"):
+            saudi_only = True
+            portal = "linkedin" if portal == "linkedin_sa" else "freehire"
         if portal not in PORTALS:
             raise ValueError("Unknown job portal")
         queries = normalize_queries(payload.get("queries", payload.get("positions", payload.get("query", ""))))
@@ -1841,6 +1907,9 @@ def api_search(user):
         if not isinstance(locations, list) or len(locations) > 4 or any(not isinstance(x, str) or len(x) > 160 for x in locations):
             raise ValueError("Select up to four locations")
         locations = list(dict.fromkeys(x.strip() for x in locations if x.strip()))
+        if saudi_only:
+            # التركيز السعودي إلزامي: يتجاوز أي موقع مُمرَّر من الواجهة.
+            locations = ["Saudi Arabia"]
         explicit_queries, explicit_locations = list(queries), list(locations)
     except (ValueError, TypeError) as exc:
         return jsonify({"error": str(exc), "results": []}), 400
@@ -1957,6 +2026,13 @@ def api_search(user):
     else:
         standardized.sort(key=lambda job: (job["date"], job["id"]), reverse=True)
     total = len(standardized)
+    # ── ترتيب بالذكاء الاصطناعي: أعلى النتائج تُقيَّم فعلياً وتُرتَّب بالملاءمة ──
+    # (مُفعّل افتراضياً؛ يُعطَّل بـ"ai_rank": false. التخزين المؤقت 24 ساعة يجعل
+    #  تكرار نفس البحث بلا تكلفة.)
+    if standardized and payload.get("ai_rank", True) is not False:
+        standardized, rank_meta = _ai_rank_results(user, standardized, profile, payload.get("language", "ar"))
+        intelligence = dict(intelligence or {})
+        intelligence["ranking"] = rank_meta
     standardized = standardized[:limit]
     if explicit_queries or explicit_locations:
         # Generated suggestions are never counted as the user's own positive intent.
@@ -2739,6 +2815,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_13">بوابة الوظائف</label>
             <select id="searchPortal" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2.5 text-sm outline-none">
+              <option value="freehire_sa">🇸🇦 Freehire — السعودية فقط</option>
+              <option value="linkedin_sa">🇸🇦 LinkedIn — السعودية فقط</option>
               <option value="freehire" data-i18n="static_14">Freehire (عالمي / تقني / Remote)</option>
               <option value="linkedin" data-i18n="static_15">LinkedIn (عالمي / شامل)</option>
               <option value="jobindex" data-i18n="static_16">Jobindex (الدنمارك Jobindex.dk)</option>
@@ -3968,7 +4046,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       stateRestoring = true;
       selectedLocations = []; syncLocationUI();
       document.getElementById('searchQuery').value = '';
-      document.getElementById('searchPortal').value = 'freehire';
+      document.getElementById('searchPortal').value = 'freehire_sa';
       document.getElementById('searchRemote').value = '';
       document.getElementById('searchSeniority').value = '';
       document.getElementById('searchLimit').value = '20';
@@ -4478,19 +4556,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const saved = findBookmark(job); const url = safeExternalUrl(job.url);
       const score = Number(job.fit_score); const hasScore = job.fit_score !== undefined && job.fit_score !== null && Number.isFinite(score);
       const fit = hasScore ? `<span class="text-[11px] font-bold px-2 py-1 rounded-full ${score >= 60 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}" title="${isArabic ? 'تقدير أولي بالمهارات، وليس تقييماً كاملاً' : 'Preliminary skills estimate, not a full evaluation'}">${Math.max(0,Math.min(100,score))}% ${isArabic ? 'توافق أولي' : 'initial match'}</span>` : '';
+      // ملاءمة محسوبة بالذكاء الاصطناعي: قراءة فعلية للوصف والمتطلبات
+      const aiScore = Number(job.ai_score);
+      const hasAi = job.ai_score !== undefined && job.ai_score !== null && Number.isFinite(aiScore);
+      const aiFit = hasAi ? `<span class="text-[11px] font-bold px-2 py-1 rounded-full bg-brand-600 text-white" title="${isArabic ? 'تقييم الذكاء الاصطناعي: قراءة فعلية للوصف والمتطلبات' : 'AI evaluation: actual reading of the posting and requirements'}"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>${Math.max(0,Math.min(100,aiScore))}% ${isArabic ? 'ملاءمة' : 'AI fit'}</span>` : '';
+      const aiReasons = hasAi ? `<details class="text-xs rounded-xl bg-brand-50/60 dark:bg-indigo-950/40 px-3 py-2"><summary class="cursor-pointer font-semibold text-brand-700 dark:text-brand-300">${isArabic ? 'لماذا هذه الدرجة؟' : 'Why this score?'}${job.ai_confidence ? ` · ${escapeHtml(isArabic ? (job.ai_confidence === 'high' ? 'ثقة عالية' : job.ai_confidence === 'medium' ? 'ثقة متوسطة' : 'ثقة منخفضة') : job.ai_confidence)}` : ''}</summary><div class="mt-2 space-y-1">${(Array.isArray(job.ai_strengths) ? job.ai_strengths : []).slice(0,3).map(item => `<p class="text-emerald-700 dark:text-emerald-400">✅ ${escapeHtml(item)}</p>`).join('')}${(Array.isArray(job.ai_gaps) ? job.ai_gaps : []).slice(0,3).map(item => `<p class="text-amber-700 dark:text-amber-400">⚠️ ${escapeHtml(item)}</p>`).join('')}${job.ai_recommendation ? `<p class="mt-1 text-slate-600 dark:text-slate-300">${escapeHtml(job.ai_recommendation)}</p>` : ''}</div></details>` : '';
       const escapedList = list === 'bookmarks' ? 'bookmarks' : 'search';
       const linkAction = `onclick="onJobLinkClick(${index}, '${escapedList}', 'view')"`;
       const title = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" ${linkAction} class="hover:text-brand-600">${escapeHtml(job.title || 'Job')}</a>` : escapeHtml(job.title || 'Job');
       return `<article class="job-card bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-700 hover:border-brand-400 transition flex flex-col gap-3">
         <div class="flex items-start justify-between gap-3"><h3 class="font-bold text-base leading-relaxed">${title}</h3><button onclick="toggleBookmarkFromList(${index}, '${escapedList}', this)" aria-label="${escapeHtml(t(saved ? 'removeSaved' : 'saveJob'))}" aria-pressed="${!!saved}" class="p-2 rounded-lg ${saved ? 'bg-brand-50 dark:bg-indigo-950 text-brand-600' : 'text-slate-400 hover:text-brand-600'}"><i class="${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i></button></div>
         <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500"><span><i class="fa-regular fa-building mr-1"></i>${escapeHtml(job.company || '')}</span><span><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(job.location || (isArabic ? 'الموقع غير محدد' : 'Location not specified'))}</span>${job.date ? `<span>${escapeHtml(job.date)}</span>` : ''}</div>
-        <div class="flex flex-wrap gap-2 items-center">${fit}<span class="text-[11px] rounded-lg bg-slate-100 dark:bg-slate-700 px-2 py-1">${escapeHtml(job.portal || '')}</span>${saved ? `<span class="text-[11px] text-brand-600">${escapeHtml(t('saved'))}</span>` : ''}</div>
+        <div class="flex flex-wrap gap-2 items-center">${aiFit}${fit}<span class="text-[11px] rounded-lg bg-slate-100 dark:bg-slate-700 px-2 py-1">${escapeHtml(job.portal || '')}</span>${saved ? `<span class="text-[11px] text-brand-600">${escapeHtml(t('saved'))}</span>` : ''}</div>
         <label class="inline-flex gap-2 items-center text-xs text-slate-500"><input type="checkbox" class="comparison-checkbox rounded text-brand-600" ${comparisonJobs.some(item => comparisonJobIdentity(item) === comparisonJobIdentity(job)) ? 'checked' : ''} ${comparisonJobs.length >= 4 && !comparisonJobs.some(item => comparisonJobIdentity(item) === comparisonJobIdentity(job)) ? 'disabled' : ''} onchange="toggleComparisonJob(${index}, '${escapedList}', this)"><span>${escapeHtml(t('compareCheckbox'))}</span></label>
         <div class="flex flex-wrap gap-1">${(Array.isArray(job.skills) ? job.skills : []).slice(0,6).map(skill => `<span class="text-[11px] rounded-lg px-2 py-1 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300">${escapeHtml(skill)}</span>`).join('')}</div>
+        ${aiReasons}
         <div class="flex flex-wrap gap-2 mt-auto pt-3 border-t border-slate-100 dark:border-slate-700 text-xs">
           ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" onclick="onJobLinkClick(${index}, '${escapedList}', 'apply')" class="bg-brand-600 hover:bg-brand-700 text-white rounded-lg px-3 py-2 font-bold">${escapeHtml(t('apply'))}</a>` : ''}
           <button onclick="viewJobDetail(${index}, '${escapedList}')" class="rounded-lg px-3 py-2 bg-slate-100 dark:bg-slate-700">${escapeHtml(t('details'))}</button>
           <button onclick="sendToEvaluator(${index}, '${escapedList}')" class="rounded-lg px-3 py-2 bg-brand-50 dark:bg-indigo-950 text-brand-700 dark:text-brand-300">${escapeHtml(t('evaluate'))}</button>
+          <button onclick="tailorFromSearch(${index}, '${escapedList}')" class="rounded-lg px-3 py-2 bg-slate-100 dark:bg-slate-700" title="${isArabic ? 'أنشئ نسخة من سيرتي مستهدفة هذه الوظيفة' : 'Create a CV version targeted to this job'}">${escapeHtml(t('cvAssistant'))}</button>
           <button onclick="trackFromSearch(${index}, '${escapedList}', this)" class="rounded-lg px-3 py-2 text-slate-500 hover:text-brand-600">${escapeHtml(t('track'))}</button>
           ${list === 'search' ? `<button onclick="dismissJob(${index})" class="rounded-lg px-2 py-2 text-slate-400 hover:text-red-600">${escapeHtml(t('dismiss'))}</button>` : ''}
         </div></article>`;
@@ -5040,6 +5125,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     function tailorCVForComparison(index) {
       const job = window.currentComparisonRows?.[index]?.job; if (!job) return;
       populateEvaluator(job); document.getElementById('cvUseSelectedJob').checked = true; renderCVTarget(); switchTab('profile');
+      document.getElementById('generateCVBtn').focus();
+    }
+
+    // تخصيص السيرة لوظيفة من نتائج البحث مباشرة (بلا المرور بالمقارنة)
+    function tailorFromSearch(index, list = 'search') {
+      const job = jobFromList(index, list); if (!job) return;
+      populateEvaluator(job);
+      document.getElementById('cvUseSelectedJob').checked = true;
+      renderCVTarget(); switchTab('profile');
       document.getElementById('generateCVBtn').focus();
     }
 

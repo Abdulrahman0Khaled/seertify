@@ -231,6 +231,39 @@ class AIServiceTests(unittest.TestCase):
             wrong = self.service.evaluate("user-a", PROFILE, {"id": "job-2", "title": "Python"})
         self.assertEqual(wrong["code"], "invalid_response")
 
+    def test_existing_failed_gate_cannot_be_reversed_by_evaluation_or_cache(self):
+        for field in ("evaluation", "ai_evaluation"):
+            for gate in ("eligibility_gate", "language_gate", "location_gate"):
+                with self.subTest(field=field, gate=gate):
+                    job = {"id": "job-1", "title": "Python", field: {gate: "FAIL"}}
+                    with patch.object(self.service, "_post", return_value=response({"evaluations": [evaluation()]})) as post:
+                        first = self.service.evaluate("user-a", PROFILE, job)
+                        cached = self.service.evaluate("user-a", PROFILE, job)
+                    self.assertTrue(first["ok"], first)
+                    self.assertTrue(cached["cached"])
+                    self.assertEqual(post.call_count, 1)
+                    for result in (first, cached):
+                        row = result["data"]["evaluations"][0]
+                        self.assertEqual(row[gate], "FAIL")
+                        self.assertEqual(row["fit_band"], "Blocked")
+                        self.assertIsNone(row["score"])
+                        self.assertTrue(all(score is None for score in row["scores"].values()))
+
+    def test_incomplete_evidence_caps_confidence_even_when_model_is_confident(self):
+        cases = [
+            ({"description": "Python " * 1000}, {"technical": 80, "experience": 70, "behavioral": 60, "career": 90}),
+            ({"description": "Short source excerpt", "description_truncated": True},
+             {"technical": 80, "experience": 70, "behavioral": 60, "career": 90}),
+            ({"description": "Python role"}, {"technical": 80, "experience": None, "behavioral": None, "career": 90}),
+        ]
+        for job, scores in cases:
+            with self.subTest(job=job):
+                row = {**evaluation(scores=scores), "confidence": "high"}
+                with patch.object(self.service, "_post", return_value=response({"evaluations": [row]})):
+                    result = self.service.evaluate("user-a", PROFILE, {"id": "job-1", **job})
+                self.assertTrue(result["ok"], result)
+                self.assertEqual(result["data"]["evaluations"][0]["confidence"], "low")
+
     def test_token_and_input_limits_prevent_request(self):
         for config, code in ((replace(self.config, max_input_tokens=1000), "input_limit"),
                              (replace(self.config, daily_tokens=1), "budget")):

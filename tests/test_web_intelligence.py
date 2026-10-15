@@ -17,6 +17,7 @@ class IntelligentPlatformTests(unittest.TestCase):
         self.user = {"id": "candidate-a", "email": "a@example.com", "name": "Alice"}
         self.other = {"id": "candidate-b", "email": "b@example.com", "name": "Bob"}
         self.patches = [patch.object(web_app, "USER_SPACES", self.root),
+                        patch.object(web_app, "MARKET_DB", self.root / "market.sqlite3"),
                         patch.object(web_app, "get_current_user", side_effect=lambda: self.user),
                         patch.dict("os.environ", {"OPENROUTER_API_KEY": ""})]
         for p in self.patches:
@@ -60,7 +61,10 @@ class IntelligentPlatformTests(unittest.TestCase):
     def test_explicit_positions_skip_planning_and_location_expansion(self):
         with patch.object(web_app, "_ai_service") as ai, patch.object(web_app, "run_searches", return_value=([self.job], [], 0)):
             response = self.client.post("/api/search", json={"personalized": True, "queries": ["Accountant"], "locations": ["Riyadh"]})
-        ai.assert_not_called()
+        # نية الاختبار: الاستعلام الصريح لا يُعاد صياغته بالتخطيط الذكي.
+        ai.return_value.search_plan.assert_not_called()
+        # أما الترتيب الذكي فيعمل لكل بحث (ميزة مستقلة عن التخطيط).
+        ai.return_value.evaluate.assert_called_once()
         self.assertEqual(response.json["meta"]["queries_used"], ["Accountant"])
         self.assertEqual(response.json["meta"]["locations_used"], ["Riyadh"])
 
@@ -131,6 +135,53 @@ class IntelligentPlatformTests(unittest.TestCase):
         fit = web_app.evaluate_job_match("JavaScript Developer", "Acme", "JavaScript development", ["javascript"],
                                          {"skills": ["java"], "title": "Java Developer", "experience_years": 3})
         self.assertNotIn("javascript", fit["matched_skills"])
+
+    def test_local_matching_exposes_missing_evidence_without_inventing_dimensions(self):
+        fit = web_app.evaluate_job_match("Python Engineer", "Acme", "Python APIs", ["python"],
+                                         {"skills": ["python"], "title": "Python Engineer"})
+        self.assertIsInstance(fit["score"], int)  # Ordering remains available and explicitly heuristic.
+        self.assertEqual(fit["score_kind"], "heuristic_ranking")
+        self.assertIsNone(fit["behavior_score"])
+        self.assertIsNone(fit["exp_score"])
+        self.assertIn("behavioral", fit["unknown_dimensions"])
+        self.assertIn("experience", fit["unknown_dimensions"])
+        self.assertEqual(fit["confidence"], "low")
+        self.assertTrue(fit["limitations"])
+
+    def test_local_matching_without_candidate_or_posting_is_unknown_not_a_low_fit(self):
+        cases = [("Python Engineer", "Python required", ["python"], {}),
+                 ("", "", [], {"skills": ["python"], "title": "Python Engineer"})]
+        for title, description, skills, profile in cases:
+            with self.subTest(profile=profile):
+                fit = web_app.evaluate_job_match(title, "Acme", description, skills, profile)
+                self.assertIsNone(fit["score"])
+                self.assertEqual(fit["fit_band"], "Needs review")
+
+    def test_invalid_experience_and_unknown_location_cannot_become_match_strengths(self):
+        for experience in (None, "invalid", float("nan"), float("inf"), True):
+            with self.subTest(experience=experience):
+                fit = web_app.evaluate_job_match("Senior Python Engineer", "Acme", "Python APIs", ["python"],
+                                                 {"skills": ["python"], "experience_years": experience, "location": "Riyadh"})
+                self.assertIsNone(fit["exp_score"])
+                self.assertIsNone(fit["location_score"])
+                self.assertFalse(any("موقع الوظيفة متوافق" in text for text in fit["strengths"]))
+
+    def test_ai_unknown_dimensions_are_not_replaced_with_local_numbers(self):
+        semantic = {"job_id": "job-1", "scores": {"technical": 95, "experience": None, "behavioral": None, "career": 80},
+                    "eligibility_gate": "UNKNOWN", "language_gate": "UNKNOWN", "location_gate": "UNKNOWN", "score": None,
+                    "strengths": ["Python"], "gaps": ["Experience unknown"], "recommendation": "Review the missing evidence", "confidence": "high"}
+        with patch.object(web_app, "_ai_service") as service:
+            service.return_value.status.return_value = {"enabled": True}
+            service.return_value.evaluate.return_value = {"ok": True, "data": {"evaluations": [semantic]}, "cached": False, "code": "ok"}
+            response = self.client.post("/api/evaluate", json=self.job)
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.json["score"])
+        self.assertIsNone(response.json["exp_score"])
+        self.assertIsNone(response.json["behavior_score"])
+        self.assertEqual(response.json["tech_score"], 95)
+        self.assertEqual(response.json["score_source"], "insufficient_evidence")
+        self.assertEqual(response.json["fit_band"], "Needs review")
+        self.assertEqual(response.json["confidence"], "low")
 
     def test_local_cover_does_not_invent_accomplishments(self):
         response = self.client.post("/api/generate-cover-letter", json={"job": self.job, "language": "en"})

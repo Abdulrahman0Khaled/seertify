@@ -58,6 +58,7 @@ from market_insights import MarketCorpus, resume_evaluation
 
 from app_config import load_environment
 from job_archive import CERTIFICATES, JobArchive, required_years
+import bayt_search
 import tanqeeb_search
 from personalization import (
     PreferenceStore, compact_job, job_identity, normalize_queries, safe_url,
@@ -1922,13 +1923,15 @@ def api_search(user):
         # المدينة)، فبدل بناء كاشط جديد لكل بوابة نجعل التغطية السعودية
         # خياراً صريحاً بضغطة واحدة.
         saudi_only = False
-        if portal in ("tanqeeb", "tanqeeb_sa"):
-            # تنقيب: يُجلب عبر فهرس Brave (خوادمه تحجب عناوين السيرفرات — 403)
+        if portal in ("tanqeeb", "tanqeeb_sa", "bayt", "bayt_sa"):
+            # تنقيب وBayt: خوادمهما تحجب عناوين السيرفرات (403) ⇒ الجلب عبر فهرس Brave
             saudi_only = True
+            if portal == "bayt_sa":
+                portal = "bayt"
         elif portal in ("freehire_sa", "linkedin_sa"):
             saudi_only = True
             portal = "linkedin" if portal == "linkedin_sa" else "freehire"
-        if portal not in PORTALS and portal != "tanqeeb":
+        if portal not in PORTALS and portal not in ("tanqeeb", "bayt"):
             raise ValueError("Unknown job portal")
         queries = normalize_queries(payload.get("queries", payload.get("positions", payload.get("query", ""))))
         limit = int(payload.get("limit", 15))
@@ -2016,6 +2019,8 @@ def api_search(user):
             # تنقيب عبر فهرس Brave: خوادمه تحجب عناوين السيرفرات (403) فلا
             # نستطيع جلبها مباشرة، لكن فهرس محرك البحث متاح.
             raw_results, warnings, cache_hits = tanqeeb_search.search(queries, limit=limit)
+        elif portal == "bayt":
+            raw_results, warnings, cache_hits = bayt_search.search(queries, limit=limit)
         else:
             commands = build_commands(ROOT, portal, queries, locations, remote, seniority, limit, page,
                                       parse_search_location, ISO_TO_COUNTRY_NAME)
@@ -2907,6 +2912,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_13">بوابة الوظائف</label>
             <select id="searchPortal" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2.5 text-sm outline-none">
               <option value="tanqeeb">🇸🇦 تنقيب — السعودية (عبر فهرس البحث)</option>
+              <option value="bayt">🇸🇦 Bayt — السعودية (عبر فهرس البحث)</option>
               <option value="freehire_sa">🇸🇦 Freehire — السعودية فقط</option>
               <option value="linkedin_sa">🇸🇦 LinkedIn — السعودية فقط</option>
               <option value="freehire" data-i18n="static_14">Freehire (عالمي / تقني / Remote)</option>

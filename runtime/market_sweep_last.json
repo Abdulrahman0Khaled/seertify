@@ -1,27 +1,10 @@
 {
-  "ran_at": "2026-10-15T14:41:07+00:00",
+  "ran_at": "2026-10-15T16:57:17+00:00",
   "fields": {
-    "ai": 130,
-    "software": 132,
-    "data": 100,
-    "design": 100,
-    "marketing": 100,
-    "accounting": 85,
-    "hr": 102,
-    "sales": 103,
-    "admin": 100,
-    "customer-service": 84,
-    "health": 92,
-    "education": 76,
-    "engineering": 106,
-    "legal": 81,
-    "logistics": 100,
-    "project-management": 71,
-    "hospitality": 116,
-    "retail": 102
+    "design": 58
   },
-  "queries": 144,
-  "written": 1780,
+  "queries": 12,
+  "written": 58,
   "failures": 0,
-  "archive_total": 1573
+  "archive_total": 1644
 }

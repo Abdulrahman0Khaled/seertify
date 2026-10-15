@@ -22,6 +22,49 @@ BRAVE_ENDPOINT = "https://api.search.brave.com/res/v1/web/search"
 JADARAT_HOST = "jadarat.sa"
 SITE_FILTER = "site:jadarat.sa"
 
+# توسيع الاستعلام: فهرس Brave لا يغطي كل صيغة، فنسأل بالمقابل الإنجليزي/العربي
+# أيضاً. مثال: «محاسب» قد لا تُعيد شيئاً بينما «accountant» تُعيد إعلانات.
+QUERY_VARIANTS: dict[str, list[str]] = {
+    "محاسب": ["accountant", "محاسبة", "accounting"],
+    "مهندس مدني": ["civil engineer", "مهندس"],
+    "مهندس": ["engineer", "specialist"],
+    "معلم": ["teacher", "instructor"],
+    "ممرض": ["nurse", "nursing"],
+    "مدير مشاريع": ["project manager", "project management"],
+    "محلل بيانات": ["data analyst", "business intelligence"],
+    "مصمم جرافيك": ["graphic designer", "designer"],
+    "مسوق": ["marketing", "digital marketing"],
+    "أخصائي موارد بشرية": ["human resources", "hr specialist"],
+    "مندوب مبيعات": ["sales", "business development"],
+    "سكرتير": ["administrative", "secretary"],
+    "مستشار قانوني": ["legal", "legal counsel", "compliance"],
+    "مشتريات": ["procurement", "supply chain"],
+    "صيدلي": ["pharmacist", "pharmacy"],
+    # ومقابلها الإنجليزي (حتى تُغطّى الحالتان)
+    "accountant": ["محاسب", "accounting"],
+    "engineer": ["مهندس", "specialist"],
+    "teacher": ["معلم", "instructor"],
+    "nurse": ["ممرض", "nursing"],
+    "designer": ["مصمم", "graphic designer"],
+    "developer": ["مطور", "مبرمج"],
+    "manager": ["مدير", "specialist"],
+    "analyst": ["محلل", "specialist"],
+    "specialist": ["أخصائي", "مهندس"],
+    "technician": ["فني", "specialist"],
+    "supervisor": ["مشرف", "specialist"],
+}
+
+
+def _expand(queries: list[str]) -> list[str]:
+    """يضيف صيغاً بديلة لكل استعلام (عربي/إنجليزي) لرفع التغطية."""
+    expanded: list[str] = []
+    for query in queries:
+        expanded.append(query)
+        for variant in QUERY_VARIANTS.get(query.strip().lower(), QUERY_VARIANTS.get(query, [])):
+            if variant not in expanded:
+                expanded.append(variant)
+    return expanded[:6]
+
 
 def _api_key() -> str:
     key = (os.environ.get("BRAVE_SEARCH_API_KEY") or "").strip()
@@ -64,6 +107,8 @@ def search(queries, limit: int = 20, country_filter: bool = True) -> tuple[list[
     query_list = [str(query).strip() for query in (queries or []) if str(query).strip()]
     if not query_list:
         return [], ["جدارات: لا استعلام"], 0
+    # توسيع بالصيغ البديلة (عربي/إنجليزي) لأن فهرس Brave لا يغطي كل صيغة
+    query_list = _expand(query_list)
 
     items: list[dict] = []
     warnings: list[str] = []

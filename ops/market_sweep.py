@@ -30,8 +30,14 @@ from app_config import load_environment  # noqa: E402
 load_environment(ROOT / ".env")
 
 import search_sources as ss  # noqa: E402
+import bayt_search  # noqa: E402
+import jadarat_search  # noqa: E402
+import tanqeeb_search  # noqa: E402
 from job_archive import JobArchive  # noqa: E402
 from web_app import ISO_TO_COUNTRY_NAME, parse_search_location  # noqa: E402
+
+# بوابات تُجلب عبر فهرس Brave (خوادمها تحجب السيرفر أو تعتمد JavaScript)
+BRAVE_PORTALS = {"tanqeeb": tanqeeb_search, "bayt": bayt_search, "jadarat": jadarat_search}
 
 # ── مجالات واسعة: كل مجال بعدة صيغ (إنجليزي + عربي) لتفادي فوات الفرص ──
 FIELDS: dict[str, list[str]] = {
@@ -76,6 +82,69 @@ def _to_job(item: dict, portal: str, query: str) -> dict:
     }
 
 
+def dynamic_queries(limit: int = 40) -> list[str]:
+    """استعلامات مستخرجة من سير المستخدمين وبحوثهم الفعلية — تنمو مع الاستخدام.
+
+    كلما أضاف مستخدم سيرة أو مهارة أو كتب كلمة في البحث، تدخل تلقائياً في
+    الجولة التالية، فيتوسّع ما تعرفه المنصة عن السوق بلا أي إعداد يدوي.
+    """
+    import sqlite3
+
+    queries: list[str] = []
+
+    # 1) من ملفات المستخدمين: المسمّى المهني، الأدوار الهدف، والمهارات
+    for profile_path in sorted((ROOT / "user_spaces").glob("*/profile.json")):
+        try:
+            profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(profile, dict):
+            continue
+        if profile.get("title"):
+            queries.append(str(profile["title"]))
+        for role in (profile.get("target_roles") or [])[:4]:
+            if str(role).strip():
+                queries.append(str(role))
+        for skill in (profile.get("skills") or [])[:8]:
+            if str(skill).strip():
+                queries.append(str(skill))
+
+    # 2) من مواضع البحث التي استخرجها الذكاء لسير المستخدمين
+    for library_path in sorted((ROOT / "user_spaces").glob("*/cv/library.json")):
+        try:
+            library = json.loads(library_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for cv in (library.get("cvs") or []):
+            parsed = cv.get("parsed") or {}
+            for position in ((parsed.get("ai") or {}).get("positions") or [])[:4]:
+                if str(position).strip():
+                    queries.append(str(position))
+
+    # 3) من كلمات البحث التي كتبها المستخدمون فعلاً
+    for prefs_path in sorted((ROOT / "user_spaces").glob("*/preferences.sqlite3")):
+        try:
+            con = sqlite3.connect(f"file:{prefs_path}?mode=ro", uri=True, timeout=10)
+            for (payload,) in con.execute("SELECT payload FROM events WHERE type = 'search'"):
+                try:
+                    for query in (json.loads(payload).get("queries") or []):
+                        if str(query).strip():
+                            queries.append(str(query))
+                except (ValueError, TypeError):
+                    continue
+            con.close()
+        except sqlite3.Error:
+            continue
+
+    # تنظيف: بلا تكرار، بلا فراغ، وبحد أقصى
+    cleaned: list[str] = []
+    for query in queries:
+        value = " ".join(str(query).split())[:80]
+        if value and value.lower() not in {item.lower() for item in cleaned}:
+            cleaned.append(value)
+    return cleaned[:limit]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="جولة سوقية شاملة للأرشيف")
     parser.add_argument("--fields", default="", help="مجالات مفصولة بفواصل (افتراضي: الكل)")
@@ -90,6 +159,12 @@ def main() -> int:
     unknown = [name for name in selected if name not in FIELDS]
     if unknown:
         sys.exit(f"مجالات غير معروفة: {', '.join(unknown)}")
+
+    # ── الجولة تتعلّم من الاستخدام: مصطلح من كل سيرة/مهارة/بحث فعلي ──
+    field_queries = {name: list(FIELDS[name]) for name in selected}
+    dynamic = dynamic_queries()
+    if dynamic:
+        field_queries["الاستخدام الفعلي (سير وبحوث المستخدمين)"] = dynamic
     portals = [name.strip() for name in args.portals.split(",") if name.strip()] or ["freehire"]
     locations = [] if args.worldwide else [args.country]
 
@@ -102,14 +177,17 @@ def main() -> int:
     total_written = total_queries = failures = 0
     per_field: dict[str, int] = {}
 
-    for field in selected:
+    for field, queries_list in field_queries.items():
         written_for_field = 0
-        for query in FIELDS[field]:
+        for query in queries_list:
             for portal in portals:
                 try:
-                    commands = ss.build_commands(ROOT, portal, [query], locations, "", "",
-                                                 args.limit, 1, parse_search_location, ISO_TO_COUNTRY_NAME)
-                    raw, _warnings, _cache = ss.run_searches(ROOT, commands)
+                    if portal in BRAVE_PORTALS:
+                        raw, _warnings, _cache = BRAVE_PORTALS[portal].search([query], limit=args.limit)
+                    else:
+                        commands = ss.build_commands(ROOT, portal, [query], locations, "", "",
+                                                     args.limit, 1, parse_search_location, ISO_TO_COUNTRY_NAME)
+                        raw, _warnings, _cache = ss.run_searches(ROOT, commands)
                 except Exception as exc:  # noqa: BLE001 - مصدر واحد لا يُسقط الجولة
                     failures += 1
                     print(f"  ⚠️ {field}/{query}/{portal}: {type(exc).__name__}")

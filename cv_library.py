@@ -26,7 +26,12 @@ MAX_ORIGINAL_CVS = 20
 MAX_SOURCE_BYTES = 5 * 1024 * 1024
 MAX_TEXT_CHARS = 200_000
 CV_MATCHING_FIELDS = {"title", "summary", "skills", "education", "experience_years", "seniority",
-                      "experience", "projects", "achievements", "certifications", "languages", "target_roles"}
+                      "experience", "projects", "achievements", "certifications", "languages", "target_roles",
+                      # من الاستخراج الموسّع: تُستخدم في الترتيب المحلي (توافق قطاع/جهة سابقة)
+                      "titles", "companies", "industries"}
+
+# حقول تُخزَّن كقوائم (وليست نصّاً واحداً) عند تطبيق السيرة على الملف
+CV_LIST_FIELDS = {"skills", "languages", "certifications", "target_roles", "titles", "companies", "industries"}
 _CV_ID = re.compile(r"^[a-f0-9]{32}$")
 
 

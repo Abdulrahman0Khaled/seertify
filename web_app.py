@@ -53,7 +53,7 @@ from cv_parser import (
     parse_cv,
     split_sections,
 )
-from cv_library import CVLibrary, CVLibraryError, CV_MATCHING_FIELDS, MAX_TEXT_CHARS, display_filename, validate_docx_archive
+from cv_library import CVLibrary, CVLibraryError, CV_MATCHING_FIELDS, CV_LIST_FIELDS, MAX_TEXT_CHARS, display_filename, validate_docx_archive
 from market_insights import MarketCorpus, resume_evaluation
 
 from app_config import load_environment
@@ -857,7 +857,7 @@ def apply_cv_to_profile(profile, parsed):
     for key in CV_MATCHING_FIELDS:
         if key == "experience_years":
             profile[key] = parsed.get(key)
-        elif key in {"skills", "languages", "certifications", "target_roles"}:
+        elif key in CV_LIST_FIELDS:
             profile[key] = list(parsed.get(key) or [])[:40]
         else:
             profile[key] = parsed.get(key) or ""
@@ -1699,6 +1699,31 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
         if any(kw in cand_title for kw in ["software", "developer", "engineer", "data", "programmer", "tech"]):
             career_score = 75
 
+    # ── توافق القطاع والجهة السابقة (من السيرة المستخرجة) ──
+    # إشارات حتمية بلا استدعاء ذكاء: القطاع الذي عمل فيه المستخدم، والجهات التي
+    # عمل بها. تُقوّي ترتيب الوظائف في مجاله المعروف ووظائف جهاته السابقة.
+    cand_industries = [str(i).strip().lower() for i in (profile.get("industries") or []) if i]
+    cand_companies = [str(c).strip().lower() for c in (profile.get("companies") or []) if c]
+    employer_match = False
+    sector_match = False
+    job_employer = (company or "").strip().lower()
+    if cand_companies and job_employer and len(job_employer) >= 4:
+        employer_match = any(
+            previous and len(previous) >= 4 and (previous in job_employer or job_employer in previous)
+            for previous in cand_companies
+        )
+    if cand_industries:
+        haystack = f"{title}\n{company}\n{desc}".lower()
+        for industry in cand_industries:
+            head = re.split(r"\s*/\s*", industry)[0].strip()
+            if len(head) >= 4 and head in haystack:
+                sector_match = True
+                break
+    if employer_match:
+        career_score = min(100, career_score + 20)
+    elif sector_match:
+        career_score = min(100, career_score + 15)
+
     # Location match scoring (bonus/penalty)
     location_score = 60
     job_loc_clean = (job_location or "").lower()
@@ -1769,6 +1794,10 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
         strengths.append(f"مستوى الخبرة مناسب للدور الوظيفي ({cand_exp} سنوات خبرة)")
     if career_score >= 75:
         strengths.append("المسمى الوظيفي متوافق مع مسارك المهني الحالي")
+    if employer_match:
+        strengths.append(f"عملت سابقاً في جهة بهذا الاسم ({company}) — تعرف بيئة العمل ومتطلباتها")
+    elif sector_match:
+        strengths.append("الوظيفة في قطاع تعرفه من خبرتك السابقة")
     if loc_match and cand_location:
         strengths.append(f"موقع الوظيفة متوافق مع موقعك المفضل ({profile.get('location', '')})")
 
@@ -1797,6 +1826,8 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
         "location_score": location_score if cand_location and job_loc_clean else None,
         "matched_skills": sorted(matched_skills),
         "missing_skills": sorted(missing_skills),
+        "matched_employer": employer_match or None,
+        "matched_sector": sector_match or None,
         "behavior_score": None,
         "method": "local_estimate",
         "score_kind": "heuristic_ranking",

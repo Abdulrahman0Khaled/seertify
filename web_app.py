@@ -57,6 +57,7 @@ from cv_library import CVLibrary, CVLibraryError, CV_MATCHING_FIELDS, MAX_TEXT_C
 from market_insights import MarketCorpus, resume_evaluation
 
 from app_config import load_environment
+from job_archive import JobArchive
 from personalization import (
     PreferenceStore, compact_job, job_identity, normalize_queries, safe_url,
     suggested_positions,
@@ -1810,6 +1811,11 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
 
 
 # --- Job Search API (Multi-Portal, Multi-Position, Personalized) ---
+def _job_archive():
+    """أرشيف الوظائف الدائم (مستوى المنصة لا مستوى المستخدم)."""
+    return JobArchive(ROOT / "job_archive.sqlite3")
+
+
 def _ai_rank_results(user, jobs, profile, language="ar", top=6):
     """يرتّب نتائج البحث بالذكاء الاصطناعي: تقييم حقيقي لأعلى النتائج.
 
@@ -2039,6 +2045,13 @@ def api_search(user):
         intelligence = dict(intelligence or {})
         intelligence["ranking"] = rank_meta
     standardized = standardized[:limit]
+    # ── أرشيف دائم: كل وظيفة عُرضت تُحفظ (لا تُعرض للمستخدم) للتحليل المستقبلي ──
+    # الإعلانات تنتهي وتُحذف من البوابات، فبدون هذا الأرشيف تضيع معرفة «ما يطلبه
+    # السوق»: أكثر المهارات والشهادات المطلوبة. الأرشفة لا تُسقط البحث أبداً.
+    try:
+        _job_archive().record(standardized, query_text=" | ".join(queries or []))
+    except Exception as exc:  # noqa: BLE001
+        app.logger.warning("job archive write failed: %s", type(exc).__name__)
     if explicit_queries or explicit_locations:
         # Generated suggestions are never counted as the user's own positive intent.
         store.record("search", queries=explicit_queries, filters={"locations": explicit_locations, "remote": remote,

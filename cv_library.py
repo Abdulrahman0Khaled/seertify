@@ -28,11 +28,16 @@ MAX_TEXT_CHARS = 200_000
 CV_MATCHING_FIELDS = {"title", "summary", "skills", "education", "experience_years", "seniority",
                       "experience", "projects", "achievements", "certifications", "languages", "target_roles",
                       # من الاستخراج الموسّع: تُستخدم في الترتيب المحلي (توافق قطاع/جهة سابقة)
-                      "titles", "companies", "industries"}
+                      "titles", "companies", "industries",
+                      # الكيانات المهيكلة لمنظومة الذكاء المهني
+                      "experience_entries", "structured_projects", "structured_certifications",
+                      "skill_counts", "extraction_quality", "career_graph", "ai_enrichment"}
 
 # حقول تُخزَّن كقوائم (وليست نصّاً واحداً) عند تطبيق السيرة على الملف
-CV_LIST_FIELDS = {"skills", "languages", "certifications", "target_roles", "titles", "companies", "industries"}
+CV_LIST_FIELDS = {"skills", "languages", "certifications", "target_roles", "titles", "companies", "industries",
+                  "experience_entries", "structured_projects", "structured_certifications"}
 _CV_ID = re.compile(r"^[a-f0-9]{32}$")
+
 
 
 class CVLibraryError(ValueError):

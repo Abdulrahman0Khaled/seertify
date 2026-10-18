@@ -63,7 +63,7 @@ class MarketInsightsTests(unittest.TestCase):
         # Skills demand: docker should be in recommendations because candidate lacks docker
         rec_names = [r["name"] for r in rep["recommendations"]]
         self.assertIn("docker", rec_names)
-        self.assertIn("AWS Certified Solutions Architect", rec_names)
+        self.assertIn("AWS Solutions Architect", rec_names)
 
     def test_resume_evaluation_scoring_and_dimensions(self):
         cv_text = """

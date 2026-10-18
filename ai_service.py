@@ -27,12 +27,13 @@ import requests
 
 ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
+GEMINI_DEFAULT_MODEL = "gemini-3.8-flash"
 PROMPT_VERSION = "job-assistant-3"
 SAFE_USER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 PHONE = re.compile(r"(?<!\w)(?:\+?\d[\s().-]*){8,15}(?!\w)")
 URL = re.compile(r"https?://\S+", re.I)
-SECRET = re.compile(r"\b(?:sk-or-v1-|sk-|Bearer\s+)[A-Za-z0-9_-]{10,}", re.I)
+SECRET = re.compile(r"\b(?:sk-or-v1-|sk-|Bearer\s+|AIzaSy)[A-Za-z0-9_-]{10,}", re.I)
 SECRET_ASSIGNMENT = re.compile(r"\b(?:api[_ -]?key|password|access[_ -]?token|secret)\s*[:=]\s*[^\s,;]+", re.I)
 SENSITIVE_KEY = re.compile(r"(?:password|secret|token|api.?key|email|phone|contact|address|birth|gender|religion|ethnicity|photo)", re.I)
 
@@ -57,6 +58,7 @@ def _number(name: str, default: float, lower: float, upper: float, integer=False
 @dataclass(frozen=True)
 class AIConfig:
     # Prices are enforced at routing time, not assumptions about catalog prices.
+    provider: str = "openrouter"
     api_key: str = field(default="", repr=False)
     model: str = DEFAULT_MODEL
     daily_usd: float = 0.10
@@ -81,8 +83,26 @@ class AIConfig:
     data_collection: str = "deny"
 
     @classmethod
-    def from_env(cls):
-        model = os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL).strip()
+    def from_env(cls, provider: str | None = None):
+        target_provider = provider or os.environ.get("AI_PROVIDER", "").strip().lower()
+        if not target_provider:
+            if os.environ.get("GEMINI_API_KEY", "").strip():
+                target_provider = "gemini"
+            elif os.environ.get("OPENROUTER_API_KEY", "").strip():
+                target_provider = "openrouter"
+            else:
+                target_provider = "gemini"
+
+        if target_provider not in ("gemini", "openrouter"):
+            target_provider = "gemini"
+
+        if target_provider == "gemini":
+            model = os.environ.get("GEMINI_MODEL", GEMINI_DEFAULT_MODEL).strip()
+            api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        else:
+            model = os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL).strip()
+            api_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+
         if not model or len(model) > 150 or not re.fullmatch(r"[A-Za-z0-9_./:-]+", model):
             raise AIError("configuration", "Invalid AI model setting")
         mode = os.environ.get("AI_STRUCTURED_MODE", "json_schema")
@@ -92,7 +112,8 @@ class AIConfig:
         if collection not in ("deny", "allow"):
             raise AIError("configuration", "AI_DATA_COLLECTION must be deny or allow")
         return cls(
-            api_key=os.environ.get("OPENROUTER_API_KEY", "").strip(), model=model,
+            provider=target_provider,
+            api_key=api_key, model=model,
             daily_usd=_number("AI_DAILY_USD_LIMIT", 0.10, 0, 100),
             daily_tokens=_number("AI_DAILY_TOKEN_LIMIT", 200_000, 0, 10_000_000, True),
             daily_calls=_number("AI_DAILY_CALL_LIMIT", 60, 0, 1_000, True),
@@ -107,6 +128,7 @@ class AIConfig:
             reasoning_enabled=os.environ.get("AI_REASONING_ENABLED", "true").lower() in ("true", "1", "yes"),
             structured_mode=mode, data_collection=collection,
         )
+
 
 
 def _json(value):
@@ -281,6 +303,17 @@ SCHEMAS.update({
         "keywords": {"type": "array", "maxItems": 8, "items": SHORT},
         "rationale": TEXT, "missing_information": STRINGS,
     }),
+    "career_advisor_chat": _object({
+        "reply": TEXT,
+        "evidence_ids": EVIDENCE_IDS,
+        "market_facts_used": STRINGS,
+        "suggested_actions": {"type": "array", "maxItems": 4, "items": _object({
+            "label": SHORT,
+            "action_type": {"type": "string", "enum": ["simulate_role", "view_roadmap", "view_gap", "apply_bullet", "explore_cert", "custom"]},
+            "payload": SHORT,
+        })},
+        "cautions": STRINGS,
+    }),
 })
 
 NEW_TASKS = frozenset(("review_cv", "tailor_cv", "compare_jobs", "refine_search"))
@@ -356,6 +389,7 @@ SPEC_SECTIONS = {
     "refine_search": {"04-job-evaluation.md": ("Scoring Dimensions", "Weighting")},
     # لا نحتاج منهجية التقييم لاستخراج السيرة؛ ملف موجود ومُختار فارغ لتفادي الخطأ.
     "extract_cv": {"05-cv-templates.md": ()},
+    "career_advisor_chat": {"04-job-evaluation.md": ("Scoring Dimensions", "Thresholds")},
 }
 
 
@@ -412,6 +446,7 @@ TASK_INSTRUCTIONS = {
     "tailor_cv": "Produce an editable factual CV draft, or a new CV outline from supplied confirmed evidence if no original CV exists. Every summary and section item must cite one or more supplied evidence IDs supporting EVERY factual claim in that item. Reorder and rewrite emphasis, never substance. Use only skills explicitly in candidate_evidence.skills, retaining their spelling. Never add employers, dates, credentials, metrics, expertise or projects from the target posting. Include declared languages and achievements when supplied and relevant, citing their sources. Never infer a language level: preserve explicitly stated CEFR, fluent or native proficiency for the correct language. Reported experience years may only be used when supported by cited source evidence. Preserve in-progress qualification status. If needed facts are unavailable, list questions in missing_information instead of placeholders. Headline must only describe the candidate's confirmed role/specialty, not pretend they already hold the target job. Translate ALL headings and prose to the requested language while retaining proper nouns and skill names. Concise plain text only: no URLs, HTML, LaTeX, em dashes, or fabricated employer facts. There is no PDF renderer in this task, so do not claim page count or ATS verification. This is a draft for human factual review and never replaces the original CV. If a supplied target evaluation has a FAIL gate, do not produce a targeted draft.",
     "compare_jobs": "Compare all supplied jobs exactly once in a SINGLE batched analysis using the canonical evaluation framework. Each row contains the same scores and gates as an evaluation, plus concrete tradeoffs and best_for. Missing candidate evidence or company culture is UNKNOWN or a null dimension. Hard gate failures require all scores null and exclude that job from recommended_order; include every other job exactly once. Explicit user priorities outrank weak inferred behavioral preferences. The framework weights remain unchanged: explain priority-based ordering through tradeoffs. No invented salaries, market demand, company quality, benefits or facts beyond the supplied postings. Existing FAIL gate assessments remain FAIL. Quote available requirement snippets in gate notes, and mark truncation uncertainty. Add practical questions to resolve unknowns. A relative ranking is advice, not an offer or verified eligibility.",
     "refine_search": "Turn the user's search intent into up to four concise searchable position titles and at most eight useful keywords. Interpret Arabic or natural-language role descriptions into common industry English titles when useful. Keep explicit roles ahead of merely suggested related roles; user feedback may refine relevance but is weaker than current explicit intent. Suggestions must come from user intent or confirmed candidate skills and experience. Never infer qualifications from behavior or claim jobs exist. NEVER alter explicit locations, work mode, seniority constraints or dealbreakers: this output only improves role/keyword text, and the application preserves filters. Do not add salary thresholds or search commands. Explain rationale briefly and list missing information only when it materially affects role choice. Do not fabricate a role when no relevant evidence or intent exists.",
+    "career_advisor_chat": "Act as an expert, grounded career intelligence advisor. Ground every recommendation in candidate evidence and market demand facts. When referencing candidate facts, cite their evidence_ids. Suggest 1 to 4 practical next actions.",
 }
 
 
@@ -680,12 +715,13 @@ class AIService:
                 if row:
                     used = {"tokens": row["tokens"], "usd": row["nanousd"] / 1e9, "calls": row["calls"]}
             return {"enabled": bool(config.api_key), "model": config.model,
+                    "provider": config.provider,
                     "reasoning_enabled": config.reasoning_enabled,
                     "budget": {"usd": config.daily_usd, "tokens": config.daily_tokens,
                                "calls": config.daily_calls, "day": self._day(), "timezone": "UTC"},
                     "usage": used}
         except (AIError, OSError, sqlite3.Error):
-            return {"enabled": False, "model": DEFAULT_MODEL, "error": "AI configuration or accounting is unavailable"}
+            return {"enabled": False, "model": DEFAULT_MODEL, "provider": "unknown", "error": "AI configuration or accounting is unavailable"}
 
     def _claim(self, user_id, key, config, tokens, nanousd):
         now = time.time()
@@ -757,6 +793,52 @@ class AIService:
             # Exception strings can contain request headers or remote content.
             raise AIError("network", "AI request could not complete; please try again later") from None
 
+    def _call_gemini(self, config, system_prompt, user_content, schema, output_limit):
+        try:
+            from google import genai
+            client = genai.Client(api_key=config.api_key)
+            interaction = client.interactions.create(
+                model=config.model,
+                input=user_content,
+                system_instruction=system_prompt,
+                response_format=schema,
+                generation_config={"temperature": 0.2, "max_output_tokens": output_limit}
+            )
+            raw = getattr(interaction, "output_text", None) or ""
+            if not isinstance(raw, str) or not raw.strip():
+                raise AIError("invalid_response", "AI provider returned an empty response")
+            clean_text = raw.strip()
+            if clean_text.startswith("```"):
+                clean_text = re.sub(r"^```(?:json)?\s*", "", clean_text)
+                clean_text = re.sub(r"\s*```$", "", clean_text)
+            parsed_data = json.loads(clean_text)
+
+            prompt_tokens = 0
+            completion_tokens = 0
+            usage_obj = getattr(interaction, "usage", None)
+            if usage_obj is not None:
+                prompt_tokens = getattr(usage_obj, "total_input_tokens", 0) or 0
+                completion_tokens = getattr(usage_obj, "total_output_tokens", 0) or 0
+                thought_tokens = getattr(usage_obj, "total_thought_tokens", 0) or 0
+                completion_tokens += thought_tokens
+
+            cost = (prompt_tokens * config.prompt_price_per_million + completion_tokens * config.completion_price_per_million) / 1_000_000
+            usage = {
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "cost": cost
+            }
+            return parsed_data, usage
+        except AIError:
+            raise
+        except (ValueError, UnicodeError, json.JSONDecodeError):
+            raise AIError("invalid_response", "AI provider returned an unreadable response") from None
+        except Exception as exc:
+            err_str = str(exc).lower()
+            if "api key" in err_str or "unauthorized" in err_str or "auth" in err_str or "401" in err_str or "403" in err_str:
+                raise AIError("upstream_auth", "AI provider authentication failed") from None
+            raise AIError("upstream_unavailable", f"AI provider error: {str(exc)[:120]}") from None
+
     def _run(self, task, user_id, profile, context, language="en"):
         owner = None
         usage = None
@@ -764,7 +846,8 @@ class AIService:
             user_id = self._user(user_id)
             config = self._config()
             if not config.api_key:
-                raise AIError("not_configured", "AI is ready to configure; add OPENROUTER_API_KEY on the server")
+                key_env = "GEMINI_API_KEY" if config.provider == "gemini" else "OPENROUTER_API_KEY"
+                raise AIError("not_configured", f"AI is ready to configure; add {key_env} on the server")
             candidate = compact_profile(profile)
             language = str(language or "en")
             if language not in ("en", "ar", "da", "de", "fr", "es"):
@@ -781,13 +864,15 @@ class AIService:
                 system += "\nRequired JSON schema: " + _json(schema)
             if task in NEW_TASKS:
                 candidate, context = _fit_workflow_context(task, candidate, context, system, schema, config.max_input_tokens)
+            user_content = _json({"candidate_evidence": candidate, "untrusted_task_data": context})
             messages = [{"role": "system", "content": system},
-                        {"role": "user", "content": _json({"candidate_evidence": candidate, "untrusted_task_data": context})}]
+                        {"role": "user", "content": user_content}]
             for message in messages:
                 message["content"] = message["content"].replace(config.api_key, "[private]")
+            user_content = user_content.replace(config.api_key, "[private]")
             output_limit = min(config.max_output_tokens, {"search_plan": 650, "evaluate": 3200, "cover_letter": 1800,
                 "interview": 2800, "career_insight": 1600, "review_cv": 1800, "tailor_cv": 2800,
-                "compare_jobs": 3200, "refine_search": 700, "extract_cv": 1500}[task])
+                "compare_jobs": 3200, "refine_search": 700, "extract_cv": 1500, "career_advisor_chat": 1800}[task])
             reasoning = {"enabled": False}
             if config.reasoning_enabled and task in ("evaluate", "interview", "career_insight", "review_cv", "compare_jobs"):
                 reasoning = {"enabled": True, "effort": "low", "exclude": True}
@@ -813,22 +898,27 @@ class AIService:
             if cached is not None:
                 validate_schema(self._model_fields(task, cached), schema)
                 return {"ok": True, "data": cached, "cached": True, "error": None, "code": "ok", "usage": {"charged": False}}
-            response = self._post(config, payload)
-            if not isinstance(response, dict) or response.get("error"):
-                raise AIError("upstream_unavailable", "AI provider could not complete the task")
-            usage = response.get("usage")
-            try:
-                choice = response["choices"][0]
-                if choice.get("finish_reason") not in (None, "stop"):
-                    raise AIError("invalid_response", "AI response was incomplete")
-                message = choice["message"]
-                if not isinstance(message.get("content"), str) or len(message["content"]) > 40_000:
-                    raise AIError("invalid_response", "AI response was empty or exceeded its limits")
-                # Explicitly select content; reasoning_details never cross
-                # this boundary or enter the cache and UI response.
-                data = json.loads(message["content"])
-            except (KeyError, IndexError, TypeError, ValueError):
-                raise AIError("invalid_response", "AI response was not valid structured data") from None
+
+            if config.provider == "gemini":
+                data, usage = self._call_gemini(config, system, user_content, schema, output_limit)
+            else:
+                response = self._post(config, payload)
+                if not isinstance(response, dict) or response.get("error"):
+                    raise AIError("upstream_unavailable", "AI provider could not complete the task")
+                usage = response.get("usage")
+                try:
+                    choice = response["choices"][0]
+                    if choice.get("finish_reason") not in (None, "stop"):
+                        raise AIError("invalid_response", "AI response was incomplete")
+                    message = choice["message"]
+                    if not isinstance(message.get("content"), str) or len(message["content"]) > 40_000:
+                        raise AIError("invalid_response", "AI response was empty or exceeded its limits")
+                    # Explicitly select content; reasoning_details never cross
+                    # this boundary or enter the cache and UI response.
+                    data = json.loads(message["content"])
+                except (KeyError, IndexError, TypeError, ValueError):
+                    raise AIError("invalid_response", "AI provider returned an unreadable response") from None
+
             validate_schema(data, schema)
             data = self._postprocess(task, data, context, profile)
             self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, data=data, usage=usage)
@@ -1090,6 +1180,21 @@ class AIService:
         except (AIError, AttributeError, TypeError) as error:
             return self._input_error(error)
         return self._run("refine_search", user_id, profile, context, language)
+
+    def career_advisor_chat(self, user_id, profile, conversation_history, grounded_context, language="ar"):
+        """Multi-turn grounded career advisor using BoundedConversation context principles."""
+        try:
+            names = (profile.get("name"), profile.get("full_name"))
+            context = {
+                "grounded_context": _sanitize(grounded_context or {}, names=names),
+                "conversation_history": [
+                    {"role": msg.get("role", "user"), "content": redact_text(msg.get("content", ""), limit=2000, names=names)}
+                    for msg in (conversation_history or [])[-8:]
+                ],
+            }
+        except (AIError, AttributeError, TypeError) as error:
+            return self._input_error(error)
+        return self._run("career_advisor_chat", user_id, profile, context, language)
 
     def clear_cache(self, user_id):
         """Forget only this user's generated artifacts, retaining cost accounting."""

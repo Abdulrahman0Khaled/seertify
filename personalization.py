@@ -78,6 +78,7 @@ def compact_job(job):
         if job.get(key) is not None:
             result[key] = str(job[key])[:30000 if key == "description" else 240]
     result["url"] = safe_url(job.get("url") or job.get("link"))
+    result["company_logo"] = safe_url(job.get("company_logo") or job.get("logo_url"))
     result["job_id"] = str(job.get("job_id") or job.get("id") or job.get("slug") or "")[:180]
     if re.fullmatch(r"[a-f0-9]{32}", str(job.get("bookmark_id") or "")):
         result["bookmark_id"] = job["bookmark_id"]

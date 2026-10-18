@@ -18,7 +18,8 @@ class ExpandedPlatformWorkflowTests(unittest.TestCase):
         self.user = {"id": "candidate-one", "email": "one@example.com", "name": "Alice"}
         self.patches = [patch.object(web_app, "USER_SPACES", Path(self.tmp.name)),
                         patch.object(web_app, "get_current_user", side_effect=lambda: self.user),
-                        patch.dict("os.environ", {"OPENROUTER_API_KEY": ""})]
+                        patch.dict("os.environ", {"OPENROUTER_API_KEY": "", "GEMINI_API_KEY": ""})]
+
         for patcher in self.patches:
             patcher.start()
         self.client = web_app.app.test_client()
@@ -201,7 +202,7 @@ class ExpandedPlatformWorkflowTests(unittest.TestCase):
                     "missing_information": [], "cautions": []}
             return {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(data)}}],
                     "usage": {"prompt_tokens": 100, "completion_tokens": 100, "cost": 0.0001}}
-        with patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-local-provider-key"}), patch.object(AIService, "_post", side_effect=generate) as post:
+        with patch.dict("os.environ", {"AI_PROVIDER": "openrouter", "OPENROUTER_API_KEY": "test-local-provider-key"}), patch.object(AIService, "_post", side_effect=generate) as post:
             response = self.client.post("/api/cv/drafts", json={"language": "en"})
             self.assertEqual(response.status_code, 200, response.json)
             self.assertTrue(response.json["ok"], response.json)

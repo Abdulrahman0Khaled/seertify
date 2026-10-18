@@ -10,13 +10,13 @@ const {spawnSync} = require('node:child_process');
   const repo = path.resolve(__dirname, '..');
   const extracted = spawnSync('/usr/bin/python3', ['-c', "import ast,pathlib; tree=ast.parse(pathlib.Path('web_app.py').read_text()); print(next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='HTML_TEMPLATE' for t in n.targets)))"], {cwd:repo,encoding:'utf8'});
   assert.equal(extracted.status, 0, extracted.stderr);
-  const server = http.createServer((req,res) => {res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});res.end(extracted.stdout);});
+  const server = http.createServer(require('./browser_helpers.cjs').applicationHandler(extracted.stdout,repo));
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await chromium.launch({...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {}),headless:true,args:['--no-sandbox']});
   const realStyles = process.env.BROWSER_REAL_STYLES === '1';
   const errors = [], mutations = [];
   try {
-    for (const width of [1360, 390]) {
+    for (const width of (realStyles ? [320, 390, 768, 1024, 1360, 1920] : [1360, 390])) {
       const context = await browser.newContext({viewport:{width,height:900}});
       await context.route('**/*', async route => {
         const req = route.request(), url = new URL(req.url());
@@ -26,8 +26,9 @@ const {spawnSync} = require('node:child_process');
           return route.abort();
         }
         if (!url.pathname.startsWith('/api/')) return route.continue();
-        if (req.method() !== 'GET') mutations.push({path:url.pathname,method:req.method()});
+        if (req.method() !== 'GET' && url.pathname !== '/api/jobs/cloud') mutations.push({path:url.pathname,method:req.method()});
         const fixtures = {
+          '/api/jobs/cloud': {available:false},
           '/api/auth/me': {authenticated:true,user:{id:'accessibility-test',name:'Test User',is_admin:true}},
           '/api/profile': {name:'Test User',title:'Engineer',skills:['Python']},
           '/api/tracker': {applications:[],stats:{}},
@@ -41,11 +42,27 @@ const {spawnSync} = require('node:child_process');
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'networkidle'});
-      await page.waitForFunction(() => document.getElementById('headerUserName').textContent === 'Test User');
+      await page.waitForFunction(() => document.getElementById('headerUserName')?.textContent === 'Test User');
       if (realStyles) assert.equal(await page.locator('#mainTabs').evaluate(element => getComputedStyle(element).display), 'flex', 'Real Tailwind styles must load for visual checks');
       for (const language of ['ar','en']) {
         await page.evaluate(language => {isArabic = language === 'ar'; applyLanguage(); switchTab('search', false);}, language);
         assert.equal(await page.locator('html').getAttribute('dir'), language === 'ar' ? 'rtl' : 'ltr');
+        assert.equal(await page.locator('#advancedSearch').getAttribute('open'), null);
+        assert(await page.locator('#searchGeneralBtn').isVisible());
+        assert(await page.locator('#searchTailoredBtn').isVisible());
+        await page.locator('#advancedSearch > summary').click();
+        assert(await page.locator('#searchRemote').isVisible());
+        await page.locator('#advancedSearch > summary').click();
+        if (realStyles) {
+          for (const tab of ['search','evaluator','bookmarks','tracker','salary','profile','admin']) {
+            await page.evaluate(tab => switchTab(tab, false), tab);
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tab} fits ${width}px in ${language}`);
+            assert(await page.locator(`#tab-${tab}`).evaluate(element => { const r = element.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'Navigation fits viewport');
+          }
+          await page.evaluate(() => {switchTab('search', false);toggleDarkMode();});
+          assert(await page.locator('html').evaluate(element => element.classList.contains('dark')));
+          await page.evaluate(() => toggleDarkMode());
+        }
         const trigger = page.locator('#locationDropdownTrigger');
         await trigger.focus(); await page.keyboard.press('Enter');
         assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
@@ -116,7 +133,7 @@ const {spawnSync} = require('node:child_process');
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(mutations, [], 'Accessibility checks do not submit user data or invoke AI');
-    console.log(`Accessibility browser checks passed at 390px/1360px in Arabic/English: keyboard locations, RTL tabs, dialog focus containment/restoration, inert background, form labels, non-dismissible login${realStyles ? ', real CSS viewport checks' : ''}.`);
+    console.log(`Accessibility browser checks passed in Arabic/English (real styles: 320–1920px): keyboard locations, RTL tabs, dialog focus containment/restoration, inert background, form labels, non-dismissible login${realStyles ? ', real CSS viewport checks' : ''}.`);
   } finally {
     await browser.close(); await new Promise(resolve => server.close(resolve));
   }

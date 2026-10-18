@@ -306,13 +306,14 @@ class AIServiceTests(unittest.TestCase):
 
     def test_configuration_is_dynamic_and_invalid_settings_fail_safely(self):
         service = AIService(self.db)
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "", "AI_DAILY_USD_LIMIT": "0.1"}):
+        with patch.dict(os.environ, {"AI_PROVIDER": "openrouter", "OPENROUTER_API_KEY": "", "AI_DAILY_USD_LIMIT": "0.1"}):
             self.assertFalse(service.status()["enabled"])
             os.environ["OPENROUTER_API_KEY"] = "supplied-later"
             self.assertTrue(service.status()["enabled"])
             os.environ["AI_DAILY_USD_LIMIT"] = "nan"
             self.assertEqual(self.search(service)["code"], "configuration")
         self.assertEqual(self.config.model, DEFAULT_MODEL)
+
 
     def test_accounting_failure_never_issues_paid_request(self):
         with patch.object(self.service, "_connect", side_effect=sqlite3.OperationalError("unavailable")), patch.object(self.service, "_post") as post:

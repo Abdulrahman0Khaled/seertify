@@ -35,7 +35,11 @@ import bayt_search  # noqa: E402
 import jadarat_search  # noqa: E402
 import tanqeeb_search  # noqa: E402
 from job_archive import JobArchive  # noqa: E402
+from market_insights import MarketCorpus  # noqa: E402
 from web_app import ISO_TO_COUNTRY_NAME, parse_search_location  # noqa: E402
+
+
+
 
 # بوابات تُجلب عبر فهرس Brave (خوادمها تحجب السيرفر أو تعتمد JavaScript)
 BRAVE_PORTALS = {"tanqeeb": tanqeeb_search, "bayt": bayt_search, "jadarat": jadarat_search}
@@ -214,6 +218,7 @@ def main() -> int:
     locations = [] if args.worldwide else [args.country]
 
     archive = JobArchive(ROOT / "job_archive.sqlite3")
+    corpus = MarketCorpus(ROOT / ".runtime" / "market_corpus.sqlite3")
     started = datetime.now(timezone.utc)
     print(f"═══ جولة سوقية · {started:%Y-%m-%d %H:%M UTC} ═══")
     print(f"  المجالات: {len(selected)} · البوابات: {', '.join(portals)} · "
@@ -239,8 +244,13 @@ def main() -> int:
                     continue
                 jobs = [_to_job(item, portal, query) for item in (raw or []) if isinstance(item, dict)]
                 written_for_field += archive.record(jobs, query_text=f"{field}:{query}")
+                try:
+                    corpus.record_jobs(jobs, source=portal, fetched_at=datetime.now(timezone.utc).isoformat())
+                except Exception as c_exc:  # noqa: BLE001
+                    print(f"  ⚠️ corpus record failed: {type(c_exc).__name__}")
                 total_queries += 1
                 time.sleep(args.sleep)
+
         per_field[field] = written_for_field
         total_written += written_for_field
         print(f"  • {field:<18} {written_for_field} وظيفة")

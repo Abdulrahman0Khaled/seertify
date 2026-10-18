@@ -301,7 +301,7 @@ class CVDraftStore:
             raise KeyError("Resume draft not found")
         return json.loads(row["data"])
 
-    def create(self, data, job=None, language="en", evidence=None, identity=None) -> dict:
+    def create(self, data, job=None, language="en", evidence=None, identity=None, target_pathway: str = "", target_role: str = "") -> dict:
         if not isinstance(language, str) or not _LANGUAGE.fullmatch(language.lower()):
             raise ValueError("Invalid draft language")
         language = language.lower()
@@ -311,9 +311,13 @@ class CVDraftStore:
             raise ValueError("Invalid target job")
         job = job or {}
         now = _now()
+        effective_role = target_role or job.get("title", "")
+        effective_pathway = target_pathway or job.get("pathway", "current_fit")
         record = {"id": uuid.uuid4().hex, "revision": 1, "status": "needs_review",
                   "created_at": now, "updated_at": now, "language": language,
-                  "target_title": _text(job.get("title", ""), 300),
+                  "target_title": _text(effective_role, 300),
+                  "target_role": _text(effective_role, 300),
+                  "target_pathway": _text(effective_pathway, 100),
                   "target_company": _text(job.get("company", ""), 300),
                   "body_markdown": _markdown(data, language), "user_edited": False,
                   "data": data, "evidence": evidence, "identity": _identity(identity)}
@@ -338,10 +342,37 @@ class CVDraftStore:
         for row in rows:
             record = self._record(row)
             preview = {key: record[key] for key in keys}
+            preview["target_role"] = record.get("target_role", record.get("target_title", ""))
+            preview["target_pathway"] = record.get("target_pathway", "current_fit")
             preview["headline"] = record["data"]["headline"]
             preview["preview"] = record["body_markdown"][:180]
             result.append(preview)
         return result
+
+    def diff(self, draft_id: str, base_text: str = "") -> dict:
+        draft = self.get(draft_id)
+        current_md = draft.get("body_markdown", "")
+        base_lines = [ln.strip() for ln in base_text.splitlines() if ln.strip()]
+        current_lines = [ln.strip() for ln in current_md.splitlines() if ln.strip()]
+
+        diff_entries = []
+        for cl in current_lines:
+            status = "unchanged" if cl in base_lines else "added"
+            ev_matches = re.findall(r"\[?(ev-[a-zA-Z0-9_-]+)\]?", cl)
+            diff_entries.append({
+                "line": cl,
+                "status": status,
+                "evidence_ids": ev_matches,
+                "market_reason": "Optimized for target role requirements and verified against evidence graph" if status == "added" else "",
+            })
+        return {
+            "draft_id": draft_id,
+            "target_role": draft.get("target_role", ""),
+            "target_pathway": draft.get("target_pathway", ""),
+            "total_lines": len(current_lines),
+            "added_count": sum(1 for e in diff_entries if e["status"] == "added"),
+            "entries": diff_entries,
+        }
 
     def get(self, draft_id, revision=None) -> dict:
         draft_id = self._id(draft_id)

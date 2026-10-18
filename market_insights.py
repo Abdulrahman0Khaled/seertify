@@ -23,28 +23,20 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from cv_parser import _SKILL_PATTERNS, canonical_skill, extract_skills, split_sections
+from cv_parser import _SKILL_PATTERNS, canonical_skill, extract_skills, split_sections, assess_extraction_quality
+from market_taxonomy import (
+    CERTIFICATIONS_CATALOG,
+    CERTIFICATION_COMPILED_PATTERNS,
+    classify_token_window_modality,
+    ARABIC_SKILL_TRANSLATIONS,
+)
 
 
 MAX_DESCRIPTION = 24_000
 MAX_REPORT_JOBS = 10_000
-CERTIFICATION_PATTERNS = {
-    "AWS Certified Solutions Architect": r"AWS\s+Certified\s+Solutions?\s+Architect(?:\s*[-–:]?\s*(?:Associate|Professional))?|\bSAA-C0[1-9]\b|\bSAP-C0[1-9]\b",
-    "AWS Certified Developer": r"AWS\s+Certified\s+Developer(?:\s*[-–:]?\s*Associate)?|\bDVA-C0[1-9]\b",
-    "AWS Certified Cloud Practitioner": r"AWS\s+Certified\s+Cloud\s+Practitioner|\bCLF-C0[1-9]\b",
-    "Azure AZ-900": r"\bAZ[- ]?900\b|Microsoft\s+Certified\s*:\s*Azure\s+Fundamentals",
-    "Azure AZ-104": r"\bAZ[- ]?104\b|Microsoft\s+Certified\s*:\s*Azure\s+Administrator(?:\s+Associate)?",
-    "Azure AZ-305": r"\bAZ[- ]?305\b|Microsoft\s+Certified\s*:\s*Azure\s+Solutions\s+Architect\s+Expert",
-    "Certified Kubernetes Administrator (CKA)": r"\bCKA\b|Certified\s+Kubernetes\s+Administrator",
-    "Certified Kubernetes Application Developer (CKAD)": r"\bCKAD\b|Certified\s+Kubernetes\s+Application\s+Developer",
-    "Project Management Professional (PMP)": r"\bPMP\b|Project\s+Management\s+Professional(?:\s+certification)?",
-    "Certified ScrumMaster (CSM)": r"Certified\s+Scrum\s*Master|\bCSM\s+(?:certification|certificate)\b",
-    "Professional Scrum Master (PSM)": r"Professional\s+Scrum\s+Master|\bPSM\s*(?:I{1,3}|[123]|certification|certificate)\b",
-    "CompTIA Security+": r"(?:CompTIA\s+)?\bSecurity\s*\+",
-    "CISSP": r"\bCISSP\b|Certified\s+Information\s+Systems\s+Security\s+Professional",
-    "ITIL certification": r"ITIL\s+(?:[vV]?\d\s+)?(?:Foundation|certified|certification|certificate)|(?:certified|certification\s+in)\s+ITIL",
-}
+CERTIFICATION_PATTERNS = {name: spec.pattern for name, spec in CERTIFICATIONS_CATALOG.items()}
 _CERT_PATTERNS = {name: re.compile(pattern, re.I) for name, pattern in CERTIFICATION_PATTERNS.items()}
+
 _REQUIRED = re.compile(r"\brequired\b|\bmust\b|mandatory|essential|prerequisite|minimum qualifications|requirements|need(?:ed)?\b|مطلوب|يشترط|إلزام|الزام|متطلبات", re.I)
 _PREFERRED = re.compile(r"preferred|desirable|nice[- ]to[- ]have|a plus|an advantage|bonus|optional|ideally|beneficial|يفضل|يُفضل|ميزة إضافية|ميزة اضافية|اختياري", re.I)
 _NEGATED = re.compile(r"not\s+(?:required|necessary|needed|mandatory)|no\s+(?:\w+\s+){0,3}(?:required|necessary|needed)|(?:do(?:es)?\s+not|don't|doesn't)\s+(?:need|require)|without\s+(?:\w+\s+){0,2}(?:experience|certification)|غير مطلوب|لا يشترط|ليس مطلوب|لا نحتاج", re.I)
@@ -168,27 +160,11 @@ def _default_location_match(job, locations):
 
 
 def _context_status(text, match):
-    # Keep the same clause, including a nearby heading for line-list entries.
-    left = max(text.rfind("\n", 0, match.start()), text.rfind(";", 0, match.start()), text.rfind(". ", 0, match.start())) + 1
-    ends = [end for marker in ("\n", ";", ". ") if (end := text.find(marker, match.end())) >= 0]
-    right = min(ends) if ends else len(text)
-    clause = text[left:right]
-    relative = match.start() - left
-    if _NEGATED.search(clause):
-        return "not_required", clause.strip()[:280]
-    required = list(_REQUIRED.finditer(clause))
-    preferred = list(_PREFERRED.finditer(clause))
-    if required or preferred:
-        marks = [(abs(item.start() - relative), "required") for item in required] + [(abs(item.start() - relative), "preferred") for item in preferred]
-        return min(marks)[1], clause.strip()[:280]
-    previous = text[max(0, left - 350):left].splitlines()
-    for line in reversed(previous[-4:]):
-        if len(line.strip()) <= 100:
-            if _PREFERRED.search(line):
-                return "preferred", clause.strip()[:280]
-            if _REQUIRED.search(line):
-                return "required", clause.strip()[:280]
-    return "unspecified", clause.strip()[:280]
+    status, snippet = classify_token_window_modality(text, (match.start(), match.end()))
+    if status == "hard_gate":
+        return "required", snippet
+    return status, snippet
+
 
 
 def _mentions(text, pattern):
@@ -281,6 +257,11 @@ class MarketCorpus:
                     description_parts.append("Requirements\n" + requirements)
                 description, truncated = _public_text("\n".join(str(item) for item in description_parts))
                 skills = [canonical_skill(item) for item in _strings(job.get("skills")) if not _EMAIL.search(item) and not _SECRET.search(item)]
+                if not skills and description:
+                    skills = extract_skills(description)
+
+
+
                 # Installed portal CLIs normalize publication dates to `date`.
                 # Keep that source date distinct from when we retrieved a job;
                 # otherwise an old listing looks fresh whenever it is searched.
@@ -293,8 +274,12 @@ class MarketCorpus:
                     # Search snippets cannot overwrite a fetched full posting.
                     if len(description) < len(old["description"]):
                         description, truncated = old["description"], bool(old["description_truncated"])
-                    skills = sorted(set(skills) | set(json.loads(old["skills"])))
+                        skills = sorted(set(skills) | set(json.loads(old["skills"])))
+                    else:
+                        fresh_skills = set(extract_skills(description)) if description else set()
+                        skills = sorted(fresh_skills or set(skills))
                     connection.execute("UPDATE public_jobs SET title=?,company=?,location=?,work_mode=?,description=?,description_truncated=?,skills=?,last_seen=?,posted_at=?,deadline=? WHERE id=?", (title, company, location, mode or old["work_mode"], description, int(truncated), json.dumps(skills), now, posted or old["posted_at"], deadline or old["deadline"], identity))
+
                     stats["updated"] += 1
                 else:
                     identity = "market-" + hashlib.sha256(identities[0].encode()).hexdigest()[:24]
@@ -304,8 +289,92 @@ class MarketCorpus:
                     connection.execute("INSERT INTO public_job_sources VALUES (?,?,?,?,?,?) ON CONFLICT(identity) DO UPDATE SET last_seen=excluded.last_seen", (alias, identity, portal, url, now, now))
         return stats
 
+    def backfill_from_job_archive(self, archive_path=None):
+        """Backfill MarketCorpus with historical jobs from job_archive.sqlite3."""
+        if archive_path is None:
+            archive_path = Path(__file__).resolve().parent / "job_archive.sqlite3"
+        archive_path = Path(archive_path)
+        if not archive_path.exists():
+            return {"added": 0, "updated": 0, "ignored": 0}
+
+        now_str = _timestamp(datetime.now(timezone.utc))
+        stats = {"added": 0, "updated": 0, "ignored": 0}
+
+        with sqlite3.connect(archive_path, timeout=15) as arch_conn, closing(self._connect()) as connection, connection:
+            arch_conn.row_factory = sqlite3.Row
+            rows = arch_conn.execute("SELECT * FROM jobs").fetchall()
+            for r in rows:
+                r_dict = dict(r)
+                title = _public_text(r_dict.get("title"), 240)[0]
+                company = _public_text(r_dict.get("company"), 240)[0]
+                loc_val = r_dict.get("location") or r_dict.get("country") or r_dict.get("city")
+                location = _public_text(loc_val, 240)[0]
+                portal = _normal(r_dict.get("portal") or "archive")[:80]
+                job_id = str(r_dict.get("job_id") or r_dict.get("id") or "")[:160]
+                raw_url = r_dict.get("url") or f"https://archive.local.invalid/{portal}/{job_id}"
+                url = canonical_url(raw_url)
+                if not title or not portal or not url:
+                    stats["ignored"] += 1
+                    continue
+
+                identities = ["url:" + url]
+                if job_id and not _EMAIL.search(job_id) and not _SECRET.search(job_id):
+                    identities.append("source:" + portal + ":" + job_id)
+
+                row = next((found for identity_alias in identities if (found := connection.execute(
+                    "SELECT job_id FROM public_job_sources WHERE identity=?", (identity_alias,)).fetchone())), None)
+                identity = row["job_id"] if row else None
+
+                description_raw = r["description"] or ""
+                description, truncated = _public_text(description_raw)
+
+                raw_skills = r_dict.get("skills")
+                skills_list = []
+                if raw_skills:
+                    try:
+                        parsed = json.loads(raw_skills)
+                        if isinstance(parsed, list):
+                            skills_list = [canonical_skill(s) for s in parsed]
+                    except (ValueError, TypeError):
+                        pass
+                if description:
+                    skills_list = sorted(set(skills_list) | set(extract_skills(description)))
+
+                first_seen = _timestamp(r_dict.get("first_seen_at")) or now_str
+                last_seen = _timestamp(r_dict.get("last_seen_at")) or now_str
+                posted_val = r_dict.get("posted_date") or r_dict.get("date")
+                posted = _timestamp(posted_val) if posted_val else ""
+                deadline = _timestamp(r_dict.get("deadline")) if r_dict.get("deadline") else ""
+                mode = _public_text(r_dict.get("work_mode"), 80)[0]
+
+                if identity:
+                    old = connection.execute("SELECT * FROM public_jobs WHERE id=?", (identity,)).fetchone()
+                    if old and len(description) < len(old["description"]):
+                        description, truncated = old["description"], bool(old["description_truncated"])
+                        skills_list = sorted(set(skills_list) | set(json.loads(old["skills"])))
+                    connection.execute(
+                        "UPDATE public_jobs SET title=?,company=?,location=?,work_mode=?,description=?,description_truncated=?,skills=?,last_seen=?,posted_at=?,deadline=? WHERE id=?",
+                        (title, company, location, mode or (old["work_mode"] if old else ""), description, int(truncated), json.dumps(skills_list), last_seen, posted or (old["posted_at"] if old else ""), deadline or (old["deadline"] if old else ""), identity)
+                    )
+                    stats["updated"] += 1
+                else:
+                    identity = "market-" + hashlib.sha256(identities[0].encode()).hexdigest()[:24]
+                    connection.execute(
+                        "INSERT INTO public_jobs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (identity, title, company, location, mode, description, int(truncated), json.dumps(skills_list), url, first_seen, last_seen, posted, deadline)
+                    )
+                    stats["added"] += 1
+
+                for alias in identities:
+                    connection.execute(
+                        "INSERT INTO public_job_sources VALUES (?,?,?,?,?,?) ON CONFLICT(identity) DO UPDATE SET last_seen=excluded.last_seen",
+                        (alias, identity, portal, url, first_seen, last_seen)
+                    )
+        return stats
+
     def upsert(self, jobs, source="", fetched_at=None):
         return self.record_jobs(jobs, source, fetched_at)
+
 
     def report(self, positions=None, locations=None, skills=None, certifications=None, days=90, location_matcher=None, now=None):
         if type(days) is not int or not 1 <= days <= 365:
@@ -389,8 +458,46 @@ class MarketCorpus:
         return sorted(result, key=lambda row: (-row["jobs"], -row["required_jobs"], row[field]))
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# 6-Dimension Bilingual CV Rubric & Evaluation Engine
+# ─────────────────────────────────────────────────────────────────────────────
+
+BILINGUAL_ACTION_VERBS = re.compile(
+    r"\b(?:"
+    # English action verbs
+    r"built|designed|developed|implemented|reduced|increased|automated|audited|"
+    r"negotiated|led|managed|optimized|saved|created|launched|streamlined|"
+    r"spearheaded|engineered|architected|resolved|delivered|achieved|directed|"
+    r"generated|transformed|established|orchestrated|executed|supervised|trained|"
+    # Arabic action verbs
+    r"طورت|صممت|نفذت|أنشأت|انشات|بنيت|أطلقت|اطلقت|خفضت|قللت|وفرت|رفعت|"
+    r"زدت|حسنت|أتمتت|اتمتت|دققت|راجعت|حققت|أنجزت|انجزت|أدرت|ادرت|قدت|"
+    r"أشرفت|اشرفت|تفاوضت|وجهت|نظمت|هيكلت|حللت|استحدثت|ابتكرت|دربت"
+    r")\b",
+    re.IGNORECASE | re.UNICODE,
+)
+
+QUANTIFIED_METRICS = re.compile(
+    r"(?:"
+    r"\b\d+(?:[.,]\d+)?\s*(?:[%٪]|(?:k|m|b|users|clients|customers|projects|hours|minutes|days|weeks|months|sar|usd|eur|ريال|دولار|مستخدم|عميل|مشروع|ساعة|يوم|شهر|أسبوع|نسبة|ألف|مليون|تقارير|تقرير|فروع|فرع|موظف|موظفين|أنظمة|نظام|أخطاء|خطأ|طلب|معاملة|reports|branches|employees|team|systems|errors|requests|transactions)\b)|"
+    r"\b\d+x\b|"
+    r"\b(?:\$|SAR|EUR|USD|ر\.س)\s*\d+(?:[.,]\d+)?\b"
+    r")",
+    re.IGNORECASE | re.UNICODE,
+)
+
+
 def resume_evaluation(profile, parsed, raw_text, market_report=None, target_job=None):
-    """A transparent local text assessment, with no ATS acceptance prediction."""
+    """A transparent local 6-dimension bilingual (AR/EN) text assessment.
+
+    Evaluates across 6 core dimensions (100 points total):
+    1. readability: Readable text & ATS Parseability (15 pts)
+    2. sections: Clear structure & required sections (15 pts)
+    3. evidence: Evidence-to-Claim Ratio & dated experience (25 pts)
+    4. outcomes: Concrete quantified outcomes & bilingual action verbs (25 pts)
+    5. contact: Contact presence & validity (10 pts)
+    6. skills: Explicit skills & market alignment (10 pts)
+    """
     profile = profile if isinstance(profile, dict) else {}
     parsed = parsed if isinstance(parsed, dict) else {}
     text = str(raw_text or "")[:200_000]
@@ -398,36 +505,214 @@ def resume_evaluation(profile, parsed, raw_text, market_report=None, target_job=
     words = text.split()
     unknown = not text.strip()
     issues, strengths, dimensions = [], [], []
+    declared_only_skills = []
+    lines_needing_evidence = []
+
     def dimension(key, label, score, maximum, finding):
-        dimensions.append({"key": key, "label": label, "score": score, "maximum": maximum, "status": "unknown" if score is None else "review" if score < maximum else "good", "finding": finding})
+        status = "unknown" if score is None else "review" if score < maximum else "good"
+        dimensions.append({
+            "key": key,
+            "label": label,
+            "score": score,
+            "maximum": maximum,
+            "status": status,
+            "finding": finding,
+        })
         if score is not None and score < maximum:
-            issues.append({"section": label, "issue": finding, "suggestion": {"readability": "Use a text-based CV and review extracted text in reading order.", "sections": "Use explicit Summary, Experience/Projects, Skills and Education headings where relevant.", "evidence": "Add concrete, truthful responsibilities and project examples with dates where applicable.", "outcomes": "Add verified outcomes, measures or deliverables to existing work/project bullets when available.", "contact": "Keep a readable contact method in the original CV; contact values stay private.", "skills": "List the skills you can substantiate and connect them to work or projects."}[key]})
+            suggestion_map = {
+                "readability": "Use a clean, text-based CV layout without complex multi-column tables or font corruptions.",
+                "sections": "Use explicit Summary, Experience/Projects, Skills and Education headings in Arabic or English.",
+                "evidence": "Back up claimed skills with concrete responsibilities and project examples inside work experience with dates.",
+                "outcomes": "Enhance bullet points with quantified measures and strong action verbs (e.g. 'طورت النظام وخفضت زمن الاستجابة بنسبة 35%').",
+                "contact": "Include clear contact information (email, phone, location) in the CV header.",
+                "skills": "Ensure key industry skills are explicitly listed and connected to your target professional domain.",
+            }
+            issues.append({"section": label, "issue": finding, "suggestion": suggestion_map.get(key, "")})
+
     if unknown:
-        for key, label, maximum in (("readability", "Readable extracted text", 20), ("sections", "Clear sections", 20), ("evidence", "Experience/project evidence", 20), ("outcomes", "Concrete outcomes", 15), ("contact", "Contact presence", 10), ("skills", "Explicit skills", 15)):
+        for key, label, maximum in (
+            ("readability", "Readable extracted text", 15),
+            ("sections", "Clear sections", 15),
+            ("evidence", "Experience/project evidence", 25),
+            ("outcomes", "Concrete outcomes", 25),
+            ("contact", "Contact presence", 10),
+            ("skills", "Explicit skills", 10),
+        ):
             dimension(key, label, None, maximum, "Original CV text is unavailable; this check is unknown.")
     else:
-        corrupted = bool(re.search(r"\(cid:\d+\)|�", text))
-        dimension("readability", "Readable extracted text", 20 if len(words) >= 80 and not corrupted else 10 if len(words) >= 20 and not corrupted else 0, 20, "Extracted text is substantial and has no common extraction-error markers." if len(words) >= 80 and not corrupted else "Text is short or contains extraction-error markers; review the original document.")
-        present = [key for key in ("summary", "experience", "skills", "education") if sections.get(key)]
+        # 1. Readability & ATS Parseability (15 pts)
+        ext_quality = parsed.get("extraction_quality")
+        if not ext_quality:
+            entries = parsed.get("experience_entries") or []
+            titles = parsed.get("all_titles") or []
+            certs = parsed.get("certifications") or []
+            if entries or titles:
+                ext_quality, _ = assess_extraction_quality(text, text, sections, entries, titles, certs)
+            else:
+                ext_quality = {"suspect": False, "wrapped_line_ratio": 0.0}
+        corrupted = bool(re.search(r"\(cid:\d+\)|\ufffd", text))
+        is_suspect = bool(ext_quality.get("suspect", False))
+        high_wrap = float(ext_quality.get("wrapped_line_ratio", 0.0)) >= 0.25
+
+        if not corrupted and not is_suspect and not high_wrap and len(words) >= 60:
+            read_score = 15
+            read_finding = "Extracted text has high parsing fidelity and clear section progression with zero extraction-error markers."
+        elif not corrupted and not is_suspect and len(words) >= 30:
+            read_score = 11
+            read_finding = "Extracted text is readable but has minor formatting or length limitations."
+        elif len(words) >= 20 and not corrupted:
+            read_score = 7
+            read_finding = "Text is short or extraction quality is suboptimal; review source document formatting."
+        else:
+            read_score = 0
+            read_finding = "Text contains extraction corruption or is too brief to parse reliably."
+        dimension("readability", "Readable extracted text", read_score, 15, read_finding)
+
+        # 2. Structure & Sections (15 pts)
+        present = [k for k in ("summary", "experience", "skills", "education") if sections.get(k)]
         if "experience" not in present and sections.get("projects"):
             present.append("projects")
-        dimension("sections", "Clear sections", len(present) * 5, 20, "Detected sections: " + (", ".join(present) or "no recognised section headings") + ".")
-        experience = "\n".join(sections.get(key, "") for key in ("experience", "projects"))
-        evidence_lines = [line for line in experience.splitlines() if len(line.split()) >= 6]
-        has_dates = bool(re.search(r"\b(?:19|20)\d{2}\b|\b(?:present|current)\b|حالي|الآن|الان", experience, re.I))
-        dimension("evidence", "Experience/project evidence", (10 if evidence_lines else 0) + (10 if has_dates else 0), 20, f"Found {len(evidence_lines)} substantial experience/project lines; dated evidence {'is present' if has_dates else 'was not identified'}.")
-        outcomes = [line for line in evidence_lines if re.search(r"\b\d+(?:[.,]\d+)?\s*(?:%|users|customers|hours|minutes|projects|teams|million|thousand)\b|\b(?:reduced|increased|improved|delivered|launched|saved|built|implemented|published)\b|خفض|زيادة|زادت|حسنت|تحسين|أطلقت|اطلقت|نفذت|طورت", line, re.I)]
-        dimension("outcomes", "Concrete outcomes", 15 if len(outcomes) >= 2 else 8 if outcomes else 0, 15, f"Found {len(outcomes)} work/project lines with a concrete deliverable, outcome verb or measure. These facts are not independently verified.")
-        has_contact = bool(_EMAIL.search(text) or re.search(r"(?<!\w)\+?\d[\d ()-]{7,}\d(?!\w)", sections.get("header", "")))
-        dimension("contact", "Contact presence", 10 if has_contact else 0, 10, "A contact method is visible in the source text." if has_contact else "A contact method was not detected in the source text.")
-        cv_skills = set(extract_skills(text)) | {canonical_skill(item) for item in _strings(parsed.get("skills"), 100)}
-        dimension("skills", "Explicit skills", 15 if cv_skills and sections.get("skills") else 8 if cv_skills else 0, 15, f"Detected {len(cv_skills)} named skills; {'a Skills section is present' if sections.get('skills') else 'a Skills section was not identified'}.")
+        # Recognise Arabic section equivalents
+        if "summary" not in present and any(kw in text for kw in ["النبذة", "ملخص", "الهدف المهني", "نبذة مهنية", "الملخص"]):
+            present.append("summary")
+        if "experience" not in present and any(kw in text for kw in ["الخبرات", "الخبرة المهنية", "خبرات العمل", "سجل التوظيف"]):
+            present.append("experience")
+        if "skills" not in present and any(kw in text for kw in ["المهارات", "الكفاءات", "المهارات الفنية", "المهارات المهنية"]):
+            present.append("skills")
+        if "education" not in present and any(kw in text for kw in ["التعليم", "المؤهلات", "المؤهل الدراسي"]):
+            present.append("education")
+        present = list(set(present))
+        sec_score = 15 if len(present) >= 4 else 12 if len(present) == 3 else 8 if len(present) == 2 else 4 if present else 0
+        dimension("sections", "Clear sections", sec_score, 15, "Detected sections: " + (", ".join(present) or "no recognised section headings") + ".")
+
+        # Experience & Evidence Extraction
+        experience_text = "\n".join(sections.get(k, "") for k in ("experience", "projects") if sections.get(k))
+        if not experience_text.strip():
+            experience_text = text
+        evidence_lines = [ln.strip() for ln in experience_text.splitlines() if len(ln.split()) >= 5]
+        has_dates = bool(re.search(r"\b(?:19|20)\d{2}\b|\b(?:present|current)\b|حالي|الآن|الان", experience_text, re.I))
+
+        # 3. Evidence-to-Claim Ratio (25 pts)
+        declared_skills = [canonical_skill(item) for item in _strings(parsed.get("skills"), 100)]
+        if not declared_skills and sections.get("skills"):
+            declared_skills = list(extract_skills(sections["skills"]).keys())
+        if not declared_skills:
+            declared_skills = [canonical_skill(s) for s in profile.get("skills", []) if s]
+
+        exp_skills = set(extract_skills(experience_text).keys())
+        evidenced_skills = set()
+        for sk in declared_skills:
+            ar_aliases = [ar for ar, en in ARABIC_SKILL_TRANSLATIONS.items() if en == sk]
+            if (sk in exp_skills) or re.search(r"\b" + re.escape(sk) + r"\b", experience_text, re.I) or any(ar in experience_text for ar in ar_aliases):
+                evidenced_skills.add(sk)
+        declared_only_skills = [sk for sk in declared_skills if sk not in evidenced_skills]
+
+        evidence_ratio = (len(evidenced_skills) / max(1, len(declared_skills))) if declared_skills else (1.0 if evidence_lines else 0.5)
+
+        # Keyword stuffing penalty: many declared skills but low evidence ratio
+        is_keyword_stuffed = len(declared_skills) >= 15 and evidence_ratio < 0.35
+
+        lines_base = 10 if len(evidence_lines) >= 3 else 6 if evidence_lines else 0
+        date_base = 5 if has_dates else 0
+        ratio_base = round(10 * evidence_ratio)
+
+        if is_keyword_stuffed:
+            ev_score = min(8, lines_base + date_base + ratio_base)
+            ev_finding = (
+                f"فجوة إثبات حادة (Evidence-to-Claim Gap): {len(declared_only_skills)} مهارة من أصل "
+                f"{len(declared_skills)} معلنة في قسم المهارات دون ذكرها في الخبرات أو المشاريع."
+            )
+        else:
+            ev_score = min(25, lines_base + date_base + ratio_base)
+            ev_finding = (
+                f"Found {len(evidence_lines)} experience lines with {len(evidenced_skills)}/{max(1, len(declared_skills))} "
+                f"skills evidenced ({int(evidence_ratio * 100)}% ratio); dated evidence {'is present' if has_dates else 'was not identified'}."
+            )
+        dimension("evidence", "Experience/project evidence", ev_score, 25, ev_finding)
+
+        # 4. Concrete Quantified Outcomes & Bilingual Action Verbs (25 pts)
+        strong_outcomes = [ln for ln in evidence_lines if BILINGUAL_ACTION_VERBS.search(ln) and QUANTIFIED_METRICS.search(ln)]
+        action_bullets = [ln for ln in evidence_lines if BILINGUAL_ACTION_VERBS.search(ln)]
+        metric_bullets = [ln for ln in evidence_lines if QUANTIFIED_METRICS.search(ln)]
+        lines_needing_evidence = [ln for ln in evidence_lines if ln not in strong_outcomes and len(ln.split()) >= 6]
+
+        if len(strong_outcomes) >= 2 or (len(action_bullets) >= 2 and len(metric_bullets) >= 2):
+            outcomes_score = 25
+        elif len(strong_outcomes) >= 1 or (len(action_bullets) >= 1 and len(metric_bullets) >= 1):
+            outcomes_score = 18
+        elif action_bullets or metric_bullets:
+            outcomes_score = 10
+        else:
+            outcomes_score = 0
+
+        outcomes_finding = (
+            f"Detected {len(strong_outcomes)} quantified achievement bullets with verified AR/EN action verbs and impact metrics."
+        )
+        dimension("outcomes", "Concrete outcomes", outcomes_score, 25, outcomes_finding)
+
+        # 5. Contact Presence (10 pts)
+        has_contact = bool(_EMAIL.search(text) or re.search(r"(?<!\w)\+?\d[\d ()-]{7,}\d(?!\w)", text))
+        contact_score = 10 if has_contact else 0
+        dimension(
+            "contact",
+            "Contact presence",
+            contact_score,
+            10,
+            "A contact method is visible in the source text." if has_contact else "A contact method was not detected in the source text.",
+        )
+
+        # 6. Explicit Skills & Market Alignment (10 pts)
+        ar_skills = {en for ar, en in ARABIC_SKILL_TRANSLATIONS.items() if ar in text}
+        cv_skills = set(extract_skills(text)) | {canonical_skill(item) for item in _strings(parsed.get("skills"), 100)} | ar_skills
+        skills_score = 10 if len(cv_skills) >= 4 and ("skills" in present or sections.get("skills")) else 7 if len(cv_skills) >= 2 else 4 if cv_skills else 0
+        dimension(
+            "skills",
+            "Explicit skills",
+            skills_score,
+            10,
+            f"Detected {len(cv_skills)} named skills; {'a Skills section is present' if 'skills' in present else 'a Skills section was not identified'}.",
+        )
+
         strengths = [item["label"] for item in dimensions if item["status"] == "good"]
+
     keyword_coverage = {"covered": [], "missing": [], "denominator": 0, "source": None}
     if target_job and isinstance(target_job, dict):
         target_text = str(target_job.get("description") or target_job.get("desc") or "")
         demanded = set(extract_skills(target_text)) | {canonical_skill(item) for item in _strings(target_job.get("skills"), 100)}
         confirmed = set(extract_skills(text)) | {canonical_skill(item) for item in _strings(parsed.get("skills"), 100)}
-        keyword_coverage = {"covered": sorted(demanded & confirmed), "missing": sorted(demanded - confirmed) if not unknown else [], "denominator": len(demanded), "source": "target_posting", "status": "unknown" if unknown else "assessed"}
+        keyword_coverage = {
+            "covered": sorted(demanded & confirmed),
+            "missing": sorted(demanded - confirmed) if not unknown else [],
+            "denominator": len(demanded),
+            "source": "target_posting",
+            "status": "unknown" if unknown else "assessed",
+        }
+
     assessed = [item for item in dimensions if item["score"] is not None]
-    return {"method": "local_text_heuristics_v1", "score": sum(item["score"] for item in assessed) if assessed else None, "maximum": 100, "dimensions": dimensions, "summary": "Original CV text is unavailable; text quality checks are unknown." if unknown else "Local quality checks describe the extracted CV text. Review findings against your original document.", "strengths": strengths, "issues": issues, "keyword_coverage": keyword_coverage, "market_gaps": (market_report or {}).get("recommendations", [])[:8], "cautions": ["This heuristic quality score is not an ATS acceptance score or a hiring probability.", "The check cannot assess the original PDF layout, visual reading order or employer-specific ATS behaviour.", "A missing keyword or credential means not evidenced in this CV, not a proven lack of ability.", "The parser may miss unfamiliar skills, section headings or languages; review the source CV."], "text_available": not unknown}
+    total_score = sum(item["score"] for item in assessed) if assessed else None
+
+    return {
+        "method": "bilingual_6d_evidence_rubric_v2",
+        "score": total_score,
+        "maximum": 100,
+        "dimensions": dimensions,
+        "summary": (
+            "Original CV text is unavailable; text quality checks are unknown."
+            if unknown
+            else "Local 6D quality checks describe the extracted CV text. Review findings against your original document."
+        ),
+        "strengths": strengths,
+        "issues": issues,
+        "keyword_coverage": keyword_coverage,
+        "market_gaps": (market_report or {}).get("recommendations", [])[:8],
+        "declared_only_skills": sorted(declared_only_skills),
+        "lines_needing_evidence": lines_needing_evidence[:8],
+        "cautions": [
+            "This heuristic quality score is not an ATS acceptance score or a hiring probability.",
+            "The check cannot assess the original PDF layout, visual reading order or employer-specific ATS behaviour.",
+            "A missing keyword or credential means not evidenced in this CV, not a proven lack of ability.",
+            "The parser may miss unfamiliar skills, section headings or languages; review the source CV.",
+        ],
+        "text_available": not unknown,
+    }
+

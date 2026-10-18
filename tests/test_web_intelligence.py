@@ -19,7 +19,8 @@ class IntelligentPlatformTests(unittest.TestCase):
         self.patches = [patch.object(web_app, "USER_SPACES", self.root),
                         patch.object(web_app, "MARKET_DB", self.root / "market.sqlite3"),
                         patch.object(web_app, "get_current_user", side_effect=lambda: self.user),
-                        patch.dict("os.environ", {"OPENROUTER_API_KEY": ""})]
+                        patch.dict("os.environ", {"OPENROUTER_API_KEY": "", "GEMINI_API_KEY": ""})]
+
         for p in self.patches:
             p.start()
         self.client = web_app.app.test_client()
@@ -37,7 +38,7 @@ class IntelligentPlatformTests(unittest.TestCase):
         outside = {**self.job, "id": "outside", "url": "https://example.com/jobs/2", "location": "Jeddah, Saudi Arabia"}
         duplicate = {**self.job, "search_query": "Flask Developer"}
         with patch.object(web_app, "run_searches", return_value=([{**self.job, "search_query": "Python Engineer"}, duplicate, outside], [], 0)) as run:
-            response = self.client.post("/api/search", json={"queries": ["Python Engineer", "Flask Developer"], "locations": ["Riyadh"]})
+            response = self.client.post("/api/search", json={"portal": "freehire", "queries": ["Python Engineer", "Flask Developer"], "locations": ["Riyadh"]})
         self.assertEqual(response.status_code, 200)
         data = response.json
         self.assertEqual(len(run.call_args.args[1]), 2)
@@ -47,20 +48,20 @@ class IntelligentPlatformTests(unittest.TestCase):
 
     def test_one_click_search_uses_real_profile_without_api_key(self):
         with patch.object(web_app, "run_searches", return_value=([self.job], [], 0)):
-            response = self.client.post("/api/search", json={"personalized": True})
+            response = self.client.post("/api/search", json={"portal": "freehire", "personalized": True})
         self.assertEqual(response.status_code, 200)
         self.assertIn("Python Engineer", response.json["meta"]["queries_used"])
         self.assertFalse(response.json["ai"]["used"])
 
     def test_no_profile_personalized_search_explains_required_context(self):
         web_app.save_profile(self.user, {"title": "", "skills": []})
-        response = self.client.post("/api/search", json={"personalized": True})
+        response = self.client.post("/api/search", json={"portal": "freehire", "personalized": True})
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json["code"], "PROFILE_REQUIRED")
 
     def test_explicit_positions_skip_planning_and_location_expansion(self):
         with patch.object(web_app, "_ai_service") as ai, patch.object(web_app, "run_searches", return_value=([self.job], [], 0)):
-            response = self.client.post("/api/search", json={"personalized": True, "queries": ["Accountant"], "locations": ["Riyadh"]})
+            response = self.client.post("/api/search", json={"portal": "freehire", "personalized": True, "queries": ["Accountant"], "locations": ["Riyadh"]})
         # لا تخطيط (استعلام صريح) ولا ترتيب بالموديل (اختياري الآن) ⇒ لا استدعاء
         # ذكاء في المسار الافتراضي، فالترتيب حتمي وفوري.
         ai.assert_not_called()
@@ -120,15 +121,15 @@ class IntelligentPlatformTests(unittest.TestCase):
     def test_dismissed_jobs_are_omitted_from_personalized_results(self):
         self.client.post("/api/activity", json={"type": "dismiss", "job": self.job})
         with patch.object(web_app, "run_searches", return_value=([self.job], [], 0)):
-            results = self.client.post("/api/search", json={"personalized": True, "queries": ["Python"], "match_location": False}).json["results"]
+            results = self.client.post("/api/search", json={"portal": "freehire", "personalized": True, "queries": ["Python"], "match_location": False}).json["results"]
         self.assertEqual(results, [])
 
     def test_partial_source_failure_keeps_successful_results(self):
         warning = {"query": "Flask", "code": "SOURCE_TIMEOUT", "message": "Temporary timeout"}
         with patch.object(web_app, "run_searches", return_value=([self.job], [warning], 1)):
-            data = self.client.post("/api/search", json={"queries": ["Python", "Flask"]}).json
+            data = self.client.post("/api/search", json={"portal": "freehire", "queries": ["Python", "Flask"]}).json
         self.assertEqual(len(data["results"]), 1)
-        self.assertEqual(data["meta"]["warnings"], [warning])
+        self.assertEqual(data["meta"]["warnings"], [{**warning, "portal": "freehire"}])
 
     def test_different_skills_do_not_match_by_substring(self):
         fit = web_app.evaluate_job_match("JavaScript Developer", "Acme", "JavaScript development", ["javascript"],
@@ -204,7 +205,7 @@ class IntelligentPlatformTests(unittest.TestCase):
 
     def test_personalized_queries_do_not_teach_generated_preferences(self):
         with patch.object(web_app, "run_searches", return_value=([self.job], [], 0)):
-            self.client.post("/api/search", json={"personalized": True, "match_location": False})
+            self.client.post("/api/search", json={"portal": "freehire", "personalized": True, "match_location": False})
         self.assertEqual(PreferenceStore(self.root / self.user["id"]).memory()["roles"], [])
 
     def test_requirements_at_tail_of_long_description_are_preserved(self):

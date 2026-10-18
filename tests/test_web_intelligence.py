@@ -129,7 +129,12 @@ class IntelligentPlatformTests(unittest.TestCase):
         with patch.object(web_app, "run_searches", return_value=([self.job], [warning], 1)):
             data = self.client.post("/api/search", json={"portal": "freehire", "queries": ["Python", "Flask"]}).json
         self.assertEqual(len(data["results"]), 1)
-        self.assertEqual(data["meta"]["warnings"], [{**warning, "portal": "freehire"}])
+        public_warning, = data["meta"]["warnings"]
+        self.assertEqual(public_warning["portal"], "freehire")
+        self.assertEqual(public_warning["query"], warning["query"])
+        self.assertEqual(public_warning["code"], warning["code"])
+        self.assertIn("مدير المنصة", public_warning["message"])
+        self.assertNotIn("Temporary timeout", public_warning["message"])
 
     def test_different_skills_do_not_match_by_substring(self):
         fit = web_app.evaluate_job_match("JavaScript Developer", "Acme", "JavaScript development", ["javascript"],

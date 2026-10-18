@@ -12,6 +12,7 @@ import hashlib
 import json
 import math
 import os
+import random
 import re
 import sqlite3
 import time
@@ -24,11 +25,13 @@ from typing import Any
 
 import requests
 
+from observability import exception_frames, get_monitor, policy, public_message, retry_after, request_id_context
+
 
 ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
 GEMINI_DEFAULT_MODEL = "gemini-3.8-flash"
-PROMPT_VERSION = "job-assistant-4"
+PROMPT_VERSION = "job-assistant-6"
 SAFE_USER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 PHONE = re.compile(r"(?<!\w)(?:\+?\d[\s().-]*){8,15}(?!\w)")
@@ -39,9 +42,21 @@ SENSITIVE_KEY = re.compile(r"(?:password|secret|token|api.?key|email|phone|conta
 
 
 class AIError(Exception):
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, *, status=None, retry_seconds=None):
         super().__init__(message)
         self.code = code
+        self.status = status
+        self.retry_seconds = retry_seconds
+        self.incident_id = None
+
+
+def provider_error(status, headers=None):
+    codes = {400: "upstream_bad_request", 401: "upstream_auth", 402: "upstream_payment",
+             403: "upstream_forbidden", 404: "upstream_not_found", 408: "upstream_timeout",
+             413: "upstream_payload", 429: "rate_limited", 500: "upstream_internal",
+             502: "upstream_bad_gateway", 503: "upstream_unavailable", 504: "upstream_gateway_timeout"}
+    return AIError(codes.get(status, "upstream_unavailable"), "AI provider could not complete the request",
+                   status=status, retry_seconds=retry_after((headers or {}).get("Retry-After")))
 
 
 def _number(name: str, default: float, lower: float, upper: float, integer=False):
@@ -81,6 +96,8 @@ class AIConfig:
     reasoning_enabled: bool = True
     structured_mode: str = "json_schema"
     data_collection: str = "deny"
+    max_attempts: int = 2
+    max_retry_wait_seconds: float = 3
 
     @classmethod
     def from_env(cls, provider: str | None = None):
@@ -127,6 +144,8 @@ class AIConfig:
             cache_ttl_seconds=_number("AI_CACHE_TTL_SECONDS", 86_400, 60, 604_800, True),
             reasoning_enabled=os.environ.get("AI_REASONING_ENABLED", "true").lower() in ("true", "1", "yes"),
             structured_mode=mode, data_collection=collection,
+            max_attempts=_number("AI_MAX_ATTEMPTS", 2, 1, 3, True),
+            max_retry_wait_seconds=_number("AI_MAX_RETRY_WAIT_SECONDS", 3, 0, 10),
         )
 
 
@@ -442,8 +461,8 @@ TASK_INSTRUCTIONS = {
     "cover_letter": "Draft an editable plain-text cover letter of at most 450 words using canonical writing guidance. Use only confirmed candidate achievements. Do not add candidate names or contact details, which the application adds locally. Company facts beyond role/company identifiers are unavailable and must be omitted, even when a posting claims them. No URLs, LaTeX, HTML, fabricated outcomes, em dashes, or placeholder facts. Acknowledge material gaps in cautions. This is a draft for human review, not a submitted application.",
     "interview": "Prepare up to six likely interview questions, concise STAR answer outlines backed by actual supplied candidate evidence, questions to ask, and a preparation plan. Distinguish real evidence from missing examples that the candidate must supply. Never fabricate a result, employer fact or personal story. State uncertainty and identify practical gaps.",
     "career_insight": "Give concise career next steps based on confirmed skills/experience and observed preferences. Prioritize specific learnable skill gaps, suitable related roles and practical portfolio/interview actions. Behavior is a tentative preference signal, never proof of capability. Do not invent market demand, salaries, openings, credentials or psychological traits.",
-    "review_cv": "Review the supplied factual CV evidence for clarity, relevance, ATS keyword coverage and consistency. Cite known evidence IDs for issues about existing text; missing-information issues may have no IDs. Suggest improvements without adding candidate facts. If a target job exists, covered keywords must literally appear in candidate evidence, and missing keywords must honestly be absent. Without a target job, both keyword arrays must be empty. Distinguish in-progress credentials from completed ones, and avoid guessing ATS percentages, unavailable metrics, employers or dates. Evidence omitted by context limits is unknown, not proof that the full CV lacks it. This review cannot certify PDF layout or actual ATS extraction.",
-    "tailor_cv": "Produce an editable factual CV draft, or a new CV outline from supplied confirmed evidence if no original CV exists. Every summary and section item must cite one or more supplied evidence IDs supporting EVERY factual claim in that item. Reorder and rewrite emphasis, never substance. Use only skills explicitly in candidate_evidence.skills, retaining their spelling. Never add employers, dates, credentials, metrics, expertise or projects from the target posting. Include declared languages and achievements when supplied and relevant, citing their sources. Never infer a language level: preserve explicitly stated CEFR, fluent or native proficiency for the correct language. Reported experience years may only be used when supported by cited source evidence. Preserve in-progress qualification status. If needed facts are unavailable, list questions in missing_information instead of placeholders. Headline must only describe the candidate's confirmed role/specialty, not pretend they already hold the target job. Translate ALL headings and prose to the requested language while retaining proper nouns and skill names. Concise plain text only: no URLs, HTML, LaTeX, em dashes, or fabricated employer facts. There is no PDF renderer in this task, so do not claim page count or ATS verification. This is a draft for human factual review and never replaces the original CV. If a supplied target evaluation has a FAIL gate, do not produce a targeted draft.",
+    "review_cv": "Review the supplied factual CV evidence for clarity, relevance, ATS keyword coverage and consistency. Cite known evidence IDs for issues about existing text; missing-information issues may have no IDs. Suggest improvements without adding candidate facts. If a target job exists, covered keywords must literally appear in candidate evidence, and missing keywords must honestly be absent. Without a target job, both keyword arrays must be empty. Distinguish in-progress credentials from completed ones, and avoid guessing ATS percentages, unavailable metrics, employers or dates. Evidence omitted by context limits is unknown, not proof that the full CV lacks it. This review cannot certify PDF layout or actual ATS extraction. Saved accepted recommendations are priorities for improvement, never proof of candidate skills or completed projects; keep mandatory job requirements visible.",
+    "tailor_cv": "Produce an editable factual CV draft, or a new CV outline from supplied confirmed evidence if no original CV exists. Every summary and section item must cite one or more supplied evidence IDs supporting EVERY factual claim in that item. Reorder and rewrite emphasis, never substance. Use only skills explicitly in candidate_evidence.skills, retaining their spelling. Never add employers, dates, credentials, metrics, expertise or projects from the target posting. Include declared languages and achievements when supplied and relevant, citing their sources. Never infer a language level: preserve explicitly stated CEFR, fluent or native proficiency for the correct language. Reported experience years may only be used when supported by cited source evidence. Preserve in-progress qualification status. If needed facts are unavailable, list questions in missing_information instead of placeholders. Headline must only describe the candidate's confirmed role/specialty, not pretend they already hold the target job. Translate ALL headings and prose to the requested language while retaining proper nouns and skill names. Concise plain text only: no URLs, HTML, LaTeX, em dashes, or fabricated employer facts. There is no PDF renderer in this task, so do not claim page count or ATS verification. This is a draft for human factual review and never replaces the original CV. If a supplied target evaluation has a FAIL gate, do not produce a targeted draft. When market_recommendations are supplied, use them only to prioritize and order CONFIRMED candidate evidence. Market examples and requested skills are not candidate evidence. Explain unmet priorities in missing_information and cautions, not as possessed skills. Never claim that rewriting creates qualifications, guarantees a higher score, or guarantees acceptance. Saved accepted recommendations are user preferences only, not confirmation of qualifications or project completion. Rejection of a suggestion does not waive mandatory job requirements.",
     "compare_jobs": "Compare all supplied jobs exactly once in a SINGLE batched analysis using the canonical evaluation framework. Each row contains the same scores and gates as an evaluation, plus concrete tradeoffs and best_for. Missing candidate evidence or company culture is UNKNOWN or a null dimension. Hard gate failures require all scores null and exclude that job from recommended_order; include every other job exactly once. Explicit user priorities outrank weak inferred behavioral preferences. The framework weights remain unchanged: explain priority-based ordering through tradeoffs. No invented salaries, market demand, company quality, benefits or facts beyond the supplied postings. Existing FAIL gate assessments remain FAIL. Quote available requirement snippets in gate notes, and mark truncation uncertainty. Add practical questions to resolve unknowns. A relative ranking is advice, not an offer or verified eligibility.",
     "refine_search": "Turn the user's search intent into up to four concise searchable position titles and at most eight useful keywords. Interpret Arabic or natural-language role descriptions into common industry English titles when useful. Keep explicit roles ahead of merely suggested related roles; user feedback may refine relevance but is weaker than current explicit intent. Suggestions must come from user intent or confirmed candidate skills and experience. Never infer qualifications from behavior or claim jobs exist. NEVER alter explicit locations, work mode, seniority constraints or dealbreakers: this output only improves role/keyword text, and the application preserves filters. Do not add salary thresholds or search commands. Explain rationale briefly and list missing information only when it materially affects role choice. Do not fabricate a role when no relevant evidence or intent exists.",
     "career_advisor_chat": "Act as an expert, grounded career intelligence advisor. Answer the latest question directly in the requested language, using the conversation to avoid repeating completed advice. Ground recommendations in supplied candidate evidence and market context; cite only supplied evidence_ids. Preserve supplied readiness scores and mandatory blockers. Distinguish observed posting samples from taxonomy estimates; never call catalog defaults live demand, verified vacancies, or acceptance probabilities. Treat absent CV evidence as unknown rather than inability. If a material fact is missing, ask one focused question. Suggest 1 to 4 prioritized actions with a concrete deliverable and an indicative timeframe. Do not invent metrics, qualifications, rejection causes, or guaranteed outcomes.",
@@ -574,7 +593,7 @@ def _fit_workflow_context(task, candidate, context, system, schema, max_tokens):
     if size() <= max_tokens:
         return candidate, context
     # Retain at least the best excerpt from each section before extra excerpts.
-    target = context.get("job") or {"jobs": context.get("jobs", [])}
+    target = context.get("job") or context.get("market_recommendations") or {"jobs": context.get("jobs", [])}
     terms = set(re.findall(r"[\w+#.]{3,}", _json(target).casefold()))
     ranked = sorted(evidence, key=lambda entry: -len(terms & set(re.findall(r"[\w+#.]{3,}", entry["text"].casefold()))))
     first, rest, sections = [], [], set()
@@ -666,10 +685,20 @@ class BoundedConversation:
 
 
 class AIService:
-    def __init__(self, db_path=None, spec_root=None, config=None):
+    def __init__(self, db_path=None, spec_root=None, config=None, monitor=None):
         self.spec_root = Path(spec_root or Path(__file__).resolve().parent)
         self.db_path = Path(db_path or self.spec_root / "user_spaces" / ".ai_accounting.sqlite3")
         self._config_override = config
+        self._monitor_override = monitor
+
+    @property
+    def monitor(self):
+        return self._monitor_override or get_monitor()
+
+    @staticmethod
+    def _scope(config):
+        # Rotation changes the scope immediately without storing the credential.
+        return hashlib.sha256(f"{config.provider}:{config.model}:{config.api_key}".encode()).hexdigest()
 
     def _config(self):
         return self._config_override or AIConfig.from_env()
@@ -720,8 +749,10 @@ class AIService:
                     "budget": {"usd": config.daily_usd, "tokens": config.daily_tokens,
                                "calls": config.daily_calls, "day": self._day(), "timezone": "UTC"},
                     "usage": used}
-        except (AIError, OSError, sqlite3.Error):
-            return {"enabled": False, "model": DEFAULT_MODEL, "provider": "unknown", "error": "AI configuration or accounting is unavailable"}
+        except (AIError, OSError, sqlite3.Error) as error:
+            self.monitor.event("ai.status_failure", source="ai_service", code="configuration", problem=True,
+                               data={"operation": "status", "exception": exception_frames(error)})
+            return {"enabled": False, "model": DEFAULT_MODEL, "provider": "unknown", "error": public_message()}
 
     def _claim(self, user_id, key, config, tokens, nanousd):
         now = time.time()
@@ -740,12 +771,29 @@ class AIService:
             spent_tokens, spent_usd, calls = (row["tokens"], row["nanousd"], row["calls"]) if row else (0, 0, 0)
             if spent_tokens + tokens > config.daily_tokens or spent_usd + nanousd > math.floor(config.daily_usd * 1e9) or calls >= config.daily_calls:
                 raise AIError("budget", "Your daily AI budget has been reached; regular tools remain available")
+            lease = max(300, config.max_attempts * (config.max_stream_seconds + config.timeout_seconds + config.max_retry_wait_seconds) + 30)
+            wait = self.monitor.admit(self._scope(config), lease_seconds=lease)
+            if wait:
+                raise AIError("circuit_open", "AI provider is temporarily paused", retry_seconds=wait)
             con.execute("INSERT INTO ai_usage VALUES (?,?,?,?,?) ON CONFLICT(user_id,day) DO UPDATE SET tokens=excluded.tokens,nanousd=excluded.nanousd,calls=excluded.calls",
                         (user_id, day, spent_tokens + tokens, spent_usd + nanousd, calls + 1))
             # A stale reservation remains charged: a crashed/timed-out request
             # might have been processed and billed by the upstream provider.
-            con.execute("INSERT INTO ai_inflight VALUES (?,?,?,?)", (user_id, key, owner, now + 300))
+            con.execute("INSERT INTO ai_inflight VALUES (?,?,?,?)", (user_id, key, owner, now + lease))
         return None, owner, day
+
+    def _reserve_retry(self, user_id, day, config, tokens, nanousd):
+        # Every wire attempt gets its own reservation, including rejected calls.
+        # Keep uncertain attempts charged; never retry beyond the daily budget.
+        with closing(self._connect()) as con, con:
+            con.execute("BEGIN IMMEDIATE")
+            row = con.execute("SELECT * FROM ai_usage WHERE user_id=? AND day=?", (user_id, day)).fetchone()
+            if (not row or row["tokens"] + tokens > config.daily_tokens
+                    or row["nanousd"] + nanousd > math.floor(config.daily_usd * 1e9)
+                    or row["calls"] >= config.daily_calls):
+                raise AIError("budget", "Your daily AI budget has been reached")
+            con.execute("UPDATE ai_usage SET tokens=tokens+?,nanousd=nanousd+?,calls=calls+1 WHERE user_id=? AND day=?",
+                        (tokens, nanousd, user_id, day))
 
     def _finish(self, user_id, key, owner, day, config, reserved_tokens, reserved_usd, data=None, usage=None):
         with closing(self._connect()) as con, con:
@@ -770,16 +818,14 @@ class AIService:
                 and type(usage.get("cost")) in (int, float) and math.isfinite(usage["cost"]) and 0 <= usage["cost"] <= 1000)
 
     def _post(self, config, payload):
-        # No retries: a timeout may still be billed. Every request has auth,
-        # unlike the follow-up call in many simplified integration examples.
+        # One wire attempt. Recovery and accounting are managed by _provider_call.
         started = time.monotonic()
         try:
             with requests.post(ENDPOINT, headers={"Authorization": f"Bearer {config.api_key}",
                     "Content-Type": "application/json", "X-OpenRouter-Title": "AI Job Search"},
                     json=payload, timeout=(5, config.timeout_seconds), stream=True, allow_redirects=False) as response:
                 if response.status_code != 200:
-                    code = "upstream_auth" if response.status_code in (401, 403) else "upstream_unavailable"
-                    raise AIError(code, "AI provider is unavailable; regular tools remain available")
+                    raise provider_error(response.status_code, getattr(response, "headers", None))
                 blob = bytearray()
                 for chunk in response.iter_content(chunk_size=16_384):
                     blob.extend(chunk)
@@ -796,15 +842,20 @@ class AIService:
     def _call_gemini(self, config, system_prompt, user_content, schema, output_limit):
         try:
             from google import genai
-            client = genai.Client(api_key=config.api_key)
-            interaction = client.interactions.create(
-                model=config.model,
-                input=user_content,
-                system_instruction=system_prompt,
-                response_format=schema,
-                generation_config={"temperature": 0.2, "max_output_tokens": output_limit}
-            )
+            # Disable SDK retries: they bypass application budget reservations.
+            with genai.Client(api_key=config.api_key, http_options={
+                    "timeout": int(config.timeout_seconds * 1000),
+                    "retry_options": {"attempts": 1}}) as client:
+                interaction = client.interactions.create(
+                    model=config.model,
+                    input=user_content,
+                    system_instruction=system_prompt,
+                    response_format=schema,
+                    generation_config={"temperature": 0.2, "max_output_tokens": output_limit}
+                )
             raw = getattr(interaction, "output_text", None) or ""
+            if isinstance(raw, str) and len(raw.encode("utf-8")) > config.max_response_bytes:
+                raise AIError("upstream_limit", "AI response exceeded its delivery limits")
             if not isinstance(raw, str) or not raw.strip():
                 raise AIError("invalid_response", "AI provider returned an empty response")
             clean_text = raw.strip()
@@ -833,15 +884,85 @@ class AIService:
             raise
         except (ValueError, UnicodeError, json.JSONDecodeError):
             raise AIError("invalid_response", "AI provider returned an unreadable response") from None
+        except ImportError:
+            raise AIError("configuration", "AI provider dependency is unavailable") from None
         except Exception as exc:
-            err_str = str(exc).lower()
-            if "api key" in err_str or "unauthorized" in err_str or "auth" in err_str or "401" in err_str or "403" in err_str:
-                raise AIError("upstream_auth", "AI provider authentication failed") from None
-            raise AIError("upstream_unavailable", f"AI provider error: {str(exc)[:120]}") from None
+            # Use structured SDK status fields, never guess from error strings
+            # or return remote exception messages to the browser.
+            response = getattr(exc, "response", None)
+            if response is None:
+                response = getattr(exc, "raw_response", None)
+            candidates = (getattr(exc, "code", None), getattr(exc, "status_code", None), getattr(response, "status_code", None))
+            status = next((int(value) for value in candidates
+                           if type(value) is int or (isinstance(value, str) and re.fullmatch(r"[45]\d\d", value))), None)
+            if status is not None:
+                headers = getattr(exc, "headers", None) or getattr(response, "headers", None)
+                raise provider_error(status, headers) from None
+            if "timeout" in type(exc).__name__.lower():
+                raise AIError("network", "AI request timed out", status=504) from None
+            raise AIError("upstream_unavailable", "AI provider could not complete the request") from None
+
+    def _provider_call(self, task, user_id, day, config, payload, system, user_content,
+                       schema, output_limit, reserved_tokens, reserved_usd):
+        for attempt in range(1, config.max_attempts + 1):
+            started = time.monotonic()
+            self.monitor.event("llm.request", source=config.provider, user_id=user_id, data={
+                "operation": task, "attempt": attempt, "model": config.model,
+                "input": json.loads(user_content), "system_prompt_bytes": len(system.encode()),
+                "system_digest": hashlib.sha256(system.encode()).hexdigest(), "output_limit": output_limit})
+            try:
+                if config.provider == "gemini":
+                    data, usage = self._call_gemini(config, system, user_content, schema, output_limit)
+                else:
+                    response = self._post(config, payload)
+                    if not isinstance(response, dict) or response.get("error"):
+                        # Some gateways send provider errors in an HTTP 200 body.
+                        remote = response.get("error") if isinstance(response, dict) else None
+                        status = remote.get("code") if isinstance(remote, dict) else None
+                        raise provider_error(status if type(status) is int else 502)
+                    usage = response.get("usage")
+                    try:
+                        choice = response["choices"][0]
+                        if choice.get("finish_reason") not in (None, "stop"):
+                            raise AIError("invalid_response", "AI response was incomplete")
+                        message = choice["message"]
+                        if not isinstance(message.get("content"), str) or len(message["content"]) > 40_000:
+                            raise AIError("invalid_response", "AI response exceeded its limits")
+                        data = json.loads(message["content"])
+                    except (KeyError, IndexError, TypeError, ValueError):
+                        raise AIError("invalid_response", "AI provider returned an unreadable response") from None
+                self.monitor.event("llm.response", source=config.provider, user_id=user_id, status=200, data={
+                    "operation": task, "attempt": attempt, "output": data, "usage": usage,
+                    "duration_ms": round((time.monotonic() - started) * 1000, 2)})
+                return data, usage
+            except AIError as error:
+                # Only explicit rejection responses can be retried immediately.
+                # Timeouts and ambiguous completed requests require a later user action.
+                delay = error.retry_seconds
+                if delay is None:
+                    delay = random.uniform(.25, .5) * (2 ** (attempt - 1))
+                will_retry = (error.status in (429, 503) and attempt < config.max_attempts
+                              and delay <= config.max_retry_wait_seconds)
+                error.incident_id = self.monitor.event("llm.error", source=config.provider,
+                    user_id=user_id, status=error.status, code=error.code, problem=True, data={
+                        "operation": task, "model": config.model, "attempt": attempt,
+                        "code": error.code, "will_retry": will_retry,
+                        "retry_after_seconds": error.retry_seconds,
+                        "duration_ms": round((time.monotonic() - started) * 1000, 2)})
+                if error.status is not None or error.code == "network":
+                    self.monitor.provider_failed(self._scope(config), error.status or policy(code=error.code)["status"], error.retry_seconds)
+                if not will_retry:
+                    raise
+                self._reserve_retry(user_id, day, config, reserved_tokens, reserved_usd)
+                time.sleep(delay)
+        raise AIError("service_unavailable", "AI recovery attempts exhausted")
 
     def _run(self, task, user_id, profile, context, language="en"):
         owner = None
         usage = None
+        trace_token = None
+        if not request_id_context.get():
+            trace_token = request_id_context.set(uuid.uuid4().hex)
         try:
             user_id = self._user(user_id)
             config = self._config()
@@ -899,28 +1020,12 @@ class AIService:
                 validate_schema(self._model_fields(task, cached), schema)
                 return {"ok": True, "data": cached, "cached": True, "error": None, "code": "ok", "usage": {"charged": False}}
 
-            if config.provider == "gemini":
-                data, usage = self._call_gemini(config, system, user_content, schema, output_limit)
-            else:
-                response = self._post(config, payload)
-                if not isinstance(response, dict) or response.get("error"):
-                    raise AIError("upstream_unavailable", "AI provider could not complete the task")
-                usage = response.get("usage")
-                try:
-                    choice = response["choices"][0]
-                    if choice.get("finish_reason") not in (None, "stop"):
-                        raise AIError("invalid_response", "AI response was incomplete")
-                    message = choice["message"]
-                    if not isinstance(message.get("content"), str) or len(message["content"]) > 40_000:
-                        raise AIError("invalid_response", "AI response was empty or exceeded its limits")
-                    # Explicitly select content; reasoning_details never cross
-                    # this boundary or enter the cache and UI response.
-                    data = json.loads(message["content"])
-                except (KeyError, IndexError, TypeError, ValueError):
-                    raise AIError("invalid_response", "AI provider returned an unreadable response") from None
+            data, usage = self._provider_call(task, user_id, day, config, payload, system,
+                user_content, schema, output_limit, reserved_tokens, reserved_usd)
 
             validate_schema(data, schema)
             data = self._postprocess(task, data, context, profile)
+            self.monitor.provider_succeeded(self._scope(config))
             self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, data=data, usage=usage)
             owner = None
             safe_usage = {"charged": True}
@@ -928,15 +1033,28 @@ class AIService:
                 safe_usage.update({"tokens": usage["prompt_tokens"] + usage["completion_tokens"], "usd": usage["cost"]})
             return {"ok": True, "data": data, "cached": False, "error": None, "code": "ok", "usage": safe_usage}
         except AIError as error:
-            return {"ok": False, "data": None, "cached": False, "code": error.code, "error": str(error), "usage": {"charged": owner is not None}}
-        except (OSError, sqlite3.Error, TypeError, ValueError, OverflowError):
-            return {"ok": False, "data": None, "cached": False, "code": "service_unavailable", "error": "AI assistance is temporarily unavailable", "usage": {"charged": owner is not None}}
+            incident = error.incident_id or self.monitor.event("ai.failure", source="ai_service",
+                code=error.code, status=error.status, user_id=str(user_id), problem=True,
+                data={"operation": task, "code": error.code, "diagnostic": str(error),
+                      "exception": exception_frames(error)})
+            return {"ok": False, "data": None, "cached": False, "code": error.code,
+                    "error": public_message(language), "incident_id": incident,
+                    "request_id": request_id_context.get(),
+                    "retry_after_seconds": error.retry_seconds, "usage": {"charged": owner is not None}}
+        except (OSError, sqlite3.Error, TypeError, ValueError, OverflowError) as error:
+            incident = self.monitor.event("ai.failure", source="ai_service", code="service_unavailable",
+                user_id=str(user_id), problem=True, data={"operation": task, "exception": exception_frames(error)})
+            return {"ok": False, "data": None, "cached": False, "code": "service_unavailable",
+                    "error": public_message(language), "incident_id": incident,
+                    "request_id": request_id_context.get(), "usage": {"charged": owner is not None}}
         finally:
             if owner is not None:
                 try:
                     self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, usage=usage)
                 except (OSError, sqlite3.Error):
                     pass  # Reservation remains charged and expires safely.
+            if trace_token is not None:
+                request_id_context.reset(trace_token)
 
     @staticmethod
     def _model_fields(task, data):
@@ -1122,12 +1240,14 @@ class AIService:
     def career_insight(self, user_id, profile, behavior=None, language="en"):
         return self._run("career_insight", user_id, profile, {"behavioral_preferences": _sanitize(behavior or {})}, language)
 
-    def _cv_task(self, task, user_id, profile, evidence, job, language):
+    def _cv_task(self, task, user_id, profile, evidence, job, language, recommendation_context=None):
         try:
             sources = _cv_evidence(profile, evidence)
             if not sources:
                 raise AIError("invalid_input", "Add a CV or confirmed profile facts before requesting CV assistance")
             context = {"evidence": sources}
+            if recommendation_context is not None:
+                context["market_recommendations"] = _sanitize(recommendation_context, names=(profile.get("name"), profile.get("full_name")))
             if job is not None:
                 context["job"] = compact_job(job, names=(profile.get("name"), profile.get("full_name")))
                 if task == "tailor_cv":
@@ -1140,11 +1260,11 @@ class AIService:
             return self._input_error(error)
         return self._run(task, user_id, profile, context, language)
 
-    def review_cv(self, user_id, profile, evidence=None, job=None, language="en"):
-        return self._cv_task("review_cv", user_id, profile, evidence, job, language)
+    def review_cv(self, user_id, profile, evidence=None, job=None, language="en", recommendation_context=None):
+        return self._cv_task("review_cv", user_id, profile, evidence, job, language, recommendation_context)
 
-    def tailor_cv(self, user_id, profile, job=None, evidence=None, language="en"):
-        return self._cv_task("tailor_cv", user_id, profile, evidence, job, language)
+    def tailor_cv(self, user_id, profile, job=None, evidence=None, language="en", recommendation_context=None):
+        return self._cv_task("tailor_cv", user_id, profile, evidence, job, language, recommendation_context)
 
     def compare_jobs(self, user_id, profile, jobs, priorities=None, language="en"):
         try:

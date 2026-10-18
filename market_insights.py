@@ -178,10 +178,12 @@ def _mentions(text, pattern):
     return None
 
 
+from recommendation_support import summarize_support
+
+
 class MarketCorpus:
     def __init__(self, db_path):
         self.db_path = Path(db_path)
-        self._report_cache = {}
 
     def _connect(self):
         existed = self.db_path.parent.exists()
@@ -385,9 +387,6 @@ class MarketCorpus:
             raise ValueError("Invalid report date")
         cutoff = _timestamp(current - timedelta(days=days))
         positions, locations = _strings(positions, 8), _strings(locations, 20)
-        cache_key = (tuple(sorted(positions or [])), tuple(sorted(locations or [])), tuple(sorted(skills or [])), days, cutoff)
-        if hasattr(self, "_report_cache") and cache_key in self._report_cache:
-            return self._report_cache[cache_key]
         candidate_skills = None if skills is None else {canonical_skill(item) for item in _strings(skills, 100)}
         candidate_cert_text = None if certifications is None else "\n".join(_strings(certifications, 100))
         matcher = location_matcher or _default_location_match
@@ -406,6 +405,7 @@ class MarketCorpus:
         demand, cert_demand = {}, {}
         job_examples = []
         for job in matched:
+            job["source_portals"] = sorted(source_map.get(job["id"], ()))
             text = job["description"]
             if len(job_examples) < 8:
                 job_examples.append({"job_id": job["id"], "title": job["title"], "company": job["company"], "location": job["location"], "url": job["url"], "snippet": text[:400]})
@@ -421,8 +421,8 @@ class MarketCorpus:
                     if mention:
                         self._add_demand(cert_demand, cert, job, mention)
         denominator = len(matched)
-        skills_rows = self._demand_rows(demand, denominator, "skill", lambda name: None if candidate_skills is None else name not in candidate_skills)
-        cert_rows = self._demand_rows(cert_demand, denominator, "certification", lambda name: None if candidate_cert_text is None else not _CERT_PATTERNS[name].search(candidate_cert_text))
+        skills_rows = self._demand_rows(demand, denominator, current, "skill", lambda name: None if candidate_skills is None else name not in candidate_skills)
+        cert_rows = self._demand_rows(cert_demand, denominator, current, "certification", lambda name: None if candidate_cert_text is None else not _CERT_PATTERNS[name].search(candidate_cert_text))
         limitations = ["This is a sample of retrieved public postings, not a representative census or a claim about most jobs in the market.",
                        "Each deduplicated posting counts once per skill/certification; percentages use all matching postings as the denominator.",
                        "Required/preferred labels are text heuristics and may be uncertain; review the quoted posting wording.",
@@ -445,25 +445,33 @@ class MarketCorpus:
                 if row["not_evidenced"] is not True or row["jobs"] == row["not_required_jobs"]:
                     continue
                 action = ("If you already use this skill, add a truthful work/project example. Otherwise practise it in a relevant project and record the result." if kind == "skill" else "Check the quoted requirement against your target roles. If relevant, verify the current official prerequisites and syllabus before deciding whether to pursue it.")
-                recommendations.append({"kind": kind, "name": row[field], "jobs": row["jobs"], "percent": row["percent"], "required_jobs": row["required_jobs"], "preferred_jobs": row["preferred_jobs"], "not_evidenced": True, "action": action, "evidence_job_ids": [entry["job_id"] for entry in row["examples"]]})
+                recommendations.append({"kind": kind, "name": row[field], "jobs": row["jobs"], "percent": row["percent"], "required_jobs": row["required_jobs"], "preferred_jobs": row["preferred_jobs"], "not_evidenced": True, "action": action, "evidence_job_ids": [entry["job_id"] for entry in row["support"]["examples"]], "support": row["support"], "priority": "recommended" if row["support"]["eligible_for_cv_targeting"] else "watchlist"})
         recommendations.sort(key=lambda row: (-row["required_jobs"], -row["jobs"], row["kind"], row["name"]))
         rep_result = {"sample": {"jobs": denominator, "denominator": denominator, "portals": [{"portal": portal, "jobs": count} for portal, count in sorted(portals.items())], "first_seen": min((row["first_seen"] for row in matched), default=None), "last_seen": max((row["last_seen"] for row in matched), default=None), "generated_at": _timestamp(current), "days": days, "positions": positions, "locations": locations, "matched_positions": sorted(set(row["title"] for row in matched))[:30], "scope": "retrieved_public_postings", "limitations": limitations, "retrieval_coverage": {"stored_in_window": len(rows), "matching_jobs": denominator, "with_description": denominator - missing_description, "truncated_descriptions": truncated, "unknown_publication_dates": unknown_date, "capped": capped}}, "skill_demand": skills_rows, "certification_demand": cert_rows, "recommendations": recommendations[:12], "job_examples": job_examples}
-        if hasattr(self, "_report_cache"):
-            self._report_cache[cache_key] = rep_result
+        rep_result["sample"]["company_count"] = len({row["company"].strip().casefold() for row in matched if row["company"].strip()})
+        rep_result["sample"]["title_count"] = len({row["title"].strip().casefold() for row in matched})
+        rep_result["sample"]["policy"] = {"min_supporting_jobs": 3, "min_sample_jobs": 5, "min_companies": 2,
+            "meaning": "Evidence strength within the observed sample, not market representativeness or acceptance probability."}
         return rep_result
 
     @staticmethod
     def _add_demand(container, name, job, mention):
         status, snippet = mention
-        row = container.setdefault(name, {"jobs": 0, "required_jobs": 0, "preferred_jobs": 0, "unspecified_jobs": 0, "not_required_jobs": 0, "examples": []})
+        row = container.setdefault(name, {"jobs": 0, "required_jobs": 0, "preferred_jobs": 0, "unspecified_jobs": 0, "not_required_jobs": 0, "examples": [], "_observations": []})
+        row["_observations"].append({"job_id": job["id"], "title": job["title"], "company": job["company"],
+            "url": job["url"], "snippet": snippet, "classification": status,
+            "portals": job.get("source_portals", []), "first_seen": job["first_seen"], "last_seen": job["last_seen"],
+            "posted_at": job["posted_at"], "has_description": bool(job["description"].strip()),
+            "description_truncated": bool(job["description_truncated"])})
         row["jobs"] += 1
         row[{"required": "required_jobs", "preferred": "preferred_jobs", "unspecified": "unspecified_jobs", "not_required": "not_required_jobs"}[status]] += 1
         if len(row["examples"]) < 3:
             row["examples"].append({"job_id": job["id"], "title": job["title"], "url": job["url"], "snippet": snippet, "classification": status})
 
     @staticmethod
-    def _demand_rows(container, denominator, field, missing):
-        result = [{field: name, **row, "percent": round(100 * row["jobs"] / denominator, 1) if denominator else 0, "not_evidenced": missing(name)} for name, row in container.items()]
+    def _demand_rows(container, denominator, current, field, missing):
+        result = [{field: name, **{key: value for key, value in row.items() if key != "_observations"},
+                   "support": summarize_support(row["_observations"], denominator, current), "percent": round(100 * row["jobs"] / denominator, 1) if denominator else 0, "not_evidenced": missing(name)} for name, row in container.items()]
         return sorted(result, key=lambda row: (-row["jobs"], -row["required_jobs"], row[field]))
 
 

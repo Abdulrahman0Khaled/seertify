@@ -9,6 +9,7 @@ import time
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from resource_guard import memory_budget
 
 PORTALS = {"freehire", "linkedin", "jobindex", "jobnet", "jobdanmark", "jobbank"}
 _CACHE = OrderedDict()
@@ -16,6 +17,32 @@ _CACHE_LOCK = threading.Lock()
 _SEARCH_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="job-portal")
 _SLOTS = threading.BoundedSemaphore(24)
 CACHE_SECONDS = 300
+
+
+class SourceFailure(RuntimeError):
+    def __init__(self, status=502):
+        super().__init__("The job source is temporarily unavailable")
+        self.status = status
+        self.code = {429: "SOURCE_RATE_LIMITED", 401: "SOURCE_UNAUTHORIZED", 403: "SOURCE_FORBIDDEN",
+            404: "SOURCE_NOT_FOUND", 408: "SOURCE_TIMEOUT", 413: "SOURCE_PAYLOAD_TOO_LARGE",
+            503: "SOURCE_UNAVAILABLE", 504: "SOURCE_TIMEOUT"}.get(status, "SOURCE_ERROR")
+
+
+def cli_failure(stderr):
+    """Extract only a numeric status; never propagate a CLI's private error text."""
+    status = None
+    try:
+        value = json.loads(stderr)
+        if isinstance(value, dict):
+            candidate = value.get("status", value.get("statusCode"))
+            if type(candidate) is int and 400 <= candidate <= 599:
+                status = candidate
+    except (ValueError, TypeError):
+        pass
+    if status is None:
+        match = re.search(r"(?:request failed|http|status|response)[^\d\n]{0,16}([45]\d\d)\b", str(stderr)[:16000], re.I)
+        status = int(match.group(1)) if match else 502
+    return SourceFailure(status)
 
 
 def build_commands(root, portal, positions, locations, remote, seniority, limit, page, parse_location, country_names):
@@ -102,14 +129,10 @@ def _fetch(root, command):
         if cached and time.monotonic() - cached[0] < CACHE_SECONDS:
             _CACHE.move_to_end(key)
             return copy.deepcopy(cached[1]), True
-    proc = subprocess.run(command, cwd=str(root), capture_output=True, text=True, timeout=22)
+    with memory_budget(128):
+        proc = subprocess.run(command, cwd=str(root), capture_output=True, text=True, timeout=22)
     if proc.returncode != 0:
-        # The CLI emits JSON errors; never send arbitrary stderr/environment paths to the UI.
-        try:
-            detail = json.loads(proc.stderr).get("code", "SOURCE_ERROR")
-        except (ValueError, AttributeError):
-            detail = "SOURCE_ERROR"
-        raise RuntimeError(f"Portal search failed ({detail})")
+        raise cli_failure(proc.stderr)
     try:
         data = json.loads(proc.stdout)
     except (ValueError, TypeError):
@@ -146,10 +169,20 @@ def run_searches(root, commands):
             results, cached = future.result()
             cache_hits += int(cached)
             combined.extend({**item, "search_query": position} for item in results)
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as error:
+            from observability import get_monitor, exception_frames
+            get_monitor().event("search.failure", source="search_sources", status=504,
+                code="SOURCE_TIMEOUT", problem=True,
+                data={"operation": "portal_search", "query": position, "exception": exception_frames(error)})
             errors.append({"query": position, "code": "SOURCE_TIMEOUT", "message": "The job source took too long to respond."})
-        except Exception:
-            errors.append({"query": position, "code": "SOURCE_ERROR", "message": "The job source is temporarily unavailable."})
+        except Exception as error:
+            from observability import get_monitor, exception_frames
+            status = error.status if isinstance(error, SourceFailure) else 502
+            code = error.code if isinstance(error, SourceFailure) else "SOURCE_ERROR"
+            get_monitor().event("search.failure", source="search_sources", status=status,
+                code=code, problem=True,
+                data={"operation": "portal_search", "query": position, "exception": exception_frames(error)})
+            errors.append({"query": position, "code": code, "status": status, "message": "The job source is temporarily unavailable."})
     return combined, errors, cache_hits
 
 
@@ -171,9 +204,10 @@ def run_detail(root, portal, identity):
         raise RuntimeError("Job source capacity is busy")
     try:
         def fetch():
-            proc = subprocess.run(command, cwd=str(root), capture_output=True, text=True, timeout=22)
+            with memory_budget(128):
+                proc = subprocess.run(command, cwd=str(root), capture_output=True, text=True, timeout=22)
             if proc.returncode != 0:
-                raise RuntimeError("Job description is temporarily unavailable")
+                raise cli_failure(proc.stderr)
             try:
                 data = json.loads(proc.stdout)
             except (TypeError, ValueError):

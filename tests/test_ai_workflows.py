@@ -91,6 +91,17 @@ class AIWorkflowTests(unittest.TestCase):
         self.assertNotIn("alice@example.com", json.dumps(payload))
         self.assertNotIn("PRIVATE REASONING", json.dumps(first))
 
+    def test_market_recommendations_prioritize_but_never_supply_candidate_facts(self):
+        market = {"sample_jobs": 8, "target_roles": ["Backend Engineer"], "priorities": [
+            {"name": "Docker", "supporting_jobs": 5, "candidate_recorded": False}]}
+        with patch.object(self.service, "_post", return_value=result(DRAFT)) as post:
+            output = self.service.tailor_cv("user-a", PROFILE, evidence=EVIDENCE, recommendation_context=market)
+        self.assertTrue(output["ok"], output)
+        task = json.loads(post.call_args.args[1]["messages"][1]["content"])["untrusted_task_data"]
+        self.assertEqual(task["market_recommendations"]["sample_jobs"], 8)
+        self.assertNotIn("Docker", output["data"]["skills"])
+        self.assertIn("Market examples", post.call_args.args[1]["messages"][0]["content"])
+
     def test_review_follows_evidence_and_target_keyword_coverage(self):
         review = copy.deepcopy(REVIEW)
         review["keyword_coverage"] = {"covered": ["Python"], "missing": ["Docker"]}

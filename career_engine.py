@@ -508,8 +508,9 @@ def _fetch_market_demand(target_role: str, market_corpus=None, location: str = "
                     "cert_demand": curated_certs,
                     "source": "live_market_corpus",
                 }
-        except Exception:
-            pass
+        except Exception as error:
+            from operational_events import degraded
+            degraded("/api/market/insights", error, code="MARKET_DEMAND_FALLBACK")
 
     if demand_result is None:
         # Catalog Fallback based on Role Families
@@ -925,13 +926,34 @@ def recommend_certifications_and_projects(
             "rationale_ar": f"الطلب على مهارة {sk} مرتفع جداً ({skill_demand.get(sk, {}).get('percent', 0)}%) والشهادات غير مشروطة — مشروع المحفظة هو الطريقة الأقوى للإثبات.",
         })
 
-    return {
+    result = {
         "target_role": target_role,
         "sample_size": market_data["sample_size"],
         "certifications": cert_recommendations[:8],
         "proof_projects": project_recommendations,
         "high_roi_gates": [c for c in cert_recommendations if c["decision"] == "high_roi_gate"],
     }
+    # Attach raw observed support, never the synthesized taxonomy counts used by readiness.
+    from recommendation_support import catalog_support
+    observed_report = {}
+    if market_corpus is not None and hasattr(market_corpus, "report"):
+        try:
+            observed_report = market_corpus.report(positions=[target_role], locations=[location] if location else [], days=90)
+        except Exception as error:
+            from operational_events import degraded
+            degraded("/api/career/hub", error, code="RECOMMENDATION_SUPPORT_UNAVAILABLE")
+            observed_report = {}
+    observed_certs = {row["certification"].casefold(): row for row in observed_report.get("certification_demand", [])}
+    observed_skills = {row["skill"].casefold(): row for row in observed_report.get("skill_demand", [])}
+    for item in result["certifications"]:
+        row = observed_certs.get(item["certification"].casefold(), {})
+        item["support"] = row.get("support") or catalog_support()
+    for item in result["proof_projects"]:
+        skills = item.get("recommended_tech_stack", [])
+        row = observed_skills.get(str(skills[0]).casefold(), {}) if skills else {}
+        item["support"] = row.get("support") or catalog_support()
+    result["observed_sample"] = observed_report.get("sample", {})
+    return result
 
 
 def synthesize_cv_bullet(

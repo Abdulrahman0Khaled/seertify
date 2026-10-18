@@ -3011,6 +3011,84 @@ def api_market_insights(user):
     })
 
 
+def _recommendation_report(user, payload, profile):
+    def values(key, fallback):
+        items = payload.get(key, fallback) or []
+        if not isinstance(items, list) or len(items) > 4 or any(not isinstance(item, str) or not item.strip() or len(item) > 150 for item in items):
+            raise ValueError(f"{key} must contain at most four nonempty strings")
+        return list(dict.fromkeys(item.strip() for item in items))
+    positions = values("positions", profile.get("target_roles") or ([profile["title"]] if profile.get("title") else []))
+    locations = values("locations", profile.get("desired_locations") or [])
+    days = payload.get("days", 90)
+    if type(days) is not int or not 1 <= days <= 365:
+        raise ValueError("days must be an integer from 1 to 365")
+    if not positions:
+        raise ValueError("Choose at least one target role")
+    return _market_corpus().report(positions=positions, locations=locations, days=days,
+        skills=profile.get("skills", []), certifications=profile.get("certifications", []),
+        location_matcher=lambda job, locs: not locs or check_job_matches_locations(str(job.get("location") or ""), str(job.get("work_mode") or ""), locs))
+
+
+@app.route("/api/cv/drafts/from-recommendations", methods=["POST"])
+@login_required
+def api_cv_from_recommendations(user):
+    from recommendation_support import draft_priorities, POLICY_VERSION
+    from cv_parser import canonical_skill
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Draft options must be an object"}), 400
+    try:
+        cv_id = payload.get("cv_id")
+        if cv_id is not None and (not isinstance(cv_id, str) or not _cv_library(user).get(cv_id)):
+            return jsonify({"error": "Selected CV was not found", "code": "CV_NOT_FOUND"}), 404
+        profile, evidence = _cv_workflow_context(user, cv_id)
+        if not evidence:
+            return jsonify({"error": "أضف سيرتك أو خبرتك الموثقة أولاً.", "code": "PROFILE_REQUIRED"}), 422
+        report = _recommendation_report(user, payload, profile)
+        priorities = draft_priorities(report)
+        if not priorities:
+            return jsonify({"error": "العينة غير كافية لتوليد سيرة مبنية على توصيات متكررة. اجمع 5 إعلانات على الأقل؛ يلزم تكرار المتطلب في 3 إعلانات ومن جهتين على الأقل.",
+                            "code": "INSUFFICIENT_MARKET_EVIDENCE", "sample": report["sample"]}), 422
+        store = _cv_draft_store(user)
+        if not store.has_capacity():
+            return jsonify({"error": "مكتبة المسودات ممتلئة.", "code": "DRAFT_LIMIT"}), 400
+        target_role = report["sample"]["positions"][0]
+        context = {"target_roles": report["sample"]["positions"],
+            "sample_jobs": report["sample"]["denominator"], "generated_at": report["sample"]["generated_at"],
+            "priorities": [{"kind": item["kind"], "name": item["name"],
+                "candidate_recorded": item["candidate_recorded"],
+                "supporting_jobs": item["support"]["supporting_jobs"],
+                "sample_jobs": item["support"]["sample_jobs"], "support_level": item["support"]["level"]} for item in priorities]}
+        service = _ai_service(user)
+        result = service.tailor_cv(user["id"], profile, evidence=evidence, language=payload.get("language", "ar"), recommendation_context=context)
+        response = _ai_workflow_response(user, result)
+        if not result.get("ok"):
+            return jsonify(response)
+        data = result["data"]
+        allowed = {str(skill).casefold() for skill in profile.get("skills", [])}
+        if any(str(skill).casefold() not in allowed for skill in data.get("skills", [])):
+            return jsonify({"error": "تضمنت المسودة مهارة غير موثقة؛ لم تُحفظ.", "code": "UNSUPPORTED_CV_CLAIM"}), 422
+        body = "\n".join([data.get("headline", ""), data.get("summary", {}).get("text", ""),
+            ", ".join(data.get("skills", []))] + [item.get("text", "") for section in data.get("sections", []) for item in section.get("items", [])])
+        output_skills = set(extract_skills(body))
+        for item in priorities:
+            item["included_in_draft"] = bool(item["candidate_recorded"] and (
+                canonical_skill(item["name"]) in output_skills if item["kind"] == "skill" else item["name"].casefold() in body.casefold()))
+        basis = {"policy_version": POLICY_VERSION, "sample": report["sample"], "priorities": priorities,
+            "coverage": {"supported_priorities": len(priorities),
+                "recorded_before": sum(item["candidate_recorded"] for item in priorities),
+                "mentioned_in_draft": sum(item["included_in_draft"] for item in priorities)},
+            "limitations": ["Keyword presence is not proof of proficiency, an ATS score or acceptance probability.",
+                "Unrecorded requirements remain development or evidence requests, never candidate claims."]}
+        response["draft"] = store.create(data, language=payload.get("language", "ar"), evidence=evidence,
+            identity={key: profile.get(key, "") for key in ("name", "email", "phone", "location")},
+            target_role=target_role, target_pathway="market_recommendations", recommendation_basis=basis,
+            source_cv_id=profile.get("cv_id", ""), source_cv_name=profile.get("cv_name", ""))
+        return jsonify(response)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
 @app.route("/api/cv/drafts", methods=["GET", "POST"])
 @login_required
 def api_cv_drafts(user):
@@ -4992,9 +5070,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
           <div class="flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="flex items-center gap-5">
-              <div class="relative w-24 h-24 flex items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800">
-                <span id="careerReadinessScore" class="text-3xl font-black text-brand-600 dark:text-brand-400">--</span>
-                <span class="absolute bottom-1 text-[10px] uppercase font-bold text-slate-500">جاهزية</span>
+              <div class="shrink-0 w-24 h-24 flex flex-col items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 p-2 text-center">
+                <span id="careerReadinessScore" class="text-3xl font-black text-brand-600 dark:text-brand-400 leading-none">--</span>
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1.5 select-none" data-i18n="careerReadiness">جاهزية</span>
               </div>
               <div>
                 <div class="flex items-center gap-2">
@@ -5741,6 +5819,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     const nativeFetch = window.fetch.bind(window);
     const translations = {
       tabCareer: ['مساري المهني', 'My career'],
+      careerReadiness: ['جاهزية', 'Readiness'],
       evaluateNow: ['قيّم الآن', 'Evaluate now'],
       fitStrong: ['توافق قوي', 'Strong fit'], fitGood: ['توافق جيد', 'Good fit'], fitModerate: ['توافق متوسط', 'Moderate fit'],
       statusDrafted: ['مسودة — لم أقدّم بعد', 'Draft — not submitted'], statusApplied: ['تم التقديم', 'Applied'],

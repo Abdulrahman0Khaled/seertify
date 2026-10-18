@@ -478,7 +478,7 @@ class CVDraftStore:
             raise KeyError("Resume draft not found")
         return json.loads(row["data"])
 
-    def create(self, data, job=None, language="en", evidence=None, identity=None, target_pathway: str = "", target_role: str = "") -> dict:
+    def create(self, data, job=None, language="en", evidence=None, identity=None, target_pathway: str = "", target_role: str = "", recommendation_basis=None, source_cv_id="", source_cv_name="") -> dict:
         if not isinstance(language, str) or not _LANGUAGE.fullmatch(language.lower()):
             raise ValueError("Invalid draft language")
         language = language.lower()
@@ -508,6 +508,13 @@ class CVDraftStore:
                   "body_markdown": _markdown(data, language), "user_edited": False,
                   "data": data, "evidence": evidence, "identity": _identity(identity),
                   "entailment_warnings": entailment_warnings}
+        if recommendation_basis is not None:
+            if not isinstance(recommendation_basis, dict):
+                raise ValueError("Recommendation basis must be an object")
+            record["recommendation_basis"] = copy.deepcopy(recommendation_basis)
+        if source_cv_id:
+            record["source_cv_id"] = _text(source_cv_id, 150)
+            record["source_cv_name"] = _text(source_cv_name, 300)
         encoded = _json(record)
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -531,6 +538,9 @@ class CVDraftStore:
             preview = {key: record[key] for key in keys}
             preview["target_role"] = record.get("target_role", record.get("target_title", ""))
             preview["target_pathway"] = record.get("target_pathway", "current_fit")
+            if record.get("source_cv_id"):
+                preview["source_cv_id"] = record["source_cv_id"]
+                preview["source_cv_name"] = record.get("source_cv_name", "")
             preview["headline"] = record["data"]["headline"]
             preview["preview"] = record["body_markdown"][:180]
             result.append(preview)

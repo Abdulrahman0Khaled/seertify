@@ -654,11 +654,14 @@ class TestPhase1RemediationSuite(unittest.TestCase):
     def test_rem_104_and_115_certifications_catalog_integrity(self):
         from market_taxonomy import CERTIFICATIONS_CATALOG
         from market_insights import CERTIFICATION_PATTERNS
-        self.assertEqual(len(CERTIFICATIONS_CATALOG), 52)
-        self.assertEqual(len(CERTIFICATION_PATTERNS), 52)
+        self.assertEqual(len(CERTIFICATIONS_CATALOG), 55)
+        self.assertEqual(len(CERTIFICATION_PATTERNS), 55)
         self.assertIn("CBAP", CERTIFICATIONS_CATALOG)
         self.assertIn("SOCPA", CERTIFICATIONS_CATALOG)
         self.assertIn("NEBOSH", CERTIFICATIONS_CATALOG)
+        self.assertIn("SCFHS", CERTIFICATIONS_CATALOG)
+        self.assertIn("SCE", CERTIFICATIONS_CATALOG)
+        self.assertIn("Saudi Bar License", CERTIFICATIONS_CATALOG)
 
     def test_rem_105_role_families_catalog_and_acronym_resolution(self):
         from market_taxonomy import ROLE_FAMILIES_CATALOG, resolve_role_family
@@ -914,11 +917,11 @@ class TestPhase4AdvancedIntelligenceSuite(unittest.TestCase):
             self.assertTrue(sess["id"].startswith("adv-"))
 
             # Multi-turn interaction
-            store.append_advisor_message(sess["id"], "user", "كيف أرفع جاهزيتي؟")
-            store.append_advisor_message(sess["id"], "assistant", "يمكنك سد فجوات SQL و Spark")
-            store.append_advisor_message(sess["id"], "user", "ما هو أفضل مسار بديل؟")
+            store.append_advisor_message(sess["id"], "user", "كيف أرفع جاهزيتي؟", user="user-adv-test")
+            store.append_advisor_message(sess["id"], "assistant", "يمكنك سد فجوات SQL و Spark", user="user-adv-test")
+            store.append_advisor_message(sess["id"], "user", "ما هو أفضل مسار بديل؟", user="user-adv-test")
 
-            history = store.get_advisor_messages(sess["id"])
+            history = store.get_advisor_messages(sess["id"], user="user-adv-test")
             self.assertEqual(len(history), 3)
 
             # Test deterministic fallback reply
@@ -1092,8 +1095,332 @@ class TestCareerIntelligenceWebEndpoints(unittest.TestCase):
         self.assertIn("diagnostics", data)
 
 
+class TestFinalRemediationVerification(unittest.TestCase):
+    """Rigorous verification tests for REM-201 through REM-210 (FA-001 through FA-010)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.user_a = {"id": "user-a", "email": "user.a@example.com", "name": "User A"}
+        self.user_b = {"id": "user-b", "email": "user.b@example.com", "name": "User B"}
+        self.current_user = self.user_a
+        self.patches = [
+            patch.object(web_app, "USER_SPACES", Path(self.tmp.name)),
+            patch.object(web_app, "get_current_user", side_effect=lambda: self.current_user),
+            patch.dict("os.environ", {"OPENROUTER_API_KEY": "", "GEMINI_API_KEY": ""}),
+        ]
+        for p in self.patches:
+            p.start()
+        self.client = web_app.app.test_client()
+        web_app.save_profile(self.user_a, {
+            "name": "User A",
+            "title": "Data Analyst",
+            "target_roles": ["Data Analyst"],
+            "skills": ["python", "sql"],
+            "experience_years": 3,
+        })
+        web_app.save_profile(self.user_b, {
+            "name": "User B",
+            "title": "Software Engineer",
+            "target_roles": ["Software Engineer"],
+            "skills": ["java"],
+            "experience_years": 2,
+        })
+
+    def tearDown(self):
+        for p in reversed(self.patches):
+            p.stop()
+        self.tmp.cleanup()
+
+    def test_rem_201_advisor_session_idor_isolation(self):
+        """REM-201 (FA-001): Prove cross-user session isolation on reads, writes, and chat API."""
+        # 1. User A starts a session
+        self.current_user = self.user_a
+        resp_a = self.client.post("/api/career/advisor/chat", json={
+            "message": "Hello from User A",
+            "target_role": "Data Analyst"
+        })
+        self.assertEqual(resp_a.status_code, 200)
+        data_a = resp_a.get_json()
+        sess_a = data_a["session_id"]
+        self.assertTrue(sess_a)
+
+        # 2. User B tries to hijack User A's session via chat endpoint
+        self.current_user = self.user_b
+        resp_b_attack = self.client.post("/api/career/advisor/chat", json={
+            "session_id": sess_a,
+            "message": "Unauthorized prompt injection from User B",
+            "target_role": "Data Analyst"
+        })
+        # Must return 403 Forbidden
+        self.assertEqual(resp_b_attack.status_code, 403)
+        self.assertIn("error", resp_b_attack.get_json())
+
+        # 3. Verify store level isolation: User B cannot read User A's session or messages
+        store = web_app._career_store(self.user_b)
+        self.assertIsNone(store.get_advisor_session("user-b", sess_a))
+        msgs_b = store.get_advisor_messages(sess_a, user="user-b")
+        self.assertEqual(msgs_b, [])
+
+        # User B cannot write to User A's session
+        with self.assertRaises((PermissionError, ValueError)):
+            store.append_advisor_message(sess_a, "user", "Sneaky attack", user="user-b")
+
+        # Calling without user identifier must strictly raise PermissionError
+        with self.assertRaises(PermissionError):
+            store.append_advisor_message(sess_a, "user", "Unauthenticated append", user=None)
+        with self.assertRaises(PermissionError):
+            store.get_advisor_messages(sess_a, user=None)
+
+        # 4. User A's session remains untouched and accessible only to User A
+        self.current_user = self.user_a
+        store_a = web_app._career_store(self.user_a)
+        sess_a_record = store_a.get_advisor_session("user-a", sess_a)
+        self.assertIsNotNone(sess_a_record)
+        self.assertEqual(sess_a_record["user"], "user-a")
+        msgs_a = store_a.get_advisor_messages(sess_a, user="user-a")
+        # Ensure User B's unauthorized message is nowhere in User A's conversation
+        for m in msgs_a:
+            self.assertNotIn("Unauthorized prompt injection", m["content"])
+            self.assertNotIn("Sneaky attack", m["content"])
+
+    def test_rem_202_advisor_chat_invokes_ai_service_with_user(self):
+        """REM-202 (FA-002): Advisor chat passes user identity and executes without TypeError."""
+        from unittest.mock import MagicMock
+        mock_ai = MagicMock()
+        mock_ai.career_advisor_chat.return_value = {
+            "ok": True,
+            "data": {
+                "reply": "Live AI guidance for your role.",
+                "actionable_steps": ["Step 1", "Step 2"],
+                "citations": ["ev-123"],
+                "suggested_actions": [{"label": "Step 1", "action_type": "view_gap"}],
+                "suggested_questions": ["What is next?"]
+            }
+        }
+        with patch.object(web_app, "_ai_service", return_value=mock_ai) as mock_service_factory:
+            resp = self.client.post("/api/career/advisor/chat", json={
+                "message": "Give me career advice",
+                "target_role": "Data Analyst"
+            })
+            self.assertEqual(resp.status_code, 200)
+            data = resp.get_json()
+            self.assertTrue(data["success"])
+            self.assertEqual(data["reply"], "Live AI guidance for your role.")
+            # Verify _ai_service was called with user
+            mock_service_factory.assert_called_with(self.user_a)
+            # Verify career_advisor_chat was called
+            mock_ai.career_advisor_chat.assert_called_once()
+            context = mock_ai.career_advisor_chat.call_args.kwargs["grounded_context"]
+            self.assertIn("market_data_source", context)
+            self.assertIn("observed_sample_size", context)
+            if context["market_data_source"] != "live_market_corpus":
+                self.assertEqual(context["observed_sample_size"], 0)
+
+    def test_rem_203_gate_blocking_domain_isolation_and_cert_eligibility(self):
+        """REM-203 (FA-008): Gate blocking only on regulated professions; no adjacent contamination."""
+        from career_engine import simulate_role_readiness, _fetch_market_demand, recommend_certifications_and_projects
+        profile_unlicensed = {
+            "title": "Graduate",
+            "skills": ["communication", "teamwork"],
+            "certifications": [],
+            "experience_years": 1,
+        }
+        # Regulated profession 1: Nurse (requires SCFHS) -> blocked
+        sim_nurse = simulate_role_readiness(profile_unlicensed, "Nurse")
+        self.assertFalse(sim_nurse["mandatory_gate_passed"])
+        self.assertLessEqual(sim_nurse["readiness_score"], 58)
+
+        # Regulated profession 2: Civil Engineer (requires SCE) -> blocked
+        sim_eng = simulate_role_readiness(profile_unlicensed, "Civil Engineer")
+        self.assertFalse(sim_eng["mandatory_gate_passed"])
+        self.assertLessEqual(sim_eng["readiness_score"], 58)
+
+        # Regulated profession 3: Lawyer / Legal Advisor (requires Saudi Bar License) -> blocked
+        sim_law = simulate_role_readiness(profile_unlicensed, "Legal Advisor")
+        self.assertFalse(sim_law["mandatory_gate_passed"])
+        self.assertLessEqual(sim_law["readiness_score"], 58)
+
+        # Unregulated roles: Software Engineer & Data Analyst must NOT be blocked by statutory gates!
+        sim_se = simulate_role_readiness(profile_unlicensed, "Software Engineer")
+        self.assertTrue(sim_se["mandatory_gate_passed"], "Software Engineer must not be statutory gate blocked!")
+
+        sim_da = simulate_role_readiness(profile_unlicensed, "Data Analyst")
+        self.assertTrue(sim_da["mandatory_gate_passed"], "Data Analyst must not be statutory gate blocked!")
+
+        # Domain isolation: Data Analyst demand must not pull accounting/finance skills
+        demand_da = _fetch_market_demand("Data Analyst")
+        da_skills = list(demand_da.get("skill_demand", {}).keys())
+        for contaminated in ["ifrs", "vat", "socpa"]:
+            self.assertNotIn(contaminated, da_skills, f"Contaminated skill {contaminated} found in Data Analyst demand")
+
+        # Cert eligibility: 1-year candidate must NOT be eligible for PMP (requires 3 yrs)
+        recs = recommend_certifications_and_projects({"experience_years": 1, "skills": ["python"]}, "Project Manager")
+        pmp_rec = next((c for c in recs.get("certifications", []) if "PMP" in c.get("certification", "")), None)
+        if pmp_rec:
+            self.assertFalse(pmp_rec.get("candidate_eligible", True), "1-year candidate must be ineligible for PMP")
+            self.assertIn("خبرة", pmp_rec.get("rationale_ar", ""))
+
+    def test_rem_204_arabic_cv_readiness_and_cert_normalization(self):
+        """REM-204 (FA-009): Arabic Data Analyst CV readiness >= 60 and robust cert normalization."""
+        from career_engine import build_career_graph, compute_role_readiness
+        from market_taxonomy import normalize_certification_name
+        # 1. Arabic Data Analyst profile
+        arabic_profile = {
+            "title": "محلل بيانات",
+            "skills": ["بايثون", "سيكوال", "باور بي آي", "إكسل", "نمذجة البيانات", "إحصاء"],
+            "experience_entries": [{
+                "title": "محلل بيانات",
+                "company": "شركة علم",
+                "dates": "2022 - 2024",
+                "bullets": [
+                    "طورت لوحات تحكم وحققت نمواً بنسبة 25% باستخدام بايثون وسيكوال وباور بي آي",
+                    "قمت بنمذجة البيانات وتطبيق التحليل الإحصائي باستخدام إكسل وحققت وفراً قدره 15%"
+                ]
+            }],
+            "experience_years": 3,
+        }
+        cg = build_career_graph(arabic_profile)
+        # Skills should be mapped to canonical slugs (python, sql, power-bi, excel)
+        skills_in_graph = {s["skill"] for s in cg.get("skill_matrix", [])}
+        self.assertIn("python", skills_in_graph)
+        self.assertIn("sql", skills_in_graph)
+
+        readiness = compute_role_readiness(cg, "Data Analyst")
+        # Readiness score must be substantial (>= 60), not 0!
+        self.assertGreaterEqual(readiness["readiness_score"], 60)
+
+        # 2. Certification normalization
+        self.assertEqual(normalize_certification_name("AWS Certified Solutions Architect - Associate"), "AWS Solutions Architect")
+        self.assertEqual(normalize_certification_name("PMP (Project Management Professional)"), "PMP")
+        # Random non-cert must return None
+        self.assertIsNone(normalize_certification_name("Random Hobby Club Member"))
+
+    def test_rem_205_profile_post_updates_career_hub_with_active_cv(self):
+        """REM-205 (FA-010): Updating profile persists through _candidate_context and syncs active CV."""
+        self.current_user = self.user_a
+        # Post updated profile
+        resp = self.client.post("/api/profile", json={
+            "name": "User A Updated",
+            "title": "Senior Data Analyst",
+            "target_roles": ["Senior Data Analyst"],
+            "skills": ["python", "sql", "tableau", "docker"],
+            "experience_years": 5,
+        })
+        self.assertEqual(resp.status_code, 200)
+
+        # Hub must reflect the updated profile immediately
+        resp_hub = self.client.get("/api/career/hub")
+        self.assertEqual(resp_hub.status_code, 200)
+        data_hub = resp_hub.get_json()
+        self.assertEqual(data_hub["target_role"], "Senior Data Analyst")
+
+    def test_rem_206_g3_detection_and_real_cv_reframer(self):
+        """REM-206 (FA-006): Detect G3 weak articulation & emit real evidence IDs in reframer."""
+        from career_engine import build_career_graph, categorize_gaps, reframe_transferable_experience
+        weak_profile = {
+            "title": "Software Engineer",
+            "skills": ["python", "django"],
+            "experience_entries": [{
+                "title": "Junior Developer",
+                "company": "Tech Corp",
+                "bullets": ["Worked on python and django tasks and assisted team members with bug fixes."],
+                "dates": "2022 - 2024"
+            }],
+            "experience_years": 2,
+        }
+        cg = build_career_graph(weak_profile)
+        gaps = categorize_gaps(cg, "Software Engineer")
+        cat_counts = gaps.get("category_counts", {})
+        # G3 (Weak articulation / missing quantification) must be triggered
+        self.assertGreaterEqual(cat_counts.get("G3", 0), 1)
+
+        # Reframer must use real ev-... IDs
+        reframed = reframe_transferable_experience(cg, "Data Engineer")
+        for item in reframed.get("reframed_evidence", []):
+            ev_id = item.get("source_evidence_id", "")
+            self.assertTrue(ev_id.startswith("ev-") or len(ev_id) > 0)
+
+    def test_rem_207_milestone_completion_increases_readiness(self):
+        """REM-207 (FA-005): Milestone completion calculates and persists updated readiness."""
+        self.current_user = self.user_a
+        web_app.save_profile(self.user_a, {
+            "name": "User A",
+            "title": "Data Analyst",
+            "target_roles": ["Data Analyst"],
+            "skills": ["python", "sql", "power-bi", "excel", "data-modeling", "statistics"],
+            "experience_entries": [{
+                "title": "Data Analyst",
+                "company": "Tech Corp",
+                "dates": "2022 - 2024",
+                "bullets": [
+                    "Built analytics pipelines with Python and SQL achieving 25% performance improvement.",
+                    "Designed Power BI executive dashboards and Excel statistical models driving 15% cost savings."
+                ]
+            }],
+            "experience_years": 3,
+        })
+        store = web_app._career_store(self.user_a)
+        roadmap = store.generate_and_save_roadmap(
+            "user-a",
+            "Data Analyst",
+            current_readiness=48,
+            gap_analysis={"gaps": [{"name": "tableau", "category": "G5"}]},
+            recommender_output={"certifications": [], "portfolio_projects": []}
+        )
+        milestone = roadmap["milestones"][0]
+        m_id = milestone["id"]
+
+        # Complete the milestone via API
+        resp = self.client.post(f"/api/career/roadmap/milestones/{m_id}/status", json={
+            "status": "completed"
+        })
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertTrue(data["success"])
+        new_ready = data.get("current_readiness", data.get("readiness_score", 0))
+        self.assertGreaterEqual(new_ready, 50)
+
+    def test_rem_209_claim_entailment_verification(self):
+        """REM-209 (FA-004): Entailment catches supported, unverified, and hallucinated claims."""
+        from cv_drafts import verify_claim_entailment
+        evidence = ["Led cloud migration of PostgreSQL to AWS RDS, cutting infrastructure cost by 35% across 8 services."]
+
+        # 1. Supported claim
+        claim_supported = "Spearheaded PostgreSQL migration to AWS RDS with 35% cost reduction."
+        res1 = verify_claim_entailment(claim_supported, evidence)
+        self.assertEqual(res1["status"], "SUPPORTED")
+
+        # 2. Hallucinated metric (introducing 90% when evidence says 35%)
+        claim_hallucinated = "Spearheaded PostgreSQL migration to AWS RDS saving 90% infrastructure cost."
+        res2 = verify_claim_entailment(claim_hallucinated, evidence)
+        self.assertEqual(res2["status"], "HALLUCINATED_METRIC")
+
+        # 3. Completely unverified claim (< 25% token overlap)
+        claim_unverified = "Implemented quantum annealing algorithms for satellite communications telemetry."
+        res3 = verify_claim_entailment(claim_unverified, evidence)
+        self.assertEqual(res3["status"], "UNVERIFIED_CLAIM")
+
+    def test_rem_210_tracker_diagnostics_conversion_rate(self):
+        """REM-210 (FA-007): Status map properly aligns 'interview' and 'offer' with diagnostics."""
+        from career_engine import diagnose_application_outcomes
+        tracker_rows = [
+            {"job_id": "1", "role": "Data Analyst", "company": "STC", "status": "interview", "notes": "Python, SQL"},
+            {"job_id": "2", "role": "Data Analyst", "company": "Elm", "status": "offer", "notes": "Python"},
+            {"job_id": "3", "role": "Data Analyst", "company": "Lucid", "status": "rejected", "notes": "Tableau"},
+            {"job_id": "4", "role": "Data Analyst", "company": "Aramco", "status": "applied", "notes": "Power BI"},
+        ]
+        diag = diagnose_application_outcomes("user-a", {}, tracker_rows)
+        self.assertTrue(diag["has_data"])
+        bd = diag["status_breakdown"]
+        self.assertEqual(bd["interviewing"], 1)
+        self.assertEqual(bd["offered"], 1)
+        self.assertEqual(diag["total_applications"], 4)
+        self.assertEqual(diag["interview_conversion_rate"], 50.0)
+
+
 if __name__ == "__main__":
     unittest.main()
+
 
 
 

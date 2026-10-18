@@ -56,24 +56,24 @@
 
 ## 2. ملخص إغلاق ملاحظات تدقيق المرحلة الأولى (Phase 1 Audit Closure)
 
-| المعرف | الملاحظة | مستوى الخطورة | الإجراء التصحيحي المنفذ | حالة الإغلاق |
+| المعرف | الملاحظة القانونية المعتمدة (Canonical Title) | مستوى الخطورة | الإجراء التصحيحي المنفذ | حالة الإغلاق |
 | :---: | :--- | :---: | :--- | :---: |
-| **AUD-101** | False STEP Certification Detection | CRITICAL | فصل كلمة `step` الإنجليزية العادية عن شهادة STEP السعودية باشتراط أحرف كبيرة أو سياق لغوي/اختباري | CLOSED & VERIFIED |
-| **AUD-102** | Career Graph & Matching Integration | CRITICAL | توحيد هيكل `career_graph` واستخراج الشهادات والمهارات كقواميس مهيكلة صريحة ومنع تحويلها لنصوص | CLOSED & VERIFIED |
-| **AUD-103** | Arabic Career Evidence Extraction Failure | CRITICAL | دعم استخراج الأدلة وبنائها للسير العربية وربطها بالمهارات المعيارية عبر المعجم الموسع | CLOSED & VERIFIED |
-| **AUD-104** | Modality Token-Window Vocabulary Gap | HIGH | ربط نافذة الرموز بـ 233 مهارة و52 شهادة وترخيصاً بدلاً من حصرها بالمهارات البرمجية | CLOSED & VERIFIED |
-| **AUD-105** | Missing Hard Regulatory Gate Enforcement | HIGH | وضع سقف صارم (Cap at 30/100) لدرجة الجاهزية وحجب التقديم عند غياب التراخيص القانونية الإلزامية | CLOSED & VERIFIED |
-| **AUD-106** | Market Corpus Partitioning & Sync | HIGH | توحيد خط التغذية وترحيل 2,794 وظيفة تاريخية ومزامنة `JobArchive` مع `MarketCorpus` فورياً | CLOSED & VERIFIED |
-| **AUD-107** | Time-Decay and Evidence Quality Flaw | HIGH | تطبيق تناقص زمني دقيق (1.0 للحديث، 0.75 لـ 1-3 سنوات، 0.50 للقديم) وربط الأثر بمستويات الإثبات | CLOSED & VERIFIED |
-| **AUD-108** | Incomplete Regression Test Coverage | HIGH | إضافة 43 اختباراً مستقلاً صارماً يغطي كافة المسارات والحالات الحدية والسلبية | CLOSED & VERIFIED |
-| **AUD-109** | Resume 6D Evaluation Blind Spots | MEDIUM | كشف ومعاقبة حشو الكلمات (Stuffing) وضبط درجات المقياس السداسي ثنائي اللغة بدقة | CLOSED & VERIFIED |
-| **AUD-110** | Unhandled Schema Inconsistencies | MEDIUM | توحيد مخططات البيانات بين `cv_library.sqlite3` ومحرك المطابقة والرسم البياني | CLOSED & VERIFIED |
-| **AUD-111** | Monotonic Union Skill Accumulation | MEDIUM | إعادة احتساب مهارات الوظيفة ديناميكياً من أحدث نص ومنع التراكم الأحادي للمهارات القديمة | CLOSED & VERIFIED |
-| **AUD-112** | Unhandled Edge Cases in Title Overlap | MEDIUM | اعتماد معيار العائلات المهنية الـ 18 وحساب المسافات الدلالية بين المسميات غير المتطابقة | CLOSED & VERIFIED |
-| **AUD-113** | Lack of Deterministic Fallbacks | MEDIUM | توفير بدائل حتمية 100% تعمل محلياً لكافة المكونات في حال غياب مفاتيح الذكاء الاصطناعي | CLOSED & VERIFIED |
-| **AUD-114** | Epistemic Hygiene Violations | LOW | منع اختلاق أي مراجع (Citations) وإلزامية ربط كل حقيقة بمعرف إسناد صريح `ev-...` | CLOSED & VERIFIED |
-| **AUD-115** | Token Window Boundary Overlaps | LOW | ضبط معالجة نهايات الجمل وعلامات الترقيم في الجمل المركبة باللغتين العربية والإنجليزية | CLOSED & VERIFIED |
-| **AUD-116** | Codebase Documentation Drift | LOW | مزامنة كافة وثائق التخطيط والتنفيذ والمخططات المعمارية وسجل التغييرات وسجل المعالجة | CLOSED & VERIFIED |
+| **AUD-101** | False STEP Certification Detection (Matches plain English "step") | CRITICAL | تعديل نمط شهادة STEP ليشترط سياق الاختبار أو الشهادة أو التجميع بالأحرف الكبيرة | RESOLVED & VERIFIED |
+| **AUD-102** | Career Graph Disconnect from `evaluate_job_match` & Domain Isolation | CRITICAL | استخراج المهارات من `skill_matrix` والأدلة، وتنقية المهارات العابرة للمجالات في الطلب المرجعي | RESOLVED & VERIFIED |
+| **AUD-103** | Arabic Career Evidence Extraction & Date Parsing Failure | CRITICAL | دعم استخراج الأدلة للسير العربية، معالجة السوابق (`و/ف/ب/ك/ل`)، وتوحيد المسميات والتواريخ | RESOLVED & VERIFIED |
+| **AUD-104** | Incomplete `CERTIFICATIONS_CATALOG` (<50) & Orphaned `CBAP` | HIGH | توسيع الكتالوج إلى 55 شهادة موحدة تضم التراخيص السعودية الإلزامية (`SCFHS`, `SCE`, `Saudi Bar License`) وربط `CBAP` | RESOLVED & VERIFIED |
+| **AUD-105** | Role Families Catalog Incomplete (<18), Dangling References & Match Collisions | HIGH | توسيع العائلات إلى 18 عائلة مهنية مكتملة، ضبط المسميات المعيارية والمطابقة الجزئية بدقة | RESOLVED & VERIFIED |
+| **AUD-106** | Token-Window Modality Failures (Arabic Negation, Clauses, Correlatives) | HIGH | ضبط حدود الجمل، نوافذ النفي العربية (`لا يشترط`)، والعبارات المترابطة (`not only...but`) | RESOLVED & VERIFIED |
+| **AUD-107** | Calendar Years Treated as Quantified Impact & Entailment Gaps | HIGH | اشتراط وحدات قياس/عملات/نسب مئوية صريحة، والتحقق الصارم من صحة إسناد الادعاءات | RESOLVED & VERIFIED |
+| **AUD-108** | Resume Readability Ignores `assess_extraction_quality` | HIGH | ربط البعد القرائي بمؤشرات تلف واستخراج النص ومكافحة الحشو | RESOLVED & VERIFIED |
+| **AUD-109** | Missing Unified Skills Taxonomy in `market_taxonomy.py` | MEDIUM | بناء معجم المهارات الموحد `UNIFIED_SKILL_TAXONOMY` وتطبيع المفردات البرمجية والمهنية | RESOLVED & VERIFIED |
+| **AUD-110** | Missing Mandatory Statutory Gate Fails to Hard-Cap Score/Band | MEDIUM | فرض سقف صارم (Cap at 58/100) وحظر التقديم عند غياب التراخيص المهنية الإلزامية | RESOLVED & VERIFIED |
+| **AUD-111** | MarketCorpus Backfill Skips Missing URLs & Ignores Descriptions | MEDIUM | توليد معرف أرشيف مرجعي وتضمين مهارات الأوصاف الوظيفية في التدريب | RESOLVED & VERIFIED |
+| **AUD-112** | MarketCorpus Job Update Retains Stale Skills on Shorter Descriptions | LOW | إعادة استخراج وتحديث مهارات الوظيفة عند تحديث الإعلان بالكامل | RESOLVED & VERIFIED |
+| **AUD-113** | Stale `ai_enrichment` in Profile & Undated Recency Default Score | LOW | تصفير `ai_enrichment` غير المتوافقة وضبط الافتراضي للخبرات غير المؤرخة عند 0.80 | RESOLVED & VERIFIED |
+| **AUD-114** | `BILINGUAL_ACTION_VERBS` Word-Boundary Matching on Prefixed Arabic Verbs | LOW | دعم سوابق العطف والجر العربية `(?:[وفبكل])?` قبل أفعال الإنجاز في الصياغة | RESOLVED & VERIFIED |
+| **AUD-115** | Under-Reported Test Counts & Missing Entries in `DEVIATIONS.md` | LOW | توثيق انحراف تخزين السير الذاتية `DEV-001` وتحديث إحصاءات الاختبارات بدقة تامة | RESOLVED & VERIFIED |
+| **AUD-116** | `tickets/CI-103.md` Incorrectly Documented SQLite cv_records | LOW | تصحيح وثيقة CI-103 لتوثيق مستودع `library.json` الذري المعزول بدقة | RESOLVED & VERIFIED |
 
 ---
 

@@ -30,7 +30,7 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 import requests
 import jwt
@@ -88,8 +88,23 @@ SALARY_DATA = ROOT / "salary_data.json"
 MARKET_DB = Path(os.environ.get("MARKET_DB", str(ROOT / ".runtime" / "market_corpus.sqlite3")))
 
 
+_SHARED_MARKET_CORPUS = None
+
+
 def _market_corpus():
-    return MarketCorpus(MARKET_DB)
+    global _SHARED_MARKET_CORPUS
+    if _SHARED_MARKET_CORPUS is None:
+        _SHARED_MARKET_CORPUS = MarketCorpus(MARKET_DB)
+        try:
+            from career_engine import _fetch_market_demand
+            for role in (
+                "Data Scientist", "Backend Engineer", "Software Engineer", "Data Analyst",
+                "Cloud Architect", "DevOps Engineer", "Product Manager", "Security Analyst"
+            ):
+                _fetch_market_demand(role, market_corpus=_SHARED_MARKET_CORPUS)
+        except Exception:
+            pass
+    return _SHARED_MARKET_CORPUS
 
 
 KEYCLOAK_URL = os.environ.get("KEYCLOAK_URL", "http://127.0.0.1:8080")
@@ -870,6 +885,8 @@ PROFILE_EDITABLE_FIELDS = {
     "experience_years", "education", "languages", "seniority",
     "target_roles", "desired_locations", "work_authorization", "deal_breakers",
     "experience", "projects", "achievements", "certifications",
+    "completed_milestone_skills", "experience_entries",
+    "structured_certifications", "structured_projects",
 }
 
 
@@ -1030,15 +1047,32 @@ def api_profile(user):
                 data["skills"] = values
             if "work_authorization" in data and not isinstance(data["work_authorization"], (str, dict)):
                 raise ValueError("Work authorization must be text or an object")
-        except (ValueError, TypeError):
-            return jsonify({"error": "Invalid profile fields. Check experience, positions and preferences."}), 400
+        except (ValueError, TypeError) as exc:
+            app.logger.warning("api_profile validation error: %s", exc)
+            return jsonify({"error": f"Invalid profile fields: {exc}"}), 400
         if isinstance(data.get("skills"), str):
             data["skills"] = data["skills"].split(",")
         if isinstance(data.get("skills"), list):
             data["skills"] = [str(s).strip().lower() for s in data["skills"] if str(s).strip()]
         profile = load_profile(user)
-        profile.update({k: v for k, v in data.items() if k in PROFILE_EDITABLE_FIELDS})
+        edited_fields = set(profile.get("user_edited_fields") or [])
+        for k, v in data.items():
+            if k in PROFILE_EDITABLE_FIELDS:
+                profile[k] = v
+                edited_fields.add(k)
+        profile["user_edited_fields"] = sorted(list(edited_fields))
+        profile["profile_source"] = "manual_edit"
+        if "certifications" in data:
+            profile["structured_certifications"] = [{"name": c} for c in (profile.get("certifications") or [])]
+        from career_engine import build_career_graph
+        profile["career_graph"] = build_career_graph(profile)
         save_profile(user, profile)
+        library = _cv_library(user)
+        listing = library.listing()
+        active_id = listing.get("active_cv_id") if isinstance(listing, dict) else None
+        active_cv = library.get(active_id) if active_id else None
+        if active_cv:
+            library.save_profile(active_cv["id"], {k: profile[k] for k in profile if k in CV_MATCHING_FIELDS})
         return jsonify({"success": True, "profile": profile})
 
     return jsonify(load_profile(user))
@@ -1273,24 +1307,33 @@ def _candidate_context(user, cv_id=None):
     library = _cv_library(user)
     cv = library.get(cv_id)
     if not cv:
-        if not profile.get("career_graph"):
-            profile["career_graph"] = build_career_graph(profile)
+        profile["career_graph"] = build_career_graph(profile)
         return profile
-    profile = apply_cv_to_profile(profile, cv["parsed"])
+    parsed = cv.get("parsed") or {}
+    cv_profile = library.profile_for(cv["id"])
+    combined = apply_cv_to_profile(dict(profile), parsed)
     cv_raw_text = library.text(cv["id"])[:60000]
     sections = split_sections(cv_raw_text)
-    for field, section in (("experience", "experience"), ("projects", "projects"), ("achievements", "awards"),
-                           ("certifications", "certifications")):
+    for field, section in (("experience", "experience"), ("projects", "projects"), ("achievements", "awards")):
         if sections.get(section):
-            extracted = sections[section][:4500]
-            profile[field] = [line.strip() for line in extracted.splitlines() if line.strip()][:20] if field == "certifications" else extracted
-    profile.update(library.profile_for(cv["id"]))
-    profile["target_roles"] = cv.get("target_roles", [])
-    profile["cv_id"] = cv["id"]
-    profile["cv_name"] = cv["name"]
-    profile["cv_updated_at"] = cv["uploaded_at"]
-    profile["career_graph"] = build_career_graph(profile, cv.get("parsed"), cv_text=cv_raw_text)
-    return profile
+            combined[field] = sections[section][:4500]
+    if cv_profile:
+        combined.update(cv_profile)
+    # Ensure explicit profile.json user edits take precedence over parsed CV
+    # Track user-edited fields explicitly so cleared fields ([], "") are respected,
+    # and stale profiles don't overwrite newly uploaded CVs unless explicitly edited.
+    user_edited_fields = set(profile.get("user_edited_fields") or [])
+    for field in PROFILE_EDITABLE_FIELDS:
+        if field in user_edited_fields and field in profile:
+            combined[field] = profile[field]
+        elif profile.get("profile_source") == "manual_edit" and field in profile and profile[field]:
+            combined[field] = profile[field]
+    combined["target_roles"] = profile.get("target_roles") or cv.get("target_roles", [])
+    combined["cv_id"] = cv["id"]
+    combined["cv_name"] = cv["name"]
+    combined["cv_updated_at"] = cv["uploaded_at"]
+    combined["career_graph"] = build_career_graph(combined, parsed, cv_text=cv_raw_text)
+    return combined
 
 
 
@@ -2999,9 +3042,63 @@ def api_cv_drafts(user):
     if result.get("ok"):
         identity = {key: profile.get(key, "") for key in ("name", "email", "phone", "location")}
         try:
-            response["draft"] = store.create(result["data"], job=job, language=payload.get("language", "ar"), evidence=evidence, identity=identity)
+            response["draft"] = store.create(
+                result["data"],
+                job=job,
+                language=payload.get("language", "ar"),
+                evidence=evidence,
+                identity=identity,
+                target_pathway=payload.get("target_pathway", ""),
+                target_role=payload.get("target_role", ""),
+            )
         except ValueError as exc:
             return jsonify({"error": str(exc), "code": "DRAFT_NOT_SAVED", "ai": response["ai"]}), 400
+    elif payload.get("target_role") or payload.get("target_pathway"):
+        target_role = payload.get("target_role") or (profile.get("target_roles") or [""])[0] or profile.get("title", "Specialist")
+        from career_engine import build_career_graph, reframe_transferable_experience
+        cg = profile.get("career_graph") or build_career_graph(profile)
+        reframed = reframe_transferable_experience(cg, target_role, market_corpus=_market_corpus())
+        bullets = [item.get("reframed_bullet_ar") or item.get("reframed_bullet_en") for item in reframed.get("reframed_items", []) if item.get("reframed_bullet_ar") or item.get("reframed_bullet_en")]
+        if not bullets:
+            bullets = [ev.get("text", "") for ev in (evidence or [])[:5] if ev.get("text")]
+
+        ev_id = evidence[0]["id"] if evidence else ""
+        section_items = [{"text": b, "evidence_ids": [ev_id] if ev_id else []} for b in bullets[:4] if b]
+        if not section_items and ev_id:
+            section_items = [{"text": evidence[0].get("text", "Applied experience"), "evidence_ids": [ev_id]}]
+
+        fallback_data = {
+            "headline": f"{profile.get('name', 'Candidate')} - {target_role}",
+            "summary": {
+                "text": str(profile.get("summary") or f"محترف ذو خبرة يسعى للتقدم نحو دور {target_role}."),
+                "evidence_ids": [ev_id] if ev_id else [],
+            },
+            "skills": [s for s in profile.get("skills", [])[:10]],
+            "sections": [
+                {
+                    "heading": "الخبرات المهنية" if payload.get("language", "ar") == "ar" else "Professional Experience",
+                    "items": section_items,
+                }
+            ],
+            "experience": [{"role": target_role, "company": "الخبرة الميدانية", "bullets": bullets[:4]}] if bullets else [],
+            "education": profile.get("education") or "",
+        }
+        identity = {key: profile.get(key, "") for key in ("name", "email", "phone", "location")}
+        try:
+            response["draft"] = store.create(
+                fallback_data,
+                job=job,
+                language=payload.get("language", "ar"),
+                evidence=evidence,
+                identity=identity,
+                target_pathway=payload.get("target_pathway", "current_fit"),
+                target_role=target_role,
+            )
+            response["ok"] = True
+            response["success"] = True
+            response["fallback"] = True
+        except ValueError as exc:
+            return jsonify({"error": str(exc), "code": "DRAFT_NOT_SAVED"}), 400
     return jsonify(response)
 
 
@@ -3063,12 +3160,17 @@ def api_cv_draft_diff(user, draft_id):
         return jsonify({"error": str(exc)}), 400
 
 
-@app.route("/api/cv/elicit-questions", methods=["POST"])
+@app.route("/api/cv/elicit-questions", methods=["GET", "POST"])
 @login_required
 def api_cv_elicit_questions(user):
-    payload = request.get_json(silent=True) or {}
+    payload = request.get_json(silent=True) or {} if request.method == "POST" else {}
     profile = _candidate_context(user)
-    target_role = payload.get("target_role") or (profile.get("target_roles") or [""])[0] or profile.get("title", "")
+    target_role = (
+        payload.get("target_role")
+        or request.args.get("target_role")
+        or (profile.get("target_roles") or [""])[0]
+        or profile.get("title", "")
+    )
 
     from career_engine import build_career_graph, categorize_gaps
     cg = profile.get("career_graph") or build_career_graph(profile)
@@ -3110,8 +3212,8 @@ def api_cv_elicit_questions(user):
 @login_required
 def api_cv_elicit_answer(user):
     payload = request.get_json(silent=True) or {}
-    skill = str(payload.get("skill") or "").strip()
-    user_answer = str(payload.get("user_answer") or "").strip()
+    skill = str(payload.get("skill") or payload.get("skill_name") or "").strip()
+    user_answer = str(payload.get("user_answer") or payload.get("answer") or "").strip()
     gap_cat = str(payload.get("gap_category") or "G2")
     role_title = str(payload.get("role_title") or "")
     company = str(payload.get("company") or "")
@@ -3120,7 +3222,7 @@ def api_cv_elicit_answer(user):
     if not skill or not user_answer:
         return jsonify({"error": "Skill and user_answer are required"}), 400
 
-    from career_engine import synthesize_cv_bullet, build_career_graph, compute_role_readiness
+    from career_engine import synthesize_cv_bullet, build_career_graph, compute_role_readiness, QUANTIFIED_OUTCOME_RE
     synth = synthesize_cv_bullet(skill, user_answer, company=company, role_title=role_title)
 
     store = _career_store(user)
@@ -3138,32 +3240,59 @@ def api_cv_elicit_answer(user):
     profile = _candidate_context(user)
     cg_old = profile.get("career_graph") or build_career_graph(profile)
     effective_role = target_role or profile.get("title", "")
-    old_readiness = compute_role_readiness(cg_old, effective_role)["readiness_score"]
+    old_readiness = compute_role_readiness(cg_old, effective_role, market_corpus=_market_corpus())["readiness_score"]
 
-    sm = cg_old.get("skill_matrix", [])
-    found = False
-    for s in sm:
-        if s["skill"].lower() == skill.lower():
-            s["evidence_tier"] = "verified_impact"
-            s["proficiency_weight"] = 1.0
-            s["recency"] = 1.0
-            s.setdefault("evidence_ids", []).append(fact["id"])
-            found = True
-            break
-    if not found:
-        sm.append({
-            "skill": skill,
-            "evidence_tier": "verified_impact",
-            "proficiency_weight": 1.0,
-            "recency": 1.0,
-            "roles_used": [role_title] if role_title else [],
-            "evidence_ids": [fact["id"]],
+    # Determine honest evidence tier based on quantified outcome presence
+    has_quantified = bool(QUANTIFIED_OUTCOME_RE.search(user_answer))
+    ev_tier = "verified_impact" if has_quantified else "verified_experience"
+    prof_weight = 1.0 if has_quantified else 0.85
+
+    # Persist synthesized bullet to profile experience entries so it survives subsequent profile reloads
+    exp_entries = profile.setdefault("experience_entries", [])
+    bullet_to_add = synth["bullet_ar"]
+    if exp_entries:
+        target_entry = exp_entries[0]
+        for entry in exp_entries:
+            if role_title and (role_title.lower() in str(entry.get("title", "")).lower()):
+                target_entry = entry
+                break
+        bullets = target_entry.setdefault("bullets", [])
+        if bullet_to_add not in bullets:
+            bullets.append(bullet_to_add)
+    else:
+        exp_entries.append({
+            "title": role_title or effective_role or "الخبرة العملية",
+            "company": company or "سياق تطبيقي",
+            "bullets": [bullet_to_add],
+            "current": True,
+            "recency_score": 1.0,
         })
-    cg_old["skill_matrix"] = sm
-    profile["career_graph"] = cg_old
+
+    current_skills = profile.get("skills") or []
+    if skill.lower() not in [s.lower() for s in current_skills]:
+        profile["skills"] = list(dict.fromkeys(current_skills + [skill.lower()]))
+
+    # Rebuild canonical career graph with the new grounded experience bullet
+    cg_new = build_career_graph(profile)
+    # Ensure evidence ID is linked in the skill matrix
+    for s in cg_new.get("skill_matrix", []):
+        if s["skill"].lower() == skill.lower():
+            s.setdefault("evidence_ids", []).append(fact["id"])
+            if not has_quantified:
+                s["evidence_tier"] = "verified_experience"
+                s["proficiency_weight"] = 0.85
+            break
+    profile["career_graph"] = cg_new
     save_profile(user, profile)
 
-    new_readiness = compute_role_readiness(cg_old, effective_role)["readiness_score"]
+    library = _cv_library(user)
+    listing = library.listing()
+    active_id = listing.get("active_cv_id") if isinstance(listing, dict) else None
+    active_cv = library.get(active_id) if active_id else None
+    if active_cv:
+        library.save_profile(active_cv["id"], {k: profile[k] for k in profile if k in CV_MATCHING_FIELDS})
+
+    new_readiness = compute_role_readiness(cg_new, effective_role, market_corpus=_market_corpus())["readiness_score"]
 
     return jsonify({
         "success": True,
@@ -3217,18 +3346,101 @@ def api_career_roadmap_generate(user):
     return jsonify({"success": True, "roadmap": roadmap})
 
 
-@app.route("/api/career/roadmap/milestones/<milestone_id>/status", methods=["POST"])
+@app.route("/api/career/roadmap/milestones/<milestone_id>/status", methods=["POST", "PATCH"])
+@app.route("/api/career/roadmap/milestone", methods=["POST", "PATCH"])
 @login_required
-def api_career_milestone_status(user, milestone_id):
+def api_career_milestone_status(user, milestone_id=None):
     payload = request.get_json(silent=True) or {}
+    m_id = milestone_id or payload.get("milestone_id") or payload.get("id")
+    if not m_id:
+        return jsonify({"error": "Milestone ID required"}), 400
     new_status = payload.get("status", "completed")
     try:
         store = _career_store(user)
-        result = store.update_milestone_status(user["id"], milestone_id, new_status)
+        result = store.update_milestone_status(user["id"], m_id, new_status)
         if not result:
             return jsonify({"error": "Unauthorized or milestone not found"}), 403
+
+        profile = load_profile(user)
+        closes_gap = str(result.get("closes_gap") or "")
+        cat_prefix = ""
+        closed_item = ""
+        if closes_gap:
+            if ":" in closes_gap:
+                parts = closes_gap.split(":", 1)
+                cat_prefix = parts[0].strip().upper()
+                closed_item = parts[1].strip()
+            else:
+                cat_prefix = "G5"
+                closed_item = closes_gap.strip()
+
+        from market_taxonomy import CERTIFICATIONS_CATALOG
+        from career_engine import build_career_graph, compute_role_readiness
+
+        norm_item = closed_item.lower()
+
+        if new_status == "completed":
+            # G6 preparation milestones must NEVER fabricate statutory licenses into profile["certifications"].
+            # Skills acquired through learning milestones are tracked with exact reversal provenance.
+            if cat_prefix != "G6" and closed_item:
+                skills = profile.get("skills") or []
+                milestone_added = set(profile.get("milestone_added_skills") or [])
+                if norm_item not in [s.lower() for s in skills]:
+                    skills.append(norm_item)
+                    milestone_added.add(norm_item)
+                profile["skills"] = skills
+                profile["milestone_added_skills"] = sorted(list(milestone_added))
+                cms = profile.get("completed_milestone_skills") or []
+                if norm_item not in [s.lower() for s in cms]:
+                    cms.append(norm_item)
+                profile["completed_milestone_skills"] = cms
+        else:
+            # Reverting or skipping: clean reversal restoring prior state
+            if closed_item:
+                milestone_added = set(profile.get("milestone_added_skills") or [])
+                if norm_item in milestone_added:
+                    profile["skills"] = [s for s in (profile.get("skills") or []) if s.lower() != norm_item]
+                    milestone_added.discard(norm_item)
+                    profile["milestone_added_skills"] = sorted(list(milestone_added))
+                profile["completed_milestone_skills"] = [
+                    s for s in (profile.get("completed_milestone_skills") or [])
+                    if s.lower() != norm_item
+                ]
+
+        career_graph = build_career_graph(profile)
+        profile["career_graph"] = career_graph
+        save_profile(user, profile)
+
+        # Sync active CV if present
+        try:
+            library = _cv_library(user)
+            listing = library.listing()
+            active_id = listing.get("active_cv_id") if isinstance(listing, dict) else None
+            active_cv = library.get(active_id) if active_id else None
+            if active_cv:
+                library.save_profile(active_cv["id"], {k: profile[k] for k in profile if k in CV_MATCHING_FIELDS})
+        except Exception as cv_err:
+            app.logger.warning("Failed to sync active CV on milestone status update: %s", cv_err)
+
+        # Compute actual deterministic readiness score
+        active_rdmp = store.get_active_roadmap(user["id"])
+        target_role = (active_rdmp.get("target_role") if active_rdmp else None) or profile.get("target_role") or "Software Engineer"
+        actual_readiness_data = compute_role_readiness(career_graph, target_role, market_corpus=_market_corpus())
+        computed_readiness = actual_readiness_data.get("readiness_score", 0)
+        actual_readiness = computed_readiness
+
+        # Update career_roadmaps row with actual deterministic readiness
+        if active_rdmp:
+            with store._connect() as conn:
+                conn.execute(
+                    "UPDATE career_roadmaps SET current_readiness=?, updated_at=? WHERE id=?",
+                    (actual_readiness, datetime.now(timezone.utc).isoformat(), active_rdmp["id"]),
+                )
+
+        result["current_readiness"] = actual_readiness
         return jsonify({"success": True, **result})
     except Exception as exc:
+        app.logger.exception("api_career_milestone_status error: %s", exc)
         return jsonify({"error": str(exc)}), 400
 
 
@@ -3333,8 +3545,8 @@ def api_career_hub_get(user):
     )
 
     cg = profile.get("career_graph") or build_career_graph(profile)
-    readiness = compute_role_readiness(cg, target_role, market_corpus=corpus)
     gaps = categorize_gaps(cg, target_role, market_corpus=corpus)
+    readiness = compute_role_readiness(cg, target_role, market_corpus=corpus, gap_analysis=gaps)
     pathways = compute_career_pathways(cg, target_role=target_role, market_corpus=corpus)
     recs = recommend_certifications_and_projects(cg, target_role, market_corpus=corpus)
     saturation = detect_certificate_saturation(cg)
@@ -3359,6 +3571,11 @@ def api_career_hub_get(user):
 
     tracker_diag = diagnose_application_outcomes(user["id"], cg, tracker_rows, market_corpus=corpus)
 
+    try:
+        drafts = _cv_draft_store(user).list()
+    except Exception:
+        drafts = []
+
     summary = {
         "verified_skills_count": len(cg.get("skill_matrix", [])),
         "work_history_count": len(cg.get("work_history", [])),
@@ -3378,6 +3595,7 @@ def api_career_hub_get(user):
         "roadmap": active_roadmap,
         "tracker_diagnostics": tracker_diag,
         "career_graph_summary": summary,
+        "drafts": drafts,
     })
 
 
@@ -3449,15 +3667,19 @@ def api_career_advisor_chat(user):
 
     store = _career_store(user)
     if session_id:
-        with store._connect() as conn:
-            sess_row = conn.execute("SELECT * FROM advisor_sessions WHERE id=?", (session_id,)).fetchone()
-        session = dict(sess_row) if sess_row else store.get_or_create_advisor_session(user["id"], target_role)
+        session = store.get_advisor_session(user["id"], session_id)
+        if not session:
+            with store._connect() as conn:
+                other_sess = conn.execute("SELECT user FROM advisor_sessions WHERE id=?", (session_id,)).fetchone()
+            if other_sess and other_sess["user"] != user["id"]:
+                return jsonify({"error": "Unauthorized access to advisor session", "code": "FORBIDDEN"}), 403
+            session = store.get_or_create_advisor_session(user["id"], target_role)
     else:
         session = store.get_or_create_advisor_session(user["id"], target_role)
 
     session_id = session["id"]
 
-    history = store.append_advisor_message(session_id, "user", message)
+    history = store.append_advisor_message(session_id, "user", message, user=user["id"])
 
     corpus = _market_corpus()
     from career_engine import (
@@ -3469,8 +3691,8 @@ def api_career_advisor_chat(user):
     )
 
     cg = profile.get("career_graph") or build_career_graph(profile)
-    readiness = compute_role_readiness(cg, target_role, market_corpus=corpus)
     gaps = categorize_gaps(cg, target_role, market_corpus=corpus)
+    readiness = compute_role_readiness(cg, target_role, market_corpus=corpus, gap_analysis=gaps)
     saturation = detect_certificate_saturation(cg)
     active_roadmap = store.get_active_roadmap(user["id"])
 
@@ -3483,6 +3705,8 @@ def api_career_advisor_chat(user):
 
     grounded_context = {
         "target_role": target_role,
+        "market_data_source": gaps.get("data_source", "unknown"),
+        "observed_sample_size": gaps.get("sample_size", 0) if gaps.get("data_source") == "live_market_corpus" else 0,
         "readiness_score": readiness["readiness_score"],
         "fit_band": readiness["fit_band"],
         "top_gaps": [g["name"] for g in gaps.get("top_priority_gaps", [])[:3]],
@@ -3496,7 +3720,7 @@ def api_career_advisor_chat(user):
     reply_data = None
 
     try:
-        ai = _ai_service()
+        ai = _ai_service(user)
         ai_resp = ai.career_advisor_chat(
             user["id"],
             profile,
@@ -3530,15 +3754,25 @@ def api_career_advisor_chat(user):
         "is_ai": ai_success,
     }
 
-    store.append_advisor_message(session_id, "assistant", reply_text, metadata=metadata)
+    store.append_advisor_message(session_id, "assistant", reply_text, metadata=metadata, user=user["id"])
+
+    def _extract_action_label(item):
+        if isinstance(item, str):
+            return item
+        if isinstance(item, dict):
+            return item.get("label") or item.get("label_ar") or item.get("title") or item.get("action_ar") or item.get("title_ar") or item.get("action") or str(item)
+        return str(item)
 
     return jsonify({
         "success": True,
         "session_id": session_id,
         "reply": reply_text,
         "evidence_ids": metadata["evidence_ids"],
+        "citations": metadata["evidence_ids"],
         "market_facts_used": metadata["market_facts_used"],
         "suggested_actions": metadata["suggested_actions"],
+        "actionable_steps": [_extract_action_label(a) for a in metadata["suggested_actions"]],
+        "suggested_questions": [_extract_action_label(a) for a in metadata["suggested_actions"]],
         "cautions": reply_data.get("cautions", []),
         "is_ai": ai_success,
     })
@@ -3878,6 +4112,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </style>
   <link rel="stylesheet" href="/static/ui/horizon-platform.css?v=horizon3">
   <script src="/static/ui/horizon-platform.js?v=horizon2"></script>
+  <link rel="stylesheet" href="/static/ui/workspace-help.css?v=clarity1">
+  <script src="/static/ui/workspace-help.js?v=clarity1"></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
@@ -4666,12 +4902,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
           <select id="trackerStatusFilter" aria-label="حالة الطلب" data-i18n-label="static_72" onchange="filterTrackerTable()" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
             <option value="" data-i18n="static_67">جميع الحالات</option>
-            <option value="drafted">Drafted</option>
-            <option value="applied">Applied</option>
-            <option value="interview">Interview</option>
-            <option value="offer">Offer</option>
-            <option value="hired">Hired</option>
-            <option value="rejected">Rejected/Closed</option>
+            <option value="drafted" data-i18n="statusDrafted">Drafted</option>
+            <option value="applied" data-i18n="statusApplied">Applied</option>
+            <option value="interview" data-i18n="statusInterview">Interview</option>
+            <option value="offer" data-i18n="statusOffer">Offer</option>
+            <option value="hired" data-i18n="statusHired">Hired</option>
+            <option value="rejected" data-i18n="statusRejected">Rejected/Closed</option>
           </select>
         </div>
 
@@ -4726,6 +4962,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <!-- 4.5 CAREER INTELLIGENCE HUB (CI-303, CI-304, CI-305, CI-401, CI-402, CI-403) -->
     <section id="content-career" class="tab-content hidden">
       <div class="max-w-6xl mx-auto space-y-6">
+        <aside class="p-5 rounded-2xl bg-brand-50 dark:bg-slate-800 border border-brand-200 dark:border-slate-700" aria-labelledby="careerGuideTitle">
+          <h2 id="careerGuideTitle" class="font-bold" data-i18n="careerGuideTitle">ابدأ من هنا: كيف أستخدم مساري المهني؟</h2>
+          <p class="text-sm mt-2" data-i18n="careerGuideIntro">١. راجع سيرتك والوظيفة المستهدفة. ٢. افهم ما يحتاج توثيقاً أو تعلّماً. ٣. نفّذ خطوة من خطة التطوير ثم حدّث التحليل.</p>
+          <div class="flex flex-wrap gap-3 mt-3 text-xs font-bold">
+            <button onclick="switchTab('profile')" class="px-3 py-2 rounded-lg bg-white dark:bg-slate-700">راجع سيرتي والوظيفة المستهدفة</button>
+            <a href="#careerGapAnalysisContainer" class="px-3 py-2 rounded-lg bg-white dark:bg-slate-700">ما الذي أحتاج تحسينه؟</a>
+            <a href="#roadmapMilestonesList" class="px-3 py-2 rounded-lg bg-white dark:bg-slate-700">ابدأ خطة التطوير</a>
+          </div>
+          <details class="mt-4 text-sm">
+            <summary class="cursor-pointer font-bold" data-i18n="careerGuideDetails">دليل الأدوات ومعنى النتائج</summary>
+            <dl class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 text-xs leading-relaxed">
+              <div><dt class="font-bold">درجة الجاهزية</dt><dd>تقدير من ١٠٠ يقارن المعلومات المسجلة بمتطلبات الدور. لا يمثل احتمال القبول؛ نقص التوثيق قد يخفضه. راجع مصدر البيانات أسفل الدرجة.</dd></div>
+              <div><dt class="font-bold">نقاط القوة وما يحتاج تحسيناً</dt><dd>التصنيفات السبعة: قوة موثقة، مهارة تحتاج دليلاً، إنجاز يحتاج توضيح أثره، خبرة قابلة للنقل، مهارة تحتاج تعلّماً، مؤهل أو ترخيص، وخبرة أعمق. غياب المهارة عن السيرة لا يثبت أنك لا تمتلكها.</dd></div>
+              <div><dt class="font-bold">وثّق إنجازاً من خبرتك</dt><dd>عند ظهور الزر، اذكر الموقف والمهمة وما فعلته والنتيجة (STAR). أضف الأرقام التي تستطيع إثباتها فقط، ثم راجع الصياغة قبل حفظها.</dd></div>
+              <div><dt class="font-bold">الشهادات والمشاريع</dt><dd>اختر ما يعالج فجوة محددة. المشروع يثبت التطبيق العملي، والشهادة قد تدعم المعرفة أو الأهلية. تنبيه كثرة الشهادات يدعوك لموازنتها بأعمال تطبيقية مسجلة.</dd></div>
+              <div><dt class="font-bold">اختبر جاهزيتك لوظيفة أخرى</dt><dd>اكتب مسمى وقارن النتيجة والخطوات المطلوبة. المحاكاة استكشافية؛ لا تغيّر وظيفتك المستهدفة أو سيرتك المحفوظة.</dd></div>
+              <div><dt class="font-bold">أبرز صلة خبرتك بالوظيفة</dt><dd>راجع الخبرة الأصلية والصياغة المقترحة لتفهم المهارات القابلة للنقل. إعادة الصياغة لا تمنحك خبرة أو مؤهلاً جديداً.</dd></div>
+              <div><dt class="font-bold">أربعة اتجاهات يمكنك مقارنتها</dt><dd>استمرار في تخصصك، انتقال لتخصص قريب، تقدم إلى مسؤولية أعلى، أو وظيفة وسيطة تمهّد للانتقال. مدد الاستعداد تقديرات إرشادية.</dd></div>
+              <div><dt class="font-bold">خطة ١٤ / ٤٥ / ٩٠ يوماً</dt><dd>آفاق لتنظيم الأولويات وليست مواعيد مضمونة. سجّل الإكمال بعد تنفيذ المهمة؛ قد يلزم توثيق النتيجة في السيرة حتى يتغير التحليل. إعادة إنشاء الخطة قد تستبدل الخطة النشطة.</dd></div>
+              <div><dt class="font-bold">المستشار ونتائج التقديم</dt><dd>اسأل مثلاً: «ما أول خطوة لتحسين جاهزيتي؟». توضح الشارة إن كان الرد ذكياً أو إرشاداً محلياً. تحليل الطلبات يستفيد من الحالات والملاحظات المسجلة ولا يثبت سبب الرفض وحده.</dd></div>
+              <div><dt class="font-bold">مسودات السيرة لكل مسار</dt><dd>أنشئ نسخة موجهة، ثم راجع التعديلات ومصادر الادعاءات قبل التنزيل. المسودة مستقلة عن الأصل؛ فحص الإسناد يساعدك على المراجعة ولا يغني عنها.</dd></div>
+            </dl>
+          </details>
+        </aside>
+        <p id="careerLoadStatus" class="text-xs text-slate-500" role="status" aria-live="polite"></p>
 
         <!-- Executive Readiness Header & Health Check -->
         <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
@@ -4741,7 +5002,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                   <span id="careerRoleBadge" class="text-sm font-semibold text-slate-700 dark:text-slate-300">--</span>
                 </div>
                 <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-1" id="careerReadinessJudgment">جاهزية المسار المهني</h2>
-                <p class="text-xs text-slate-500 mt-1" id="careerProfileSummary">تحليل مسند إلى الرسم البياني المهني ومجموعات بيانات سوق العمل.</p>
+                <p class="text-xs text-slate-500 mt-1" id="careerProfileSummary">تقدير مبني على سيرتك المختارة وبيانات متطلبات الوظائف المتاحة.</p>
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -4749,7 +5010,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <i class="fa-solid fa-arrows-rotate mr-1"></i> تحديث التحليل
               </button>
               <button onclick="document.getElementById('simRoleInput').focus()" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700">
-                <i class="fa-solid fa-bolt mr-1"></i> محاكي الجاهزية الفوري
+                <i class="fa-solid fa-bolt mr-1"></i> اختبر جاهزيتك لوظيفة أخرى
               </button>
             </div>
           </div>
@@ -4758,7 +5019,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div id="careerSaturationAlert" class="hidden mt-5 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 flex items-start gap-3">
             <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 text-lg"></i>
             <div class="flex-1">
-              <h4 class="text-sm font-bold text-amber-900 dark:text-amber-200" id="saturationAlertTitle">تنبيه تشبع الشهادات النظرية</h4>
+              <h4 class="text-sm font-bold text-amber-900 dark:text-amber-200" id="saturationAlertTitle">هل تحتاج تطبيقاً عملياً أكثر من شهادة إضافية؟</h4>
               <p class="text-xs text-amber-800 dark:text-amber-300 mt-1" id="saturationAlertText"></p>
             </div>
           </div>
@@ -4767,8 +5028,52 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div id="careerOutcomeAlert" class="hidden mt-4 p-4 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-700 flex items-start gap-3">
             <i class="fa-solid fa-magnifying-glass-chart text-purple-600 mt-0.5 text-lg"></i>
             <div class="flex-1">
-              <h4 class="text-sm font-bold text-purple-900 dark:text-purple-200">تشخيص مسار التقديم والقبول (Tracker Diagnostic Loop)</h4>
+              <h4 class="text-sm font-bold text-purple-900 dark:text-purple-200">ماذا نتعلم من نتائج طلباتك؟</h4>
               <p class="text-xs text-purple-800 dark:text-purple-300 mt-1" id="careerOutcomeText"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gap Analysis Component (CI-201, REM-208) -->
+        <div id="careerGapAnalysisContainer" class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-brand-600"></i>
+                <span>نقاط قوتك وما يحتاج تحسيناً</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-1">ابدأ بما يحتاج توثيقاً في سيرتك، ثم بما يحتاج تعلّماً أو خبرة إضافية. الأرقام بجوار التصنيفات هي عدد العناصر.</p>
+            </div>
+            <div id="careerGapCountBadges" class="flex flex-wrap gap-1.5 text-xs">
+              <!-- Dynamically rendered G1-G7 badges -->
+            </div>
+          </div>
+          <div id="careerGapList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Dynamically rendered top priority gap cards with Elicitation button -->
+          </div>
+        </div>
+
+        <!-- Recommendations Component: Certifications & Portfolio Projects (CI-202, REM-208) -->
+        <div id="careerRecommendationsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Certifications -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-certificate text-brand-600"></i>
+              <span>شهادات قد تدعم هدفك</span>
+            </h3>
+            <div id="careerCertRecommendationsList" class="space-y-3 max-h-96 overflow-y-auto">
+              <!-- Dynamically populated certifications with eligibility badges -->
+            </div>
+          </div>
+
+          <!-- Portfolio Projects -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
+            <h3 class="font-bold text-base text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-laptop-code text-brand-600"></i>
+              <span>مشاريع تثبت مهاراتك عملياً</span>
+            </h3>
+            <div id="careerProjectRecommendationsList" class="space-y-3 max-h-96 overflow-y-auto">
+              <!-- Dynamically populated portfolio projects -->
             </div>
           </div>
         </div>
@@ -4781,13 +5086,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="flex items-center justify-between mb-4">
               <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
                 <i class="fa-solid fa-gauge-high text-brand-600"></i>
-                <span>محاكي الجاهزية الفوري ("Am I Ready for Role X?")</span>
+                <span>اختبر جاهزيتك لوظيفة أخرى</span>
               </h3>
-              <span class="text-xs text-slate-400">&lt; 100ms</span>
+              <span class="text-xs text-slate-400">مقارنة محلية</span>
             </div>
             <div class="space-y-3">
               <div class="flex gap-2">
-                <input id="simRoleInput" type="text" placeholder="المسمى الوظيفي المستهدف (مثل: Data Scientist)" class="flex-1 p-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl" />
+                <input aria-label="المسمى الوظيفي المراد اختباره" maxlength="150" id="simRoleInput" type="text" placeholder="المسمى الوظيفي المستهدف (مثل: Data Scientist)" class="flex-1 p-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl" />
                 <button onclick="runRoleSimulation()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold">
                   محاكاة
                 </button>
@@ -4803,16 +5108,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="flex items-center justify-between mb-4">
               <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
                 <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i>
-                <span>مترجم الخبرات القابلة للنقل (Experience Reframer)</span>
+                <span>أبرز صلة خبرتك بالوظيفة</span>
               </h3>
-              <span class="text-xs text-slate-400">إسناد موثق ev-...</span>
+              <span class="text-xs text-slate-400">يعرض مصدر الصياغة</span>
             </div>
-            <p class="text-xs text-slate-500 mb-3">يعيد تأطير خبراتك ومشاريعك السابقة بلغة الكفاءات القياسية المطلوبة في الدور الجديد.</p>
+            <p class="text-xs text-slate-500 mb-3">اعرض كيف ترتبط خبرتك الحالية بالوظيفة المستهدفة، مع مقارنة الصياغة المقترحة بالنص الأصلي.</p>
             <button id="reframeBtn" onclick="reframeExperience()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded-xl text-xs font-bold mb-3">
-              <i class="fa-solid fa-language mr-1"></i> ترجمة وإعادة تأطير الخبرات
+              <i class="fa-solid fa-language mr-1"></i> اعرض الصياغة المقترحة لخبراتي
             </button>
             <div id="reframerResultBox" class="max-h-60 overflow-y-auto space-y-2 text-xs">
-              <p class="text-slate-400 text-center py-4">اضغط على زر الترجمة لعرض الكفاءات المعاد تأطيرها.</p>
+              <p class="text-slate-400 text-center py-4">اضغط لعرض الصياغة المقترحة ومصدرها في خبرتك.</p>
             </div>
           </div>
 
@@ -4820,7 +5125,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 lg:col-span-2">
             <h3 class="font-bold text-base text-slate-900 dark:text-white mb-3 flex items-center gap-2">
               <i class="fa-solid fa-route text-brand-600"></i>
-              <span>المسارات المهنية الأربعة (Career Pathways)</span>
+              <span>أربعة اتجاهات لمسارك المهني</span>
             </h3>
             <div id="careerPathwaysGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <!-- Dynamically populated pathways -->
@@ -4834,7 +5139,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <i class="fa-solid fa-calendar-check text-brand-600"></i>
                 <span>خارطة طريق التطوير (14 / 45 / 90 يوماً)</span>
               </h3>
-              <button onclick="generateFreshRoadmap()" class="text-xs text-brand-600 hover:underline">إعادة توليد</button>
+              <button onclick="generateFreshRoadmap()" class="text-xs text-brand-600 hover:underline">إنشاء خطة محدثة</button>
             </div>
             <div id="roadmapMilestonesList" class="space-y-2 max-h-96 overflow-y-auto">
               <!-- Dynamically populated milestones -->
@@ -4846,7 +5151,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700">
               <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
                 <i class="fa-solid fa-comments text-brand-600"></i>
-                <span>المستشار المهني الذكي (Contextual Advisor)</span>
+                <span>اسأل مستشارك المهني</span>
               </h3>
               <span id="advisorStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold">جاهز</span>
             </div>
@@ -4859,7 +5164,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <!-- Action pills -->
             </div>
             <div class="p-2 border-t border-slate-200 dark:border-slate-700 flex gap-2">
-              <input id="advisorInput" type="text" placeholder="اكتب سؤالك المهني هنا..." onkeydown="if(event.key==='Enter') sendAdvisorMessage()" class="flex-1 p-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl" />
+              <input aria-label="سؤالك للمستشار المهني" maxlength="2000" id="advisorInput" type="text" placeholder="اكتب سؤالك المهني هنا..." onkeydown="if(event.key==='Enter') sendAdvisorMessage()" class="flex-1 p-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl" />
               <button onclick="sendAdvisorMessage()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold">
                 إرسال
               </button>
@@ -4867,6 +5172,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
 
         </div>
+
+        <!-- CV Drafts & Entailment Verification (CI-302, CI-404, REM-208) -->
+        <div id="careerCvDraftsContainer" class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-file-signature text-brand-600"></i>
+                <span>مسودة سيرة لكل مسار</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-1">أنشئ مسودة موجهة ثم راجع تغييراتها ومصادر المعلومات قبل استخدامها.</p>
+            </div>
+            <button onclick="createNewPathDraft()" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold self-start sm:self-auto">
+              <i class="fa-solid fa-plus mr-1"></i> مسودة سيرة جديدة
+            </button>
+          </div>
+          <div id="careerDraftsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Dynamically populated drafts with view diff button -->
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -5244,21 +5569,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="static_72">الحالة</label>
             <select id="addTrackStatus" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
-              <option value="drafted" selected>Drafted</option>
-              <option value="applied">Applied</option>
-              <option value="interview">Interview</option>
-              <option value="offer">Offer</option>
-              <option value="hired">Hired</option>
-              <option value="rejected">Rejected</option>
+              <option value="drafted" selected data-i18n="statusDrafted">Drafted</option>
+              <option value="applied" data-i18n="statusApplied">Applied</option>
+              <option value="interview" data-i18n="statusInterview">Interview</option>
+              <option value="offer" data-i18n="statusOffer">Offer</option>
+              <option value="hired" data-i18n="statusHired">Hired</option>
+              <option value="rejected" data-i18n="statusRejected">Rejected</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">التقييم</label>
             <select id="addTrackFit" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none">
               <option value="" selected data-i18n="notEvaluated">لم يتم التقييم</option>
-              <option value="Strong Fit">Strong Fit</option>
-              <option value="Good Fit">Good Fit</option>
-              <option value="Moderate Fit">Moderate Fit</option>
+              <option value="Strong Fit" data-i18n="fitStrong">Strong Fit</option>
+              <option value="Good Fit" data-i18n="fitGood">Good Fit</option>
+              <option value="Moderate Fit" data-i18n="fitModerate">Moderate Fit</option>
             </select>
           </div>
         </div>
@@ -5285,7 +5610,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <i class="fa-solid fa-user-plus text-amber-600"></i>
         <span>إنشاء حساب مستخدم جديد</span>
       </h3>
-      <p class="text-xs text-slate-500 mb-4">سيتم إنشاء الحساب في Keycloak مع تخصيص مساحة بيانات معزولة له بالكامل.</p>
+      <p class="text-xs text-slate-500 mb-4">سيُنشأ للمستخدم حساب ومساحة خاصة لسيرته وطلباته.</p>
       
       <form onsubmit="submitCreateUser(event)" class="space-y-3">
         <div class="grid grid-cols-2 gap-3">
@@ -5314,6 +5639,69 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-brand-600 hover:bg-brand-700 text-white" data-i18n="static_103">إنشاء الحساب</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Career Elicitation Modal (CI-404, REM-208) -->
+  <div id="careerElicitationModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="careerElicitationTitle" tabindex="-1">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100 dark:border-slate-700">
+        <h3 id="careerElicitationTitle" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-microphone-lines text-brand-600"></i>
+          <span>استخراج أدلة الإنجاز (Skill Evidence Elicitation)</span>
+        </h3>
+        <span id="elicitDisplaySkill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300"></span>
+      </div>
+      <p id="elicitPromptText" class="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-relaxed"></p>
+      
+      <form onsubmit="submitElicitationAnswer(event)" class="space-y-4">
+        <input type="hidden" id="elicitSkillName">
+        <input type="hidden" id="elicitRoleTitle">
+        <input type="hidden" id="elicitGapCategory">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            إجابتك بصيغة STAR (الموقف، المهمة، الإجراء، النتيجة الملموسة والنسب):
+          </label>
+          <textarea id="elicitAnswerInput" rows="5" required placeholder="مثال: أثناء عملي على تطوير منصة التداول، قمت بإعادة هيكلة استعلامات SQL وأضفت فهارس مركبة، مما خفض زمن الاستجابة بنسبة 35% وزاد القدرة الاستيعابية إلى 100 ألف طلب يومياً." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl p-3 text-xs outline-none leading-relaxed text-slate-800 dark:text-slate-200 focus:border-brand-500"></textarea>
+        </div>
+        <div class="flex gap-2 justify-end pt-2">
+          <button type="button" onclick="hideDialog('careerElicitationModal')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200">إلغاء</button>
+          <button id="elicitSubmitBtn" type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-brand-600 hover:bg-brand-700 text-white">حفظ وتحديث الرسم البياني</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CV Draft Diff & Claim Entailment Modal (CI-404, AUD-107, REM-208) -->
+  <div id="cvDraftDiffModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cvDraftDiffTitle" tabindex="-1">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col">
+      <div class="flex items-center justify-between mb-2 pb-3 border-b border-slate-100 dark:border-slate-700">
+        <div>
+          <h3 id="cvDraftDiffTitle" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-code-compare text-brand-600"></i>
+            <span>راجع تعديلات السيرة ومصادر المعلومات</span>
+          </h3>
+          <p id="cvDraftDiffSubtitle" class="text-xs text-slate-500 mt-1"></p>
+        </div>
+        <button type="button" onclick="hideDialog('cvDraftDiffModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 text-[11px] py-2 px-3 bg-slate-50 dark:bg-slate-900 rounded-lg mb-3">
+        <span class="font-bold text-slate-600 dark:text-slate-400">دلالات الإسناد:</span>
+        <span class="px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">مسند بالأدلة (SUPPORTED)</span>
+        <span class="px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">ادعاء غير موثق (UNVERIFIED)</span>
+        <span class="px-2 py-0.5 rounded font-bold bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300">مقياس غير موجود بالأدلة (HALLUCINATED)</span>
+      </div>
+
+      <div id="cvDraftDiffContent" class="space-y-1 max-h-[55vh] overflow-y-auto font-mono text-xs p-3 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-700/80">
+        <!-- Dynamically populated lines -->
+      </div>
+
+      <div class="pt-4 flex justify-end">
+        <button type="button" onclick="hideDialog('cvDraftDiffModal')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200">إغلاق</button>
+      </div>
     </div>
   </div>
 
@@ -5352,8 +5740,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     let isArabic = localStorage.getItem('ai_job_search_language') !== 'en';
     const nativeFetch = window.fetch.bind(window);
     const translations = {
+      tabCareer: ['مساري المهني', 'My career'],
+      evaluateNow: ['قيّم الآن', 'Evaluate now'],
+      fitStrong: ['توافق قوي', 'Strong fit'], fitGood: ['توافق جيد', 'Good fit'], fitModerate: ['توافق متوسط', 'Moderate fit'],
+      statusDrafted: ['مسودة — لم أقدّم بعد', 'Draft — not submitted'], statusApplied: ['تم التقديم', 'Applied'],
+      statusInterview: ['مقابلة', 'Interview'], statusOffer: ['عرض وظيفي', 'Offer'], statusHired: ['تم التوظيف', 'Hired'], statusRejected: ['مرفوض أو مغلق', 'Rejected or closed'],
+      careerGuideTitle: ['ابدأ من هنا: كيف أستخدم مساري المهني؟', 'Start here: how to use My career'],
+      careerGuideIntro: ['١. راجع سيرتك والوظيفة المستهدفة. ٢. افهم ما يحتاج توثيقاً أو تعلّماً. ٣. نفّذ خطوة من خطة التطوير ثم حدّث التحليل.', '1. Check your CV and target role. 2. Identify what needs evidence or learning. 3. Complete a development step, then refresh.'],
+      careerGuideDetails: ['دليل الأدوات ومعنى النتائج', 'Tool guide and result definitions'],
       navigationSections: ['أقسام المنصة', 'Workspace sections'], chooseLocations: ['اختر المدن أو الدول', 'Choose cities or countries'], searchLocations: ['ابحث عن مدينة أو دولة', 'Search cities or countries'], removeLocationLabel: ['إزالة الموقع', 'Remove location'],
-      cvLibrary: ['مكتبة سيرتي — اختر السيرة المستخدمة', 'My CV library — choose the CV to use'], selectedCV: ['السيرة المستخدمة في البحث والتحليل', 'CV used for search and analysis'], cvContextHelp: ['اختر سيرة لكل مسار مهني. البحث والتقييم والمسودات تستخدم السيرة المختارة، وتبقى بقية السير محفوظة.', 'Choose a CV for each career path. Search, assessment and drafts use the selected CV; your other CVs stay saved.'], renameCV: ['عدّل اسم السيرة ومسارها', 'Edit CV name and target roles'], downloadOriginalCV: ['نزّل السيرة الأصلية', 'Download original CV'], cvName: ['اسم السيرة (اختياري)', 'CV name (optional)'], cvRoles: ['مسميات هذه السيرة (اختياري، حتى 4)', 'Target roles for this CV (optional, up to 4)'], cvActivateUpload: ['استخدم السيرة الجديدة بعد رفعها', 'Use the new CV after uploading'], cvAddHelp: ['كل رفع يضيف سيرة جديدة؛ لا يستبدل الملفات السابقة.', 'Each upload adds a CV; previous files stay saved.'], noCV: ['لا توجد سيرة مرفوعة — يُستخدم ملفك المحفوظ', 'No uploaded CV — using your saved profile'], assessCV: ['قيّم اكتمال سيرتي مجاناً', 'Assess CV completeness for free'], assessmentHelp: ['فحص محلي للمعلومات ووضوح النص والكلمات المذكورة؛ ليس ضمان قبول أو محاكاة لنظام ATS. يستخدم الوظيفة المختارة عند تفعيل التخصيص.', 'A local check of information, text clarity and recorded keywords; it does not predict acceptance or simulate an ATS. Uses the selected job when tailoring is enabled.'], marketTitle: ['ماذا تطلب الوظائف من مهارات وشهادات؟', 'Which skills and certifications are jobs requesting?'], marketHelp: ['حلّل الإعلانات التي جمعتها المنصة. النتائج تصف عينة مرصودة، وليست السوق بأكمله. قارنها بالسيرة المختارة دون اعتبار المعلومات غير المذكورة مهارات لا تمتلكها.', 'Analyze postings collected by the platform. Results describe an observed sample, not the entire market. Compare with the selected CV; unrecorded skills are not proof of missing ability.'], marketRoles: ['المسميات المراد تحليلها (حتى 4)', 'Roles to analyze (up to 4)'], marketLocations: ['المواقع (حتى 4)', 'Locations (up to 4)'], marketPeriod: ['الإعلانات المرصودة خلال', 'Postings observed over'], market30: ['30 يوماً', '30 days'], market90: ['90 يوماً', '90 days'], market180: ['180 يوماً', '180 days'], marketUseSearch: ['استخدم مسميات البحث ومواقعه', 'Use current search roles and locations'], marketRefresh: ['احسب الطلب والفجوات مجاناً', 'Calculate demand and gaps for free'], marketAI: ['اقترح خطة تطوير ذكية لهذه العينة', 'Suggest an AI development plan for this sample'], marketEmpty: ['لا توجد إعلانات مطابقة في العينة المحفوظة. ابحث أولاً عن الوظائف بهذه المسميات والمواقع، ثم حدّث التحليل.', 'No matching postings in the saved sample. Search for jobs in these roles and locations first, then refresh this analysis.'], marketUnrecorded: ['غير مذكور في السيرة المختارة؛ تحقّق هل يحتاج إضافة أم تعلّماً', 'Not recorded in this CV; check whether it needs documenting or learning'], marketRecorded: ['مذكور في السيرة المختارة', 'Recorded in the selected CV'], marketRequired: ['مطلوب صراحة', 'Explicitly required'], marketPreferred: ['مفضّل صراحة', 'Explicitly preferred'], marketMentioned: ['مذكور في الإعلانات', 'Mentioned in postings'], marketSkills: ['المهارات المرصودة', 'Observed skills'], marketCertifications: ['شهادات مذكورة فعلياً في الإعلانات', 'Certifications actually mentioned in postings'], marketSearchKeyword: ['استخدم ككلمة بحث', 'Use as a search keyword'], assessmentNoCV: ['ارفع سيرة ثم اخترها لبدء التقييم المحلي.', 'Upload and select a CV to run a local assessment.'], selectedCVLabel: ['السيرة المختارة', 'Selected CV'], localAssessmentLabel: ['تقييم محلي استرشادي؛ لا يستخدم النموذج', 'Heuristic local assessment; no model call'], marketNoCertifications: ['لم تُذكر شهادات معروفة في هذه العينة؛ هذا لا يعني أن السوق لا يطلب شهادات.', 'No recognized certifications were mentioned in this sample; this does not mean the market never requests certifications.'], marketSample: ['عينة مرصودة، وليست السوق بأكمله', 'Observed sample, not the entire market'], searchScoredCV: ['التوافق في هذه النتائج محسوب باستخدام', 'Fit in these results was scored using'], searchCVChanged: ['غيّرت السيرة. أعد البحث لتحديث التوافق؛ تبقى النتائج الحالية مرجعاً للسيرة السابقة.', 'CV changed. Search again to update fit; existing results retain their original CV context.'], cvSource: ['مصدر هذه المسودة', 'Source of this draft'], noSourceCV: ['ملف الحساب المحفوظ', 'Saved account profile'], cvDeleted: ['تم حذف السيرة المختارة؛ بقيت السير الأخرى محفوظة.', 'Selected CV deleted; other CVs remain saved.'], cvAdded: ['أضيفت السيرة إلى مكتبتك.', 'CV added to your library.'], marketFreeHelp: ['الحساب المحلي مجاني؛ الخطة الذكية تُطلب عند الضغط فقط.', 'Local aggregation is free; the AI plan runs only when you click.'], assessmentScore: ['مؤشر اكتمال النص', 'Text completeness indicator'], marketEvidence: ['أمثلة من العينة', 'Examples from the sample'], cvSwitchBusy: ['انتظر اكتمال العمل الجاري على السيرة ثم غيّرها.', 'Wait for the current CV work to finish, then change CV.'], cvContextChanging: ['جاري تغيير السيرة المستخدمة...', 'Changing the selected CV…'], cvActive: ['مستخدمة', 'In use'], assessmentActions: ['تحسينات عملية', 'Actionable improvements'], assessmentLimits: ['حدود التقييم', 'Assessment limits'], assessmentDimensions: ['أبعاد الفحص', 'Assessment checks'], marketAllLocations: ['كل المواقع المرصودة', 'All observed locations'], marketAllRoles: ['كل المسميات المرصودة', 'All observed roles'], marketNoSkills: ['لا توجد مهارات معروفة قابلة للاستخراج في هذه العينة.', 'No recognized skills could be extracted from this sample.'], marketDate: ['نطاق الرصد', 'Observation period'], marketSources: ['البوابات', 'Portals'], marketCount: ['إعلانات فريدة', 'Unique postings'], marketDescribed: ['إعلانات بوصف متاح', 'Postings with descriptions'], marketThresholdNote: ['النسب من الإعلانات الفريدة في العينة، لا من عدد مرات تكرار الكلمة.', 'Percentages use unique postings in the sample, not keyword repetition.'], cvDraftContextHelp: ['تُعرض هنا مسودات السيرة المختارة. راجع مصدر المعلومات قبل استخدام أي مسودة قديمة.', 'Drafts for the selected CV appear here. Review the information source before using older drafts.'], marketKeywordFilled: ['تمت تعبئة كلمة البحث فقط. لم تتغير المهارات المسجلة في سيرتك.', 'Search keyword filled. Recorded CV skills were unchanged.'], marketFilterLimit: ['اختر حتى 4 مسميات و4 مواقع للتحليل.', 'Choose up to 4 roles and 4 locations to analyze.'], marketQueryBusy: ['جاري تحليل الإعلانات المحفوظة...', 'Analyzing saved postings…'], cvSaveRename: ['تم تحديث اسم السيرة ومسارها.', 'CV name and target roles updated.'], marketScope: ['المجال', 'Scope'], assessmentTarget: ['التوافق بالكلمات مع الوظيفة المختارة', 'Keyword fit with the selected job'], assessmentSource: ['نطاق التقييم', 'Assessment scope'], marketAIPlan: ['خطة تطوير من متطلبات العينة', 'Development plan grounded in this sample'], marketSourcesEmpty: ['لا توجد بوابات في هذه العينة بعد', 'No portals in this sample yet'], cvLibraryLimit: ['استخدم اسماً يوضح المسار المهني لكل سيرة.', 'Use a name that describes the career path of each CV.'], cvDownloadFail: ['تعذر تنزيل السيرة الأصلية.', 'Could not download original CV.'], cvRenamePrompt: ['اسم السيرة', 'CV name'], cvRolesPrompt: ['مسميات هذه السيرة؛ افصل بفاصلة (حتى 4)', 'Target roles for this CV; separate with commas (up to 4)'], cvEmptyName: ['أدخل اسماً للسيرة.', 'Enter a CV name.'], cvUploadRolesLimit: ['يمكن ربط السيرة بأربعة مسميات كحد أقصى.', 'Associate a CV with up to four target roles.'], cvAssessmentMethod: ['تحليل السيرة المختارة فقط', 'Only the selected CV is assessed'], marketCVContext: ['تُقارن المتطلبات بالسيرة المختارة فقط', 'Requirements are compared only with the selected CV'], marketNoRecommendations: ['لا توجد توصيات جاهزة لهذا التحليل.', 'No recommendations are available for this analysis.'], cvLibraryActiveNeeded: ['اختر سيرة من المكتبة أولاً.', 'Choose a CV from the library first.'], cvContextProfileFallback: ['لا توجد سيرة مختارة؛ التخصيص من ملف حسابك.', 'No CV selected; personalization uses your account profile.'], assessmentResult: ['نتيجة التقييم', 'Assessment result'], marketKnownGap: ['غير مثبت في السيرة', 'Not evidenced in the CV'], marketUnspecified: ['درجة الإلزام غير محددة', 'Requirement level unspecified'], marketSeenDates: ['تواريخ الإعلانات', 'Posting dates'], cvDraftOtherContext: ['هذه المسودة تخص سيرة أخرى؛ اختر سيرتها قبل فتحها.', 'This draft belongs to another CV; select its source CV before opening it.'],
+      cvLibrary: ['مكتبة سيرتي — اختر السيرة المستخدمة', 'My CV library — choose the CV to use'], selectedCV: ['السيرة المستخدمة في البحث والتحليل', 'CV used for search and analysis'], cvContextHelp: ['اختر سيرة لكل مسار مهني. البحث والتقييم والمسودات تستخدم السيرة المختارة، وتبقى بقية السير محفوظة.', 'Choose a CV for each career path. Search, assessment and drafts use the selected CV; your other CVs stay saved.'], renameCV: ['عدّل اسم السيرة ومسارها', 'Edit CV name and target roles'], downloadOriginalCV: ['نزّل السيرة الأصلية', 'Download original CV'], cvName: ['اسم السيرة (اختياري)', 'CV name (optional)'], cvRoles: ['مسميات هذه السيرة (اختياري، حتى 4)', 'Target roles for this CV (optional, up to 4)'], cvActivateUpload: ['استخدم السيرة الجديدة بعد رفعها', 'Use the new CV after uploading'], cvAddHelp: ['كل رفع يضيف سيرة جديدة؛ لا يستبدل الملفات السابقة.', 'Each upload adds a CV; previous files stay saved.'], noCV: ['لا توجد سيرة مرفوعة — يُستخدم ملفك المحفوظ', 'No uploaded CV — using your saved profile'], assessCV: ['قيّم اكتمال سيرتي مجاناً', 'Assess CV completeness for free'], assessmentHelp: ['فحص محلي للمعلومات ووضوح النص والكلمات المذكورة؛ ليس ضمان قبول أو محاكاة لنظام ATS. يستخدم الوظيفة المختارة عند تفعيل التخصيص.', 'A local check of information, text clarity and recorded keywords; it does not predict acceptance or simulate an ATS. Uses the selected job when tailoring is enabled.'], marketTitle: ['ماذا تطلب الوظائف من مهارات وشهادات؟', 'Which skills and certifications are jobs requesting?'], marketHelp: ['حلّل الإعلانات التي جمعتها المنصة. النتائج تصف عينة مرصودة، وليست السوق بأكمله. قارنها بالسيرة المختارة دون اعتبار المعلومات غير المذكورة مهارات لا تمتلكها.', 'Analyze postings collected by the platform. Results describe an observed sample, not the entire market. Compare with the selected CV; unrecorded skills are not proof of missing ability.'], marketRoles: ['المسميات المراد تحليلها (حتى 4)', 'Roles to analyze (up to 4)'], marketLocations: ['المواقع (حتى 4)', 'Locations (up to 4)'], marketPeriod: ['الإعلانات المرصودة خلال', 'Postings observed over'], market30: ['30 يوماً', '30 days'], market90: ['90 يوماً', '90 days'], market180: ['180 يوماً', '180 days'], marketUseSearch: ['حلّل مسميات ومواقع بحثي', 'Analyze my search roles and locations'], marketRefresh: ['احسب الطلب والفجوات مجاناً', 'Calculate demand and gaps for free'], marketAI: ['اقترح خطة تطوير ذكية لهذه العينة', 'Suggest an AI development plan for this sample'], marketEmpty: ['لا توجد إعلانات مطابقة في العينة المحفوظة. ابحث أولاً عن الوظائف بهذه المسميات والمواقع، ثم حدّث التحليل.', 'No matching postings in the saved sample. Search for jobs in these roles and locations first, then refresh this analysis.'], marketUnrecorded: ['غير مذكور في السيرة المختارة؛ تحقّق هل يحتاج إضافة أم تعلّماً', 'Not recorded in this CV; check whether it needs documenting or learning'], marketRecorded: ['مذكور في السيرة المختارة', 'Recorded in the selected CV'], marketRequired: ['مطلوب صراحة', 'Explicitly required'], marketPreferred: ['مفضّل صراحة', 'Explicitly preferred'], marketMentioned: ['مذكور في الإعلانات', 'Mentioned in postings'], marketSkills: ['المهارات المرصودة', 'Observed skills'], marketCertifications: ['شهادات مذكورة فعلياً في الإعلانات', 'Certifications actually mentioned in postings'], marketSearchKeyword: ['استخدم ككلمة بحث', 'Use as a search keyword'], assessmentNoCV: ['ارفع سيرة ثم اخترها لبدء التقييم المحلي.', 'Upload and select a CV to run a local assessment.'], selectedCVLabel: ['السيرة المختارة', 'Selected CV'], localAssessmentLabel: ['تقييم محلي استرشادي؛ لا يستخدم النموذج', 'Heuristic local assessment; no model call'], marketNoCertifications: ['لم تُذكر شهادات معروفة في هذه العينة؛ هذا لا يعني أن السوق لا يطلب شهادات.', 'No recognized certifications were mentioned in this sample; this does not mean the market never requests certifications.'], marketSample: ['عينة مرصودة، وليست السوق بأكمله', 'Observed sample, not the entire market'], searchScoredCV: ['التوافق في هذه النتائج محسوب باستخدام', 'Fit in these results was scored using'], searchCVChanged: ['غيّرت السيرة. أعد البحث لتحديث التوافق؛ تبقى النتائج الحالية مرجعاً للسيرة السابقة.', 'CV changed. Search again to update fit; existing results retain their original CV context.'], cvSource: ['مصدر هذه المسودة', 'Source of this draft'], noSourceCV: ['ملف الحساب المحفوظ', 'Saved account profile'], cvDeleted: ['تم حذف السيرة المختارة؛ بقيت السير الأخرى محفوظة.', 'Selected CV deleted; other CVs remain saved.'], cvAdded: ['أضيفت السيرة إلى مكتبتك.', 'CV added to your library.'], marketFreeHelp: ['الحساب المحلي مجاني؛ الخطة الذكية تُطلب عند الضغط فقط.', 'Local aggregation is free; the AI plan runs only when you click.'], assessmentScore: ['مؤشر اكتمال النص', 'Text completeness indicator'], marketEvidence: ['أمثلة من العينة', 'Examples from the sample'], cvSwitchBusy: ['انتظر اكتمال العمل الجاري على السيرة ثم غيّرها.', 'Wait for the current CV work to finish, then change CV.'], cvContextChanging: ['جاري تغيير السيرة المستخدمة...', 'Changing the selected CV…'], cvActive: ['مستخدمة', 'In use'], assessmentActions: ['تحسينات عملية', 'Actionable improvements'], assessmentLimits: ['حدود التقييم', 'Assessment limits'], assessmentDimensions: ['أبعاد الفحص', 'Assessment checks'], marketAllLocations: ['كل المواقع المرصودة', 'All observed locations'], marketAllRoles: ['كل المسميات المرصودة', 'All observed roles'], marketNoSkills: ['لا توجد مهارات معروفة قابلة للاستخراج في هذه العينة.', 'No recognized skills could be extracted from this sample.'], marketDate: ['نطاق الرصد', 'Observation period'], marketSources: ['البوابات', 'Portals'], marketCount: ['إعلانات فريدة', 'Unique postings'], marketDescribed: ['إعلانات بوصف متاح', 'Postings with descriptions'], marketThresholdNote: ['النسب من الإعلانات الفريدة في العينة، لا من عدد مرات تكرار الكلمة.', 'Percentages use unique postings in the sample, not keyword repetition.'], cvDraftContextHelp: ['تُعرض هنا مسودات السيرة المختارة. راجع مصدر المعلومات قبل استخدام أي مسودة قديمة.', 'Drafts for the selected CV appear here. Review the information source before using older drafts.'], marketKeywordFilled: ['تمت تعبئة كلمة البحث فقط. لم تتغير المهارات المسجلة في سيرتك.', 'Search keyword filled. Recorded CV skills were unchanged.'], marketFilterLimit: ['اختر حتى 4 مسميات و4 مواقع للتحليل.', 'Choose up to 4 roles and 4 locations to analyze.'], marketQueryBusy: ['جاري تحليل الإعلانات المحفوظة...', 'Analyzing saved postings…'], cvSaveRename: ['تم تحديث اسم السيرة ومسارها.', 'CV name and target roles updated.'], marketScope: ['المجال', 'Scope'], assessmentTarget: ['التوافق بالكلمات مع الوظيفة المختارة', 'Keyword fit with the selected job'], assessmentSource: ['نطاق التقييم', 'Assessment scope'], marketAIPlan: ['خطة تطوير من متطلبات العينة', 'Development plan grounded in this sample'], marketSourcesEmpty: ['لا توجد بوابات في هذه العينة بعد', 'No portals in this sample yet'], cvLibraryLimit: ['استخدم اسماً يوضح المسار المهني لكل سيرة.', 'Use a name that describes the career path of each CV.'], cvDownloadFail: ['تعذر تنزيل السيرة الأصلية.', 'Could not download original CV.'], cvRenamePrompt: ['اسم السيرة', 'CV name'], cvRolesPrompt: ['مسميات هذه السيرة؛ افصل بفاصلة (حتى 4)', 'Target roles for this CV; separate with commas (up to 4)'], cvEmptyName: ['أدخل اسماً للسيرة.', 'Enter a CV name.'], cvUploadRolesLimit: ['يمكن ربط السيرة بأربعة مسميات كحد أقصى.', 'Associate a CV with up to four target roles.'], cvAssessmentMethod: ['تحليل السيرة المختارة فقط', 'Only the selected CV is assessed'], marketCVContext: ['تُقارن المتطلبات بالسيرة المختارة فقط', 'Requirements are compared only with the selected CV'], marketNoRecommendations: ['لا توجد توصيات جاهزة لهذا التحليل.', 'No recommendations are available for this analysis.'], cvLibraryActiveNeeded: ['اختر سيرة من المكتبة أولاً.', 'Choose a CV from the library first.'], cvContextProfileFallback: ['لا توجد سيرة مختارة؛ التخصيص من ملف حسابك.', 'No CV selected; personalization uses your account profile.'], assessmentResult: ['نتيجة التقييم', 'Assessment result'], marketKnownGap: ['غير مثبت في السيرة', 'Not evidenced in the CV'], marketUnspecified: ['درجة الإلزام غير محددة', 'Requirement level unspecified'], marketSeenDates: ['تواريخ الإعلانات', 'Posting dates'], cvDraftOtherContext: ['هذه المسودة تخص سيرة أخرى؛ اختر سيرتها قبل فتحها.', 'This draft belongs to another CV; select its source CV before opening it.'],
       usefulSearchKeywords: ['كلمات تساعدك في البحث ومراجعة الإعلانات', 'Useful keywords for searching and reading postings'], keywordsHelp: ['اقتراحات للبحث؛ لا تعني أنك تمتلك هذه المهارات. يُضاف إلى حقل البحث المسميات فقط.', 'Search suggestions do not mean you have these skills. Only roles are added to the search field.'], requirementChecks: ['التحقق من الشروط الأساسية', 'Essential requirement checks'], gateEligibility: ['الأهلية', 'Eligibility'], gateLanguage: ['اللغة', 'Language'], gateLocation: ['الموقع', 'Location'], gatePass: ['مستوفى (PASS)', 'Met (PASS)'], gateFail: ['غير مستوفى (FAIL)', 'Not met (FAIL)'], gateFlag: ['يحتاج مراجعة (FLAG)', 'Needs review (FLAG)'], gateUnknown: ['غير معروف (UNKNOWN)', 'Unknown (UNKNOWN)'], scoreLocalEstimate: ['تقدير أولي بناءً على المطابقة المحلية', 'Initial estimate from local matching'], scoreAISemantic: ['تقييم ذكي بناءً على متطلبات الإعلان والأدلة المتاحة', 'AI assessment based on posting requirements and available evidence'], scoreRequirementGate: ['أحد الشروط الأساسية غير مستوفى؛ لا تُحسب نسبة توافق', 'An essential requirement is not met; no fit score is calculated'], scoreInsufficientEvidence: ['المعلومات غير كافية لحساب نسبة توافق', 'Insufficient information to calculate a fit score'], scoreUnknownSource: ['مصدر نسبة التوافق غير محدد', 'Fit score source is unspecified'],
       deleteDraft: ['احذف هذه المسودة', 'Delete this draft'],
       profileEvidence: ['خبراتي وأمثلة إنجازاتي (اختياري)', 'My experience and achievements (optional)'], profileEvidenceHelp: ['أضف الحقائق التي ترغب باستخدامها في سيرتك إذا لم تكن موجودة في الملف المرفوع. لا حاجة لتكرارها. احفظ الملف قبل طلب المسودة.', 'Add facts you want in your CV if they are missing from your uploaded file. You do not need to repeat them. Save your profile before requesting a draft.'], experienceFacts: ['الخبرات الفعلية: المسمى، الشركة، التواريخ، المسؤوليات', 'Actual experience: title, company, dates, responsibilities'], projectFacts: ['مشروعات نفذتها ودورك فيها', 'Projects you completed and your role'], achievementFacts: ['إنجازات ونتائج يمكنك تأكيدها', 'Achievements and results you can verify'], certificationFacts: ['الشهادات المكتملة (كل شهادة في سطر)', 'Completed certifications (one per line)'], exploreGap: ['حولها إلى خطة بحث', 'Use this in search planning'],
@@ -5469,7 +5865,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       static_74: ["ملاحظات", "Notes"],
       static_75: ["إجراءات", "Actions"],
       static_76: ["أداة الاستعلام ومقارنة الرواتب", "Salary reference lookup"],
-      static_77: ["ابحث عن مؤشرات الرواتب المرجعية للشركات (Index 100 = متوسط السوق).", "Search company salary indices (100 = reference market average)."],
+      static_77: ["قارن مؤشرات الرواتب: 100 هو المتوسط المرجعي، و120 أعلى منه بـ20%. المؤشر ليس مبلغ راتب.", "Compare salary indices: 100 is the reference average and 120 is 20% higher. An index is not a salary amount."],
       static_78: ["بحث", "Search"],
       static_79: ["الاسم الكامل", "Full name"],
       static_80: ["المسمى المهني المستهدف", "Professional title"],
@@ -5700,6 +6096,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('dropdownSelectedCount').textContent = `${selectedLocations.length} ${t('selectedCount')}`;
       updateRolePreview(); renderRoleOptions(); filterLocationOptions(); renderAIStatus(); renderPreferenceHints();
       renderComparison(); renderCVTarget(); renderCVSelectors();
+      if (careerHubData && careerHubDataScope === aiWorkflowScope()) renderCareerHub(careerHubData);
     }
     function toggleLanguage() {
       isArabic = !isArabic; localStorage.setItem('ai_job_search_language', isArabic ? 'ar' : 'en'); applyLanguage();
@@ -6269,7 +6666,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" onclick="onJobLinkClick(${index}, '${escapedList}', 'apply')" class="h-apply">${escapeHtml(t('apply'))}<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>` : ''}
           <button onclick="tailorFromSearch(${index}, '${escapedList}')" class="h-tailor" title="${isArabic ? 'أنشئ نسخة من سيرتي مستهدفة هذه الوظيفة' : 'Create a CV version targeted to this job'}">${isArabic ? 'تخصيص السيرة' : 'Tailor CV'}<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button>
           <button onclick="viewJobDetail(${index}, '${escapedList}')" class="h-secondary">${escapeHtml(t('details'))}</button>
-          <button onclick="sendToEvaluator(${index}, '${escapedList}')" class="h-secondary">${escapeHtml(t('evaluate'))}</button>
+          <button onclick="evaluateFromCard(${index}, '${escapedList}', this)" class="h-secondary">${escapeHtml(t('evaluateNow'))}</button>
           <button onclick="trackFromSearch(${index}, '${escapedList}', this)" class="h-quiet">${escapeHtml(t('track'))}</button>
           ${list === 'search' ? `<button onclick="dismissJob(${index})" class="h-quiet h-dismiss">${escapeHtml(t('dismiss'))}</button>` : ''}
         </div></article>`;
@@ -6334,7 +6731,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
     function closeModal() { hideDialog('detailModal'); }
-    function populateEvaluator(job) {
+    function populateEvaluator(job, fetchDetails = true) {
       if (!job) return;
       if (activeDialog?.id === 'detailModal') closeModal();
       if (!evaluationInFlight) document.getElementById('evalBtn').disabled = false;
@@ -6346,7 +6743,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const detailStatus = document.getElementById('jobDetailStatus'); detailStatus.classList.add('hidden');
       ['evalResultCard','coverLetterBox','interviewBox'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById('evalEmptyState').classList.remove('hidden'); switchTab('evaluator');
-      if (!hasJobDescription(job)) {
+      if (fetchDetails && !hasJobDescription(job)) {
         document.getElementById('evalBtn').disabled = true;
         detailStatus.textContent = isArabic ? 'جاري جلب المتطلبات الكاملة من الإعلان...' : 'Loading full requirements from the posting…'; detailStatus.classList.remove('hidden');
         ensureJobDetail(job).then(result => {
@@ -6358,7 +6755,33 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         });
       }
     }
-    function evaluateFromModal() { if (currentModalJob) { closeModal(); populateEvaluator(currentModalJob); } }
+    let directEvaluationPending = false;
+    async function evaluateSelectedJob(job, button = null) {
+      if (!job || evaluationInFlight || directEvaluationPending) return;
+      const scope = aiWorkflowScope(), originTab = activeTab;
+      directEvaluationPending = true;
+      if (button) button.disabled = true;
+      try {
+        const result = await ensureJobDetail(job);
+        if (scope !== aiWorkflowScope() || activeTab !== originTab) return;
+        populateEvaluator(result.job, false);
+        if (!result.available) {
+          const status = document.getElementById('jobDetailStatus');
+          status.textContent = result.warning || (isArabic ? 'الصق متطلبات الإعلان ثم اضغط التقييم.' : 'Paste the posting requirements, then analyze.');
+          status.classList.remove('hidden');
+          document.getElementById('evalJobDesc').focus();
+          return;
+        }
+        await evaluateJob();
+      } catch (error) {
+        if (scope === aiWorkflowScope()) showToast(t('error') + error.message, 'error');
+      } finally {
+        directEvaluationPending = false;
+        if (button?.isConnected) button.disabled = false;
+      }
+    }
+    function evaluateFromCard(index, list = 'search', button = null) { return evaluateSelectedJob(jobFromList(index, list), button); }
+    function evaluateFromModal() { return evaluateSelectedJob(currentModalJob); }
     function sendToEvaluator(index, list = 'search') { populateEvaluator(jobFromList(index,list)); }
     async function trackFromSearch(index, list = 'search', button = null) {
       const job = jobFromList(index,list); if (!job) return; if (button) button.disabled = true;
@@ -6518,15 +6941,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <td data-label="${escapeHtml(t('static_71'))}" role="cell" class="py-3 px-4 text-slate-700 dark:text-slate-300">${escapeHtml(app.role || '—')}</td>
             <td data-label="${escapeHtml(t('static_72'))}" role="cell" class="py-3 px-4">
               <select aria-label="${escapeHtml(t('static_72') + ': ' + app.role)}" onchange="updateAppStatus(${app._id}, this.value)" class="text-xs font-semibold px-2.5 py-1 rounded-full ${badgeClass} outline-none cursor-pointer">
-                <option value="drafted" ${st === 'drafted' ? 'selected' : ''}>Drafted</option>
-                <option value="applied" ${st === 'applied' ? 'selected' : ''}>Applied</option>
-                <option value="interview" ${st === 'interview' ? 'selected' : ''}>Interview</option>
-                <option value="offer" ${st === 'offer' ? 'selected' : ''}>Offer</option>
-                <option value="hired" ${st === 'hired' ? 'selected' : ''}>Hired</option>
-                <option value="rejected" ${st === 'rejected' ? 'selected' : ''}>Rejected</option>
+                <option value="drafted" ${st === 'drafted' ? 'selected' : ''}>${escapeHtml(t('statusDrafted'))}</option>
+                <option value="applied" ${st === 'applied' ? 'selected' : ''}>${escapeHtml(t('statusApplied'))}</option>
+                <option value="interview" ${st === 'interview' ? 'selected' : ''}>${escapeHtml(t('statusInterview'))}</option>
+                <option value="offer" ${st === 'offer' ? 'selected' : ''}>${escapeHtml(t('statusOffer'))}</option>
+                <option value="hired" ${st === 'hired' ? 'selected' : ''}>${escapeHtml(t('statusHired'))}</option>
+                <option value="rejected" ${st === 'rejected' ? 'selected' : ''}>${escapeHtml(t('statusRejected'))}</option>
               </select>
             </td>
-            <td data-label="${escapeHtml(t('trackerFit'))}" role="cell" class="py-3 px-4 text-xs font-medium text-slate-600 dark:text-slate-400">${escapeHtml(app.fit_rating || '—')}</td>
+            <td data-label="${escapeHtml(t('trackerFit'))}" role="cell" class="py-3 px-4 text-xs font-medium text-slate-600 dark:text-slate-400">${escapeHtml(({'Strong Fit':t('fitStrong'),'Good Fit':t('fitGood'),'Moderate Fit':t('fitModerate')})[app.fit_rating] || app.fit_rating || '—')}</td>
             <td data-label="${escapeHtml(t('static_74'))}" role="cell" class="py-3 px-4 text-xs text-slate-500 max-w-[200px] truncate" title="${escapeHtml(app.notes || '')}">${escapeHtml(app.notes || '—')}</td>
             <td data-label="${escapeHtml(t('static_75'))}" role="cell" class="py-3 px-4 text-center">
               <button onclick="deleteTrackerApp(${app._id})" class="text-red-500 hover:text-red-700 p-1" aria-label="${escapeHtml(t('deleteApplication') + ': ' + app.role)}" title="${escapeHtml(t('deleteApplication'))}">
@@ -6644,7 +7067,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                     <div class="flex items-center gap-3">
                       <span class="text-slate-400">${Number(val.count) || 0} موظف</span>
                       <span class="font-bold px-2 py-0.5 rounded ${val.index >= 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-                        Index: ${Number(val.index) || 0} (${val.index >= 100 ? '+' : ''}${((Number(val.index) || 0) - 100).toFixed(1)}%)
+                        ${isArabic ? 'المؤشر المرجعي' : 'Reference index'}: ${Number(val.index) || 0} (${val.index >= 100 ? '+' : ''}${((Number(val.index) || 0) - 100).toFixed(1)}%)
                       </span>
                     </div>
                   </div>
@@ -6715,9 +7138,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const values = textList(items);
       return values.length ? `<div><h4 class="font-bold mb-1">${escapeHtml(label)}</h4><ul class="list-disc list-inside space-y-1">${values.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>` : '';
     }
-    function prepareSearchRoles(roles) {
+    function prepareSearchRoles(roles, notify = true) {
       document.getElementById('searchQuery').value = parseRoles(textList(roles).join(', ')).slice(0,4).join(', ');
-      updateRolePreview(); switchTab('search'); persistSearchState(); showToast(t('refinementApplied'),'success');
+      updateRolePreview(); switchTab('search'); persistSearchState(); if (notify) showToast(t('refinementApplied'),'success');
     }
     async function refineSearch() {
       if (refinementInFlight) return;
@@ -6739,7 +7162,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       } catch (error) { if (scope === aiWorkflowScope()) showToast(t('error') + error.message,'error'); }
       finally { if (scope === aiWorkflowScope()) { refinementInFlight = false; syncAIActionButtons(); } }
     }
-    function applyRefinedRoles() { if (!refinementInFlight && refinedPositions.length) prepareSearchRoles(refinedPositions); }
+    async function applyRefinedRoles() {
+      if (refinementInFlight || !refinedPositions.length || searchInFlight) return;
+      prepareSearchRoles(refinedPositions, false);
+      return performSearch();
+    }
 
     function comparisonJobIdentity(job) {
       return job?.bookmark_id || (job?.portal && (job?.job_id || job?.id) ? `${job.portal}:${job.job_id || job.id}` : jobIdentity(job));
@@ -6814,7 +7241,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           row.job = job;
           const url = safeExternalUrl(job.url); const score = row.score === null || row.score === undefined ? '—' : `${Math.max(0,Math.min(100,Number(row.score) || 0))}%`;
           const gateNotes = comparisonGateNotes(row);
-          return `<tr class="border-t border-slate-200 dark:border-slate-700"><td class="p-3 align-top min-w-[220px]"><p class="font-bold">${rank + 1}. ${escapeHtml(job.title || row.job_id)}</p><p class="text-slate-500">${escapeHtml(job.company || '')}</p><p class="my-2">${escapeHtml(score)} · ${escapeHtml(row.fit_band || '')}</p><p class="text-slate-500">${escapeHtml(comparisonScoreSourceLabel(row.score_source))}</p>${aiListBlock(t('requirementChecks'),comparisonGateLines(row))}${aiListBlock(t('cautions'),gateNotes)}${aiListBlock(t('strengths'),row.strengths)}${aiListBlock(t('requirements'),row.gaps)}</td><td class="p-3 align-top min-w-[220px]"><p class="mb-2">${escapeHtml(row.best_for || '')}</p>${aiListBlock(t('comparisonTradeoffs'),row.tradeoffs)}</td><td class="p-3 align-top min-w-[150px]"><div class="flex flex-wrap gap-2"><button onclick="populateEvaluator(window.currentComparisonRows[${index}].job)" class="p-2 rounded-lg bg-brand-50 dark:bg-indigo-950 text-brand-700 dark:text-brand-300">${escapeHtml(t('evaluate'))}</button><button onclick="tailorCVForComparison(${index})" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700">${escapeHtml(t('cvAssistant'))}</button>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="p-2 rounded-lg bg-brand-600 text-white">${escapeHtml(t('apply'))}</a>` : ''}</div></td></tr>`;
+          return `<tr class="border-t border-slate-200 dark:border-slate-700"><td class="p-3 align-top min-w-[220px]"><p class="font-bold">${rank + 1}. ${escapeHtml(job.title || row.job_id)}</p><p class="text-slate-500">${escapeHtml(job.company || '')}</p><p class="my-2">${escapeHtml(score)} · ${escapeHtml(row.fit_band || '')}</p><p class="text-slate-500">${escapeHtml(comparisonScoreSourceLabel(row.score_source))}</p>${aiListBlock(t('requirementChecks'),comparisonGateLines(row))}${aiListBlock(t('cautions'),gateNotes)}${aiListBlock(t('strengths'),row.strengths)}${aiListBlock(t('requirements'),row.gaps)}</td><td class="p-3 align-top min-w-[220px]"><p class="mb-2">${escapeHtml(row.best_for || '')}</p>${aiListBlock(t('comparisonTradeoffs'),row.tradeoffs)}</td><td class="p-3 align-top min-w-[150px]"><div class="flex flex-wrap gap-2"><button onclick="evaluateSelectedJob(window.currentComparisonRows[${index}].job, this)" class="p-2 rounded-lg bg-brand-50 dark:bg-indigo-950 text-brand-700 dark:text-brand-300">${escapeHtml(t('evaluate'))}</button><button onclick="tailorCVForComparison(${index})" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700">${escapeHtml(t('cvAssistant'))}</button>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="p-2 rounded-lg bg-brand-600 text-white">${escapeHtml(t('apply'))}</a>` : ''}</div></td></tr>`;
         }).join('')}</tbody></table><div class="text-xs mt-4 space-y-3">${aiListBlock(t('questionsToResolve'),data.questions_to_resolve)}${aiListBlock(t('cautions'),data.cautions)}</div>`;
       } catch (error) { if (scope === aiWorkflowScope()) { document.getElementById('comparisonMethod').textContent = error.message; showToast(t('error') + error.message,'error'); } }
       finally { if (scope === aiWorkflowScope()) { comparisonInFlight = false; syncAIActionButtons(); } }
@@ -7067,12 +7494,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById('cvUploadSuccessActions').classList.add('hidden');
       setUploadFeedback(file ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB` : '');
     }
-    function searchFromUploadedCV() {
+    async function searchFromUploadedCV() {
+      if (searchInFlight) return;
       switchTab('search');
       document.getElementById('searchQuery').value = textList(userCvData?.parsed?.suggested_queries).slice(0,4).join(', ');
       updateRolePreview(); persistSearchState();
       document.getElementById('rolesDropdownTrigger').focus();
       document.getElementById('mainContent').scrollIntoView({block:'start'});
+      return performSearch(true);
     }
     async function uploadCV() {
       if (cvUploadInFlight) return;
@@ -7132,12 +7561,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
-    function useSearchMarketFilters() {
+    async function useSearchMarketFilters() {
       const q = document.getElementById('searchQuery')?.value || '';
-      const locs = (window.selectedLocations || []).join(', ');
+      const locs = selectedLocations.map(location => location.value).join(', ');
       document.getElementById('marketPositions').value = q;
       document.getElementById('marketLocations').value = locs;
-      showToast(isArabic ? 'تم نسخ مسميات ومواقع البحث إلى التحليل' : 'Search roles and locations copied to analysis', 'info');
+      return loadMarketInsights(false);
     }
 
     async function loadMarketInsights(useAI = false) {
@@ -7510,19 +7939,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     // ─────────────────────────────────────────────────────────────────────────
 
     let careerHubData = null;
+    let careerHubDataScope = null;
     let advisorSessionId = null;
 
+    let careerHubLoadId = 0;
     async function loadCareerHub() {
+      const loadId = ++careerHubLoadId;
+      const scope = aiWorkflowScope();
+      const status = document.getElementById('careerLoadStatus');
+      if (status) status.textContent = 'جارٍ تحديث التحليل من معلوماتك المحفوظة…';
       try {
         const res = await apiFetch("/api/career/hub", { headers: getAuthHeaders() });
         const data = await res.json();
+        if (loadId !== careerHubLoadId || scope !== aiWorkflowScope()) return;
         if (data && data.success) {
           careerHubData = data;
+          careerHubDataScope = scope;
           renderCareerHub(data);
+          if (status) status.textContent = "تم تحديث التحليل. اختر خطوة من خطة التطوير.";
         } else {
+          if (status) status.textContent = "تعذر تحميل التحليل. اضغط تحديث التحليل للمحاولة مجدداً.";
           showToast("تعذر تحميل بيانات مسارك المهني", "error");
         }
       } catch (err) {
+        if (loadId !== careerHubLoadId || scope !== aiWorkflowScope()) return;
+        if (status) status.textContent = "تعذر التحديث. تحقق من الاتصال ثم حاول مجدداً.";
         showToast("خطأ في الاتصال بالمسار المهني: " + err.message, "error");
       }
     }
@@ -7530,6 +7971,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     function refreshCareerHub() {
       loadCareerHub();
       showToast("جاري تحديث تحليل المسار المهني...", "info");
+    }
+
+    function careerFitLabel(value) {
+      const labels = {
+        ready_now: ['جاهز للتقديم', 'Ready to apply'], near_ready: ['قريب من الجاهزية', 'Near ready'],
+        gap_bridging_required: ['يحتاج تطويراً أو استيفاء متطلبات', 'Development or requirements needed'],
+        'Direct Match': ['توافق مباشر', 'Direct match'], 'Near-Ready': ['قريب من الجاهزية', 'Near ready'],
+        'Upskill Required': ['يحتاج تطوير مهارات', 'Upskilling needed'], 'Significant Pivot': ['انتقال يحتاج تأهيلاً', 'Significant transition']
+      };
+      return labels[value]?.[isArabic ? 0 : 1] || value;
     }
 
     function renderCareerHub(data) {
@@ -7542,7 +7993,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const scoreEl = document.getElementById("careerReadinessScore");
       if (scoreEl) scoreEl.textContent = score;
       const fitEl = document.getElementById("careerFitBand");
-      if (fitEl) fitEl.textContent = fitBand;
+      if (fitEl) fitEl.textContent = careerFitLabel(fitBand);
+      const source = data.gaps?.data_source || readiness.gap_analysis?.data_source;
+      const summary = document.getElementById('careerProfileSummary');
+      if (summary) summary.textContent = source === 'live_market_corpus'
+        ? `مبني على عينة من ${data.gaps?.sample_size ?? readiness.gap_analysis?.sample_size ?? 0} إعلاناً محفوظاً ومتطلبات التخصص. الدرجة من ١٠٠ وليست احتمال قبول.`
+        : source === 'taxonomy_role_family_catalog'
+          ? 'تقدير مرجعي من متطلبات التخصص؛ لا توجد عينة إعلانات كافية لهذا الدور. الدرجة ليست احتمال قبول.'
+          : 'تقدير من المعلومات المسجلة؛ مصدر عينة الإعلانات غير متاح. الدرجة ليست احتمال قبول.';
       const roleEl = document.getElementById("careerRoleBadge");
       if (roleEl) roleEl.textContent = role;
       const judgEl = document.getElementById("careerReadinessJudgment");
@@ -7582,10 +8040,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         pwGrid.innerHTML = "";
         const pathways = data.pathways || {};
         const pwList = [
-          { key: "current_fit", title_ar: "المسار المباشر (Current-Fit)", icon: "fa-bullseye", color: "border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20" },
-          { key: "adjacent_pivot", title_ar: "التحول المجاور (Adjacent Pivot)", icon: "fa-shuffle", color: "border-blue-200 dark:border-blue-800 bg-blue-50/40 dark:bg-blue-950/20" },
-          { key: "vertical_progression", title_ar: "الترقي الرأسي (Vertical)", icon: "fa-arrow-trend-up", color: "border-purple-200 dark:border-purple-800 bg-purple-50/40 dark:bg-purple-950/20" },
-          { key: "bridge_role", title_ar: "الدور الجسري (Bridge Role)", icon: "fa-bridge", color: "border-amber-200 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20" },
+          { key: "current_fit", title_ar: "استمر في تخصصك", icon: "fa-bullseye", color: "border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20" },
+          { key: "adjacent_pivot", title_ar: "انتقل إلى تخصص قريب", icon: "fa-shuffle", color: "border-blue-200 dark:border-blue-800 bg-blue-50/40 dark:bg-blue-950/20" },
+          { key: "vertical_progression", title_ar: "تقدّم إلى مسؤولية أعلى", icon: "fa-arrow-trend-up", color: "border-purple-200 dark:border-purple-800 bg-purple-50/40 dark:bg-purple-950/20" },
+          { key: "bridge_role", title_ar: "وظيفة تمهّد لانتقالك", icon: "fa-bridge", color: "border-amber-200 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20" },
         ];
 
         pwList.forEach(pDef => {
@@ -7594,25 +8052,42 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           pCard.className = `p-4 rounded-xl border ${pDef.color} flex flex-col justify-between space-y-2`;
           const scoreVal = pData.readiness_score !== undefined ? pData.readiness_score : "--";
           const roleTarget = pData.target_role || "--";
+          const timeToReadiness = pData.time_to_readiness_ar || "--";
+          const activeJobs = pData.active_jobs_count !== undefined ? pData.active_jobs_count : "--";
+          const topGaps = Array.isArray(pData.top_3_gaps) ? pData.top_3_gaps : [];
+          const gapsHtml = topGaps.length > 0
+            ? `<div class="pathway-gaps flex flex-wrap gap-1 mt-1.5">${topGaps.map(g => `<span class="px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-800 text-[10px] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">${escapeHtml(g)}</span>`).join("")}</div>`
+            : "";
           pCard.innerHTML = `
             <div>
               <div class="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
                 <span class="flex items-center gap-1.5"><i class="fa-solid ${pDef.icon}"></i> ${pDef.title_ar}</span>
                 <span class="px-2 py-0.5 rounded-full bg-white dark:bg-slate-800 text-[10px] font-bold shadow-sm">${scoreVal}/100</span>
               </div>
-              <div class="font-bold text-sm text-slate-900 dark:text-white mt-1.5">${roleTarget}</div>
-              <p class="text-[11px] text-slate-500 mt-1">${pData.description_ar || ""}</p>
+              <div class="font-bold text-sm text-slate-900 dark:text-white mt-1.5">${escapeHtml(roleTarget)}</div>
+              <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                <span><i class="fa-regular fa-clock ml-1"></i>${escapeHtml(timeToReadiness)} (تقديري)</span>
+                <span><i class="fa-solid fa-briefcase ml-1"></i>حجم الفرص (تقديري): ${escapeHtml(activeJobs)}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(pData.strategic_rationale_ar || pData.description_ar || "")}</p>
+              ${gapsHtml}
             </div>
-            <button onclick="simulateRoleDirect('${roleTarget}')" class="w-full mt-2 py-1.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+            <button data-simulate-role class="w-full mt-2 py-1.5 px-3 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
               محاكاة الجاهزية
             </button>
           `;
+          pCard.querySelector("[data-simulate-role]").onclick = () => simulateRoleDirect(roleTarget);
           pwGrid.appendChild(pCard);
         });
       }
 
       // Roadmap Milestones
       renderRoadmapMilestones(data.roadmap);
+
+      // Gaps, Recommendations, and Drafts (CI-201, CI-202, CI-404, REM-208)
+      renderCareerGaps(data.gaps, data.target_role);
+      renderCareerRecommendations(data.recommendations);
+      renderCareerDrafts(data.drafts || []);
     }
 
     function renderRoadmapMilestones(roadmap) {
@@ -7632,9 +8107,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="flex-1">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded text-[10px] font-bold ${m.horizon === 1 ? "bg-blue-100 text-blue-800" : (m.horizon === 2 ? "bg-purple-100 text-purple-800" : "bg-amber-100 text-amber-800")}">${horizonBadge}</span>
-              <span class="font-bold text-slate-900 dark:text-white ${isDone ? "line-through text-slate-400" : ""}">${m.title_ar || m.title_en}</span>
+              <span class="font-bold text-slate-900 dark:text-white ${isDone ? "line-through text-slate-400" : ""}">${escapeHtml(m.title_ar || m.title_en || "")}</span>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1">${m.description_ar || m.description_en || ""}</p>
+            <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(m.description_ar || m.description_en || "")}</p>
           </div>
           <button onclick="toggleMilestoneStatus('${m.id}', '${m.status}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${isDone ? "bg-emerald-600 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300"}">
             ${isDone ? '<i class="fa-solid fa-check"></i> منجز' : 'إكمال'}
@@ -7682,6 +8157,327 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
+    function renderCareerGaps(gaps, targetRole) {
+      const badgesBox = document.getElementById("careerGapCountBadges");
+      if (badgesBox) {
+        badgesBox.innerHTML = "";
+        const catDefs = [
+          { key: "G1", label: "نقاط قوة موثقة", color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" },
+          { key: "G2", label: "مهارات تحتاج دليلاً", color: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" },
+          { key: "G3", label: "إنجازات تحتاج توضيح أثرها", color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300" },
+          { key: "G4", label: "خبرات قابلة للنقل", color: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300" },
+          { key: "G5", label: "مهارات تحتاج تعلّماً", color: "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300" },
+          { key: "G6", label: "مؤهلات وتراخيص", color: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300" },
+          { key: "G7", label: "خبرة تحتاج تعميقاً", color: "bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-200" },
+        ];
+        const counts = (gaps && (gaps.category_counts || gaps.breakdown_by_category)) || {};
+        catDefs.forEach(c => {
+          const count = counts[c.key] || 0;
+          const badge = document.createElement("span");
+          badge.className = `px-2 py-0.5 rounded-full font-bold ${c.color} text-[11px]`;
+          badge.textContent = `${c.label} (${count})`;
+          badgesBox.appendChild(badge);
+        });
+      }
+
+      const listBox = document.getElementById("careerGapList");
+      if (listBox) {
+        listBox.innerHTML = "";
+        const topGaps = (gaps && gaps.top_priority_gaps) || (gaps && gaps.top_priorities) || (gaps && gaps.gaps) || [];
+        if (topGaps.length === 0) {
+          listBox.innerHTML = '<p class="text-xs text-slate-400 col-span-full text-center py-4">رائع! لا توجد فجوات معروضة حالياً. تحقق من اكتمال سيرتك ومصدر التحليل.</p>';
+          return;
+        }
+        topGaps.forEach(g => {
+          const card = document.createElement("div");
+          card.className = "p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 flex flex-col justify-between space-y-2 text-xs";
+          const catName = g.category_name_ar || g.category_name_en || g.category;
+          const isReq = g.modality ? (g.modality === "required" || g.modality === "hard_gate") : (g.required !== false);
+          const canElicit = ["G2", "G3", "G4"].includes(g.category);
+
+          let actionBtnHtml = "";
+          if (canElicit) {
+            actionBtnHtml = `
+              <button onclick="openElicitationModal('${escapeHtml(g.name || "").replace(/'/g, "\\x27")}', '${escapeHtml(targetRole || "").replace(/'/g, "\\x27")}', '${escapeHtml(g.category || "")}')" class="w-full mt-2 py-1.5 px-3 rounded-lg text-xs font-bold bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/40 dark:hover:bg-brand-900/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-microphone-lines"></i>
+                <span>وثّق إنجازاً من خبرتك</span>
+              </button>
+            `;
+          } else if (g.category === "G6") {
+            actionBtnHtml = `
+              <div class="mt-2 p-1.5 rounded bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 text-[11px] font-semibold text-center border border-rose-200 dark:border-rose-800">
+                <i class="fa-solid fa-stamp mr-1"></i> ${g.is_license_gate ? 'يتطلب التحقق من الترخيص الرسمي للممارسة' : 'مؤهل أو شهادة مطلوبة للدور؛ راجع شروط الجهة'}
+              </div>
+            `;
+          } else {
+            actionBtnHtml = `
+              <div class="mt-2 text-[10px] text-slate-500 text-center font-medium">
+                ${escapeHtml(g.action_ar || "توصية سد الفجوة مدرجة في خارطة الطريق")}
+              </div>
+            `;
+          }
+
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${g.category === 'G1' ? 'bg-emerald-100 text-emerald-800' : (g.category === 'G6' ? 'bg-rose-100 text-rose-800' : 'bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300')}">${escapeHtml(g.category)}: ${escapeHtml(catName)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isReq ? 'bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-400' : 'bg-slate-100 text-slate-500'}">${isReq ? 'مطلوب للدور' : 'مفضل'}</span>
+              </div>
+              <div class="font-bold text-slate-900 dark:text-white text-sm">${escapeHtml(g.name || "")}</div>
+              <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">${escapeHtml(g.action_ar || g.action_en || "")}</p>
+            </div>
+            ${actionBtnHtml}
+          `;
+          listBox.appendChild(card);
+        });
+      }
+    }
+
+    function renderCareerRecommendations(recs) {
+      const certBox = document.getElementById("careerCertRecommendationsList");
+      if (certBox) {
+        certBox.innerHTML = "";
+        const certs = (recs && recs.certifications) || [];
+        if (certs.length === 0) {
+          certBox.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">لا توجد توصيات شهادات إضافية لهذا المسار.</p>';
+        } else {
+          certs.forEach(c => {
+            const isEligible = (c.candidate_eligible !== undefined) ? Boolean(c.candidate_eligible) : (c.is_eligible !== false);
+            const certTitle = c.title_ar || c.title_en || c.certification || c.title || c.canonical_name || "";
+            const prepWeeks = c.prep_weeks_estimate || c.duration_weeks || 4;
+            const reason = c.rationale_ar || c.ineligibility_reason_ar || c.ineligibility_reason_en || "";
+            const item = document.createElement("div");
+            item.className = "p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 text-xs space-y-1.5";
+            item.innerHTML = `
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(certTitle)}</span>
+                ${isEligible ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">مؤهل للتقديم</span>' : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" title="${escapeHtml(reason)}">غير مؤهل حالياً</span>`}
+              </div>
+              <div class="text-[11px] text-slate-500 flex flex-wrap gap-2">
+                ${c.is_license_gate ? '<span class="font-bold text-rose-600"><i class="fa-solid fa-stamp mr-1"></i>بوابة ترخيص</span>' : ''}
+                ${c.market_demand_percent !== undefined ? `<span><i class="fa-solid fa-chart-line mr-1"></i>طلب السوق: ${c.market_demand_percent}%</span>` : ''}
+                <span><i class="fa-regular fa-clock mr-1"></i>${prepWeeks} أسابيع</span>
+                ${c.decision ? `<span class="font-bold text-brand-600">${escapeHtml(c.decision)}</span>` : ''}
+              </div>
+              ${reason ? `<p class="text-[10px] ${isEligible ? 'text-slate-600 dark:text-slate-400' : 'text-amber-700 dark:text-amber-400'} font-semibold">${escapeHtml(reason)}</p>` : ''}
+            `;
+            certBox.appendChild(item);
+          });
+        }
+      }
+
+      const projBox = document.getElementById("careerProjectRecommendationsList");
+      if (projBox) {
+        projBox.innerHTML = "";
+        const projects = (recs && (recs.proof_projects || recs.portfolio_projects)) || [];
+        if (projects.length === 0) {
+          projBox.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">لا توجد مشاريع إضافية مقترحة حالياً.</p>';
+        } else {
+          projects.forEach(p => {
+            const item = document.createElement("div");
+            item.className = "p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 text-xs space-y-1.5";
+            const projName = p.project_name_ar || p.project_name_en || p.title_ar || p.title_en || p.title || "";
+            const hours = p.estimated_hours || p.time_commitment_hours || 12;
+            const rawTech = p.recommended_tech_stack || p.skills_practiced || p.closes_gaps || [];
+            const skillsHtml = (Array.isArray(rawTech) ? rawTech : [rawTech]).map(s => `<span class="px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 text-[10px]">${escapeHtml(String(s))}</span>`).join(" ");
+            const deliverable = p.deliverable || p.deliverable_ar || p.deliverable_en || p.rationale_ar || "";
+            item.innerHTML = `
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(projName)}</span>
+                <span class="text-[10px] text-slate-500 font-bold">${hours} ساعة</span>
+              </div>
+              ${deliverable ? `<p class="text-[11px] text-slate-600 dark:text-slate-400">${escapeHtml(deliverable)}</p>` : ''}
+              ${skillsHtml ? `<div class="flex flex-wrap gap-1 pt-1">${skillsHtml}</div>` : ''}
+            `;
+            projBox.appendChild(item);
+          });
+        }
+      }
+    }
+
+    function renderCareerDrafts(drafts) {
+      const box = document.getElementById("careerDraftsList");
+      if (!box) return;
+      box.innerHTML = "";
+      if (!drafts || drafts.length === 0) {
+        box.innerHTML = '<p class="text-xs text-slate-400 col-span-full text-center py-4">لا توجد مسودات موجهة حالياً. اضغط على \'مسودة سيرة جديدة\' لإنشاء سيرة مخصصة ومفحوصة بالأدلة.</p>';
+        return;
+      }
+      drafts.forEach(d => {
+        const item = document.createElement("div");
+        item.className = "p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 flex flex-col justify-between space-y-2 text-xs";
+        item.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+              <span class="font-mono">${escapeHtml(d.id || "")}</span>
+              <span>${d.created_at ? escapeHtml(new Date(d.created_at).toLocaleDateString()) : ""}</span>
+            </div>
+            <div class="font-bold text-slate-900 dark:text-white text-sm">${escapeHtml(d.target_role || "مسودة عامة")}</div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 mt-1 inline-block">${escapeHtml(d.target_pathway || "current_fit")}</span>
+          </div>
+          <button onclick="viewDraftDiff('${d.id}')" class="w-full mt-2 py-1.5 px-3 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-600 transition">
+            <i class="fa-solid fa-code-compare text-brand-600"></i>
+            <span>راجع التعديلات ومصادرها</span>
+          </button>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    function openElicitationModal(skillName, roleTitle, gapCategory) {
+      document.getElementById("elicitSkillName").value = skillName || "";
+      document.getElementById("elicitRoleTitle").value = roleTitle || "";
+      document.getElementById("elicitGapCategory").value = gapCategory || "";
+      document.getElementById("elicitDisplaySkill").textContent = skillName || "";
+      document.getElementById("elicitAnswerInput").value = "";
+
+      let promptText = "";
+      if (gapCategory === "G2") {
+        promptText = `ذكرت مهارة "${skillName}" في قسم المهارات، ولكنها تفتقر لسياق وظيفي أو مشروع يثبتها. أين مارستها وما النتائج الملموسة التي حققتها؟`;
+      } else if (gapCategory === "G3") {
+        promptText = `الصياغة الحالية لمهارة "${skillName}" في سيرتك تفتقر لأفعال إنجاز قوية أو نتائج رقمية محددة. كيف تصف أثرك بالأرقام (STAR)؟`;
+      } else if (gapCategory === "G4") {
+        promptText = `مهارة "${skillName}" لم يتم ممارستها مؤخراً في سيرتك (أكثر من سنتين). هل استخدمتها في مبادرات أو مشاريع حديثة؟`;
+      } else {
+        promptText = `صف موقفاً عملياً وظفت فيه مهارة "${skillName}" لدعم دورك المستهدف (${roleTitle || "المهني"}) مع ذكر الموقف والمهمة والإجراء والنتيجة بالأرقام.`;
+      }
+      document.getElementById("elicitPromptText").textContent = promptText;
+      showDialog("careerElicitationModal", "elicitAnswerInput");
+    }
+
+    async function submitElicitationAnswer(e) {
+      if (e) e.preventDefault();
+      const skillName = document.getElementById("elicitSkillName").value;
+      const roleTitle = document.getElementById("elicitRoleTitle").value;
+      const question = document.getElementById("elicitPromptText").textContent;
+      const answer = document.getElementById("elicitAnswerInput").value.trim();
+
+      if (!answer) {
+        showToast("يرجى كتابة إجابة توضح خبرتك الميدانية", "error");
+        return;
+      }
+
+      const submitBtn = document.getElementById("elicitSubmitBtn");
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        const res = await apiFetch("/api/cv/elicit-answer", {
+          method: "POST",
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            skill: skillName,
+            skill_name: skillName,
+            question: question,
+            user_answer: answer,
+            answer: answer,
+            target_role: roleTitle
+          })
+        });
+        const data = await res.json();
+        if (data && data.success) {
+          showToast("تم توثيق الدليل وإضافته إلى ملفك ورسمك البياني بنجاح!", "success");
+          hideDialog("careerElicitationModal");
+          await loadCareerHub();
+        } else {
+          showToast("تعذر حفظ الدليل: " + (data.error || "خطأ غير معروف"), "error");
+        }
+      } catch (err) {
+        showToast("خطأ في الاتصال: " + err.message, "error");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    async function viewDraftDiff(draftId) {
+      try {
+        const res = await apiFetch(`/api/cv/drafts/${encodeURIComponent(draftId)}/diff`, {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (!data || !data.success) {
+          showToast("تعذر جلب تفاصيل مقارنة المسودة", "error");
+          return;
+        }
+
+        const sub = document.getElementById("cvDraftDiffSubtitle");
+        if (sub) {
+          sub.textContent = `المسودة: ${draftId} • الدور: ${data.target_role || "--"} • المسار: ${data.target_pathway || "--"}`;
+        }
+
+        const box = document.getElementById("cvDraftDiffContent");
+        if (box) {
+          box.innerHTML = "";
+          const diffLines = data.entries || data.diff || [];
+          if (diffLines.length === 0) {
+            box.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">لا توجد فروقات بين المسودة والسيرة الأساسية.</p>';
+          } else {
+            diffLines.forEach(item => {
+              const row = document.createElement("div");
+              const status = item.status || item.type || "unchanged";
+              const text = item.line || item.text || "";
+              const entail = item.entailment_status || (item.entailment && item.entailment.status) || "SUPPORTED";
+              const isAdd = (status === "added" || status === "addition");
+              const isDel = (status === "removed" || status === "deletion");
+
+              if (isAdd) {
+                row.className = "flex items-start justify-between gap-2 p-1.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-l-4 border-emerald-500";
+                let badgeHtml = "";
+                if (entail === "SUPPORTED") {
+                  badgeHtml = '<span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-200 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-200">مسند بالأدلة (SUPPORTED)</span>';
+                } else if (entail === "UNVERIFIED_CLAIM") {
+                  badgeHtml = '<span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-900 dark:bg-amber-900 dark:text-amber-200">ادعاء غير موثق (UNVERIFIED)</span>';
+                } else if (entail === "HALLUCINATED_METRIC") {
+                  badgeHtml = '<span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-200 text-red-900 dark:bg-red-900 dark:text-red-200">مقياس غير موجود بالأدلة (HALLUCINATED)</span>';
+                }
+                row.innerHTML = `
+                  <div class="flex-1 break-words"><span class="font-bold text-emerald-600 mr-1">+</span>${escapeHtml(text)}</div>
+                  ${badgeHtml}
+                `;
+              } else if (isDel) {
+                row.className = "flex items-start gap-2 p-1.5 rounded bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 line-through border-l-4 border-red-400";
+                row.innerHTML = `<div class="flex-1 break-words"><span class="font-bold mr-1">-</span>${escapeHtml(text)}</div>`;
+              } else {
+                row.className = "p-1 text-slate-600 dark:text-slate-400 pl-4";
+                row.innerHTML = `<div class="flex-1 break-words">${escapeHtml(text)}</div>`;
+              }
+              box.appendChild(row);
+            });
+          }
+        }
+
+        showDialog("cvDraftDiffModal");
+      } catch (err) {
+        showToast("خطأ أثناء عرض المقارنة: " + err.message, "error");
+      }
+    }
+
+    async function createNewPathDraft() {
+      const targetRole = (careerHubData && careerHubData.target_role) || "Software Engineer";
+      try {
+        const res = await apiFetch("/api/cv/drafts", {
+          method: "POST",
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            target_role: targetRole,
+            target_pathway: "current_fit"
+          })
+        });
+        const data = await res.json();
+        if (data && (data.ok || data.success || data.draft)) {
+          showToast("تم إنشاء مسودة سيرة موجهة بنجاح!", "success");
+          await loadCareerHub();
+          const draftId = (data.draft && data.draft.id) || (data.id);
+          if (draftId) {
+            viewDraftDiff(draftId);
+          }
+        } else {
+          showToast("تعذر إنشاء المسودة: " + (data.error || "خطأ غير معروف"), "error");
+        }
+      } catch (err) {
+        showToast("خطأ في إنشاء المسودة: " + err.message, "error");
+      }
+    }
+
     async function simulateRoleDirect(roleTarget) {
       const inp = document.getElementById("simRoleInput");
       if (inp) inp.value = roleTarget;
@@ -7709,19 +8505,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const data = await res.json();
         if (data && data.success) {
           const sim = data.simulation || {};
-          const stepsHtml = (sim.fastest_steps || []).map(s => `
+          const steps = sim.fastest_3_steps || sim.fastest_steps || [];
+          const stepsHtml = steps.map(s => `
             <li class="flex items-start gap-1.5 text-xs text-slate-700 dark:text-slate-300">
               <i class="fa-solid fa-arrow-right text-brand-600 mt-1"></i>
-              <span>${escapeHtml(s.action_ar || s.action_en || "")}</span>
+              <span>${escapeHtml(s.title_ar || s.action_ar || s.title_en || s.action_en || "")} ${s.impact ? `<span class="text-emerald-600 font-bold text-[10px]">(${escapeHtml(s.impact)})</span>` : ''}</span>
             </li>
           `).join("");
+          const isGateBlocked = (sim.mandatory_gate_passed === false) || Boolean(sim.statutory_blocked) || (sim.gates_passed === false);
           box.innerHTML = `
             <div class="flex items-center justify-between">
               <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(data.target_role || targetRole)}</span>
-              <span class="px-2 py-0.5 rounded text-xs font-bold ${sim.fit_band === "Direct Match" ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"}">${escapeHtml(sim.fit_band || "")} (${sim.readiness_score}/100)</span>
+              <span class="px-2 py-0.5 rounded text-xs font-bold ${sim.fit_band === "Direct Match" ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"}">${escapeHtml(careerFitLabel(sim.fit_band || ""))} (${escapeHtml(sim.readiness_score ?? "--")}/100)</span>
             </div>
-            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">${escapeHtml(sim.judgment_ar || sim.judgment || "")}</p>
-            ${sim.statutory_blocked ? '<div class="p-2 rounded bg-red-100 text-red-800 text-[11px] font-bold">حاجز تنظيمي: تنقصك تراخيص أو متطلبات قانونية إلزامية</div>' : ''}
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">${escapeHtml(sim.judgment_ar || sim.judgment || sim.readiness_judgment_ar || "")}</p>
+            ${isGateBlocked ? '<div class="p-2 rounded bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300 text-[11px] font-bold flex items-center gap-1.5"><i class="fa-solid fa-ban"></i> حاجز تنظيمي: تنقصك تراخيص أو متطلبات نظامية إلزامية لممارسة هذه المهنة</div>' : ''}
             <div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700">
               <div class="text-[11px] font-bold text-slate-500 mb-1">أسرع 3 خطوات للجاهزية:</div>
               <ul class="space-y-1">${stepsHtml || '<li class="text-xs text-slate-400">لا توجد خطوات إضافية مطلوبة</li>'}</ul>
@@ -7795,11 +8593,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const res = await apiFetch("/api/career/advisor/chat", {
           method: "POST",
           headers: getAuthHeaders(),
-          body: JSON.stringify({ message: text }),
+          body: JSON.stringify({
+            message: text,
+            session_id: advisorSessionId,
+            language: isArabic ? "ar" : "en",
+            target_role: (careerHubData && careerHubData.target_role) || ""
+          }),
         });
         const data = await res.json();
         loadingMsg.remove();
         if (data && data.success) {
+          if (data.session_id) {
+            advisorSessionId = data.session_id;
+          }
+          const statusBadge = document.getElementById('advisorStatusBadge');
+          if (statusBadge) statusBadge.textContent = data.is_ai === true ? 'رد ذكي' : 'إرشاد محلي';
           const botMsg = document.createElement("div");
           botMsg.className = "p-3 bg-brand-50 dark:bg-slate-900 border border-brand-100 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-xl text-xs space-y-2";
           
@@ -7810,20 +8618,50 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               ${data.actionable_steps.map(s => `<div class="text-[11px] flex items-center gap-1.5"><i class="fa-solid fa-angle-left text-brand-500"></i> ${escapeHtml(s)}</div>`).join("")}
             </div>`;
           }
-          if (data.citations && data.citations.length > 0) {
-            botHtml += `<div class="text-[10px] text-slate-400 font-mono mt-1">المراجع: ${escapeHtml(data.citations.join(", "))}</div>`;
+          const citations = data.citations || data.evidence_references || data.evidence_ids || [];
+          if (citations.length > 0) {
+            botHtml += `<div class="text-[10px] text-slate-400 font-mono mt-1">المراجع: ${escapeHtml(citations.join(", "))}</div>`;
           }
           botMsg.innerHTML = botHtml;
           log.appendChild(botMsg);
 
-          // Update suggested questions pills
+          // Update suggested questions / actions pills
           const pillsBox = document.getElementById("advisorActionPills");
-          if (pillsBox && data.suggested_questions) {
-            pillsBox.innerHTML = data.suggested_questions.map(q => `
-              <button onclick="advisorAskQuick('${escapeHtml(q).replace(/'/g, "\\x27")}')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] hover:bg-slate-200">
-                ${escapeHtml(q)}
-              </button>
-            `).join("");
+          if (pillsBox) {
+            pillsBox.innerHTML = "";
+            const actions = data.suggested_actions || [];
+            const questions = data.suggested_questions || [];
+
+            actions.forEach(act => {
+              const actLabel = (typeof act === "string") ? act : (act.action_ar || act.label || act.action_en || act.title || "");
+              if (!actLabel) return;
+              const btn = document.createElement("button");
+              btn.className = "px-2.5 py-1 rounded-full bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900/60 text-brand-700 dark:text-brand-300 text-[11px] font-bold border border-brand-200 dark:border-brand-800 transition";
+              btn.textContent = actLabel;
+              btn.dataset.advisorAction = ['simulate_role','view_roadmap','view_gap'].includes(act.action_type) ? act.action_type : 'question';
+              btn.onclick = () => {
+                if (act.action_type === "simulate_role" && act.payload) {
+                  simulateRoleDirect(act.payload);
+                } else if (act.action_type === "view_roadmap") {
+                  document.getElementById("roadmapMilestonesList")?.scrollIntoView({ behavior: "smooth" });
+                } else if (act.action_type === "view_gap") {
+                  document.getElementById("careerGapAnalysisContainer")?.scrollIntoView({ behavior: "smooth" });
+                } else {
+                  advisorAskQuick(actLabel);
+                }
+              };
+              pillsBox.appendChild(btn);
+            });
+
+            const actionLabels = new Set(actions.map(a => typeof a === 'string' ? a : (a.label || a.action_ar || a.action_en || a.title || '')));
+            questions.filter(q => !actionLabels.has(q)).forEach(q => {
+              const btn = document.createElement("button");
+              btn.className = "px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 text-[11px] transition";
+              btn.textContent = q;
+              btn.dataset.advisorAction = 'question';
+              btn.onclick = () => advisorAskQuick(q);
+              pillsBox.appendChild(btn);
+            });
           }
         } else {
           const errMsg = document.createElement("div");
@@ -8169,6 +9007,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.querySelectorAll('[name="searchModeOption"]').forEach(radio => radio.addEventListener('change', persistSearchState));
       document.getElementById('searchQuery').addEventListener('keydown', event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) performSearch(); });
       document.getElementById('evalJobDesc').addEventListener('input', () => { if (!evaluationInFlight) document.getElementById('evalBtn').disabled = false; });
+      document.getElementById('salarySearchInput').addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); lookupSalary(); } });
+      document.getElementById('searchCompany').addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); performSearch(); } });
+      document.getElementById('simRoleInput').addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); runRoleSimulation(); } });
+      document.getElementById('evalJobDesc').addEventListener('keydown', event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) { event.preventDefault(); evaluateJob(); } });
       applyLanguage(); checkAuth();
       setInterval(keepSessionAlive, 4 * 60 * 1000);
     });

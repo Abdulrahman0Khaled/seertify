@@ -358,13 +358,23 @@ class CareerIntelligenceStore:
             if not rdmp:
                 return False
 
+            old_status = m["status"]
+            impact = int(m.get("readiness_impact") or 0)
+            current_rd = int(rdmp["current_readiness"] or 0)
+            if old_status != "completed" and new_status == "completed":
+                new_readiness = min(95, current_rd + impact)
+            elif old_status == "completed" and new_status != "completed":
+                new_readiness = max(0, current_rd - impact)
+            else:
+                new_readiness = current_rd
+
             conn.execute(
                 "UPDATE roadmap_milestones SET status=?, completed_at=? WHERE id=?",
                 (new_status, now_str if new_status == "completed" else "", milestone_id),
             )
             conn.execute(
-                "UPDATE career_roadmaps SET updated_at=? WHERE id=?",
-                (now_str, m["roadmap_id"]),
+                "UPDATE career_roadmaps SET current_readiness=?, updated_at=? WHERE id=?",
+                (new_readiness, now_str, m["roadmap_id"]),
             )
 
         return {
@@ -373,6 +383,7 @@ class CareerIntelligenceStore:
             "completed_at": now_str if new_status == "completed" else "",
             "readiness_impact": m["readiness_impact"],
             "closes_gap": m["closes_gap"],
+            "current_readiness": new_readiness,
         }
 
     # ─────────────────────────────────────────────────────────────────────────
@@ -409,19 +420,38 @@ class CareerIntelligenceStore:
                 "updated_at": now_str,
             }
 
+    def get_advisor_session(self, user: str, session_id: str) -> Optional[dict[str, Any]]:
+        """Gets an advisor session for a specific user, ensuring ownership isolation."""
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM advisor_sessions WHERE id=? AND user=?",
+                (session_id, user),
+            ).fetchone()
+            if not row:
+                return None
+            session = dict(row)
+            session["messages"] = json.loads(session.get("messages_json") or "[]")
+            return session
+
     def append_advisor_message(
         self,
         session_id: str,
         role: str,
         content: str,
         metadata: Optional[dict[str, Any]] = None,
+        user: Optional[str] = None,
     ) -> list[dict[str, Any]]:
-        """Appends a message to the advisor session and persists to SQLite."""
+        """Appends a message to the advisor session and persists to SQLite with strict ownership check."""
+        if not user or not str(user).strip():
+            raise PermissionError("user is required for advisor session access")
         now_str = datetime.now(timezone.utc).isoformat()
         with self._connect() as conn:
-            row = conn.execute("SELECT * FROM advisor_sessions WHERE id=?", (session_id,)).fetchone()
+            row = conn.execute(
+                "SELECT * FROM advisor_sessions WHERE id=? AND user=?",
+                (session_id, user),
+            ).fetchone()
             if not row:
-                raise ValueError("Advisor session not found")
+                raise PermissionError("Advisor session not found or access denied")
             session = dict(row)
             messages = json.loads(session.get("messages_json") or "[]")
             new_msg = {
@@ -435,14 +465,19 @@ class CareerIntelligenceStore:
                 messages = messages[-24:]
 
             conn.execute(
-                "UPDATE advisor_sessions SET messages_json=?, updated_at=? WHERE id=?",
-                (json.dumps(messages), now_str, session_id),
+                "UPDATE advisor_sessions SET messages_json=?, updated_at=? WHERE id=? AND user=?",
+                (json.dumps(messages), now_str, session_id, user),
             )
             return messages
 
-    def get_advisor_messages(self, session_id: str) -> list[dict[str, Any]]:
+    def get_advisor_messages(self, session_id: str, user: Optional[str] = None) -> list[dict[str, Any]]:
+        if not user or not str(user).strip():
+            raise PermissionError("user is required for advisor session access")
         with self._connect() as conn:
-            row = conn.execute("SELECT messages_json FROM advisor_sessions WHERE id=?", (session_id,)).fetchone()
+            row = conn.execute(
+                "SELECT messages_json FROM advisor_sessions WHERE id=? AND user=?",
+                (session_id, user),
+            ).fetchone()
             if not row:
                 return []
             return json.loads(row["messages_json"] or "[]")

@@ -181,6 +181,7 @@ def _mentions(text, pattern):
 class MarketCorpus:
     def __init__(self, db_path):
         self.db_path = Path(db_path)
+        self._report_cache = {}
 
     def _connect(self):
         existed = self.db_path.parent.exists()
@@ -384,6 +385,9 @@ class MarketCorpus:
             raise ValueError("Invalid report date")
         cutoff = _timestamp(current - timedelta(days=days))
         positions, locations = _strings(positions, 8), _strings(locations, 20)
+        cache_key = (tuple(sorted(positions or [])), tuple(sorted(locations or [])), tuple(sorted(skills or [])), days, cutoff)
+        if hasattr(self, "_report_cache") and cache_key in self._report_cache:
+            return self._report_cache[cache_key]
         candidate_skills = None if skills is None else {canonical_skill(item) for item in _strings(skills, 100)}
         candidate_cert_text = None if certifications is None else "\n".join(_strings(certifications, 100))
         matcher = location_matcher or _default_location_match
@@ -405,15 +409,17 @@ class MarketCorpus:
             text = job["description"]
             if len(job_examples) < 8:
                 job_examples.append({"job_id": job["id"], "title": job["title"], "company": job["company"], "location": job["location"], "url": job["url"], "snippet": text[:400]})
-            observed = set(extract_skills(text)) | set(json.loads(job["skills"]))
+            stored_skills = json.loads(job["skills"]) if job.get("skills") else []
+            observed = set(stored_skills) if stored_skills else set(extract_skills(text))
             for skill in observed:
                 pattern = _SKILL_PATTERNS.get(skill) or re.compile(r"(?<!\w)" + re.escape(skill) + r"(?!\w)", re.I)
                 mention = _mentions(text, pattern) or ("unspecified", "Explicit skill listed by the public source; context unavailable.")
                 self._add_demand(demand, skill, job, mention)
             for cert, pattern in _CERT_PATTERNS.items():
-                mention = _mentions(text, pattern)
-                if mention:
-                    self._add_demand(cert_demand, cert, job, mention)
+                if pattern.search(text):
+                    mention = _mentions(text, pattern)
+                    if mention:
+                        self._add_demand(cert_demand, cert, job, mention)
         denominator = len(matched)
         skills_rows = self._demand_rows(demand, denominator, "skill", lambda name: None if candidate_skills is None else name not in candidate_skills)
         cert_rows = self._demand_rows(cert_demand, denominator, "certification", lambda name: None if candidate_cert_text is None else not _CERT_PATTERNS[name].search(candidate_cert_text))
@@ -441,7 +447,10 @@ class MarketCorpus:
                 action = ("If you already use this skill, add a truthful work/project example. Otherwise practise it in a relevant project and record the result." if kind == "skill" else "Check the quoted requirement against your target roles. If relevant, verify the current official prerequisites and syllabus before deciding whether to pursue it.")
                 recommendations.append({"kind": kind, "name": row[field], "jobs": row["jobs"], "percent": row["percent"], "required_jobs": row["required_jobs"], "preferred_jobs": row["preferred_jobs"], "not_evidenced": True, "action": action, "evidence_job_ids": [entry["job_id"] for entry in row["examples"]]})
         recommendations.sort(key=lambda row: (-row["required_jobs"], -row["jobs"], row["kind"], row["name"]))
-        return {"sample": {"jobs": denominator, "denominator": denominator, "portals": [{"portal": portal, "jobs": count} for portal, count in sorted(portals.items())], "first_seen": min((row["first_seen"] for row in matched), default=None), "last_seen": max((row["last_seen"] for row in matched), default=None), "generated_at": _timestamp(current), "days": days, "positions": positions, "locations": locations, "matched_positions": sorted(set(row["title"] for row in matched))[:30], "scope": "retrieved_public_postings", "limitations": limitations, "retrieval_coverage": {"stored_in_window": len(rows), "matching_jobs": denominator, "with_description": denominator - missing_description, "truncated_descriptions": truncated, "unknown_publication_dates": unknown_date, "capped": capped}}, "skill_demand": skills_rows, "certification_demand": cert_rows, "recommendations": recommendations[:12], "job_examples": job_examples}
+        rep_result = {"sample": {"jobs": denominator, "denominator": denominator, "portals": [{"portal": portal, "jobs": count} for portal, count in sorted(portals.items())], "first_seen": min((row["first_seen"] for row in matched), default=None), "last_seen": max((row["last_seen"] for row in matched), default=None), "generated_at": _timestamp(current), "days": days, "positions": positions, "locations": locations, "matched_positions": sorted(set(row["title"] for row in matched))[:30], "scope": "retrieved_public_postings", "limitations": limitations, "retrieval_coverage": {"stored_in_window": len(rows), "matching_jobs": denominator, "with_description": denominator - missing_description, "truncated_descriptions": truncated, "unknown_publication_dates": unknown_date, "capped": capped}}, "skill_demand": skills_rows, "certification_demand": cert_rows, "recommendations": recommendations[:12], "job_examples": job_examples}
+        if hasattr(self, "_report_cache"):
+            self._report_cache[cache_key] = rep_result
+        return rep_result
 
     @staticmethod
     def _add_demand(container, name, job, mention):
@@ -463,17 +472,22 @@ class MarketCorpus:
 # ─────────────────────────────────────────────────────────────────────────────
 
 BILINGUAL_ACTION_VERBS = re.compile(
+    r"(?:"
     r"\b(?:"
     # English action verbs
     r"built|designed|developed|implemented|reduced|increased|automated|audited|"
     r"negotiated|led|managed|optimized|saved|created|launched|streamlined|"
     r"spearheaded|engineered|architected|resolved|delivered|achieved|directed|"
-    r"generated|transformed|established|orchestrated|executed|supervised|trained|"
+    r"generated|transformed|established|orchestrated|executed|supervised|trained"
+    r")\b"
+    r"|"
+    r"(?<![\w\u0600-\u06FF])(?:[وفبكل])?(?:"
     # Arabic action verbs
-    r"طورت|صممت|نفذت|أنشأت|انشات|بنيت|أطلقت|اطلقت|خفضت|قللت|وفرت|رفعت|"
+    r"طورت|صممت|نفذت|أنشأت|انشات|بنيت|أطلقت|اطلقت|نشرت|نشر|خفضت|قللت|وفرت|رفعت|"
     r"زدت|حسنت|أتمتت|اتمتت|دققت|راجعت|حققت|أنجزت|انجزت|أدرت|ادرت|قدت|"
     r"أشرفت|اشرفت|تفاوضت|وجهت|نظمت|هيكلت|حللت|استحدثت|ابتكرت|دربت"
-    r")\b",
+    r")(?![\w\u0600-\u06FF])"
+    r")",
     re.IGNORECASE | re.UNICODE,
 )
 

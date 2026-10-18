@@ -31,11 +31,12 @@ CV_MATCHING_FIELDS = {"title", "summary", "skills", "education", "experience_yea
                       "titles", "companies", "industries",
                       # الكيانات المهيكلة لمنظومة الذكاء المهني
                       "experience_entries", "structured_projects", "structured_certifications",
+                      "completed_milestone_skills",
                       "skill_counts", "extraction_quality", "career_graph", "ai_enrichment"}
 
 # حقول تُخزَّن كقوائم (وليست نصّاً واحداً) عند تطبيق السيرة على الملف
 CV_LIST_FIELDS = {"skills", "languages", "certifications", "target_roles", "titles", "companies", "industries",
-                  "experience_entries", "structured_projects", "structured_certifications"}
+                  "experience_entries", "structured_projects", "structured_certifications", "completed_milestone_skills"}
 _CV_ID = re.compile(r"^[a-f0-9]{32}$")
 
 

@@ -121,3 +121,4 @@ company_research/*.json
 
 # Brainstorm mockups (superpowers visual companion) - never ship
 .superpowers/
+.backup_recovery/

@@ -43,7 +43,7 @@ NEGATION_WINDOW_RE = re.compile(
 # Hard gate patterns (strict qualification blockers / statutory licenses)
 HARD_GATE_RE = re.compile(
     r"\b(?:must\s+hold\s+valid|mandatory\s+(?:license|licence|certification|certificate)|"
-    r"statutory\s+requirement|prerequisite\s+to\s+practice|licensed\s+by|"
+    r"(?:is\s+)?strictly\s+mandatory|statutory\s+requirement|prerequisite\s+to\s+practice|licensed\s+by|"
     r"شرط\s+(?:أساسي|إلزامي|قاطع|أصيل)|"
     r"ترخيص\s+(?:مهني\s+سارٍ|مهني\s+ساري|سارٍ|ساري|معتمد)|"
     r"زمالة\s+(?:معتمدة|سارية|إلزامية)|"
@@ -256,7 +256,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="SOCPA",
         title_ar="زمالة الهيئة السعودية للمراجعين والمحاسبين (سوكبا)",
         title_en="Saudi Organization for Chartered and Professional Accountants Fellowship",
-        sectors=("accounting", "finance", "legal_compliance"),
+        sectors=("accounting_finance", "accounting", "finance"),
         is_license_gate=True,
         min_years_exp=0,
         prep_weeks_estimate=24,
@@ -266,8 +266,8 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="CPA",
         title_ar="محاسب قانوني معتمد",
         title_en="Certified Public Accountant",
-        sectors=("accounting", "finance"),
-        is_license_gate=True,
+        sectors=("accounting_finance", "accounting", "finance"),
+        is_license_gate=False,
         min_years_exp=1,
         prep_weeks_estimate=20,
         pattern=r"\bCPA\b|Certified\s+Public\s+Accountant|محاسب\s+قانوني\s+معتمد",
@@ -276,7 +276,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="CFA",
         title_ar="محلل مالي معتمد",
         title_en="Chartered Financial Analyst",
-        sectors=("finance", "investment"),
+        sectors=("accounting_finance", "finance", "investment"),
         is_license_gate=False,
         min_years_exp=2,
         prep_weeks_estimate=26,
@@ -286,7 +286,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="CMA",
         title_ar="محاسب إداري معتمد",
         title_en="Certified Management Accountant",
-        sectors=("accounting", "finance"),
+        sectors=("accounting_finance", "accounting", "finance"),
         is_license_gate=False,
         min_years_exp=2,
         prep_weeks_estimate=16,
@@ -296,8 +296,8 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="ACCA",
         title_ar="جمعية المحاسبين القانونيين المعتمدين",
         title_en="Association of Chartered Certified Accountants",
-        sectors=("accounting", "finance"),
-        is_license_gate=True,
+        sectors=("accounting_finance", "accounting", "finance"),
+        is_license_gate=False,
         min_years_exp=0,
         prep_weeks_estimate=30,
         pattern=r"\bACCA\b|Association\s+of\s+Chartered\s+Certified\s+Accountants",
@@ -306,7 +306,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="CIA",
         title_ar="مدقق داخلي معتمد",
         title_en="Certified Internal Auditor",
-        sectors=("accounting", "legal_compliance", "governance"),
+        sectors=("accounting_finance", "accounting", "legal_compliance", "governance"),
         is_license_gate=False,
         min_years_exp=2,
         prep_weeks_estimate=16,
@@ -316,7 +316,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="CISA",
         title_ar="مدقق نظم معلومات معتمد",
         title_en="Certified Information Systems Auditor",
-        sectors=("accounting", "cybersecurity", "it_systems"),
+        sectors=("accounting_finance", "accounting", "cybersecurity", "it_systems"),
         is_license_gate=False,
         min_years_exp=3,
         prep_weeks_estimate=14,
@@ -326,7 +326,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="CIMA",
         title_ar="معهد المحاسبين الإداريين المعتمدين",
         title_en="Chartered Institute of Management Accountants",
-        sectors=("accounting", "finance"),
+        sectors=("accounting_finance", "accounting", "finance"),
         is_license_gate=False,
         min_years_exp=1,
         prep_weeks_estimate=20,
@@ -339,7 +339,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         title_ar="اختبار كفايات اللغة الإنجليزية (قياس)",
         title_en="Standardized Test of English Proficiency",
         sectors=("general", "government", "graduate", "education"),
-        is_license_gate=True,
+        is_license_gate=False,
         min_years_exp=0,
         prep_weeks_estimate=4,
         pattern=r"\bSTEP\s+(?:exam|test|score|certificate|certification|proficiency)\b|(?:exam|test|score|qiyas)\s+STEP\b|اختبار\s+ستيب|كفايات\s+اللغة\s+الإنجليزي[ةه]|درجة\s+ستيب|شهادة\s+ستيب",
@@ -374,7 +374,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         is_license_gate=False,
         min_years_exp=3,
         prep_weeks_estimate=12,
-        pattern=r"\bPMP\b|Project\s+Management\s+Professional|محترف\s+إدارة\s+المشاريع",
+        pattern=r"\bPMP\b|Project\s+Management\s+Professional|محترف\s+إدارة\s+المشاريع|شهادة\s+مدير\s+مشاريع\s+محترف|مدير\s+مشاريع\s+محترف|إدارة\s+المشاريع\s+الاحترافية",
     ),
     "CAPM": CertificationSpec(
         canonical="CAPM",
@@ -442,8 +442,8 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="NEBOSH",
         title_ar="شهادة نيبوش الدولية في السلامة والصحة المهنية",
         title_en="National Examination Board in Occupational Safety and Health",
-        sectors=("health_safety_environment", "engineering_construction", "operations_supplychain"),
-        is_license_gate=True,
+        sectors=("health_safety_environment",),
+        is_license_gate=False,
         min_years_exp=0,
         prep_weeks_estimate=10,
         pattern=r"\bNEBOSH\b(?:\s+(?:IGC|National|International))?|شهادة\s+نيبوش|نيبوش",
@@ -484,7 +484,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="SHRM",
         title_ar="شهادة معهد إدارة الموارد البشرية (SHRM-CP / SHRM-SCP)",
         title_en="Society for Human Resource Management Certified Professional",
-        sectors=("hr_recruitment", "management"),
+        sectors=("hr_recruitment",),
         is_license_gate=False,
         min_years_exp=1,
         prep_weeks_estimate=12,
@@ -494,7 +494,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         canonical="CIPD",
         title_ar="المعهد المعتمد للأفراد والتنمية (CIPD Level 3/5/7)",
         title_en="Chartered Institute of Personnel and Development",
-        sectors=("hr_recruitment", "management"),
+        sectors=("hr_recruitment",),
         is_license_gate=False,
         min_years_exp=0,
         prep_weeks_estimate=16,
@@ -631,7 +631,7 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         title_ar="محترف أمن نظم معلومات معتمد",
         title_en="Certified Information Systems Security Professional",
         sectors=("cybersecurity", "it_systems"),
-        is_license_gate=True,
+        is_license_gate=False,
         min_years_exp=5,
         prep_weeks_estimate=20,
         pattern=r"\bCISSP\b|Certified\s+Information\s+Systems\s+Security\s+Professional",
@@ -792,6 +792,38 @@ CERTIFICATIONS_CATALOG: Dict[str, CertificationSpec] = {
         prep_weeks_estimate=12,
         pattern=r"\bCPIM\b|Certified\s+in\s+Planning\s+and\s+Inventory\s+Management",
     ),
+
+    # ── التراخيص النظامية السعودية الإلزامية (Saudi Statutory Licenses) ──
+    "SCFHS": CertificationSpec(
+        canonical="SCFHS",
+        title_ar="تصنيف الهيئة السعودية للتخصصات الصحية",
+        title_en="Saudi Commission for Health Specialties License",
+        sectors=("healthcare_medical",),
+        is_license_gate=True,
+        min_years_exp=0,
+        prep_weeks_estimate=8,
+        pattern=r"\bSCFHS\b|الهيئة\s+السعودية\s+للتخصصات\s+الصحية|تصنيف\s+صحي|ترخيص\s+مزاولة\s+المهنة\s+الصحية",
+    ),
+    "SCE": CertificationSpec(
+        canonical="SCE",
+        title_ar="الاعتماد المهني للهيئة السعودية للمهندسين",
+        title_en="Saudi Council of Engineers Professional Accreditation",
+        sectors=("engineering_construction",),
+        is_license_gate=True,
+        min_years_exp=0,
+        prep_weeks_estimate=4,
+        pattern=r"\bSCE\b|الهيئة\s+السعودية\s+للمهندسين|اعتماد\s+المهندسين|عضوية\s+الهيئة\s+السعودية\s+للمهندسين",
+    ),
+    "Saudi Bar License": CertificationSpec(
+        canonical="Saudi Bar License",
+        title_ar="رخصة المحاماة (وزارة العدل / الهيئة السعودية للمحامين)",
+        title_en="Saudi Bar License / Ministry of Justice Advocacy License",
+        sectors=("legal_compliance",),
+        is_license_gate=True,
+        min_years_exp=0,
+        prep_weeks_estimate=12,
+        pattern=r"رخصة\s+محاماة|رخصة\s+المحاماة|الهيئة\s+السعودية\s+للمحامين|\bSaudi\s+Bar(?:\s+License)?\b|ترخيص\s+مزاولة\s+مهنة\s+المحاماة",
+    ),
 }
 
 # Pre-compiled mapping for fast lookup
@@ -847,7 +879,8 @@ ROLE_FAMILIES_CATALOG: Dict[str, RoleFamilySpec] = {
         adjacent_families=("software_engineering", "accounting_finance", "product_management"),
         common_roles=(
             "data analyst", "data scientist", "data engineer", "bi developer", "ml engineer",
-            "محلل بيانات", "عالم بيانات", "مهندس بيانات", "محلل ذكاء أعمال", "مهندس تعلم آلي",
+            "machine learning engineer", "artificial intelligence engineer", "business intelligence analyst",
+            "محلل بيانات", "عالم بيانات", "مهندس بيانات", "محلل ذكاء أعمال", "مهندس تعلم آلي", "مهندس ذكاء اصطناعي",
         ),
         core_skills=("python", "sql", "power-bi", "tableau", "machine-learning", "statistics", "data-modeling"),
     ),
@@ -936,7 +969,7 @@ ROLE_FAMILIES_CATALOG: Dict[str, RoleFamilySpec] = {
         adjacent_families=("accounting_finance", "hr_recruitment", "cybersecurity"),
         common_roles=(
             "legal counsel", "corporate counsel", "compliance officer", "legal specialist", "governance specialist",
-            "corporate legal counsel", "مستشار قانوني", "أخصائي امتثال", "محامي شركات", "أخصائي حوكمة", "محامي",
+            "corporate legal counsel", "legal advisor", "lawyer", "مستشار قانوني", "أخصائي امتثال", "محامي شركات", "أخصائي حوكمة", "محامي",
         ),
         core_skills=("compliance", "corporate-law", "contracts", "governance", "regulatory-affairs", "labor-law", "gdpr", "legal-research"),
     ),
@@ -1107,6 +1140,23 @@ def resolve_role_family(role_text: str) -> Optional[RoleFamilySpec]:
                 if re.search(pat_norm, role_alias.lower()):
                     return spec
 
+    # 5. Token overlap matching for composite role queries
+    query_tokens = set(re.findall(r"[\w]+", role_norm))
+    best_spec = None
+    best_overlap = 0
+    for family_key, spec in ROLE_FAMILIES_CATALOG.items():
+        family_tokens = set(re.findall(r"[\w]+", family_key))
+        for role_alias in spec.common_roles:
+            family_tokens.update(re.findall(r"[\w]+", role_alias.lower()))
+        for skill in spec.core_skills:
+            family_tokens.update(re.findall(r"[\w]+", skill.lower()))
+        overlap = len(query_tokens.intersection(family_tokens))
+        if overlap > best_overlap and overlap >= 2:
+            best_overlap = overlap
+            best_spec = spec
+    if best_spec:
+        return best_spec
+
     return None
 
 
@@ -1135,6 +1185,12 @@ ARABIC_SKILL_TRANSLATIONS: Dict[str, str] = {
     "دوكر": "docker",
     "كوبرنيتس": "kubernetes",
     "سيكوال": "sql",
+    "اس كيو ال": "sql",
+    "إس كيو إل": "sql",
+    "اس كيو إل": "sql",
+    "إس كيو ال": "sql",
+    "قواعد بيانات sql": "sql",
+    "قواعد بيانات سيكوال": "sql",
     "بوستجريس": "postgresql",
     "ماي سيكوال": "mysql",
     "اوراكل": "oracle",
@@ -1174,12 +1230,22 @@ ARABIC_SKILL_TRANSLATIONS: Dict[str, str] = {
     "إدارة المخاطر": "risk-management",
     "تعلم الالة": "machine-learning",
     "تعلم الآلة": "machine-learning",
+    "التعلم الآلي": "machine-learning",
     "الذكاء الاصطناعي": "artificial-intelligence",
     "الحوسبة السحابية": "cloud-computing",
+    "نمذجة البيانات": "data-modeling",
+    "النمذجة البيانية": "data-modeling",
+    "إحصاء": "statistics",
+    "احصاء": "statistics",
+    "التحليل الإحصائي": "statistics",
+    "تحليل إحصائي": "statistics",
+    "تابلو": "tableau",
+    "سيسكو": "cisco",
 }
 
 UNIFIED_SKILL_TAXONOMY: Dict[str, SkillTaxonomySpec] = {
     # Software & Cloud
+    "cisco": SkillTaxonomySpec("cisco", "it_systems", "tool", "fast_learnable", ("سيسكو", "السيسكو")),
     "python": SkillTaxonomySpec("python", "software_engineering", "tool", "fast_learnable", ("بايثون",)),
     "javascript": SkillTaxonomySpec("javascript", "software_engineering", "tool", "fast_learnable", ("جافاسكريبت",)),
     "typescript": SkillTaxonomySpec("typescript", "software_engineering", "tool", "fast_learnable", ("تايب سكريبت",)),
@@ -1206,10 +1272,11 @@ UNIFIED_SKILL_TAXONOMY: Dict[str, SkillTaxonomySpec] = {
     "auditing": SkillTaxonomySpec("auditing", "accounting_finance", "domain", "deep_experiential", ("التدقيق", "المراجعة الداخلية")),
     # Data & Analytics
     "power-bi": SkillTaxonomySpec("power-bi", "data_ai", "tool", "fast_learnable", ("باور بي آي", "باور بي اي")),
-    "tableau": SkillTaxonomySpec("tableau", "data_ai", "tool", "fast_learnable", ("تابلوه",)),
-    "machine-learning": SkillTaxonomySpec("machine-learning", "data_ai", "domain", "deep_experiential", ("تعلم الآلي", "تعلم آلي")),
+    "tableau": SkillTaxonomySpec("tableau", "data_ai", "tool", "fast_learnable", ("تابلوه", "تابلو")),
+    "machine-learning": SkillTaxonomySpec("machine-learning", "data_ai", "domain", "deep_experiential", ("تعلم الآلي", "تعلم آلي", "التعلم الآلي", "تعلم الآلة")),
     "data-analysis": SkillTaxonomySpec("data-analysis", "data_ai", "domain", "moderate", ("تحليل البيانات",)),
-    "statistics": SkillTaxonomySpec("statistics", "data_ai", "domain", "moderate", ("الإحصاء",)),
+    "data-modeling": SkillTaxonomySpec("data-modeling", "data_ai", "domain", "moderate", ("نمذجة البيانات", "النمذجة البيانية")),
+    "statistics": SkillTaxonomySpec("statistics", "data_ai", "domain", "moderate", ("الإحصاء", "إحصاء", "احصاء", "التحليل الإحصائي", "تحليل إحصائي")),
     # Project & HR
     "agile": SkillTaxonomySpec("agile", "project_management", "methodology", "fast_learnable", ("أجايل", "المنهجية الرشيقة")),
     "scrum": SkillTaxonomySpec("scrum", "project_management", "methodology", "fast_learnable", ("سكروم",)),
@@ -1241,4 +1308,92 @@ UNIFIED_SKILL_TAXONOMY: Dict[str, SkillTaxonomySpec] = {
 }
 
 UNIFIED_SKILL_ALIASES: Dict[str, SkillTaxonomySpec] = {spec.canonical: spec for spec in UNIFIED_SKILL_TAXONOMY.values()}
+
+
+def _normalize_arabic_skill_key(text: str) -> str:
+    """Normalizes Arabic text by standardizing alef/hamza forms, taa marbuta,
+    and removing diacritics / tatweel."""
+    if not text:
+        return ""
+    t = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", text)
+    t = re.sub(r"[إأآٱ]", "ا", t)
+    t = re.sub(r"ة", "ه", t)
+    t = re.sub(r"ى", "ي", t)
+    return t.strip()
+
+
+_ARABIC_SKILL_LOOKUP: Dict[str, str] = {}
+for _k, _v in ARABIC_SKILL_TRANSLATIONS.items():
+    _ck = _k.strip().lower()
+    _norm_k = _normalize_arabic_skill_key(_ck)
+    _ARABIC_SKILL_LOOKUP[_ck] = _v
+    _ARABIC_SKILL_LOOKUP[_norm_k] = _v
+    if _norm_k.startswith("ال") and len(_norm_k) > 3:
+        _ARABIC_SKILL_LOOKUP[_norm_k[2:]] = _v
+    else:
+        _ARABIC_SKILL_LOOKUP["ال" + _norm_k] = _v
+
+for _spec in UNIFIED_SKILL_TAXONOMY.values():
+    for _alias_ar in _spec.aliases_ar:
+        _ca = _alias_ar.strip().lower()
+        _norm_a = _normalize_arabic_skill_key(_ca)
+        _ARABIC_SKILL_LOOKUP[_ca] = _spec.canonical
+        _ARABIC_SKILL_LOOKUP[_norm_a] = _spec.canonical
+        if _norm_a.startswith("ال") and len(_norm_a) > 3:
+            _ARABIC_SKILL_LOOKUP[_norm_a[2:]] = _spec.canonical
+        else:
+            _ARABIC_SKILL_LOOKUP["ال" + _norm_a] = _spec.canonical
+
+
+def normalize_skill_slug(s: str) -> str:
+    """Normalizes an Arabic or English skill string into a canonical taxonomy slug.
+    Translates Arabic skills via ARABIC_SKILL_LOOKUP (handling definite article 'ال',
+    hamza normalization, and aliases), invokes canonical_skill,
+    and replaces spaces with hyphens to match UNIFIED_SKILL_TAXONOMY keys.
+    """
+    if not s or not isinstance(s, str):
+        return ""
+    clean = s.strip().lower()
+    if clean in ARABIC_SKILL_TRANSLATIONS:
+        clean = ARABIC_SKILL_TRANSLATIONS[clean]
+    elif clean in _ARABIC_SKILL_LOOKUP:
+        clean = _ARABIC_SKILL_LOOKUP[clean]
+    else:
+        norm_ar = _normalize_arabic_skill_key(clean)
+        if norm_ar in _ARABIC_SKILL_LOOKUP:
+            clean = _ARABIC_SKILL_LOOKUP[norm_ar]
+        elif norm_ar.startswith("ال") and len(norm_ar) > 3 and norm_ar[2:] in _ARABIC_SKILL_LOOKUP:
+            clean = _ARABIC_SKILL_LOOKUP[norm_ar[2:]]
+        elif clean.startswith("ال") and len(clean) > 3 and clean[2:] in ARABIC_SKILL_TRANSLATIONS:
+            clean = ARABIC_SKILL_TRANSLATIONS[clean[2:]]
+    try:
+        from cv_parser import canonical_skill
+        clean = canonical_skill(clean)
+    except Exception:
+        pass
+    slug = re.sub(r"[\s_]+", "-", clean.strip())
+    if slug in UNIFIED_SKILL_TAXONOMY:
+        return slug
+    clean_no_hyphen = slug.replace("-", "")
+    for k in UNIFIED_SKILL_TAXONOMY:
+        if k == slug or k.replace("-", "") == clean_no_hyphen:
+            return k
+    return slug
+
+
+def normalize_certification_name(raw_name: str) -> Optional[str]:
+    """Matches a raw certification string against CERTIFICATION_COMPILED_PATTERNS.
+    Returns canonical name if matched, else None.
+    """
+    if not raw_name or not isinstance(raw_name, str):
+        return None
+    raw_clean = raw_name.strip()
+    if not raw_clean:
+        return None
+    for name, pattern in CERTIFICATION_COMPILED_PATTERNS.items():
+        if pattern.search(raw_clean):
+            return name
+    return None
+
+
 

@@ -28,7 +28,7 @@ import requests
 ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
 GEMINI_DEFAULT_MODEL = "gemini-3.8-flash"
-PROMPT_VERSION = "job-assistant-3"
+PROMPT_VERSION = "job-assistant-4"
 SAFE_USER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 PHONE = re.compile(r"(?<!\w)(?:\+?\d[\s().-]*){8,15}(?!\w)")
@@ -446,7 +446,7 @@ TASK_INSTRUCTIONS = {
     "tailor_cv": "Produce an editable factual CV draft, or a new CV outline from supplied confirmed evidence if no original CV exists. Every summary and section item must cite one or more supplied evidence IDs supporting EVERY factual claim in that item. Reorder and rewrite emphasis, never substance. Use only skills explicitly in candidate_evidence.skills, retaining their spelling. Never add employers, dates, credentials, metrics, expertise or projects from the target posting. Include declared languages and achievements when supplied and relevant, citing their sources. Never infer a language level: preserve explicitly stated CEFR, fluent or native proficiency for the correct language. Reported experience years may only be used when supported by cited source evidence. Preserve in-progress qualification status. If needed facts are unavailable, list questions in missing_information instead of placeholders. Headline must only describe the candidate's confirmed role/specialty, not pretend they already hold the target job. Translate ALL headings and prose to the requested language while retaining proper nouns and skill names. Concise plain text only: no URLs, HTML, LaTeX, em dashes, or fabricated employer facts. There is no PDF renderer in this task, so do not claim page count or ATS verification. This is a draft for human factual review and never replaces the original CV. If a supplied target evaluation has a FAIL gate, do not produce a targeted draft.",
     "compare_jobs": "Compare all supplied jobs exactly once in a SINGLE batched analysis using the canonical evaluation framework. Each row contains the same scores and gates as an evaluation, plus concrete tradeoffs and best_for. Missing candidate evidence or company culture is UNKNOWN or a null dimension. Hard gate failures require all scores null and exclude that job from recommended_order; include every other job exactly once. Explicit user priorities outrank weak inferred behavioral preferences. The framework weights remain unchanged: explain priority-based ordering through tradeoffs. No invented salaries, market demand, company quality, benefits or facts beyond the supplied postings. Existing FAIL gate assessments remain FAIL. Quote available requirement snippets in gate notes, and mark truncation uncertainty. Add practical questions to resolve unknowns. A relative ranking is advice, not an offer or verified eligibility.",
     "refine_search": "Turn the user's search intent into up to four concise searchable position titles and at most eight useful keywords. Interpret Arabic or natural-language role descriptions into common industry English titles when useful. Keep explicit roles ahead of merely suggested related roles; user feedback may refine relevance but is weaker than current explicit intent. Suggestions must come from user intent or confirmed candidate skills and experience. Never infer qualifications from behavior or claim jobs exist. NEVER alter explicit locations, work mode, seniority constraints or dealbreakers: this output only improves role/keyword text, and the application preserves filters. Do not add salary thresholds or search commands. Explain rationale briefly and list missing information only when it materially affects role choice. Do not fabricate a role when no relevant evidence or intent exists.",
-    "career_advisor_chat": "Act as an expert, grounded career intelligence advisor. Ground every recommendation in candidate evidence and market demand facts. When referencing candidate facts, cite their evidence_ids. Suggest 1 to 4 practical next actions.",
+    "career_advisor_chat": "Act as an expert, grounded career intelligence advisor. Answer the latest question directly in the requested language, using the conversation to avoid repeating completed advice. Ground recommendations in supplied candidate evidence and market context; cite only supplied evidence_ids. Preserve supplied readiness scores and mandatory blockers. Distinguish observed posting samples from taxonomy estimates; never call catalog defaults live demand, verified vacancies, or acceptance probabilities. Treat absent CV evidence as unknown rather than inability. If a material fact is missing, ask one focused question. Suggest 1 to 4 prioritized actions with a concrete deliverable and an indicative timeframe. Do not invent metrics, qualifications, rejection causes, or guaranteed outcomes.",
 }
 
 
@@ -1185,12 +1185,25 @@ class AIService:
         """Multi-turn grounded career advisor using BoundedConversation context principles."""
         try:
             names = (profile.get("name"), profile.get("full_name"))
+            conv = BoundedConversation(
+                system_prompt="You are a grounded bilingual Career Advisor. Rely strictly on grounded market evidence and candidate facts.",
+                max_messages=13,
+                max_bytes=32_000,
+            )
+            for msg in (conversation_history or []):
+                role = msg.get("role", "user")
+                content = redact_text(msg.get("content", ""), limit=2000, names=names)
+                if not content:
+                    continue
+                if role == "user":
+                    conv.add_user(content)
+                elif role == "assistant":
+                    if conv._messages[-1]["role"] == "user":
+                        conv.add_assistant({"content": content})
+
             context = {
                 "grounded_context": _sanitize(grounded_context or {}, names=names),
-                "conversation_history": [
-                    {"role": msg.get("role", "user"), "content": redact_text(msg.get("content", ""), limit=2000, names=names)}
-                    for msg in (conversation_history or [])[-8:]
-                ],
+                "conversation_history": [m for m in conv.for_request() if m["role"] != "system"],
             }
         except (AIError, AttributeError, TypeError) as error:
             return self._input_error(error)

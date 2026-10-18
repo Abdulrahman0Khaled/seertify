@@ -62,6 +62,7 @@ const { spawnSync } = require('node:child_process');
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({
         success: true,
         target_role: 'Data Scientist',
+        gaps: {data_source: 'taxonomy_role_family_catalog', sample_size: 20, gaps: []},
         readiness: {
           readiness_score: 74,
           fit_band: 'Near-Ready',
@@ -135,6 +136,8 @@ const { spawnSync } = require('node:child_process');
     if (url.pathname === '/api/career/advisor/chat') {
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({
         success: true,
+        is_ai: false,
+        suggested_actions: [{label: 'كيف أسد فجوة Docker في 14 يوماً؟', action_type: 'custom', payload: ''}],
         reply: 'بناءً على ملفك وسوق العمل الحالي، أنت على بُعد خطوة واحدة من دور Data Scientist. أقترح تركيز الأسبوعين القادمين على مشروع الحاويات (Docker).',
         actionable_steps: [
           'بناء نموذج تنبؤي منشور كـ REST API',
@@ -164,7 +167,16 @@ const { spawnSync } = require('node:child_process');
   // Verify Executive Score & Fit Band
   await page.waitForFunction(() => document.getElementById('careerReadinessScore')?.textContent === '74');
   assert.equal(await page.locator('#careerReadinessScore').textContent(), '74');
-  assert.equal(await page.locator('#careerFitBand').textContent(), 'Near-Ready');
+  assert.equal(await page.locator('#careerFitBand').textContent(), 'قريب من الجاهزية');
+  assert.equal((await page.locator('#tab-career').textContent()).trim(), 'مساري المهني');
+  assert((await page.locator('#careerProfileSummary').textContent()).includes('تقدير مرجعي'));
+  await page.locator('#content-career summary').click();
+  assert.equal(await page.locator('#content-career details dd').count(), 10);
+  await page.locator('#content-career summary').click();
+  await page.locator('#langToggle').click();
+  assert.equal((await page.locator('#tab-career').textContent()).trim(), 'My career');
+  assert.equal(await page.locator('#careerFitBand').textContent(), 'Near ready');
+  await page.locator('#langToggle').click();
 
   // Verify Saturation Alert (CI-403)
   assert.equal(await page.locator('#careerSaturationAlert').isHidden(), false);
@@ -193,7 +205,7 @@ const { spawnSync } = require('node:child_process');
   assert((await page.locator('#simResultBox').textContent()).includes('حاجز تنظيمي'));
 
   // 4. Journey G: Transferable Experience Reframer (CI-305)
-  await page.locator('button:has-text("ترجمة وإعادة تأطير الخبرات")').click();
+  await page.locator('#reframeBtn').click();
   await page.waitForFunction(() => document.querySelectorAll('#reframerResultBox > div').length >= 1);
   const reframerText = await page.locator('#reframerResultBox').textContent();
   assert(reframerText.includes('Production Data Pipelines'));
@@ -212,10 +224,28 @@ const { spawnSync } = require('node:child_process');
   const chatLogText = await page.locator('#advisorChatLog').textContent();
   assert(chatLogText.includes('بناءً على ملفك وسوق العمل الحالي'));
   assert(chatLogText.includes('ev-exp-1'));
+  assert.equal(await page.locator('#advisorStatusBadge').textContent(), 'إرشاد محلي');
+  assert.equal(requests.find(r => r.path === '/api/career/advisor/chat').body.language, 'ar');
 
   // Check Quick Suggestions Pills
   await page.waitForFunction(() => document.querySelectorAll('#advisorActionPills button').length >= 1);
   assert.equal(await page.locator('#advisorActionPills button').count(), 2);
+
+  // Untrusted role names remain text and still work as simulation targets.
+  await page.evaluate(() => {
+    const data = JSON.parse(JSON.stringify(careerHubData));
+    data.pathways.current_fit.target_role = "Director's <img src=x onerror=window.careerInjected=true>";
+    renderCareerHub(data);
+  });
+  assert.equal(await page.locator('#careerPathwaysGrid img').count(), 0);
+  await page.locator('#careerPathwaysGrid button').first().click();
+  assert((await page.locator('#simRoleInput').inputValue()).startsWith("Director's"));
+  assert.equal(await page.evaluate(() => window.careerInjected), undefined);
+  await page.evaluate(() => { renderCareerHub(careerHubData); document.getElementById('simResultBox').classList.add('hidden'); document.getElementById('simRoleInput').value = ''; });
+  await page.screenshot({path: '/tmp/career-simplified-desktop.png', fullPage: true});
+  await page.setViewportSize({width: 390, height: 844});
+  assert.equal(await page.locator('#careerGuideTitle').isVisible(), true);
+  await page.screenshot({path: '/tmp/career-simplified-mobile.png', fullPage: true});
 
   // 7. Verify Zero Errors
   assert.equal(errors.length, 0, 'Console errors encountered: ' + errors.join('\n'));

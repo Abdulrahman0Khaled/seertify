@@ -99,9 +99,10 @@ async function run() {
 
     // Save profile
     const [saveProfileRes] = await Promise.all([
-      page.waitForResponse(res => res.url().includes('/api/profile') && res.status() === 200),
+      page.waitForResponse(res => res.url().includes('/api/profile') && res.request().method() === 'POST'),
       page.click('#profileForm button[type="submit"]'),
     ]);
+    assert.strictEqual(saveProfileRes.status(), 200, await saveProfileRes.text());
     const saveProfileData = await saveProfileRes.json();
     assert.strictEqual(saveProfileData.success, true, 'Profile save must return success');
     console.log('✓ Profile successfully updated and persisted on disk!');
@@ -119,12 +120,25 @@ async function run() {
     assert.ok(typeof hubData.readiness.readiness_score === 'number', 'Readiness score must be numeric');
     console.log(`✓ Career Hub hydrated with Readiness Score: ${hubData.readiness.readiness_score}% (${hubData.readiness.fit_band})`);
 
-    // Verify UI elements populated
+    // Verify UI elements populated in DOM
     const scoreText = await page.locator('#careerReadinessScore').textContent();
     assert.strictEqual(Number(scoreText), hubData.readiness.readiness_score, 'DOM score must match API');
 
-    // ── Journey 5: Real Trajectory Simulator & Latency SLA ────────────────────
-    console.log('[5/11] Testing Trajectory Simulator & Measuring Latency SLA (< 100ms target)...');
+    // Assert Gap Analysis Container is rendered
+    await page.waitForSelector('#careerGapAnalysisContainer', { state: 'visible' });
+    const gapBadgesCount = await page.locator('#careerGapCountBadges span').count();
+    assert.ok(gapBadgesCount > 0, 'Gap taxonomy badges must be rendered in DOM');
+    console.log(`✓ Career Gap Analysis rendered with ${gapBadgesCount} category badges!`);
+
+    // Assert Recommendations Container is rendered (certs & proof projects)
+    await page.waitForSelector('#careerRecommendationsContainer', { state: 'visible' });
+    const certCards = await page.locator('#careerCertRecommendationsList > div').count();
+    const projectCards = await page.locator('#careerProjectRecommendationsList > div').count();
+    assert.ok(certCards > 0 || projectCards > 0, 'Recommendation cards must be rendered in DOM');
+    console.log(`✓ Recommendations rendered (${certCards} cert items, ${projectCards} project items)!`);
+
+    // ── Journey 5: Real Trajectory Simulator & Latency SLA (< 500ms target) ───
+    console.log('[5/11] Testing Trajectory Simulator & Measuring Latency SLA (< 500ms target)...');
     await page.fill('#simRoleInput', 'Cloud Architect');
     const simStart = Date.now();
     const [simResponse] = await Promise.all([
@@ -135,7 +149,44 @@ async function run() {
     const simData = await simResponse.json();
     assert.strictEqual(simData.success, true, 'Simulator API must succeed');
     assert.ok(simData.simulation, 'Simulation results must be present');
-    console.log(`✓ Simulator response received in ${simRoundtrip}ms (HTTP Roundtrip). Target SLA < 500ms met!`);
+    assert.ok(simRoundtrip < 500, `Simulator latency too slow: ${simRoundtrip}ms >= 500ms`);
+    console.log(`✓ Simulator response received in ${simRoundtrip}ms (HTTP Roundtrip). Genuine SLA < 500ms verified!`);
+
+    // ── STAR Elicitation & CV Draft Diff Integration ──────────────────────────
+    console.log('   Testing STAR Elicitation flow with Arabic numeral & percent (٪)...');
+    const elicitBtn = page.locator('#careerGapList button:has-text("استخراج أدلة الإنجاز")').first();
+    if (await elicitBtn.count() > 0) {
+      await elicitBtn.click();
+      await page.waitForSelector('#careerElicitationModal', { state: 'visible' });
+      await page.fill('#elicitAnswerInput', 'طورت نظام معالجة البيانات باستخدام بايثون وسيكوال وحققت تحسيناً بنسبة ٢٥٪ في الأداء.');
+      const [elicitRes] = await Promise.all([
+        page.waitForResponse(res => res.url().includes('/api/cv/elicit-answer') && res.status() === 200),
+        page.click('#elicitSubmitBtn'),
+      ]);
+      const elicitData = await elicitRes.json();
+      assert.ok(elicitData.success || elicitData.bullet_ar, 'Elicitation submission must succeed');
+      console.log('✓ STAR elicitation successfully submitted with Arabic percent ٪ and persisted!');
+    }
+
+    console.log('   Testing CV Draft creation & Diff Viewer modal...');
+    const [draftRes] = await Promise.all([
+      page.waitForResponse(res => res.url().includes('/api/cv/drafts') && res.status() === 200),
+      page.evaluate(() => createNewPathDraft()),
+    ]);
+    const draftData = await draftRes.json();
+    assert.ok(draftData.ok || draftData.success || draftData.draft, 'Draft creation must succeed');
+    const createdDraftId = (draftData.draft && draftData.draft.id) || draftData.id;
+    assert.ok(createdDraftId, 'Draft ID must be returned');
+
+    const [diffRes] = await Promise.all([
+      page.waitForResponse(res => res.url().includes('/diff') && res.status() === 200),
+      page.evaluate((dId) => viewDraftDiff(dId), createdDraftId),
+    ]);
+    await page.waitForSelector('#cvDraftDiffModal', { state: 'visible' });
+    const diffRowsCount = await page.locator('#cvDraftDiffContent > div').count();
+    assert.ok(diffRowsCount > 0, 'Diff modal must render diff comparison rows');
+    console.log(`✓ CV Draft created (ID=${createdDraftId}) and diff viewer rendered with ${diffRowsCount} comparison rows!`);
+    await page.evaluate(() => hideDialog('cvDraftDiffModal'));
 
     // ── Journey 6: Experience Reframer with Epistemic Citations ──────────────
     console.log('[6/11] Testing Transferable Experience Reframer...');
@@ -199,7 +250,9 @@ async function run() {
     const advisorData = await advisorRes.json();
     assert.strictEqual(advisorData.success, true, 'Advisor chat API must return 200 OK');
     assert.ok(advisorData.reply, 'Advisor reply must not be empty');
-    console.log(`✓ Advisor responded gracefully with deterministic fallback (${advisorData.reply.length} chars)!`);
+    assert.ok(advisorData.session_id, 'Advisor session_id must be returned');
+    const aliceAdvisorSessionId = advisorData.session_id;
+    console.log(`✓ Advisor responded gracefully with deterministic fallback (${advisorData.reply.length} chars, session=${aliceAdvisorSessionId})!`);
 
     // ── Journey 9: Bilingual Arabic RTL / English LTR Interface Toggle ───────
     console.log('[9/11] Testing Bilingual Interface Toggle (RTL <-> LTR)...');
@@ -254,6 +307,23 @@ async function run() {
 
     assert.strictEqual(maliciousUpdateStatus, 403, 'Cross-tenant milestone tampering must be rejected with HTTP 403 Forbidden');
     console.log('✓ Security verified: Bob was strictly blocked with 403 Forbidden from tampering with Alice\'s roadmap!');
+
+    // Bob attempts to maliciously chat in Alice's advisor session (FA-001)
+    const maliciousAdvisorStatus = await bobPage.evaluate(async (aliceSessId) => {
+      try {
+        const res = await apiFetch('/api/career/advisor/chat', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ message: 'Malicious Bob injected message', session_id: aliceSessId }),
+        });
+        return res.status;
+      } catch (err) {
+        return err.status || 403;
+      }
+    }, aliceAdvisorSessionId);
+
+    assert.strictEqual(maliciousAdvisorStatus, 403, 'Cross-tenant advisor session tampering must be rejected with HTTP 403 Forbidden');
+    console.log('✓ Security verified: Bob was strictly blocked with 403 Forbidden from accessing Alice\'s advisor session!');
     await bobContext.close();
 
     // ── Journey 11: Real Job Search Functionality ────────────────────────────

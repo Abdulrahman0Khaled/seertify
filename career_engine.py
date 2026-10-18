@@ -18,12 +18,15 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from cv_evidence import build_cv_evidence
 from cv_parser import canonical_skill
+from market_insights import BILINGUAL_ACTION_VERBS
 from market_taxonomy import (
     CERTIFICATIONS_CATALOG,
+    CERTIFICATION_COMPILED_PATTERNS,
     ROLE_FAMILIES_CATALOG,
     resolve_role_family,
     ARABIC_SKILL_TRANSLATIONS,
     UNIFIED_SKILL_TAXONOMY,
+    normalize_skill_slug,
 )
 
 # Numeric metrics / quantified outcome pattern (percentages, multiples, currencies, and measured units)
@@ -36,6 +39,51 @@ QUANTIFIED_OUTCOME_RE = re.compile(
     r")",
     re.IGNORECASE | re.UNICODE,
 )
+
+ROLE_FAMILY_STATUTORY_LICENSES: dict[str, tuple[set[str], ...]] = {
+    "healthcare_medical": ({"SCFHS"},),
+    "engineering_construction": ({"SCE"},),
+    "legal_compliance": ({"Saudi Bar License"},),
+}
+
+# Explicit statutory audit / public accountant roles in Saudi Arabia that legally require SOCPA license
+STATUTORY_AUDIT_ROLES = {
+    "auditor", "external auditor", "statutory auditor", "chartered accountant",
+    "certified public accountant", "مراجع حسابات", "محاسب قانوني", "مدقق حسابات",
+}
+
+
+def is_statutory_license_gate_for_role(cert_canonical: str, target_role: str, cand_certs: Optional[list[str]] = None) -> bool:
+    """Returns True only if cert_canonical is an unmet mandatory statutory license gate for target_role."""
+    role_fam = resolve_role_family(target_role)
+    fam_canonical = role_fam.canonical if role_fam else ""
+    target_role_lower = str(target_role or "").lower().strip()
+    cand_certs = cand_certs or []
+
+    # 1. Check family-level statutory gates (healthcare, engineering, legal)
+    if fam_canonical in ROLE_FAMILY_STATUTORY_LICENSES:
+        gate_groups = ROLE_FAMILY_STATUTORY_LICENSES[fam_canonical]
+        for group in gate_groups:
+            if cert_canonical in group:
+                has_any = any(
+                    any(g_item.lower() in cc.lower() or cc.lower() in g_item.lower() for cc in cand_certs)
+                    for g_item in group
+                )
+                if has_any:
+                    return False
+                primary_gate = next(iter(group))
+                return cert_canonical == primary_gate
+
+    # 2. Check statutory audit roles for SOCPA (strictly public accounting / statutory auditing)
+    if any(ar in target_role_lower for ar in STATUTORY_AUDIT_ROLES):
+        if cert_canonical == "SOCPA":
+            has_socpa = any(
+                "socpa" in cc.lower() or "مراجعين ومحاسبين" in cc.lower()
+                for cc in cand_certs
+            )
+            return not has_socpa
+
+    return False
 
 
 def _compute_recency_score(entry: dict[str, Any], current_year: int) -> float:
@@ -127,12 +175,17 @@ def build_career_graph(
         if (name or title) and (name or title).lower() not in seen_certs:
             key_name = name or title
             seen_certs.add(key_name.lower())
-            # Match against taxonomy catalog
+            # Match against taxonomy catalog using compiled patterns first
             catalog_match = None
-            for cat_key, spec in CERTIFICATIONS_CATALOG.items():
-                if spec.canonical.lower() == key_name.lower() or cat_key.lower() == key_name.lower():
-                    catalog_match = spec
+            for cat_key, pat in CERTIFICATION_COMPILED_PATTERNS.items():
+                if pat.search(key_name):
+                    catalog_match = CERTIFICATIONS_CATALOG[cat_key]
                     break
+            if not catalog_match:
+                for cat_key, spec in CERTIFICATIONS_CATALOG.items():
+                    if spec.canonical.lower() in key_name.lower() or key_name.lower() in spec.canonical.lower():
+                        catalog_match = spec
+                        break
             certifications.append({
                 "name": catalog_match.canonical if catalog_match else key_name,
                 "title": title or (catalog_match.canonical if catalog_match else key_name),
@@ -162,8 +215,8 @@ def build_career_graph(
 
     # 5. Build skill matrix with evidence tiers
     raw_skills = list(dict.fromkeys(
-        [canonical_skill(s) for s in (profile.get("skills") or []) if s] +
-        [canonical_skill(s) for s in (parsed.get("skills") or []) if s]
+        [normalize_skill_slug(s) for s in (profile.get("skills") or []) if s] +
+        [normalize_skill_slug(s) for s in (parsed.get("skills") or []) if s]
     ))[:60]
 
     # Pre-index text in experience bullets and projects for fast matching
@@ -182,17 +235,28 @@ def build_career_graph(
         skill_clean = skill.strip()
         if not skill_clean:
             continue
-        skill_canon = canonical_skill(skill_clean)
+        skill_canon = normalize_skill_slug(skill_clean)
         ar_aliases = [ar for ar, en in ARABIC_SKILL_TRANSLATIONS.items() if en == skill_clean.lower() or en == skill_canon]
         all_terms = list(dict.fromkeys([skill_clean.lower(), skill_canon.lower()] + [a.lower() for a in ar_aliases if a]))
+
+        term_patterns = []
+        for t in all_terms:
+            if not t:
+                continue
+            if re.search(r"[\u0600-\u06FF]", t):
+                term_patterns.append(r"(?:[وفبكل])?" + re.escape(t))
+            else:
+                term_patterns.append(re.escape(t))
+
         skill_re = re.compile(
-            r"(?<![\w\u0600-\u06FF])(?:" + "|".join(re.escape(t) for t in all_terms if t) + r")(?![\w\u0600-\u06FF])",
+            r"(?<![\w\u0600-\u06FF])(?:" + "|".join(term_patterns) + r")(?![\w\u0600-\u06FF])",
             re.IGNORECASE | re.UNICODE,
         )
 
         # Find matching experience entries & recency
         matching_entries = []
         has_quantified_impact = False
+        has_strong_verb = False
         roles_used = []
         max_recency = 0.50
 
@@ -204,10 +268,14 @@ def build_career_graph(
                     max_recency = rec
                 if entry.get("title") and entry["title"] not in roles_used:
                     roles_used.append(entry["title"])
-                # Check for quantified impact in matching bullets
+                # Check for quantified impact or strong action verbs in matching bullets
                 for bullet in entry.get("bullets") or []:
-                    if skill_re.search(str(bullet).lower()) and QUANTIFIED_OUTCOME_RE.search(str(bullet)):
-                        has_quantified_impact = True
+                    b_str = str(bullet)
+                    if skill_re.search(b_str.lower()):
+                        if QUANTIFIED_OUTCOME_RE.search(b_str):
+                            has_quantified_impact = True
+                        if BILINGUAL_ACTION_VERBS.search(b_str):
+                            has_strong_verb = True
 
         # Check projects
         in_projects = any(skill_re.search(p_text) for p_text in project_texts)
@@ -220,13 +288,22 @@ def build_career_graph(
             if skill_re.search(item["text"].lower())
         ]
 
+        # Check if skill was completed as a roadmap milestone
+        completed_milestone_skills = [s.lower() for s in (profile.get("completed_milestone_skills") or [])]
+        is_milestone_completed = (skill_clean.lower() in completed_milestone_skills or skill_canon.lower() in completed_milestone_skills)
+
         # Determine evidence tier
+        is_weak = bool(matching_entries and not has_quantified_impact and not has_strong_verb)
         if has_quantified_impact:
             tier = "verified_impact"
             weight = 1.0
         elif matching_entries or in_projects or any(skill_clean.lower() in c["name"].lower() for c in certifications):
             tier = "verified_experience"
             weight = 0.85
+        elif is_milestone_completed:
+            tier = "experience_stated"
+            weight = 0.70
+            max_recency = max(max_recency, 0.85)
         else:
             tier = "declared_only"
             weight = 0.45
@@ -235,6 +312,7 @@ def build_career_graph(
         skill_matrix.append({
             "skill": skill_clean,
             "evidence_tier": tier,
+            "weak_articulation": is_weak,
             "proficiency_weight": weight,
             "recency": max_recency,
             "roles_used": roles_used,
@@ -355,9 +433,36 @@ def compute_gap_priority(demand_share: float, modality: str, category_key: str) 
     return round(max(0.0, min(100.0, score)), 1)
 
 
+_DEMAND_CACHE: dict[tuple[str, str, bool], dict[str, Any]] = {}
+
+
 def _fetch_market_demand(target_role: str, market_corpus=None, location: str = "") -> dict[str, Any]:
-    """Retrieves live demand from MarketCorpus or taxonomy catalog fallback."""
-    if market_corpus and hasattr(market_corpus, "report"):
+    """Retrieves live demand from MarketCorpus or taxonomy catalog fallback with strict role-family domain scoping."""
+    norm_role = str(target_role or "").lower().strip()
+    norm_loc = str(location or "").lower().strip()
+    has_corpus = bool(market_corpus and hasattr(market_corpus, "report"))
+    cache_key = (norm_role, norm_loc, has_corpus)
+    if cache_key in _DEMAND_CACHE:
+        return _DEMAND_CACHE[cache_key]
+
+    role_fam = resolve_role_family(target_role)
+
+    # Cross-domain foreign core skills to exclude to prevent contamination
+    foreign_skills = set()
+    if role_fam:
+        for f_key, f_spec in ROLE_FAMILIES_CATALOG.items():
+            if f_key != role_fam.canonical:
+                for s in f_spec.core_skills:
+                    if s not in role_fam.core_skills:
+                        foreign_skills.add(s.lower())
+        if role_fam.canonical in ("data_ai", "software_engineering", "cloud_devops", "cybersecurity"):
+            foreign_skills.update([
+                "ifrs", "vat", "socpa", "accounting", "budgeting", "financial-reporting",
+                "procurement", "supply-chain", "logistics", "ui/ux", "ux-design"
+            ])
+
+    demand_result = None
+    if has_corpus and role_fam:
         try:
             rep = market_corpus.report(
                 positions=[target_role] if target_role else [],
@@ -366,59 +471,81 @@ def _fetch_market_demand(target_role: str, market_corpus=None, location: str = "
             )
             sample_size = rep.get("sample", {}).get("jobs", 0)
             if sample_size > 0:
-                skill_demand = {r["skill"].lower(): r for r in rep.get("skill_demand", [])}
-                cert_demand = {r["certification"].lower(): r for r in rep.get("certification_demand", [])}
-                return {
+                raw_skills = rep.get("skill_demand", [])
+                # Start with core skills of the family as authoritative foundation
+                curated_skills: dict[str, Any] = {}
+                for s in role_fam.core_skills:
+                    curated_skills[s.lower()] = {
+                        "skill": s,
+                        "jobs": max(5, int(sample_size * 0.6)),
+                        "required_jobs": max(3, int(sample_size * 0.5)),
+                        "preferred_jobs": max(1, int(sample_size * 0.1)),
+                        "percent": 60.0,
+                    }
+                # Update with live corpus numbers if present in corpus and not foreign noise
+                for r in raw_skills:
+                    sk = r["skill"].lower()
+                    if sk in foreign_skills:
+                        continue
+                    if sk in curated_skills:
+                        curated_skills[sk] = r
+                    elif (r.get("percent", 0) >= 25.0 or r.get("jobs", 0) >= 3) and len(curated_skills) < 10:
+                        curated_skills[sk] = r
+
+                # Certifications relevant to role family
+                curated_certs: dict[str, Any] = {}
+                for r in rep.get("certification_demand", []):
+                    c_name = r.get("certification", "").lower()
+                    for c_key, c_spec in CERTIFICATIONS_CATALOG.items():
+                        if c_spec.canonical.lower() == c_name or c_key.lower() == c_name or c_name in [s.lower() for s in c_spec.synonyms]:
+                            if role_fam.canonical in c_spec.sectors or any(sec in role_fam.canonical.split("_") for sec in c_spec.sectors):
+                                curated_certs[c_name] = r
+                            break
+
+                demand_result = {
                     "sample_size": sample_size,
-                    "skill_demand": skill_demand,
-                    "cert_demand": cert_demand,
+                    "skill_demand": curated_skills,
+                    "cert_demand": curated_certs,
                     "source": "live_market_corpus",
                 }
         except Exception:
             pass
 
-    # Catalog Fallback based on Role Families
-    role_fam = resolve_role_family(target_role)
-    fallback_skills: dict[str, Any] = {}
-    fallback_certs: dict[str, Any] = {}
-    if role_fam:
-        for s in role_fam.core_skills:
-            fallback_skills[s.lower()] = {
-                "skill": s,
-                "jobs": 15,
-                "required_jobs": 12,
-                "preferred_jobs": 3,
-                "percent": 80.0,
-            }
-        for adj_key in role_fam.adjacent_families:
-            adj_fam = ROLE_FAMILIES_CATALOG.get(adj_key)
-            if adj_fam:
-                for s in adj_fam.core_skills[:3]:
-                    if s.lower() not in fallback_skills:
-                        fallback_skills[s.lower()] = {
-                            "skill": s,
-                            "jobs": 8,
-                            "required_jobs": 4,
-                            "preferred_jobs": 4,
-                            "percent": 45.0,
-                        }
-        # Check matching certifications
-        for c_key, c_spec in CERTIFICATIONS_CATALOG.items():
-            if any(sec in role_fam.canonical or role_fam.canonical in sec for sec in c_spec.sectors):
-                fallback_certs[c_key.lower()] = {
-                    "certification": c_spec.canonical,
-                    "jobs": 6,
-                    "required_jobs": 4 if c_spec.is_license_gate else 2,
-                    "preferred_jobs": 2,
-                    "percent": 30.0,
+    if demand_result is None:
+        # Catalog Fallback based on Role Families
+        fallback_skills: dict[str, Any] = {}
+        fallback_certs: dict[str, Any] = {}
+        if role_fam:
+            for s in role_fam.core_skills:
+                fallback_skills[s.lower()] = {
+                    "skill": s,
+                    "jobs": 15,
+                    "required_jobs": 12,
+                    "preferred_jobs": 3,
+                    "percent": 80.0,
                 }
+            # Do not include adjacent family skills in single-role demand to prevent cross-domain contamination (AUD-102)
+            # Check matching certifications using exact sector membership (AUD-101)
+            for c_key, c_spec in CERTIFICATIONS_CATALOG.items():
+                if role_fam.canonical in c_spec.sectors or any(sec in role_fam.canonical.split("_") for sec in c_spec.sectors):
+                    is_gate = is_statutory_license_gate_for_role(c_spec.canonical, role_fam.canonical, cand_certs=[])
+                    fallback_certs[c_key.lower()] = {
+                        "certification": c_spec.canonical,
+                        "jobs": 7 if is_gate else 3,
+                        "required_jobs": 6 if is_gate else 1,
+                        "preferred_jobs": 1 if is_gate else 2,
+                        "percent": 35.0 if is_gate else 12.0,
+                    }
 
-    return {
-        "sample_size": 20,
-        "skill_demand": fallback_skills,
-        "cert_demand": fallback_certs,
-        "source": "taxonomy_role_family_catalog",
-    }
+        demand_result = {
+            "sample_size": 20,
+            "skill_demand": fallback_skills,
+            "cert_demand": fallback_certs,
+            "source": "taxonomy_role_family_catalog",
+        }
+
+    _DEMAND_CACHE[cache_key] = demand_result
+    return demand_result
 
 
 def categorize_gaps(
@@ -467,6 +594,12 @@ def categorize_gaps(
             if tier in ("verified_impact", "verified_experience"):
                 cat = "G1"
                 delta = 0
+            elif tier == "experience_stated":
+                cat = "G3"
+                delta = 8
+            elif cand_s.get("weak_articulation") or tier == "weak_articulation":
+                cat = "G3"
+                delta = 8
             else:  # declared_only
                 cat = "G2"
                 delta = 6
@@ -502,7 +635,37 @@ def categorize_gaps(
         })
         g_counts[cat] += 1
 
-    # 2. Evaluate Certifications & Gate Requirements (G6)
+    # Check for experience entries with unquantified bullets (CI-201 / G3 gap)
+    exp_entries = career_graph.get("experience_entries", [])
+    if g_counts["G3"] == 0 and exp_entries:
+        for entry in exp_entries:
+            bullets = entry.get("bullets") or []
+            if bullets and not any(QUANTIFIED_OUTCOME_RE.search(str(b)) for b in bullets):
+                role_label = entry.get("title") or entry.get("role") or "الخبرة العملية"
+                cat = "G3"
+                delta = 8
+                priority = compute_gap_priority(0.60, "required", cat)
+                meta = GAP_CATEGORY_META[cat]
+                gaps.append({
+                    "category": cat,
+                    "category_name_ar": meta["name_ar"],
+                    "category_name_en": meta["name_en"],
+                    "name": f"صياغة إنجازات {role_label}",
+                    "type": "experience_articulation",
+                    "demand_percent": 60.0,
+                    "demand_share": 0.60,
+                    "sample_size": sample_size,
+                    "modality": "required",
+                    "priority_score": priority,
+                    "readiness_delta_if_fixed": delta,
+                    "action_ar": meta["recommended_action_ar"],
+                    "evidence_tier": "weak_articulation",
+                    "evidence_ids": [],
+                })
+                g_counts[cat] += 1
+                break
+
+    cand_cert_names = list(cand_certs.keys())
     for c_key, c_info in cert_demand.items():
         c_spec = None
         for spec_k, spec in CERTIFICATIONS_CATALOG.items():
@@ -510,15 +673,16 @@ def categorize_gaps(
                 c_spec = spec
                 break
 
-        is_gate = c_spec.is_license_gate if c_spec else False
+        canonical_name = c_spec.canonical if c_spec else c_key.upper()
+        has_cert = any(c_key in cc or cc in c_key or (c_spec and c_spec.canonical.lower() in cc) for cc in cand_certs)
+        is_gate = is_statutory_license_gate_for_role(canonical_name, target_role, cand_cert_names)
         d_pct = c_info.get("percent", 20.0)
         demand_share = d_pct / 100.0
-        has_cert = any(c_key in cc or cc in c_key for cc in cand_certs)
 
         if has_cert:
             cat = "G1"
             delta = 0
-        elif is_gate or d_pct >= 25.0:
+        elif is_gate:
             cat = "G6"
             delta = 15
         else:
@@ -531,7 +695,7 @@ def categorize_gaps(
             "category": cat,
             "category_name_ar": meta["name_ar"],
             "category_name_en": meta["name_en"],
-            "name": c_spec.canonical if c_spec else c_key.upper(),
+            "name": canonical_name,
             "type": "certification",
             "is_license_gate": is_gate,
             "demand_percent": round(d_pct, 1),
@@ -558,7 +722,7 @@ def categorize_gaps(
         "gaps": gaps,
         "top_priorities": [g for g in gaps if g["category"] != "G1"][:8],
         "top_priority_gaps": [g for g in gaps if g["category"] != "G1"][:8],
-        "mandatory_statutory_gaps": [g for g in gaps if g.get("category") == "G6" or g.get("is_license_gate")],
+        "mandatory_statutory_gaps": [g for g in gaps if g.get("is_license_gate") and g.get("category") != "G1"],
         "strengths": [g for g in gaps if g["category"] == "G1"],
     }
 
@@ -568,9 +732,11 @@ def compute_role_readiness(
     target_role: str,
     market_corpus=None,
     location: str = "",
+    gap_analysis: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
     """Computes deterministic Role Readiness Score in [0, 100] with mandatory gate separation."""
-    gap_analysis = categorize_gaps(career_graph, target_role, market_corpus, location)
+    if gap_analysis is None:
+        gap_analysis = categorize_gaps(career_graph, target_role, market_corpus, location)
     gaps = gap_analysis["gaps"]
 
     # Evaluate G6 Hard Gates
@@ -581,9 +747,10 @@ def compute_role_readiness(
     # Calculate weighted skill readiness
     g1_count = gap_analysis["category_counts"]["G1"]
     g2_count = gap_analysis["category_counts"]["G2"]
+    g3_count = gap_analysis["category_counts"]["G3"]
     total_demanded = max(1, len([g for g in gaps if g["type"] == "skill"]))
 
-    skill_ratio = (g1_count * 1.0 + g2_count * 0.45) / total_demanded
+    skill_ratio = (g1_count * 1.0 + g3_count * 0.70 + g2_count * 0.45) / total_demanded
     raw_readiness = round(skill_ratio * 100)
 
     # Years of experience alignment
@@ -614,12 +781,15 @@ def compute_role_readiness(
         "target_role": target_role,
         "readiness_score": readiness_score,
         "gates_passed": gates_passed,
+        "mandatory_gate_passed": gates_passed,
         "gate_blockers": gate_blockers,
         "fit_tier": fit_tier,
         "fit_tier_ar": fit_tier_ar,
         "fit_band": fit_tier,
+        "readiness_judgment": fit_tier,
+        "readiness_judgment_ar": fit_tier_ar,
         "strengths_count": g1_count,
-        "quick_cv_wins_count": g2_count + gap_analysis["category_counts"]["G3"] + gap_analysis["category_counts"]["G4"],
+        "quick_cv_wins_count": g2_count + g3_count + gap_analysis["category_counts"]["G4"],
         "learning_gaps_count": gap_analysis["category_counts"]["G5"],
         "gate_gaps_count": gap_analysis["category_counts"]["G6"],
         "deep_gaps_count": gap_analysis["category_counts"]["G7"],
@@ -663,19 +833,20 @@ def recommend_certifications_and_projects(
         cert_pct = demand_info.get("percent", 0.0)
         has_cert = any(spec.canonical.lower() in cc or cc in spec.canonical.lower() for cc in cand_certs)
         eligible = cand_years >= spec.min_years_exp
+        is_gate = is_statutory_license_gate_for_role(spec.canonical, target_role, list(cand_certs.keys()))
 
         if has_cert:
             status = "already_acquired"
             decision = "skip_low_value"
             rationale_ar = "تمتلك هذه الشهادة بالفعل ومثبتة في ملفك المهني."
-        elif spec.is_license_gate or cert_pct >= 15.0:
-            status = "high_roi_gate"
-            decision = "high_roi_gate"
-            rationale_ar = f"بوابة مهنية عالية العائد: مطلوبة في {cert_pct}% من إعلانات الدور وتعتبر رخصة نظامية أساسية."
         elif not eligible:
             status = "ineligible_seniority_prerequisite"
             decision = "skip_low_value"
             rationale_ar = f"تتطلب {spec.min_years_exp} سنوات خبرة عملية مسبقة وخبرتك الحالية {cand_years} سنوات — يفضل البدء بشهادة تمهيدية أو مشروع عملي."
+        elif is_gate or cert_pct >= 15.0:
+            status = "high_roi_gate"
+            decision = "high_roi_gate"
+            rationale_ar = f"بوابة مهنية عالية العائد: مطلوبة في {cert_pct}% من إعلانات الدور وتعتبر رخصة نظامية أساسية." if is_gate else f"شهادة مهنية عالية العائد: مطلوبة في {cert_pct}% من إعلانات الدور."
         elif cert_pct >= 5.0:
             status = "nice_to_have"
             decision = "nice_to_have"
@@ -691,7 +862,7 @@ def recommend_certifications_and_projects(
             "title_en": spec.title_en,
             "decision": decision,
             "status": status,
-            "is_license_gate": spec.is_license_gate,
+            "is_license_gate": is_gate,
             "market_demand_percent": round(cert_pct, 1),
             "min_years_exp": spec.min_years_exp,
             "prep_weeks_estimate": spec.prep_weeks_estimate,
@@ -776,7 +947,7 @@ def synthesize_cv_bullet(
 
     # Extract numbers or metrics from answer
     metric_match = re.search(
-        r"(\d+(?:\.\d+)?%|\b\d+x\b|\b\d+\s*(?:مستخدم|عميل|مشروع|فريق|تقرير|تقارير|users|clients|projects|dashboards|reports|hours|days|weeks|months)\b|\$\d+|\d+\s*ريال)",
+        r"(\d+(?:\.\d+)?\s*(?:%|٪|بالمئة|في المئة|مستخدم|عميل|مشروع|فريق|تقرير|تقارير|users|clients|projects|dashboards|reports|hours|days|weeks|months|ريال|دولار|\$)|\b\d+x\b|\b\d+\s*x\b|(?:\$|SAR|USD)\s*\d+(?:,\d+)*(?:\.\d+)?|\b\d+(?:\.\d+)?\s*(?:k|K|m|M|b|B)\b)",
         clean_ans,
         re.I,
     )
@@ -955,13 +1126,24 @@ def diagnose_application_outcomes(
         }
 
     status_counts = {"applied": 0, "interviewing": 0, "offered": 0, "rejected": 0, "withdrawn": 0}
+    status_map = {
+        "applied": "applied",
+        "interview": "interviewing",
+        "interviewing": "interviewing",
+        "offer": "offered",
+        "offered": "offered",
+        "hired": "offered",
+        "rejected": "rejected",
+        "withdrawn": "withdrawn",
+    }
     for item in tracker_items:
-        st = item.get("status", "applied").lower()
-        if st in status_counts:
-            status_counts[st] += 1
+        raw_st = str(item.get("status", "applied")).lower().strip()
+        canonical_st = status_map.get(raw_st, "applied" if raw_st in ("saved", "") else None)
+        if canonical_st in status_counts:
+            status_counts[canonical_st] += 1
 
-    rejected_items = [it for it in tracker_items if it.get("status", "").lower() == "rejected"]
-    stalled_items = [it for it in tracker_items if it.get("status", "").lower() == "applied"]
+    rejected_items = [it for it in tracker_items if status_map.get(str(it.get("status", "")).lower().strip()) == "rejected"]
+    stalled_items = [it for it in tracker_items if status_map.get(str(it.get("status", "")).lower().strip()) == "applied"]
 
     # Detect common missing skills among rejected applications
     problem_jobs = rejected_items + stalled_items
@@ -972,6 +1154,10 @@ def diagnose_application_outcomes(
 
     for job in problem_jobs:
         req_skills = job.get("skills") or []
+        if not req_skills:
+            from cv_parser import extract_skills
+            text_to_scan = f"{job.get('title', '')} {job.get('notes', '')} {job.get('company', '')}"
+            req_skills = list(extract_skills(text_to_scan).keys())
         for sk in req_skills:
             sk_clean = str(sk).lower().strip()
             if sk_clean and sk_clean not in candidate_skills:
@@ -1093,9 +1279,12 @@ def simulate_role_readiness(
         target_role = "Software Engineer"
 
     corpus = market_corpus
-    demand = _fetch_market_demand(target_role, market_corpus=corpus, location=location)
-    readiness = compute_role_readiness(career_graph, target_role, market_corpus=corpus, location=location)
     gaps_result = categorize_gaps(career_graph, target_role, market_corpus=corpus, location=location)
+    readiness = compute_role_readiness(career_graph, target_role, market_corpus=corpus, location=location, gap_analysis=gaps_result)
+    demand = {
+        "sample_size": gaps_result.get("sample_size", 0),
+        "source": gaps_result.get("data_source", "taxonomy"),
+    }
 
     mandatory_gaps = gaps_result.get("mandatory_statutory_gaps", [])
     mandatory_gate_passed = len(mandatory_gaps) == 0
@@ -1194,25 +1383,55 @@ def reframe_transferable_experience(
     target_role = (target_role or "Software Engineer").strip()
     corpus = market_corpus
     demand = _fetch_market_demand(target_role, market_corpus=corpus)
-    target_skills = demand.get("skills_demanded", [])
+    target_skills = list(demand.get("skill_demand", {}).keys())
+    role_fam = resolve_role_family(target_role)
+    if not target_skills and role_fam:
+        target_skills = list(role_fam.core_skills)
 
-    work_history = career_graph.get("work_history") or career_graph.get("experience_entries", [])
-    projects = career_graph.get("portfolio_projects") or career_graph.get("projects", [])
+    skill_matrix = career_graph.get("skill_matrix", [])
+    evidence_list = career_graph.get("evidence_list", [])
+
+    work_history = career_graph.get("experience_entries") or career_graph.get("work_history") or []
+    projects = career_graph.get("projects") or career_graph.get("portfolio_projects") or []
 
     reframed_items = []
 
     for exp in work_history:
-        ev_id = exp.get("evidence_id") or "ev-hist"
-        role_title = exp.get("role") or exp.get("title") or "Previous Experience"
+        role_title = exp.get("title") or exp.get("role") or "Previous Experience"
         company = exp.get("company", "")
-        tools = exp.get("tools_and_skills", [])
-        quantified = exp.get("quantified_impact", False)
+        bullets = exp.get("bullets", [])
 
-        matched_skills = [s for s in tools if any(ts.get("name", "").lower() == s.lower() for ts in target_skills)]
-        if not matched_skills and target_skills:
-            matched_skills = tools[:2] if tools else [target_skills[0].get("name", "Execution")]
+        # Extract skills for this experience
+        skills_in_exp = exp.get("tools_and_skills") or []
+        if not skills_in_exp:
+            for s in skill_matrix:
+                if role_title in s.get("roles_used", []):
+                    skills_in_exp.append(s["skill"])
+        if not skills_in_exp and bullets:
+            from cv_parser import extract_skills
+            skills_in_exp = list(extract_skills(" ".join(str(b) for b in bullets)).keys())
 
-        skill_label = ", ".join(matched_skills[:2]) if matched_skills else "Problem Solving"
+        # Link real evidence ID
+        ev_id = exp.get("evidence_id")
+        if not ev_id:
+            for s in skill_matrix:
+                if role_title in s.get("roles_used", []) and s.get("evidence_ids"):
+                    ev_id = s["evidence_ids"][0]
+                    break
+        if not ev_id and evidence_list:
+            for ev in evidence_list:
+                if role_title.lower() in ev.get("text", "").lower() or company.lower() in ev.get("text", "").lower():
+                    ev_id = ev["id"]
+                    break
+        ev_id = ev_id or "ev-hist"
+
+        quantified = bool(exp.get("quantified_impact") or any(QUANTIFIED_OUTCOME_RE.search(str(b)) for b in bullets))
+
+        matched_skills = [s for s in skills_in_exp if any(ts.lower() == s.lower() for ts in target_skills)]
+        if not matched_skills:
+            matched_skills = skills_in_exp[:2] if skills_in_exp else ([target_skills[0]] if target_skills else ["Problem Solving"])
+
+        skill_label = ", ".join(matched_skills[:2])
 
         if quantified:
             bullet_ar = f"توظيف مهارات {skill_label} وخبرة {role_title} لدى {company} لتحقيق نتائج قابلة للقياس تلبي متطلبات دور {target_role} [{ev_id}]."
@@ -1235,10 +1454,22 @@ def reframe_transferable_experience(
         })
 
     for proj in projects:
-        ev_id = proj.get("evidence_id") or "ev-proj"
-        proj_title = proj.get("title") or "Technical Project"
-        tech = proj.get("tech_stack", [])
+        proj_title = proj.get("name") or proj.get("title") or "Technical Project"
+        tech = proj.get("tech_stack") or proj.get("tools") or []
+        if isinstance(tech, str):
+            tech = [t.strip() for t in tech.split(",") if t.strip()]
+        if not tech and proj.get("description"):
+            from cv_parser import extract_skills
+            tech = list(extract_skills(proj["description"]).keys())
         tech_label = ", ".join(tech[:3]) if tech else "Modern Technologies"
+
+        ev_id = proj.get("evidence_id")
+        if not ev_id and evidence_list:
+            for ev in evidence_list:
+                if proj_title.lower() in ev.get("text", "").lower():
+                    ev_id = ev["id"]
+                    break
+        ev_id = ev_id or "ev-proj"
 
         bullet_ar = f"بناء وتطوير مشروع '{proj_title}' باستخدام تقنيات {tech_label} لإثبات الجدارة التطبيقية في بيئة عمل {target_role} [{ev_id}]."
         bullet_en = f"Engineered '{proj_title}' using {tech_label} to demonstrate hands-on competencies relevant to {target_role} [{ev_id}]."

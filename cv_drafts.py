@@ -257,6 +257,183 @@ def _docx(markdown: str, language: str) -> bytes:
     return output.getvalue()
 
 
+KNOWN_TECH_TOKENS = {
+    # Cloud & DevOps
+    "kubernetes", "k8s", "terraform", "docker", "ansible", "jenkins", "helm", "argo",
+    "aws", "azure", "gcp", "cloudformation", "ci/cd", "circleci",
+    # Data & AI
+    "spark", "hadoop", "kafka", "airflow", "snowflake", "databricks", "dbt", "bigquery",
+    "redshift", "pytorch", "tensorflow", "keras", "scikit-learn", "pandas", "numpy",
+    "tableau", "power-bi", "powerbi", "qlik", "looker",
+    # Languages & Frameworks
+    "python", "java", "javascript", "typescript", "golang", "rust", "c++", "c#", "ruby", "php", "scala",
+    "react", "angular", "vue", "nextjs", "django", "flask", "fastapi", "spring", "rails", "laravel",
+    # Databases & Systems
+    "sql", "postgresql", "postgres", "mysql", "mongodb", "redis", "elasticsearch", "cassandra", "dynamodb", "oracle",
+    "cisco", "linux", "unix", "git", "graphql", "rest", "grpc",
+    # Design & Tools
+    "figma", "photoshop", "jira", "confluence", "salesforce", "sap",
+    # Arabic tech terms
+    "سيكوال", "بايثون", "دوكر", "كوبرنيتس", "رياكت", "لينكس", "جيت", "سيسكو", "اكسل", "إكسل", "تابلو", "باور",
+}
+
+SCOPE_FABRICATION_WORDS = {
+    "real-time", "realtime", "mission-critical", "high-availability", "fault-tolerant",
+    "enterprise-grade", "low-latency", "microsecond", "millisecond", "production-grade",
+    "large-scale", "worldwide", "nationwide", "multi-million", "24/7", "zero-downtime",
+    "global", "enterprise-wide", "company-wide",
+    "في الوقت الفعلي", "فوري", "عالي التوافر", "واسع النطاق", "عالمي", "على مستوى المؤسسة",
+}
+
+
+def verify_claim_entailment(claim_text: str, evidence_texts: list[str]) -> dict:
+    """Verifies whether claim_text is logically and factually entailed by evidence_texts.
+    Enforces hallucination defense:
+    1. Metric hallucinations: Any numbers/percentages/currencies in claim_text must be present in evidence_texts.
+       If claim introduces numbers/metrics not found in evidence, returns HALLUCINATED_METRIC.
+    2. Non-numeric magnitude / business outcome fabrications.
+    3. Known Technology / Tool fabrication: Unmentioned technical stacks in evidence cannot be claimed.
+    4. Scope / Architecture qualifier fabrication: Unmentioned high-availability/real-time claims are flagged.
+    5. Seniority / Leadership escalation: Junior/assisting roles cannot claim autonomous leadership or ownership.
+    6. Token overlap: Content token overlap (excluding stopwords) between claim_text and
+       evidence_texts must be >= 0.30.
+    """
+    if not claim_text or not isinstance(claim_text, str):
+        return {"status": "SUPPORTED", "supported": True, "reason": "Empty claim"}
+    if not evidence_texts:
+        return {"status": "UNVERIFIED_CLAIM", "supported": False, "reason": "No evidence provided"}
+
+    combined_evidence = " ".join(str(e) for e in evidence_texts).lower()
+    claim_lower = claim_text.lower()
+
+    # 1. Number / Metric checking (including embedded numbers like 500k, 10x, 25%, 35%)
+    claim_nums = set(re.findall(r"\d+(?:[.,]\d+)?", claim_lower))
+    evidence_nums = set(re.findall(r"\d+(?:[.,]\d+)?", combined_evidence))
+
+    hallucinated = claim_nums - evidence_nums
+    if hallucinated:
+        return {
+            "status": "HALLUCINATED_METRIC",
+            "supported": False,
+            "hallucinated_metrics": sorted(list(hallucinated)),
+            "reason": f"Claim introduces metrics/numbers not present in evidence: {', '.join(sorted(list(hallucinated)))}",
+        }
+
+    # Currency checking ($ , SAR, etc.)
+    currency_symbols = {"$", "€", "£", "sar", "usd", "eur", "ر.س"}
+    for sym in currency_symbols:
+        if sym in claim_lower and sym not in combined_evidence:
+            return {
+                "status": "HALLUCINATED_METRIC",
+                "supported": False,
+                "reason": f"Claim introduces financial/currency metrics ({sym}) not present in evidence",
+            }
+
+    claim_words_set = set(re.findall(r"[\w\u0600-\u06FF\-]+", claim_lower))
+    evidence_words_set = set(re.findall(r"[\w\u0600-\u06FF\-]+", combined_evidence))
+
+    # 2. Non-numeric magnitude / business outcome fabrications
+    magnitude_words = {
+        "doubled", "tripled", "quadrupled", "millions", "billions", "hundreds", "thousands",
+        "revenue", "profit", "profits", "margin", "margins", "multiplied",
+        "ضعف", "أضعاف", "ملايين", "مليارات", "أرباح", "إيرادات", "مبيعات", "عوائد",
+    }
+    unsupported_magnitudes = (claim_words_set & magnitude_words) - evidence_words_set
+    if unsupported_magnitudes:
+        return {
+            "status": "HALLUCINATED_METRIC",
+            "supported": False,
+            "hallucinated_metrics": sorted(list(unsupported_magnitudes)),
+            "reason": f"Claim introduces ungrounded magnitude/outcome claims: {', '.join(sorted(list(unsupported_magnitudes)))}",
+        }
+
+    # 3. Known Tech / Tool fabrication
+    unsupported_tech = (claim_words_set & KNOWN_TECH_TOKENS) - evidence_words_set
+    if unsupported_tech:
+        return {
+            "status": "UNVERIFIED_CLAIM",
+            "supported": False,
+            "unverified_technologies": sorted(list(unsupported_tech)),
+            "reason": f"Claim introduces technologies/tools not present in evidence: {', '.join(sorted(list(unsupported_tech)))}",
+        }
+
+    # 4. Scope / Architecture qualifier fabrication
+    unsupported_scope = (claim_words_set & SCOPE_FABRICATION_WORDS) - evidence_words_set
+    if unsupported_scope:
+        return {
+            "status": "UNVERIFIED_CLAIM",
+            "supported": False,
+            "unverified_scope": sorted(list(unsupported_scope)),
+            "reason": f"Claim introduces ungrounded scope/architectural qualifiers: {', '.join(sorted(list(unsupported_scope)))}",
+        }
+
+    # 5. Responsibility / Seniority / Leadership escalation checking
+    escalation_words = {
+        "spearheaded", "directed", "architected", "headed", "founded", "established",
+        "supervised", "governed", "orchestrated", "vp", "chief", "executive", "director",
+        "led", "lead", "leading", "managed", "manage", "managing", "owned", "owning", "owner",
+        "designed", "designing", "designer", "architect", "engineered", "engineering",
+        "قاد", "أدار", "قدت", "أدرت", "صمم", "صممت", "هندس", "ملك", "أسس", "ترأس", "أنشأ", "أشرف", "حكم", "المدير", "التنفيذي", "شامل",
+    }
+    leadership_evidence_words = {
+        "led", "lead", "leading", "managed", "manage", "managing", "directed", "directing",
+        "spearheaded", "architected", "headed", "supervised", "founded", "governed",
+        "قاد", "قيادة", "أدار", "إدارة", "أشرف", "إشراف", "أسس", "تأسيس", "ترأس", "رئاسة",
+    }
+    assisting_evidence_words = {
+        "assisted", "assisting", "helped", "helping", "supported", "supporting", "shadowed", "intern", "junior",
+        "ساعدت", "ساعد", "مساعد", "ساهمت", "ساهم", "تدربت", "متدرب",
+    }
+    has_assisting = bool(evidence_words_set & assisting_evidence_words)
+    has_evidence_leadership = bool(evidence_words_set & leadership_evidence_words) and not has_assisting
+
+    unsupported_escalations = (claim_words_set & escalation_words) - evidence_words_set
+    if unsupported_escalations and not has_evidence_leadership:
+        return {
+            "status": "UNVERIFIED_CLAIM",
+            "supported": False,
+            "unverified_escalations": sorted(list(unsupported_escalations)),
+            "reason": f"Claim escalates seniority/ownership beyond evidence: {', '.join(sorted(list(unsupported_escalations)))}",
+        }
+
+    # 6. Content token overlap
+    stopwords = {
+        "and", "the", "in", "of", "to", "a", "with", "for", "on", "at", "by", "from", "as", "an", "is", "was",
+        "are", "were", "or", "that", "this", "it", "be", "has", "have", "had", "worked", "assisted", "helped",
+        "في", "من", "على", "إلى", "الى", "مع", "عن", "و", "أو", "او", "ثم", "كان", "كانت", "تم", "تمت", "خلال", "عبر",
+        "التي", "الذي", "الذين", "هذا", "هذه", "ذلك", "تلك", "هو", "هي", "هم", "عمل", "ساعد", "ساهم",
+    }
+    claim_tokens = [
+        w for w in re.findall(r"[\w\u0600-\u06FF]+", claim_lower)
+        if len(w) > 1 and w not in stopwords and not w.startswith("ev-")
+    ]
+    evidence_tokens = set(
+        w for w in re.findall(r"[\w\u0600-\u06FF]+", combined_evidence)
+        if len(w) > 1 and w not in stopwords
+    )
+
+    if not claim_tokens:
+        return {"status": "SUPPORTED", "supported": True, "reason": "No substantive content tokens to check"}
+
+    overlap_count = sum(1 for t in claim_tokens if t in evidence_tokens)
+    overlap_ratio = overlap_count / len(claim_tokens)
+
+    if overlap_ratio < 0.30:
+        return {
+            "status": "UNVERIFIED_CLAIM",
+            "supported": False,
+            "overlap_ratio": round(overlap_ratio, 2),
+            "reason": f"Insufficient overlap with evidence ({round(overlap_ratio * 100)}% < 30%)",
+        }
+
+    return {
+        "status": "SUPPORTED",
+        "supported": True,
+        "overlap_ratio": round(overlap_ratio, 2),
+        "reason": "Claim is supported by evidence",
+    }
+
+
 class CVDraftStore:
     """A private draft store scoped solely to its server-selected workspace."""
 
@@ -313,6 +490,15 @@ class CVDraftStore:
         now = _now()
         effective_role = target_role or job.get("title", "")
         effective_pathway = target_pathway or job.get("pathway", "current_fit")
+        # Check entailment of experience bullets against base evidence
+        entailment_warnings = []
+        base_evidence_texts = [e.get("text", "") for e in evidence if isinstance(e, dict)] if evidence else []
+        for exp in data.get("experience", []):
+            for bullet in exp.get("bullets", []):
+                chk = verify_claim_entailment(bullet, base_evidence_texts)
+                if not chk.get("supported"):
+                    entailment_warnings.append({"bullet": bullet, "status": chk.get("status"), "reason": chk.get("reason", "Unverified claim")})
+
         record = {"id": uuid.uuid4().hex, "revision": 1, "status": "needs_review",
                   "created_at": now, "updated_at": now, "language": language,
                   "target_title": _text(effective_role, 300),
@@ -320,7 +506,8 @@ class CVDraftStore:
                   "target_pathway": _text(effective_pathway, 100),
                   "target_company": _text(job.get("company", ""), 300),
                   "body_markdown": _markdown(data, language), "user_edited": False,
-                  "data": data, "evidence": evidence, "identity": _identity(identity)}
+                  "data": data, "evidence": evidence, "identity": _identity(identity),
+                  "entailment_warnings": entailment_warnings}
         encoded = _json(record)
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -355,14 +542,36 @@ class CVDraftStore:
         base_lines = [ln.strip() for ln in base_text.splitlines() if ln.strip()]
         current_lines = [ln.strip() for ln in current_md.splitlines() if ln.strip()]
 
+        evidence_dict = {}
+        if isinstance(draft.get("evidence"), dict):
+            evidence_dict = draft["evidence"]
+        elif isinstance(draft.get("evidence"), list):
+            evidence_dict = {
+                item.get("id"): item.get("text", "")
+                for item in draft["evidence"]
+                if isinstance(item, dict) and item.get("id")
+            }
+
         diff_entries = []
         for cl in current_lines:
             status = "unchanged" if cl in base_lines else "added"
             ev_matches = re.findall(r"\[?(ev-[a-zA-Z0-9_-]+)\]?", cl)
+
+            ev_texts = [evidence_dict[eid] for eid in ev_matches if eid in evidence_dict]
+            if not ev_texts and base_lines:
+                ev_texts = base_lines
+
+            if status == "added":
+                entailment = verify_claim_entailment(cl, ev_texts)
+                entailment_status = entailment["status"]
+            else:
+                entailment_status = "SUPPORTED"
+
             diff_entries.append({
                 "line": cl,
                 "status": status,
                 "evidence_ids": ev_matches,
+                "entailment_status": entailment_status,
                 "market_reason": "Optimized for target role requirements and verified against evidence graph" if status == "added" else "",
             })
         return {

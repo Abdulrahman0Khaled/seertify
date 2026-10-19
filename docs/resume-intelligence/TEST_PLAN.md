@@ -1,5 +1,16 @@
 # Test plan
 
+External OCR increment: run `tests.test_resume_ingestion`,
+`tests.test_resume_ocr_transport`, `tests.test_resume_ocr_service` and
+`tests.test_resume_external_routes` in the app environment. These use bounded
+synthetic PDFs and mock provider transport, including the installed Gemini SDK
+over mocked HTTP. They cover sparse-page routing, complete page coverage,
+unknown/reconciled usage, cache isolation/purge, safe telemetry and transactional
+import failure. `node tests/browser_resume_ocr.cjs` runs the real local UI/API/
+SQLite journey with an explicitly offline provider fixture; the existing
+`node tests/browser_resume_studio.cjs` verifies the ordinary local workflow.
+No live provider OCR accuracy or billing result is inferred from these tests.
+
 Baseline before feature edits: `python3 -m unittest discover tests` — 972 run, 3 skipped, 0 failures/errors, 52.947s. `pytest` could not run (`No module named pytest`). That baseline did not include browser/live/ops/production checks. Feature browser checks were later run against a local isolated synthetic fixture. Tests must use synthetic fixtures and temporary workspaces/databases.
 
 Environment: Python 3.12 in `.runtime/resume-venv`, created with `python3 -m venv --system-site-packages .runtime/resume-venv`; pinned feature dependencies are in `requirements-web.txt`. No credentials are needed for tests. Focused commands:

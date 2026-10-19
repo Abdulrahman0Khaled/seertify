@@ -45,17 +45,23 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
             try:
                 return fn(*args, **kwargs)
             except (ResumeError, DocumentError) as exc:
-                return jsonify(error=str(exc), code=exc.code), exc.status
+                body = {"error": str(exc), "code": exc.code}
+                if isinstance(getattr(exc, "usage", None), dict):
+                    body["usage"] = exc.usage
+                return jsonify(body), exc.status
             except ValidationError as exc:
                 return jsonify(error="Resume fields do not match the supported schema.",
                                code="INVALID_RESUME", fields=[".".join(map(str, x["loc"]))
                                for x in exc.errors(include_input=False)[:20]]), 422
             except (ValueError, TypeError, KeyError, IndexError):
                 return jsonify(error="Invalid resume request.", code="INVALID_REQUEST"), 400
-            except (OSError, sqlite3.Error):
+            except (OSError, sqlite3.Error) as exc:
                 # Exception text may contain personal data or private paths.
                 log.error("resume operation failed: %s", request.endpoint)
-                return jsonify(error="Resume storage is temporarily unavailable.", code="RESUME_UNAVAILABLE"), 503
+                body = {"error": "Resume storage is temporarily unavailable.", "code": "RESUME_UNAVAILABLE"}
+                if isinstance(getattr(exc, "usage", None), dict):
+                    body["usage"] = exc.usage
+                return jsonify(body), 503
         return wrapped
 
     @bp.before_request
@@ -87,8 +93,16 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
     @login_required
     @guard
     def get_capabilities(user):
-        return jsonify(capabilities=capabilities(), templates=TEMPLATES,
-                       schema_version="1.0", privacy="No AI call occurs during import, analysis or export.")
+        available = capabilities()
+        from ai_service import AIError
+        try:
+            remote = ai_service(user).resume_ocr_status()
+        except (AIError, OSError, sqlite3.Error):
+            remote = {"enabled": False, "code": "OCR_NOT_CONFIGURED", "requires_upload_choice": True}
+        available["ingest"].update({"ocr": bool(remote.get("enabled")), "external_ocr": remote,
+            "ocr_languages": remote.get("languages", []), "ocr_execution": "external_provider"})
+        return jsonify(capabilities=available, templates=TEMPLATES,
+                       schema_version="1.0", privacy="External document processing is optional per upload. Selected pages may contain contact details; normal local imports and exports do not call AI.")
 
     @bp.get("/api/resumes/jobs")
     @login_required
@@ -156,12 +170,38 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
         if file is None:
             raise ResumeError("Choose a PDF, DOCX, TXT or supported JSON file.")
         blob = file.read(5 * 1024 * 1024 + 1)
-        result = ingest_document(blob, file.filename or "upload", run_ocr=request.form.get("run_ocr") == "true")
+        external = request.form.get("run_ocr") == "true"
+        processing = request.form.get("processing_mode", "auto" if external else "local")
+        if processing not in {"local", "auto", "external"}:
+            raise ResumeError("Choose local, auto or external document processing.")
+        if processing != "local" and not external:
+            raise ResumeError("Select external processing for this upload first.", 400, "OCR_CHOICE_REQUIRED")
+        if external and processing != "local":
+            if not str(file.filename or "").lower().endswith(".pdf"):
+                raise ResumeError("External document processing currently accepts PDF files.", 415, "OCR_PDF_REQUIRED")
+            from resume_ingestion import ingest_pdf_hybrid
+            processor = ai_service(user)
+            result = ingest_pdf_hybrid(blob, file.filename or "upload.pdf", user_id=user["id"],
+                ocr_service=processor, language_hint=request.form.get("language_hint", "auto"),
+                processing_mode=processing)
+        else:
+            result = ingest_document(blob, file.filename or "upload")
         source = {**result["source"], "blob": blob,
                   "extraction": {k: v for k, v in result["extraction"].items() if k != "text"}}
-        item = store(user).create(result["document"], title=request.form.get("title") or file.filename,
-                                  source=source, idempotency_key=request.headers.get("Idempotency-Key", ""))
-        return jsonify(**item, extraction=result["extraction"], mode="rebuild"), 201
+        try:
+            item = store(user).create(result["document"], title=request.form.get("title") or file.filename,
+                                      source=source, idempotency_key=request.headers.get("Idempotency-Key", ""))
+        except Exception as exc:
+            if result["extraction"].get("ocr_used"):
+                if isinstance(exc, (ResumeError, DocumentError, OSError, sqlite3.Error)):
+                    exc.usage = result.get("usage", {})
+                try:
+                    processor.clear_document_cache(user["id"], result["source"]["sha256"])
+                except (OSError, sqlite3.Error):
+                    log.error("resume OCR cache cleanup unavailable")
+            raise
+        return jsonify(**item, extraction=result["extraction"], mode="rebuild",
+                       usage=result.get("usage", {"charged": False}), processing_mode=processing), 201
 
     @bp.route("/api/resumes/<resume_id>", methods=["GET", "PATCH", "DELETE"])
     @login_required
@@ -171,7 +211,18 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
         if request.method == "GET":
             return jsonify(service.get(resume_id))
         if request.method == "DELETE":
+            current = service.get(resume_id)
+            fingerprints = {entry.get("sha256") for entry in current.get("sources", [])}
+            fingerprints.update(entry.get("source_id") for entry in current["document"].get("evidence", []))
+            import re
+            fingerprints = {value for value in fingerprints if isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value)}
             service.delete(resume_id)
+            ai_database = workspace(user) / "ai.sqlite3"
+            if fingerprints and ai_database.exists():
+                from ai_service import AIService
+                cache_service = AIService(db_path=ai_database)
+                for fingerprint in fingerprints:
+                    cache_service.clear_document_cache(user["id"], fingerprint)
             return jsonify(deleted=True)
         data = payload()
         return jsonify(service.update(resume_id, data["document"], revision(data), title=data.get("title")))

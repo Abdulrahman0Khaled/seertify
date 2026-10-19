@@ -35,6 +35,9 @@ def _request_body():
     # for diagnostics. Flask still enforces its normal request-size limit.
     if request.path.startswith("/api/auth/") or request.path == "/api/client-error":
         return {"omitted": "authentication body"}
+    if request.path.startswith("/api/resumes"):
+        return {"omitted": "private resume data", "content_type": request.mimetype,
+                "bytes": request.content_length}
     if request.is_json and request.content_length is not None and request.content_length <= 48_000:
         return request.get_json(silent=True)
     return {"content_type": request.mimetype, "bytes": request.content_length,
@@ -46,6 +49,14 @@ def _response_body(response):
         return {"omitted": "diagnostic API response (avoid recursive log copies)"}
     if response.is_streamed or response.direct_passthrough:
         return {"omitted": "stream or file", "content_type": response.mimetype}
+    if request.path.startswith("/api/resumes"):
+        metadata = {"omitted": "private resume data", "content_type": response.mimetype,
+                    "bytes": response.calculate_content_length()}
+        if response.is_json and (response.calculate_content_length() or 0) <= 48_000:
+            value = response.get_json(silent=True)
+            if isinstance(value, dict):
+                metadata.update({"code": value.get("code", ""), "error": bool(value.get("error"))})
+        return metadata
     if response.is_json and response.calculate_content_length() <= 48_000:
         return response.get_json(silent=True)
     return {"omitted": "large or non-JSON response", "content_type": response.mimetype,

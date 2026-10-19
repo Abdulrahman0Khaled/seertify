@@ -35,6 +35,7 @@ class ResumeRoutesTests(unittest.TestCase):
                       "results": ["Reduced processing time by 20%"]}],
             "skills": [{"name": "Python"}], "education": [{"institution": "جامعة تجريبية", "area": "هندسة"}]})
         self.fake_ai = Mock()
+        self.fake_ai.resume_ocr_status.return_value = {"enabled": False}
         self.fake_ai.rewrite_resume_fragment.return_value = {"ok": True, "usage": {"charged": False},
             "data": {"proposed_text": "Developed APIs using Python", "reason": "Clearer wording",
                      "questions": [], "evidence_ids": ["ev-1"]}}

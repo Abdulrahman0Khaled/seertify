@@ -20,3 +20,10 @@ Observed through GitHub Releases/Tags REST API and official PyPI project metadat
 | [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz) | 3.14.6; MIT; Python ≥3.11 | Defer. Existing deterministic matching may suffice; add only if a measured matching gap justifies a compiled dependency and benchmark. |
 
 Only the selected lightweight Python dependencies were installed in the isolated `.runtime/resume-venv`: Pydantic 2.14.1, python-docx 1.2.0, pdfplumber 0.11.9 (pinned; upstream 0.11.10 observed), with system-site-packages enabled. No Docling, OCR model/binary, Docker image or PDF service was installed or run. Docling standard extras and Gotenberg sidecar costs remain deployment decisions. PyMuPDF/fitz was not found in the proposed dependency set; if introduced, its AGPL/commercial licensing must be reviewed separately.
+
+The follow-up OCR increment reuses the installed `google-genai` 2.31.0 transport
+for direct Gemini (optional `requirements-ocr.txt`) or existing requests-based
+OpenRouter native PDF input. No local vision model/GPU is required. OCR
+dependency/provider validation is separate from the local library shortlist;
+see [external processing](EXTERNAL_PROCESSING.md). No live provider accuracy or
+billing benchmark was run.

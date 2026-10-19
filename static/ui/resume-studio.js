@@ -38,8 +38,18 @@
  const label = key => text(...(names[key]||[key,key]));
 
  function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
+ function processingControls(){
+  const remote=caps?.ingest?.external_ocr,enabled=remote?.enabled===true;
+  $('externalOcr').disabled=busy||!enabled;$('ocrMode').disabled=busy||!enabled||!$('externalOcr').checked;
+  if(!enabled)$('externalOcr').checked=false;
+  $('ocrAvailability').textContent=enabled?text('مُعدّ عبر ','Configured through ')+remote.provider+' · '+remote.model+text('؛ الحد الأقصى للصفحات: ','; maximum pages: ')+remote.limits.max_pages:text('المعالجة الخارجية غير مجهزة. يلزم نموذج يدعم PDF في إعدادات مزود المنصة.','External processing is not configured. Set a PDF-capable model for the platform provider.');
+ }
+ function usageNote(usage){
+  if(!usage?.charged)return '';
+  return usage.cost_known?text(' احتُسب الطلب ضمن ميزانيتك.',' This request counted toward your budget.'):text(' التكلفة الفعلية غير متاحة؛ بقي حجز الميزانية احتياطيًا.',' Actual cost is unavailable; the budget reservation was retained.');
+ }
  async function api(path,method='GET',data,refresh=true,idempotencyKey=crypto.randomUUID()){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+  const controller=new AbortController(),timeout=data instanceof FormData&&data.get('run_ocr')==='true'?120000:45000,timer=setTimeout(()=>controller.abort(),timeout);
   let response;
   try{response=await fetch(path,{method,credentials:'same-origin',signal:controller.signal,
     ...(data===undefined?{}:data instanceof FormData?{headers:{'Idempotency-Key':idempotencyKey},body:data}:{headers:{'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify(data)})});}
@@ -52,7 +62,20 @@
   let result={};try{result=await response.json();}catch(_){/* A failed response is never treated as success. */}
   if(!response.ok){
    const messages={OCR_UNAVAILABLE:text('الملف يتضمن صفحات ممسوحة، ومعالجة OCR غير مجهزة حاليًا. استخدم نسخة نصية أو Word.','Scanned pages were detected. OCR is not configured; use a text PDF or Word file.'),REVISION_CONFLICT:text('تغيّرت السيرة في نافذة أخرى. افتحها مجددًا قبل الحفظ.','This resume changed in another window. Reopen it before saving.'),UNSUPPORTED_REWRITE:text('رُفض الاقتراح لأنه قد يغيّر الحقائق. راجع العبارة أو أضف دليلًا مؤكدًا.','The proposal may change facts and was rejected. Review the passage or add confirmed evidence.'),EVIDENCE_REQUIRED:text('راجع هذه العبارة وأكد صحتها أولًا.','Review and confirm this passage first.'),not_configured:text('خدمة AI غير مجهزة. يمكنك متابعة التحرير والتحليل المحلي.','AI is not configured. Local editing and analysis are available.'),PDF_CONVERTER_UNAVAILABLE:text('محوّل PDF غير مجهز حاليًا. يمكنك تنزيل Word.','PDF conversion is not configured. Download Word instead.')};
-   const error=new Error(messages[result.code]||result.error||text('تعذر تنفيذ العملية.','The operation failed.'));error.code=result.code;error.status=response.status;throw error;
+   Object.assign(messages,{
+    OCR_UNAVAILABLE:data instanceof FormData&&data.get('run_ocr')==='true'?text('تعذرت المعالجة الخارجية مؤقتًا. تحقق من المزود ثم أعد المحاولة.','External processing is temporarily unavailable. Check the provider before retrying.'):text('يحتاج الملف إلى OCR. اختر المعالجة الخارجية إذا كانت مجهزة، أو ارفع نسخة نصية.','This PDF needs OCR. Select configured external processing or upload a text version.'),
+    OCR_NOT_CONFIGURED:text('اضبط مزود AI ونموذجًا يدعم PDF أولًا.','Configure AI and a PDF-capable model first.'),
+    OCR_MODEL_REQUIRED:text('المزود الحالي يحتاج نموذجًا يدعم PDF في إعداد OCR.','Set a PDF-capable OCR model for the current provider.'),
+    OCR_DISABLED:text('المعالجة الخارجية معطلة في إعدادات المنصة.','External processing is disabled in platform settings.'),
+    OCR_INVALID_RESPONSE:text('أعاد النموذج نصًا ناقصًا أو غير صالح. لم تُحفظ سيرة من هذه النتيجة.','The model returned incomplete or invalid text. No resume was saved from this result.'),
+    OCR_PAGE_LIMIT:text('عدد الصفحات المطلوب معالجتها يتجاوز الحد المضبوط. قسّم الملف.','The requested pages exceed the configured OCR limit. Split the file.'),
+    OCR_PAGE_MISMATCH:text('لم يغطّ الاستخراج كل الصفحات المطلوبة. لم تُحفظ نتيجة ناقصة.','Extraction did not cover every requested page. No partial result was saved.'),
+    budget:text('لا تكفي ميزانيتك اليومية المتبقية لهذا الطلب. يمكنك متابعة التحرير المحلي.','Your remaining daily budget cannot cover this request. Local editing is available.'),
+    busy:text('يوجد طلب مماثل قيد المعالجة. انتظر اكتماله قبل المحاولة.','An identical request is processing. Wait for it to finish before retrying.'),
+    circuit_open:text('المزود متوقف مؤقتًا بعد أخطاء متكررة. أعد المحاولة لاحقًا.','The provider is temporarily paused after repeated failures. Try later.'),
+    rate_limited:text('وصل المزود إلى حد الطلبات. أعد المحاولة لاحقًا.','The provider reached its request limit. Try later.')
+   });
+   const error=new Error((messages[result.code]||result.error||text('تعذر تنفيذ العملية.','The operation failed.'))+usageNote(result.usage));error.code=result.code;error.status=response.status;throw error;
   }
   return result;
  }
@@ -61,7 +84,7 @@
   document.querySelectorAll('button,input,select,textarea').forEach(x=>x.disabled=true);
   $('resumeSelect').disabled=true;$('importFile').disabled=true;
   try{await action();}catch(error){status(error.name==='AbortError'?text('انتهت مهلة الطلب. حدّث المكتبة للتحقق من آخر حالة قبل المحاولة.','Request timed out. Refresh the library to check the last state before retrying.'):error.message,true);}
-  finally{busy=false;document.body.removeAttribute('aria-busy');document.querySelectorAll('button,input,select,textarea').forEach(x=>x.disabled=false);$('resumeSelect').disabled=false;$('importFile').disabled=false;updateDirty();}
+  finally{busy=false;document.body.removeAttribute('aria-busy');document.querySelectorAll('button,input,select,textarea').forEach(x=>x.disabled=false);$('resumeSelect').disabled=false;$('importFile').disabled=false;updateDirty();processingControls();}
  }
  function updateDirty(){
   $('dirtyLabel').textContent=dirty?text('تعديلات غير محفوظة','Unsaved changes'):text('محفوظة','Saved');
@@ -183,7 +206,19 @@
  $('newResume').addEventListener('click',()=>run(async()=>{if(!allowDiscard())return;await open(await api('/api/resumes','POST',{title:text('السيرة الأساسية','Master Resume'),document:{language:locale,section_order:order}}));status(text('ابدأ بمعلوماتك الفعلية وأضف أقسامًا تناسب مسارك.','Start with your actual facts and add sections that fit your career.'));}));
  $('fromProfile').addEventListener('click',()=>run(async()=>{if(!allowDiscard())return;await open(await api('/api/resumes','POST',{from_profile:true,title:text('سيرة من ملفي الشخصي','Resume from my profile')}));status(text('نُسخت البيانات للمراجعة. لم يتغير ملفك الشخصي.','Profile facts copied for review.'));}));
  $('resumeSelect').addEventListener('change',()=>run(async()=>{const id=$('resumeSelect').value;if(!id)return;if(!allowDiscard()){$('resumeSelect').value=current?.id||'';return;}await open(await api('/api/resumes/'+id));status('');}));
- $('importFile').addEventListener('change',()=>run(async()=>{const file=$('importFile').files[0];if(!file)return;if(!allowDiscard())return;if(file.size>5*1024*1024)throw new Error(text('الحد الأقصى 5 ميغابايت.','Maximum file size is 5 MB.'));status(text('جارٍ استخراج الملف ضمن حدود المعالجة…','Extracting the document within processing limits…'));const form=new FormData();form.append('file',file);form.append('mode','rebuild');const result=await api('/api/resumes/import','POST',form);await open(result);$('importDetails').hidden=false;$('importText').textContent=(result.extraction.warnings||[]).join('\n')+'\n\n'+result.extraction.text;status(text('اكتمل الاستيراد. راجع الحقول المستخرجة قبل تأكيدها.','Import complete. Review extracted fields before confirming.'));$('importFile').value='';}));
+ $('externalOcr').addEventListener('change',processingControls);
+ $('importFile').addEventListener('change',()=>run(async()=>{
+  const file=$('importFile').files[0];if(!file)return;if(!allowDiscard())return;
+  if(file.size>5*1024*1024)throw new Error(text('الحد الأقصى 5 ميغابايت.','Maximum file size is 5 MB.'));
+  const external=$('externalOcr').checked&&/\.pdf$/i.test(file.name);
+  status(external?text('جارٍ فحص PDF ومعالجة الصفحات المختارة عبر المزود…','Inspecting PDF and processing selected pages through the provider…'):text('جارٍ استخراج الملف ضمن حدود المعالجة…','Extracting the document within processing limits…'));
+  const form=new FormData();form.append('file',file);form.append('mode','rebuild');
+  if(external){form.append('run_ocr','true');form.append('processing_mode',$('ocrMode').value);form.append('language_hint','auto');}
+  const result=await api('/api/resumes/import','POST',form);await open(result);
+  $('importDetails').hidden=false;$('importText').textContent=(result.extraction.warnings||[]).join('\n')+'\n\n'+result.extraction.text;
+  status(text('اكتمل الاستيراد. راجع الحقول المستخرجة قبل تأكيدها.','Import complete. Review extracted fields before confirming.')+usageNote(result.usage));
+  $('importFile').value='';$('externalOcr').checked=false;
+ }));
  $('resumeTitle').addEventListener('input',()=>{dirty=true;updateDirty();});
  $('documentLanguage').addEventListener('change',()=>{beforeEdit();draft.language=$('documentLanguage').value;changed();});
  $('careerLevel').addEventListener('change',()=>{beforeEdit();draft.career_level=$('careerLevel').value;changed();});
@@ -214,7 +249,7 @@
  $('deleteResume').addEventListener('click',()=>run(async()=>{if(!window.confirm(text('حذف هذه السيرة ومصادرها وإصداراتها وتصديراتها نهائيًا؟','Permanently delete this resume, its sources, versions and exports?')))return;await api(`/api/resumes/${current.id}`,'DELETE');current=null;draft=null;dirty=false;$('workspace').hidden=true;await refreshLibrary();status(text('حُذفت السيرة وملفاتها من الاستوديو.','Resume and its Studio files deleted.'));}));
  $('careerContext').addEventListener('click',()=>run(async()=>{await save();const result=await api(`/api/resumes/${current.id}/career-context`);$('careerResult').textContent=text('المهارات المؤكدة المتاحة للتحليل المهني: ','Confirmed skills available to career analysis: ')+(result.profile.skills||[]).join(' · ');status(text('اكتمل تحليل حقائق السيرة بمحرك التطوير المهني. لا تُحوّل التوصيات إلى مؤهلات مكتسبة.','Confirmed facts analyzed with the existing career engine. Learning recommendations remain separate.'));}));
  $('linkApplication').addEventListener('click',()=>run(async()=>{const href=$('downloadExport').getAttribute('href');if(dirty||!href)throw new Error(text('احفظ السيرة وصدّر ملفًا أولًا.','Save and export the resume first.'));const exportId=new URL(href,location.origin).searchParams.get('export_id');await api(`/api/resumes/${current.id}/link-application`,'POST',{revision:current.revision,export_id:exportId});status(text('سُجّلت نسخة السيرة في طلباتك كمسودة. لم يُرسل أي طلب.','Recorded this resume version as a draft application.'));}));
- $('toggleLocale').addEventListener('click',()=>{locale=locale==='ar'?'en':'ar';document.documentElement.lang=locale;document.documentElement.dir=locale==='ar'?'rtl':'ltr';$('toggleLocale').textContent=locale==='ar'?'English':'العربية';document.querySelectorAll('[data-ar][data-en]').forEach(x=>x.textContent=x.dataset[locale]);if(draft){renderFields();renderPreview();renderEvidence();updateDirty();}});
+ $('toggleLocale').addEventListener('click',()=>{locale=locale==='ar'?'en':'ar';document.documentElement.lang=locale;document.documentElement.dir=locale==='ar'?'rtl':'ltr';$('toggleLocale').textContent=locale==='ar'?'English':'العربية';document.querySelectorAll('[data-ar][data-en]').forEach(x=>x.textContent=x.dataset[locale]);processingControls();if(draft){renderFields();renderPreview();renderEvidence();updateDirty();}});
  window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
  run(async()=>{const result=await api('/api/resumes/capabilities');caps=result.capabilities;$('templateSelect').innerHTML=result.templates.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');for(const option of $('exportFormat').options)if(option.value==='pdf'&&!caps.render.pdf){option.disabled=true;option.textContent='PDF · '+text('المحوّل غير مجهّز','converter not configured');}await refreshLibrary();status(text('اختر سيرة محفوظة، أو ابدأ من بياناتك.','Choose a saved resume or start with your facts.'));});
 })();

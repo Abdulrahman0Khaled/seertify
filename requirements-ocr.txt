@@ -1,0 +1,2 @@
+# Optional direct Gemini PDF OCR transport; OpenRouter uses requests instead.
+google-genai>=2.31,<3

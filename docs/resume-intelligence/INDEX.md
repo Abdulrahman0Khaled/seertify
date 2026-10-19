@@ -1,6 +1,6 @@
 # Resume Intelligence Studio documentation
 
-This folder records implementation facts, design contracts and remaining release gates. The final report is intentionally marked not final until the independent review is complete.
+This folder records the reviewed implementation, design contracts and remaining product-release gates. Current validation and limitations are in the final report.
 
 1. [Repository audit](REPOSITORY_AUDIT.md)
 2. [Requirements traceability](REQUIREMENTS_TRACEABILITY.md)
@@ -10,3 +10,4 @@ This folder records implementation facts, design contracts and remaining release
 6. [API contracts](API_CONTRACTS.md) · [Database migrations](DATABASE_MIGRATIONS.md) · [Security and privacy](SECURITY_PRIVACY.md)
 7. [Open-source evaluation](OPEN_SOURCE_EVALUATION.md) · [Test plan](TEST_PLAN.md) · [Quality benchmarks](QUALITY_BENCHMARKS.md)
 8. [Implementation tracker](IMPLEMENTATION_TRACKER.md) · [Independent review handoff](INDEPENDENT_REVIEW_HANDOFF.md) · [Final implementation report](FINAL_IMPLEMENTATION_REPORT.md)
+9. [Hybrid external processing: configuration, cost, privacy and verified scope](EXTERNAL_PROCESSING.md)

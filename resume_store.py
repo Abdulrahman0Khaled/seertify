@@ -174,10 +174,10 @@ class ResumeStore:
                     existing = previous["resume_id"]
                     row = con.execute("SELECT * FROM resumes WHERE user_id=? AND id=?", (self.user_id, existing)).fetchone()
                     result = self._aggregate(row)
-                    result["sources"] = [{**dict(s), "filename": s["name"], "extraction": json.loads(s["extraction"])}
+                    result["sources"] = [self._source_descriptor(s)
                                          for s in con.execute("SELECT source_id,name,format,sha256,extraction,created_at FROM resume_sources WHERE user_id=? AND resume_id=?",
                                                                (self.user_id, existing))]
-                    return result
+                    return self._with_fact_review(result)
             if con.execute("SELECT COUNT(*) FROM resumes WHERE user_id=?", (self.user_id,)).fetchone()[0] >= 100:
                 raise ResumeError("Resume limit reached", 400, "RESUME_LIMIT")
             if con.execute("SELECT COUNT(*) FROM resume_versions WHERE user_id=?", (self.user_id,)).fetchone()[0] >= _MAX_USER_VERSIONS:
@@ -199,10 +199,30 @@ class ResumeStore:
         with self._connect() as con:
             row = self._row(con, resume_id)
             result = self._aggregate(row)
-            result["sources"] = [{**dict(r), "filename": r["name"], "extraction": json.loads(r["extraction"])} for r in con.execute(
+            result["sources"] = [self._source_descriptor(r) for r in con.execute(
                 "SELECT source_id,name,format,sha256,extraction,created_at FROM resume_sources WHERE user_id=? AND resume_id=? ORDER BY created_at",
                 (self.user_id, resume_id))]
-            return result
+            return self._with_fact_review(result)
+
+    @staticmethod
+    def _with_fact_review(result):
+        from resume_fact_guard import review_professional_facts
+        result["fact_review"] = review_professional_facts(result["document"],
+            [source.get("extraction", {}).get("text", "") for source in result.get("sources", [])])
+        return result
+
+    @staticmethod
+    def _source_descriptor(row):
+        result = dict(row)
+        result["filename"] = result["name"]
+        extraction = json.loads(result["extraction"])
+        if "text" in extraction:
+            text = extraction["text"]
+            if (not isinstance(text, str) or
+                    hashlib.sha256(text.encode("utf-8")).hexdigest() != extraction.get("text_sha256")):
+                raise ResumeError("Stored source text failed checksum validation", 500, "SOURCE_TEXT_CORRUPT")
+        result["extraction"] = extraction
+        return result
 
     def list(self):
         with self._connect() as con:
@@ -349,8 +369,17 @@ class ResumeStore:
             raise ResumeError("Source checksum does not match content", 400, "SOURCE_HASH_MISMATCH")
         if extraction is not None and not isinstance(extraction, dict):
             raise ResumeError("Source extraction metadata must be an object")
+        extraction = copy.deepcopy(extraction or {})
+        if "text" in extraction:
+            text = extraction["text"]
+            if not isinstance(text, str) or len(text) > 200_000:
+                raise ResumeError("Invalid extracted source text", 400, "INVALID_SOURCE_TEXT")
+            text_digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+            if extraction.get("text_sha256", text_digest) != text_digest:
+                raise ResumeError("Source text checksum mismatch", 400, "SOURCE_TEXT_HASH_MISMATCH")
+            extraction["text_sha256"] = text_digest
         return {"id": sid, "filename": name.strip(), "format": format, "sha256": digest,
-                "extraction": extraction or {}, "blob": blob, "created_at": _now()}
+                "extraction": extraction, "blob": blob, "created_at": _now()}
 
     def _insert_source(self, con, resume_id, source):
         if con.execute("SELECT COUNT(*) FROM resume_sources WHERE user_id=? AND resume_id=?", (self.user_id, resume_id)).fetchone()[0] >= 20:
@@ -390,6 +419,9 @@ class ResumeStore:
         result["extraction"] = json.loads(result["extraction"])
         if hashlib.sha256(result["blob"]).hexdigest() != result["sha256"]:
             raise ResumeError("Stored source failed checksum validation", 500, "SOURCE_CORRUPT")
+        extraction = result["extraction"]
+        if "text" in extraction and hashlib.sha256(extraction["text"].encode("utf-8")).hexdigest() != extraction.get("text_sha256"):
+            raise ResumeError("Stored source text failed checksum validation", 500, "SOURCE_TEXT_CORRUPT")
         return result
 
     def add_export(self, resume_id, revision, format, blob, validation):
@@ -538,8 +570,8 @@ class ResumeStore:
                 if any(eid not in evidence_by_id for eid in evidence_ids):
                     raise ResumeError("Suggestion references unknown evidence", 422, "INVALID_EVIDENCE")
                 evidence = [{"text": evidence_by_id[eid].get("original_text", "")} for eid in evidence_ids]
-                from resume_intelligence import validate_rewrite
-                validation = validate_rewrite(current_text, new_text, evidence)
+                from resume_intelligence import validate_rewrite, protected_resume_facts
+                validation = validate_rewrite(current_text, new_text, evidence, protected_resume_facts(document))
                 if not validation.get("accepted"):
                     raise ResumeError("Suggested text did not pass conservative claim checks", 422, "UNSUPPORTED_REWRITE")
                 setter(new_text)
@@ -559,9 +591,9 @@ class ResumeStore:
                         (decision, decision_text, self.user_id, resume_id, suggestion_id))
             updated_row = self._row(con, resume_id)
             aggregate = self._aggregate(updated_row)
-            aggregate["sources"] = [{**dict(source), "filename": source["name"], "extraction": json.loads(source["extraction"])}
+            aggregate["sources"] = [self._source_descriptor(source)
                                     for source in con.execute("SELECT source_id,name,format,sha256,extraction,created_at FROM resume_sources WHERE user_id=? AND resume_id=?",
                                                               (self.user_id, resume_id))]
             aggregate["decision"] = {"suggestion_id": suggestion_id, "status": decision,
                                       "revision": updated_row["revision"], "validation": validation if decision in {"accept", "edited"} else None}
-        return aggregate
+            return self._with_fact_review(aggregate)

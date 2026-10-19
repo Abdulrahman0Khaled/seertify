@@ -17,7 +17,7 @@ from pydantic import ValidationError
 def register_resume_routes(app, *, login_required, workspace, profile, archive, ai_service, tracker):
     from resume_model import from_profile, validate_resume, make_evidence
     from resume_store import ResumeStore, ResumeError
-    from resume_intelligence import analyze_resume, suggestions, tailor_document, validate_rewrite
+    from resume_intelligence import analyze_resume, suggestions, tailor_document, validate_rewrite, protected_resume_facts
     from resume_documents import (DocumentError, TEMPLATES, capabilities, ingest_document,
                                   render_document, validate_artifact)
 
@@ -186,8 +186,12 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
                 processing_mode=processing)
         else:
             result = ingest_document(blob, file.filename or "upload")
-        source = {**result["source"], "blob": blob,
-                  "extraction": {k: v for k, v in result["extraction"].items() if k != "text"}}
+        extraction = result["extraction"]
+        extraction["text_sha256"] = hashlib.sha256(extraction["text"].encode("utf-8")).hexdigest()
+        from resume_fact_guard import review_professional_facts
+        extraction["fact_review"] = review_professional_facts(result["document"], [extraction["text"]])
+        # Persist the full immutable transcript independently of editable fields.
+        source = {**result["source"], "blob": blob, "extraction": extraction}
         try:
             item = store(user).create(result["document"], title=request.form.get("title") or file.filename,
                                       source=source, idempotency_key=request.headers.get("Idempotency-Key", ""))
@@ -263,6 +267,13 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
         paths = data.get("field_paths")
         if paths is not None and (not isinstance(paths, list) or not all(isinstance(x, str) for x in paths)):
             raise ResumeError("field_paths must be an array of field paths.")
+        from resume_fact_guard import professional_fact_blockers
+        blocking = [issue for issue in professional_fact_blockers(document)
+                    if paths is None or issue["field_path"] in paths]
+        if blocking:
+            return jsonify(error="Correct conflicting facts or invalid dates before confirming them.",
+                           code="FACT_REVIEW_REQUIRED", fact_review=current["fact_review"],
+                           blockers=blocking[:80], blocker_count=len(blocking)), 422
         for entry in document.get("evidence", []):
             if paths is None or entry["field_path"] in paths:
                 if entry["status"] not in {"missing", "conflicting"}:
@@ -275,9 +286,10 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
     @guard
     def analyze(user, resume_id):
         data = payload()
-        document = store(user).get(resume_id)["document"]
+        current = store(user).get(resume_id)
+        document = current["document"]
         job = target(data) if data.get("job_id") or data.get("description") else None
-        return jsonify(analyze_resume(document, job))
+        return jsonify(**analyze_resume(document, job), fact_review=current["fact_review"])
 
     @bp.get("/api/resumes/<resume_id>/career-context")
     @login_required
@@ -378,7 +390,7 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
             return jsonify(error=result.get("error", "AI unavailable"), code=result.get("code"),
                            usage=result.get("usage", {})), 503
         proposal = result["data"]
-        check = validate_rewrite(value, proposal["proposed_text"], evidence)
+        check = validate_rewrite(value, proposal["proposed_text"], evidence, protected_resume_facts(current["document"]))
         if not check.get("accepted", False):
             return jsonify(error="The proposal requires unsupported factual changes and was rejected.",
                            code="UNSUPPORTED_REWRITE", validation=check, usage=result.get("usage")), 422

@@ -15,3 +15,13 @@ Evidence statuses are `verified`, `extracted_unconfirmed`, `user_supplied`, `con
 The canonical resume schema is version `1.0`; database schema migrations are independently versioned (currently version 2). Validation rejects unknown keys and bounds collection/text lengths. Dates remain strings for exchange compatibility. `make_evidence()` creates provenance for populated leaf strings; it is not a truth verifier. Profile and import adapters are covered by mappings/provenance tests, but ambiguous source extraction still requires user review.
 
 JSON Resume remains the interoperability reference, not a guarantee that every extension validates against its external schema. A versioned adapter must preserve unknown standard-compatible data only when validated and must not silently discard extensions.
+
+Source records now retain the complete extracted transcript in
+`extraction.text` (maximum 200,000 characters), its `text_sha256`, extraction
+quality diagnostics and the initial fact-review report. These are independent
+of the editable canonical document. The store calculates a fresh `fact_review`
+for reads and analysis; it does not reuse stale import review after edits.
+Integrity checks reject modified transcripts before source-backed review. The
+existing version-2 source metadata column is reused, so no schema migration is
+required. Older records may lack a transcript. The derived review report is API
+metadata, not an additional canonical resume field.

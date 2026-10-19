@@ -26,6 +26,7 @@ from typing import Any
 from xml.etree import ElementTree as ET
 
 from resume_model import from_parsed, make_evidence, validate_resume
+from resume_quality import assess_text_quality, pdf_page_texts, quality_summary
 
 MAX_SOURCE_BYTES = 5 * 1024 * 1024
 MAX_PDF_PAGES = 15
@@ -143,7 +144,7 @@ def _docx_text(blob: bytes) -> str:
     return "\n".join(chunks)
 
 
-def _pdf_text(blob: bytes, run_ocr: bool) -> tuple[str, int, list[str], str]:
+def _pdf_text(blob: bytes, run_ocr: bool):
     try:
         from pypdf import PdfReader
     except ImportError as exc:
@@ -155,35 +156,22 @@ def _pdf_text(blob: bytes, run_ocr: bool) -> tuple[str, int, list[str], str]:
         pages = len(reader.pages)
         if pages > MAX_PDF_PAGES:
             raise DocumentError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit.", 422, "PDF_PAGE_LIMIT")
-        page_texts = [(page.extract_text() or "") for page in reader.pages]
+        entries = pdf_page_texts(reader, blob)
     except DocumentError:
         raise
     except Exception as exc:
         raise DocumentError("The PDF could not be read.", 422, "INVALID_PDF") from exc
     warnings: list[str] = []
-    sparse = [i + 1 for i, text in enumerate(page_texts) if len(re.sub(r"\s", "", text)) < 25]
-    method = "pypdf"
-    if sparse:
-        # Optional layout extractor is only a conditional comparison/fallback.
-        try:
-            import pdfplumber
-            with pdfplumber.open(io.BytesIO(blob)) as pdf:
-                alternative = [page.extract_text(layout=True) or "" for page in pdf.pages[:MAX_PDF_PAGES]]
-            if sum(map(len, alternative)) > sum(map(len, page_texts)) * 1.15:
-                page_texts = alternative
-                method = "pypdf+pdfplumber"
-        except ImportError:
-            pass
-        except Exception:
-            warnings.append("Optional PDF layout comparison failed; primary text extraction was retained.")
-        sparse = [i + 1 for i, text in enumerate(page_texts) if len(re.sub(r"\s", "", text)) < 25]
-    if sparse:
+    suspect = [p["page_number"] for p in entries if p["needs_ocr"]]
+    method = "pypdf+pdfplumber" if any(p["method"] == "pdfplumber" for p in entries) else "pypdf"
+    page_texts = [p["text"] for p in entries]
+    if suspect:
         if run_ocr:
-            raise DocumentError("Scanned pages were detected, but no OCR backend is configured.", 422, "OCR_UNAVAILABLE")
+            raise DocumentError("PDF text quality needs external OCR processing.", 422, "OCR_UNAVAILABLE")
         if not any(text.strip() for text in page_texts):
             raise DocumentError("No PDF text layer was found and OCR is unavailable.", 422, "OCR_UNAVAILABLE")
-        warnings.append("Some pages have little or no text; this may be a scanned PDF. OCR is unavailable.")
-    return "\n\n".join(page_texts), pages, warnings, method
+        warnings.append("Some PDF pages failed text-quality checks; select external processing or review those pages manually.")
+    return "\n\n".join(page_texts), pages, warnings, method, quality_summary(entries)
 
 
 def _language(text: str) -> str:
@@ -228,11 +216,12 @@ def _ingest_document_inline(blob: bytes, filename: str, run_ocr: bool = False,
     warnings: list[str] = []
     source_id = hashlib.sha256(blob).hexdigest()
     page_count = None
+    extraction_quality = None
     canonical: dict[str, Any] | None = None
     if ext == ".pdf":
         if not blob.startswith(_PDF_MAGIC):
             raise DocumentError("File content does not match the PDF extension.", 415, "TYPE_MISMATCH")
-        raw, page_count, warnings, method = _pdf_text(blob, run_ocr)
+        raw, page_count, warnings, method, extraction_quality = _pdf_text(blob, run_ocr)
         if not raw.strip():
             raise DocumentError("PDF has no extractable text.", 422, "NO_TEXT_LAYER")
     elif ext == ".docx":
@@ -260,6 +249,9 @@ def _ingest_document_inline(blob: bytes, filename: str, run_ocr: bool = False,
 
     if len(raw) > 200_000:
         raise DocumentError("Extracted content exceeds the 200,000-character limit.", 422, "TEXT_TOO_LARGE")
+    if extraction_quality is None:
+        extraction_quality = quality_summary([{"page_number": 1, "method": method,
+            "quality": assess_text_quality(raw, allow_sparse=True)}])
     if canonical is None:
         try:
             from cv_parser import parse_cv
@@ -303,7 +295,8 @@ def _ingest_document_inline(blob: bytes, filename: str, run_ocr: bool = False,
                        "format": ext[1:], "sha256": source_id, "method": method,
                        "immutable": True},
             "extraction": {"text": raw, "language": canonical["language"], "warnings": list(dict.fromkeys(warnings)),
-                           "quality": score, "status": status, "method": method, "pages": page_count}}
+                           "quality": score, "status": status, "method": method, "pages": page_count,
+                           "quality_assessment": extraction_quality}}
 
 
 def ingest_document(blob: bytes, filename: str, run_ocr: bool = False,

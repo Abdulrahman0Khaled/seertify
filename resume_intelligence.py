@@ -301,7 +301,7 @@ def suggestions(document):
     return {"questions": questions[:30], "suggestions": [], "requires_user_confirmation": True}
 
 
-def validate_rewrite(original, proposed, evidence):
+def validate_rewrite(original, proposed, evidence, protected_facts=()):
     """Conservative syntactic screen; never claims to prove semantic entailment."""
     if not all(isinstance(x, str) for x in (original, proposed)) or not isinstance(evidence, list):
         return {"accepted": False, "reasons": ["invalid_input"], "semantic_proof": False}
@@ -350,5 +350,18 @@ def validate_rewrite(original, proposed, evidence):
     proposed_entities = entities(proposed)
     if proposed_entities - source_entities:
         reasons.append("possible_new_organization_or_entity")
-    return {"accepted": not reasons, "reasons": sorted(set(reasons)), "semantic_proof": False,
+    from resume_fact_guard import compare_rewrite_facts
+    comparison = compare_rewrite_facts(original, proposed, protected_facts)
+    reasons.extend(comparison["issues"])
+    return {"accepted": not reasons, "reasons": sorted(set(reasons)), "fact_comparison": comparison, "semantic_proof": False,
             "requires_human_review": True, "note": "Passing this conservative screen is not semantic proof; the user must review every claim."}
+
+
+def protected_resume_facts(document):
+    """Names and credentials cannot be swapped into/out of a rewritten passage."""
+    facts = [document.get("basics", {}).get("name", "")]
+    for collection, keys in (("work", ("name", "position")), ("education", ("institution", "studyType")),
+                             ("certificates", ("name", "issuer"))):
+        for entry in document.get(collection, []):
+            facts.extend(entry.get(key, "") for key in keys)
+    return [value for value in facts if isinstance(value, str) and value.strip()]

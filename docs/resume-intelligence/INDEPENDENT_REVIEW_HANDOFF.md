@@ -18,3 +18,13 @@ Core: `resume_model.py`, `resume_store.py`, `resume_intelligence.py`, `resume_do
 8. Run the full existing regression suite and feature tests. Record environment, counts, skips, warnings, and any test that needs unavailable dependencies. For optional OCR, inspect the page-subset safety boundary, provider/page mapping, exact coverage rejection, usage handling and unconfirmed provenance; do not infer provider accuracy from synthetic tests.
 
 Scoped implementation review is complete: no critical blocker remains open in the reviewed OCR path. Final regression covered 1074 tests (1071 passed, 3 skipped) in normal-exit batches of 286, 233 and 555; browser journeys passed 34 local-flow and 23 OCR-flow assertions. Synthetic OCR contract tests cover preflight, mixed/scanned text, the installed SDK over mocked HTTP, provider response validation, accounting, telemetry and failure cleanup; no live provider call, provider-accuracy result or production check is claimed. Remaining product-release review: legal/SBOM, human-adjudicated import/OCR accuracy and unsupported-claim evaluation, visual office-product/font review, PDF converter testing, provider billing validation, retention/backups policy, and operational readiness.
+
+Quality/fact-gate follow-up: reviewed `resume_quality.py`, `resume_fact_guard.py`
+and parser/API/store/UI integration. No critical integration defect was found;
+review-requested readable/mixed page-routing and transcript-integrity regressions
+were added. Updated regression totals are 1096 tests (1093 passed, 3 skipped),
+normal-exit batches 286/233/577; browser journeys cover 36 + 27 assertions.
+Confirmation blocks invalid/reversed dates and conflicting evidence independently
+of report truncation. Proposal acceptance rechecks edited text. This remains
+synthetic implementation validation, not real-world qualification verification
+or a semantic/OCR accuracy benchmark.

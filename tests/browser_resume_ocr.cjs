@@ -39,6 +39,11 @@ async function main(){
  assert.ok(result.document.evidence.every(e=>e.status==='extracted_unconfirmed'));
  const source=await page.request.get(base+await page.locator('#sourceLinks a').getAttribute('href'));
  assert.equal(Buffer.compare(await source.body(),fs.readFileSync(scan)),0);
+ const saved=await page.request.get(`${base}/api/resumes/${result.id}`),reopened=await saved.json();
+ assert.equal(reopened.sources[0].extraction.text,result.extraction.text);
+ assert.equal(reopened.sources[0].extraction.text_sha256,result.extraction.text_sha256);
+ assert.equal(reopened.fact_review.factual_truth_verified,false);
+ assert.ok((await page.locator('#importReview').textContent()).includes('اجتازت مؤشرات قابلية القراءة'));
  assert.equal(result.processing_mode,'auto');
  // A later ordinary import must not silently reuse the previous external choice.
  const localDone=page.waitForResponse(r=>r.url().endsWith('/api/resumes/import')&&r.request().method()==='POST');

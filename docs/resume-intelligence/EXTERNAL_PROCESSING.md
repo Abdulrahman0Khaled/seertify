@@ -11,24 +11,39 @@ external document-analysis, translation or semantic-matching operation.
 ```mermaid
 flowchart LR
     A[Uploaded PDF] --> B[Bounded local inspection]
-    B --> C[Native page text]
-    B --> D{External choice for this upload?}
-    D -->|Yes| E[Sanitized sparse pages or all pages]
-    E --> F[Active Gemini or OpenRouter PDF-native model]
-    F --> G[Strict JSON and complete page validation]
-    C --> H[Conservative local field mapping]
-    G --> H
-    H --> I[Unconfirmed fields and immutable source]
-    I --> J[User correction and confirmation]
+    B --> C[Native page text and quality checks]
+    C --> D{External processing selected?}
+    D -->|No| H[Conservative local field mapping; no AI request]
+    D -->|Yes| E{Full external reread selected?}
+    E -->|Yes| F[Sanitized subset of all pages]
+    E -->|No| Q[Select pages still failing quality checks]
+    Q -->|No poor pages| H
+    Q -->|Poor pages| M[Sanitized poor pages]
+    F --> M
+    M --> N[Active Gemini or OpenRouter PDF-native model]
+    N --> V[Readable exact-page response required]
+    V --> H
+    H --> I[Unconfirmed fields, transcript and immutable source]
+    I --> K[User correction and confirmation]
 ```
 
 The default import is local. The UI checkbox applies to the next upload and
-resets on success. `auto` sends pages containing fewer than 25 non-whitespace
-extracted characters. This is a sparsity heuristic, not a scan-quality detector.
-`external` sends every page when the user requests a full reread. Native text is
-retained during merging; complex reading order and field classification still
-need review. DOCX/TXT/JSON remain local. Existing optional narrow AI rewrite is
-unchanged.
+resets on success. A bounded local quality helper assesses each PDF page using
+sparsity (fewer than 25 non-whitespace characters), replacement and CID markers,
+control/private-use glyphs, low letter density, fragmented single-character
+tokens, repeated glyphs, and images with sparse text (fewer than 120 visible
+characters). Pages that fail these heuristics first try local `pdfplumber`
+layout extraction. `auto` sends only pages still failing quality checks, and
+makes no AI request when every page is readable. `external` sends every page
+only when the user explicitly chooses a full reread. Good native text may be
+merged with OCR on an explicitly full reread; poor/corrupt native text is
+replaced by OCR and is not merged, preventing corrupt glyphs from contaminating
+the transcript. DOCX/TXT/JSON remain local. Existing optional narrow AI rewrite
+is unchanged.
+
+These quality checks are routing heuristics. They cannot prove that extraction
+is complete or that a transcribed statement is true. OCR output is rejected if
+it still fails readability checks, even when it is nonempty.
 
 PDF inspection runs in a subprocess with an 18-second timeout, 15-second CPU
 limit, 512 MiB address-space ceiling and two concurrent inspector slots. The
@@ -85,12 +100,19 @@ treated as zero. A private cache hit reports `charged:false`.
 
 ## Data, failure and deletion
 
-Schema validation requires exactly one nonempty entry for every requested
+Schema validation requires exactly one readable entry for every requested
 original page, with no extra/duplicate pages, 20,000 characters per page and
-100,000 total. An explicitly unreadable/empty page fails validation. The app
-saves no partial resume and reports that a reservation may still have been
-charged. Local mapping remains heuristic and every imported fact remains
-`extracted_unconfirmed`, including provider transcriptions.
+100,000 total. An unreadable/empty page fails validation. The app saves no
+partial resume and reports that a reservation may still have been charged.
+Local mapping remains heuristic and every imported fact remains
+`extracted_unconfirmed`, including provider transcriptions. The full extracted
+transcript is stored as `resume_sources.extraction.text` with its SHA-256
+checksum, separate from editable canonical fields and available after reload.
+This uses the existing source record; no database schema migration is needed.
+Source alignment is shown separately from factual truth. Malformed or reversed
+professional dates and conflicting evidence block `/verify`; rewrite checks are
+repeated when a proposal is accepted or edited. These are conservative review
+gates, not semantic or external fact verification.
 
 Telemetry records source hash, byte/page counts, model, task, duration and
 numeric usage. PDF/base64 bytes, filenames, OCR text and resume API bodies are

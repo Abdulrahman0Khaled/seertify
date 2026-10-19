@@ -25,7 +25,7 @@ External PDF import uses the same multipart endpoint with `file`, `mode=rebuild`
 `run_ocr=true`, `processing_mode=auto|external` and optional
 `language_hint=auto|ar|en|mixed`. Without an external choice, processing defaults
 to `local`; explicitly requesting `auto`/`external` without `run_ocr=true` returns
-`OCR_CHOICE_REQUIRED`. `auto` processes sparse pages only; `external` processes
+`OCR_CHOICE_REQUIRED`. `auto` processes pages failing local readability checks after a local layout fallback; `external` processes
 all pages. OCR currently accepts PDF only. Original source and resume are saved
 only after all requested pages validate. The 201 response adds `processing_mode`,
 `usage` and extraction metadata (`ocr_used`, `ocr_pages`, `ocr_provider`,
@@ -33,3 +33,14 @@ only after all requested pages validate. The 201 response adds `processing_mode`
 available and saves no resume. Budget rejection maps to HTTP 429. Discovery
 adds `capabilities.ingest.external_ocr` configuration/limits without a provider
 request. See [external processing](EXTERNAL_PROCESSING.md) for cost and privacy.
+
+Import responses and saved source metadata include `quality_assessment`,
+full `text`, `text_sha256` and initial `fact_review`. Resume reads expose an
+updated top-level `fact_review`, and `/analyze` returns that report alongside
+content/job checks. This report distinguishes source alignment, user
+confirmation and unknown real-world truth; it never certifies credentials.
+`/verify` rejects malformed/reversed dates or conflicting evidence with HTTP
+422 `FACT_REVIEW_REQUIRED`, a bounded `blockers` list and `blocker_count`,
+before mutation. Rewrites expose `validation.fact_comparison` and are checked
+again during acceptance, including edited text. A nonempty but corrupt OCR
+response returns `OCR_LOW_QUALITY` with usage preserved and saves no resume.

@@ -11,6 +11,17 @@ SQLite journey with an explicitly offline provider fixture; the existing
 `node tests/browser_resume_studio.cjs` verifies the ordinary local workflow.
 No live provider OCR accuracy or billing result is inferred from these tests.
 
+Quality/fact-gate follow-up: `tests.test_resume_quality_pipeline` verifies
+readable/mixed/corrupt page routing, local extraction recovery before OCR,
+corrupt OCR rejection, transcript persistence through edits/reopening, checksum
+failure before fact review, confirmation blocking/repair, metric-context swaps
+and edited-proposal rejection. `tests.test_resume_fact_guard` exercises source
+boundaries, current evidence, truncation-independent blockers, credentials,
+dates, negation and seniority/proficiency changes in English/Arabic. Browser
+journeys additionally verify restored source text and visible quality/fact
+review. These synthetic checks do not establish real-world factual truth or
+OCR/semantic precision and recall.
+
 Baseline before feature edits: `python3 -m unittest discover tests` — 972 run, 3 skipped, 0 failures/errors, 52.947s. `pytest` could not run (`No module named pytest`). That baseline did not include browser/live/ops/production checks. Feature browser checks were later run against a local isolated synthetic fixture. Tests must use synthetic fixtures and temporary workspaces/databases.
 
 Environment: Python 3.12 in `.runtime/resume-venv`, created with `python3 -m venv --system-site-packages .runtime/resume-venv`; pinned feature dependencies are in `requirements-web.txt`. No credentials are needed for tests. Focused commands:

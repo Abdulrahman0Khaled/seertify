@@ -124,6 +124,13 @@ async function main() {
   const sourceResponse = await page.request.get(new URL(await page.locator('#sourceLinks a').getAttribute('href'), base).toString());
   assert.equal(sourceResponse.status(), 200);
   assert.equal(await sourceResponse.text(), resumeText);
+  const importedId=await page.locator('#resumeSelect').inputValue();
+  await page.reload({waitUntil:'networkidle'});
+  await page.waitForFunction(()=>!document.body.hasAttribute('aria-busy'));
+  await page.locator('#resumeSelect').selectOption(importedId);
+  await page.locator('#importDetails:not([hidden])').waitFor();
+  assert.ok((await page.locator('#importText').textContent()).includes(resumeText));
+  assert.ok((await page.locator('#importReview').textContent()).includes('حقول مطابقة للمصدر'));
   console.log('STEP TXT imported and original source downloaded');
 
   // Analyze and tailor against a synthetic record in the existing job archive.

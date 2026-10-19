@@ -2,6 +2,9 @@
 
 This folder records the reviewed implementation, design contracts and remaining product-release gates. Current validation and limitations are in the final report.
 
+The extraction-quality and professional-fact controls are described in
+[parsing](PARSING_PIPELINE.md) and [fact verification](FACT_VERIFICATION.md).
+
 1. [Repository audit](REPOSITORY_AUDIT.md)
 2. [Requirements traceability](REQUIREMENTS_TRACEABILITY.md)
 3. [Architecture](ARCHITECTURE.md) · [Feature specification](FEATURE_SPECIFICATION.md) · [Data model](DATA_MODEL.md)

@@ -20,6 +20,7 @@ from pathlib import Path
 
 from resume_documents import DocumentError, MAX_PDF_PAGES, MAX_SOURCE_BYTES, ingest_document
 from resume_model import validate_resume
+from resume_quality import assess_text_quality, pdf_page_texts, quality_summary
 
 _PREFLIGHT_SLOTS = threading.BoundedSemaphore(2)
 _MAX_TOTAL_TEXT = 200_000
@@ -44,11 +45,9 @@ def _preflight_inline(blob: bytes, force_external: bool) -> dict:
         count = len(reader.pages)
         if count > MAX_PDF_PAGES:
             raise DocumentError(f"PDF exceeds the {MAX_PDF_PAGES}-page limit.", 422, "PDF_PAGE_LIMIT")
-        pages = []
-        for idx, page in enumerate(reader.pages, 1):
-            text = page.extract_text() or ""
-            pages.append({"page_number": idx, "text": text,
-                          "needs_ocr": force_external or len(re.sub(r"\s", "", text)) < 25})
+        pages = pdf_page_texts(reader, blob)
+        for page in pages:
+            page["needs_ocr"] = force_external or page["quality"]["needs_ocr"]
     except DocumentError:
         raise
     except Exception as exc:
@@ -282,6 +281,8 @@ def _ingest_pdf_hybrid(blob: bytes, filename: str, *, user_id: str, ocr_service,
             raise _usage_error("OCR response page coverage does not match the request.", "OCR_PAGE_MISMATCH", 502, usage)
         if not text.strip() or len(text) > _MAX_OCR_PAGE_TEXT:
             raise _usage_error("OCR page text is empty or exceeds its limit.", "OCR_TEXT_LIMIT", 502, usage)
+        if assess_text_quality(text, allow_sparse=True)["needs_ocr"]:
+            raise _usage_error("OCR text failed readability checks.", "OCR_LOW_QUALITY", 422, usage)
         received.append(number)
         ocr_text[number] = text
     if sorted(received) != requested or sum(map(len, ocr_text.values())) > _MAX_OCR_TOTAL_TEXT:
@@ -295,7 +296,8 @@ def _ingest_pdf_hybrid(blob: bytes, filename: str, *, user_id: str, ocr_service,
         number = page["page_number"]
         local = page["text"]
         if number in ocr_text:
-            content = _merge_page_text(local, ocr_text[number])
+            # Corrupt local glyphs must not contaminate a readable transcription.
+            content = ocr_text[number] if page["quality"]["needs_ocr"] else _merge_page_text(local, ocr_text[number])
         else:
             content = local
         page_texts.append((number, content))
@@ -337,7 +339,12 @@ def _ingest_pdf_hybrid(blob: bytes, filename: str, *, user_id: str, ocr_service,
                   "warnings": list(dict.fromkeys(combined_warnings)), "quality": result["extraction"].get("quality", 0),
                   "status": "needs_review", "method": "local_text+external_ocr",
                   "pages": preflight["page_count"], "ocr_pages": requested,
-                  "ocr_used": True, "ocr_provider": provider, "ocr_model": model}
+                  "ocr_used": True, "ocr_provider": provider, "ocr_model": model,
+                  "local_quality": quality_summary(preflight["pages"]),
+                  "quality_assessment": quality_summary([{"page_number": number,
+                      "method": "external_ocr" if number in ocr_text else "native_text",
+                      "quality": assess_text_quality(text, allow_sparse=number in ocr_text)}
+                      for number, text in page_texts])}
     source["ocr_provider"] = provider
     source["ocr_model"] = model
     return {"document": canonical, "source": source, "source_blob": blob,

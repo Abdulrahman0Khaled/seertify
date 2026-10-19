@@ -68,6 +68,8 @@
     OCR_MODEL_REQUIRED:text('المزود الحالي يحتاج نموذجًا يدعم PDF في إعداد OCR.','Set a PDF-capable OCR model for the current provider.'),
     OCR_DISABLED:text('المعالجة الخارجية معطلة في إعدادات المنصة.','External processing is disabled in platform settings.'),
     OCR_INVALID_RESPONSE:text('أعاد النموذج نصًا ناقصًا أو غير صالح. لم تُحفظ سيرة من هذه النتيجة.','The model returned incomplete or invalid text. No resume was saved from this result.'),
+    OCR_LOW_QUALITY:text('لم يجتز النص الناتج فحص قابلية القراءة. ارفع مسحًا أوضح أو نسخة نصية.','The transcription failed readability checks. Upload a clearer scan or text version.'),
+    FACT_REVIEW_REQUIRED:text('صحّح التواريخ غير الصالحة أو الحقائق المتعارضة قبل تأكيدها.','Correct invalid dates or conflicting facts before confirming them.'),
     OCR_PAGE_LIMIT:text('عدد الصفحات المطلوب معالجتها يتجاوز الحد المضبوط. قسّم الملف.','The requested pages exceed the configured OCR limit. Split the file.'),
     OCR_PAGE_MISMATCH:text('لم يغطّ الاستخراج كل الصفحات المطلوبة. لم تُحفظ نتيجة ناقصة.','Extraction did not cover every requested page. No partial result was saved.'),
     budget:text('لا تكفي ميزانيتك اليومية المتبقية لهذا الطلب. يمكنك متابعة التحرير المحلي.','Your remaining daily budget cannot cover this request. Local editing is available.'),
@@ -154,6 +156,28 @@
   $('evidenceList').innerHTML=(current.document.evidence||[]).map(x=>`<div class="evidence-item"><b><bdi>${esc(x.field_path)}</bdi></b> <span class="badge">${esc(x.status)}</span><p dir="auto">${esc(x.original_text)}</p><p class="small">${esc(x.source_type)} · ${esc(x.source_id)} ${esc(x.location)}</p></div>`).join('');
   $('sourceLinks').innerHTML=(current.sources||[]).map(x=>`<a class="source-link" href="/api/resumes/${current.id}/sources/${encodeURIComponent(x.id||x.source_id)}">${esc(text('تنزيل المصدر الأصلي: ','Download original source: '))}${esc(x.filename||x.name)}</a>`).join('');
   $('confirmFacts').checked=false;
+  renderImportReview();
+ }
+ function renderImportReview(){
+  const sources=current.sources||[],notes=[];
+  for(const source of sources){
+   const extraction=source.extraction||{};
+   if(!extraction.text)continue;
+   notes.push((source.filename||'')+'\n'+(extraction.warnings||[]).join('\n')+'\n\n'+extraction.text);
+  }
+  $('importDetails').hidden=!notes.length;$('importText').textContent=notes.join('\n\n────\n\n');
+  const report=current.fact_review||sources.find(x=>x.extraction?.fact_review)?.extraction.fact_review;
+  const summaries=sources.map(x=>x.extraction?.quality_assessment).filter(Boolean);
+  let html='';
+  if(summaries.length)html+=`<p>${esc(text('فحص الاستخراج: ','Extraction checks: '))}${esc(summaries.some(x=>x.status!=='usable')?text('توجد صفحات تحتاج مراجعة','Some pages need review'):text('اجتازت مؤشرات قابلية القراءة','Readability indicators passed'))}</p>`;
+  if(report){
+   const aligned=report.fields.filter(x=>x.source_aligned).length,confirmed=report.fields.filter(x=>x.status==='user_confirmed').length;
+   html+=`<p>${esc(text('حقول مطابقة للمصدر: ','Source-aligned fields: '))}${aligned}/${report.fields.length} · ${esc(text('أكّدها المستخدم: ','User-confirmed: '))}${confirmed}</p>`;
+   const issueLabels={malformed_date:text('صيغة تاريخ غير صالحة','Invalid date format'),end_before_start:text('النهاية أسبق من البداية','End precedes start'),conflicting_evidence:text('أدلة متعارضة','Conflicting evidence'),missing_evidence:text('يحتاج مصدرًا أو تأكيدًا','Needs a source or confirmation'),stale_evidence:text('تغيّر الحقل عن دليله','Field differs from its evidence'),not_found_in_sources:text('غير مطابق حرفيًا للمصدر؛ راجعه','No literal source match; review it')};
+   html+=`<ul>${report.issues.slice(0,20).map(x=>`<li><bdi>${esc(x.field_path)}</bdi>: ${esc(issueLabels[x.code]||text('تحتاج المعلومة مراجعة','Review this fact'))}</li>`).join('')}</ul>`;
+   if(report.truncation?.fields||report.truncation?.issues)html+=`<p>${esc(text('التقرير المعروض مختصر؛ راجع جميع الحقول.','This report is abbreviated; review all fields.'))}</p>`;
+  }
+  $('importReview').innerHTML=html;
  }
  async function refreshLibrary(selected){
   const result=await api('/api/resumes');$('resumeSelect').innerHTML=`<option value="">${esc(text('اختر سيرة أو أنشئ واحدة','Choose or create a resume'))}</option>`+result.resumes.map(x=>`<option value="${esc(x.id)}">${esc(x.title)} · r${x.revision}${x.parent_id?' ↳':''}</option>`).join('');
@@ -178,6 +202,7 @@
   const quality=result.content_quality||{},match=result.job_match;
   let html=`<div class="analysis-block"><h3>${esc(text('جودة المحتوى','Content quality'))}</h3><ul>${(quality.checks||[]).map(x=>`<li>${x.passed?'✓':'○'} ${esc(({contact_or_name:text('الاسم أو وسيلة تواصل','Name or contact'),summary:label('summary'),experience_or_projects:text('خبرات أو مشاريع','Experience or projects'),evidence_registry:text('وجود مصادر للحقول','Field provenance')})[x.id]||x.id)}</li>`).join('')}</ul></div>`;
   html+=`<div class="analysis-block"><h3>${esc(text('قابلية القراءة الآلية','Automated readability'))}</h3><p class="small">${esc(text('تُفحص على الملف بعد التصدير؛ المعاينة وحدها لا تكفي.','Checked on the exported file; preview alone is insufficient.'))}</p></div>`;
+  if(result.fact_review){const r=result.fact_review;html+=`<div class="analysis-block"><h3>${esc(text('مراجعة الحقائق المهنية','Professional fact review'))}</h3><p>${esc(text('ملاحظات تحتاج مراجعة: ','Issues to review: '))}${r.issue_count??r.issues.length}</p><p class="small">${esc(text('مطابقة المصدر لا تثبت صحة المعلومة في الواقع. التأكيد مسؤولية المستخدم.','Source alignment does not establish real-world truth. Confirmation belongs to the user.'))}</p></div>`;}
   if(match)html+=`<div class="analysis-block"><h3>${esc(text('التوافق مع الوظيفة','Job relevance'))}</h3><p>${esc(text('المتطلبات المدعومة: ','Supported requirements: '))}${esc([...(match.supported?.skills||[]),...(match.supported?.certificates||[])].join('، ')||'—')}</p><p class="warning">${esc(text('غير مثبتة: ','Not evidenced: '))}${esc([...(match.gaps?.skills||[]),...(match.gaps?.certificates||[])].join('، ')||'—')}</p><p class="small">${esc(match.guarantee||'')}</p></div>`;
   $('analysisResult').innerHTML=html;
  }

@@ -10,7 +10,7 @@ from monitoring_catalog import FEATURES, feature_for
 
 def routes():
     result = []
-    for filename in ("web_app.py", "web_observability.py"):
+    for filename in ("web_app.py", "web_observability.py", "resume_routes.py"):
         tree = ast.parse((ROOT / filename).read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if not isinstance(node, ast.FunctionDef):
@@ -34,7 +34,7 @@ def routes():
 def main():
     entries = routes()
     rows = ["# جرد الوظائف ومخاطر التعطل", "",
-            "هذا الجرد مولّد من المسارات الفعلية في `web_app.py` و`web_observability.py`، ومن سجل المخاطر في `monitoring_catalog.py`.",
+            "هذا الجرد مولّد من المسارات الفعلية في `web_app.py` و`web_observability.py` و`resume_routes.py`، ومن سجل المخاطر في `monitoring_catalog.py`.",
             f"يشمل {len(entries)} تعريف مسار/طريقة ضمن {len(FEATURES)} عائلة وظيفية، إضافة إلى مراقبة الخدمات والموارد والمهام المجدولة الموضحة في [تصميم التشغيل](SYSTEM_RELIABILITY_AR.md).",
             "", "## الوظائف والمخاطر والتحكم", "",
             "| الوظيفة | متى قد تتعطل؟ | نطاق التأثير | التعامل والتنبيه |", "|---|---|---|---|"]

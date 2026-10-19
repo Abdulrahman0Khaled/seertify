@@ -27,6 +27,8 @@ FEATURES = {
         "غياب سيرة أو أدلة؛ فساد بيانات؛ فشل النموذج أو بيانات السوق", "أظهر حدود التحليل بوضوح؛ استخدم البديل المحلي عند توفره ولا تضف ادعاءات مختلقة."),
     "drafts": Feature("drafts", "توليد وتعديل ومقارنة وتصدير المسودات", 420, "المسودة المطلوبة فقط",
         "تجاوز الميزانية؛ أدلة غير معروفة؛ مسودة غير موجودة؛ صيغة تصدير غير صالحة؛ فشل التخزين", "ارفض النتيجة غير الموثقة؛ لا تعدل الأصل؛ لا تكرر التوليد المدفوع عند مهلة غير محسومة."),
+    "resumes": Feature("resumes", "استوديو السيرة والحقائق والإصدارات والتصدير", 420, "سيرة المستخدم والعملية المطلوبة فقط",
+        "ملف غير مقروء؛ مصدر غير مؤكد؛ إصدار قديم؛ فشل التحقق من النص أو غياب OCR أو محوّل PDF؛ تجاوز الميزانية", "تحقق من الملكية والإصدار والأدلة؛ اعزل التحليل؛ ارفض التصدير الفاقد للحقائق؛ وضّح غياب القدرات ولا تعِد طلب AI غير المحسوم تلقائيًا."),
     "search": Feature("search", "سحب الفرص والبحث عبر البوابات", 160, "مصدر واحد أو نتائج البحث بحسب نطاق الفشل",
         "حظر أو 429؛ مهلة؛ تغيّر صيغة المصدر؛ غياب Bun أو CLI؛ ازدحام طوابير البحث", "أعد النتائج السليمة مع بيان المصادر المتعثرة؛ احترم حدود المصدر وميّز النتائج الفارغة عن فشل الاتصال."),
     "detail": Feature("detail", "تفاصيل فرصة العمل", 40, "تفاصيل الفرصة المطلوبة",
@@ -65,6 +67,8 @@ def feature_for(path):
         key = "settings"
     elif path.startswith(("/api/profile", "/api/preferences")):
         key = "profile"
+    elif path.startswith("/api/resumes"):
+        key = "resumes"
     elif path.startswith("/api/cv/drafts"):
         key = "drafts"
     elif path.startswith(("/api/cv/review", "/api/cv/assess", "/api/cv/elicit")):
@@ -91,7 +95,7 @@ def feature_for(path):
         key = "career"
     elif path.startswith("/api/salary"):
         key = "salary"
-    elif path in ("/", "/favicon.ico") or path.startswith("/static/"):
+    elif path in ("/", "/favicon.ico", "/resume-studio") or path.startswith("/static/"):
         key = "frontend"
     else:
         return None

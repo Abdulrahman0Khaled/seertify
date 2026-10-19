@@ -4432,6 +4432,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <i class="fa-solid fa-user-gear"></i>
           <span data-i18n="static_10">الملف الشخصي والمهارات</span>
         </button>
+        <a href="/resume-studio" id="resumeStudioLink" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-600 dark:text-slate-400">
+          <i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>استوديو السيرة · Resume Studio</span>
+        </a>
         <!-- ADMIN ONLY TAB -->
         <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn hidden px-4 py-2 rounded-lg text-sm font-bold transition items-center space-x-2 space-x-reverse bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
           <i class="fa-solid fa-shield-halved"></i>
@@ -9228,6 +9231,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </body>
 </html>
 """
+
+from resume_routes import register_resume_routes
+
+register_resume_routes(app, login_required=login_required,
+    workspace=lambda user: get_user_workspace(user["id"], user["email"], user["name"])[0],
+    profile=load_profile, archive=_job_archive, ai_service=lambda user: _ai_service(user),
+    tracker=lambda user: TrackerStore(get_user_workspace(user["id"], user["email"], user["name"])[1], TRACKER_COLUMNS))
 
 install_observability(app, owner_email=lambda: os.environ.get("PLATFORM_OWNER_EMAIL", AUTHORIZED_AI_ADMIN),
                       login_required=login_required, storage_directory=lambda: USER_SPACES)

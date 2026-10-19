@@ -10,6 +10,8 @@ Tests covering CI-101 to CI-404 requirements:
 - Deterministic career engine & roadmap persistence
 """
 
+import tests  # Isolate telemetry before importing monitored application code.
+
 import json
 import re
 import sqlite3

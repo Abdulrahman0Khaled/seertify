@@ -1,4 +1,6 @@
 """Search the default union through the endpoint without contacting job boards."""
+
+import tests  # Isolate telemetry before importing monitored application code.
 import tempfile
 import threading
 import unittest

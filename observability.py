@@ -243,6 +243,11 @@ class Monitor:
                         CREATE TABLE IF NOT EXISTS active_operations (
                             id TEXT PRIMARY KEY, pid INTEGER, started REAL, deadline REAL,
                             feature TEXT, operation TEXT, user_id TEXT);
+                        CREATE TABLE IF NOT EXISTS alert_causes (
+                            key TEXT PRIMARY KEY, last_queued REAL, severity TEXT);
+                        CREATE TABLE IF NOT EXISTS notification_channels (
+                            scope TEXT PRIMARY KEY, lease_until REAL DEFAULT 0,
+                            last_urgent REAL DEFAULT 0, last_digest REAL DEFAULT 0);
                     """)
                     self._ready = True
                 with con:
@@ -279,25 +284,41 @@ class Monitor:
                     digest = hashlib.sha256(f"{source}|{code}|{status}|{operation}".encode()).hexdigest()
                     row = con.execute("SELECT * FROM incidents WHERE fingerprint=?", (digest,)).fetchone()
                     incident_id = row["id"] if row else uuid.uuid4().hex
-                    reopened = row is not None and row["state"] != "open"
+                    escalated = row is not None and {"info": 0, "warning": 1, "error": 2, "critical": 3}.get(level, 1) > {"info": 0, "warning": 1, "error": 2, "critical": 3}.get(row["severity"], 1)
                     con.execute("""INSERT INTO incidents
                         (id,fingerprint,source,code,status,severity,action,occurrences,first_seen,last_seen,request_id)
                         VALUES (?,?,?,?,?,?,?,1,?,?,?) ON CONFLICT(fingerprint) DO UPDATE SET
                         occurrences=occurrences+1,last_seen=excluded.last_seen,request_id=excluded.request_id,
-                        severity=excluded.severity,action=excluded.action,state='open'""",
+                        severity=excluded.severity,action=excluded.action,
+                        state=CASE WHEN incidents.state='acknowledged' AND ?=0
+                            THEN 'acknowledged' ELSE 'open' END""",
                         (incident_id, digest, source, code or details["category"], status, level,
-                         details["action"], now, now, trace_id))
-                    # Inbox records every occurrence; delivery groups repeated alerts.
-                    if notify and (not row or reopened or row["severity"] != level or now - row["last_alert"] >= 60):
+                         details["action"], now, now, trace_id, int(escalated)))
+                    from alert_policy import delivery_policy
+                    plan = delivery_policy(source, code or details["category"], status, level, operation)
+                    pending = con.execute("SELECT id,attempts,lease_until FROM alert_outbox WHERE incident_id=? AND state='pending' ORDER BY id DESC LIMIT 1", (incident_id,)).fetchone()
+                    cause = con.execute("SELECT * FROM alert_causes WHERE key=?", (plan.group,)).fetchone()
+                    group_pending = con.execute("SELECT 1 FROM alert_outbox WHERE state='pending' AND json_valid(payload) AND json_extract(payload,'$.group_key')=? LIMIT 1", (plan.group,)).fetchone()
+                    raised_cause = cause and {"info": 0, "warning": 1, "error": 2, "critical": 3}.get(level, 1) > {"info": 0, "warning": 1, "error": 2, "critical": 3}.get(cause["severity"], 1)
+                    due = not cause or group_pending or escalated or raised_cause or now - cause["last_queued"] >= plan.repeat
+                    # Acknowledging pauses reminders; events and measurements continue.
+                    acknowledged = row and row["state"] == "acknowledged" and not escalated
+                    if notify and plan.mode != "local" and due and not acknowledged:
                         payload = encoded({"incident_id": incident_id, "request_id": trace_id,
                             "occurred_at": now,
                             "source": source, "code": code or details["category"], "status": status,
                             "severity": level, "action": details["action"],
                             "impact": impact,
+                            "notification_mode": plan.mode, "group_key": plan.group,
                             "occurrences": row["occurrences"] + 1 if row else 1})
-                        con.execute("INSERT INTO alert_outbox(incident_id,payload,next_attempt,created) VALUES (?,?,?,?)",
-                                    (incident_id, payload, now, now))
-                        con.execute("UPDATE incidents SET last_alert=? WHERE id=?", (now, incident_id))
+                        if pending:
+                            if pending["lease_until"] <= now and pending["attempts"] == 0:
+                                con.execute("UPDATE alert_outbox SET payload=?,next_attempt=MIN(next_attempt,?) WHERE id=?", (payload, now + plan.delay, pending["id"]))
+                        else:
+                            con.execute("INSERT INTO alert_outbox(incident_id,payload,next_attempt,created) VALUES (?,?,?,?)",
+                                        (incident_id, payload, now + plan.delay, now))
+                            con.execute("INSERT OR REPLACE INTO alert_causes VALUES (?,?,?)", (plan.group, now, level))
+                            con.execute("UPDATE incidents SET last_alert=? WHERE id=?", (now, incident_id))
                 con.execute("INSERT INTO events(created,request_id,user_id,kind,source,level,status,incident_id,data) VALUES (?,?,?,?,?,?,?,?,?)",
                             (now, trace_id, str(user_id or "")[:128], kind, source, level, status, incident_id, safe_data))
                 if now - self._last_cleanup > 60:
@@ -350,12 +371,17 @@ class Monitor:
                 if not row or row["state"] == "resolved":
                     return
                 con.execute("UPDATE incidents SET state='resolved' WHERE id=?", (incident_id,))
+                notified = con.execute("SELECT 1 FROM alert_outbox WHERE incident_id=? AND state='sent' LIMIT 1", (incident_id,)).fetchone()
+                con.execute("UPDATE alert_outbox SET state='superseded',lease_until=0 WHERE incident_id=? AND state='pending' AND lease_until<=?", (incident_id, time.time()))
+                if not notified:
+                    return
                 payload = encoded({"incident_id": incident_id, "request_id": row["request_id"],
                     "occurred_at": time.time(), "source": source, "code": row["code"],
-                    "severity": "info", "recovered": True, "impact": impact,
+                    "severity": "info", "recovered": True, "impact": impact, "notification_mode": "digest",
+                    "group_key": source + ":" + row["code"] + ":recovery",
                     "action": "تم التحقق من عودة الخدمة إلى حالتها السليمة.", "occurrences": row["occurrences"]})
                 con.execute("INSERT INTO alert_outbox(incident_id,payload,next_attempt,created) VALUES (?,?,?,?)",
-                            (incident_id, payload, time.time(), time.time()))
+                            (incident_id, payload, time.time() + setting("OWNER_ALERT_RECOVERY_DELAY_SECONDS", 60, 0, 3600), time.time()))
             self.event("incident.recovered", source=source, data={"operation": operation, "incident_id": incident_id})
         except (OSError, sqlite3.Error):
             self._fallback()

@@ -1,4 +1,6 @@
 """Mocked, paid-call-free checks for the explicit career AI workflows."""
+
+import tests  # Isolate telemetry before importing monitored application code.
 import copy
 import json
 import tempfile

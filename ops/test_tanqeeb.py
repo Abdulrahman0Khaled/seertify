@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""اختبار حيّ لمُهايئ تنقيب عبر Brave — يطبع وظائف حقيقية من تنقيب السعودية."""
+"""اختبار حيّ للجلب المباشر من تنقيب عبر البروكسي المحلي المهيأ."""
 import sys
 from pathlib import Path
 
 ROOT = Path("/home/ubuntu/ai-job-search")
 sys.path.insert(0, str(ROOT))
+
+from app_config import load_environment  # noqa: E402
+load_environment(ROOT / ".env")
 
 import tanqeeb_search  # noqa: E402
 

@@ -1,4 +1,6 @@
 """Observed recommendation evidence and honest CV generation, without provider charges."""
+
+import tests  # Isolate telemetry before importing monitored application code.
 import copy
 import tempfile
 import unittest

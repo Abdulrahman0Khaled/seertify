@@ -5,6 +5,8 @@
 - عدم توحيد اللواحق القانونية ⇒ فلتر «alfanar» يفشل على «alfanar Electric».
 - تشتّت صيغ الجهة نفسها («Alfanar» و«alfanar Electric») ⇒ تقارب منقوص ومضلّل.
 """
+
+import tests  # Isolate telemetry before importing monitored application code.
 import csv
 import tempfile
 import unittest

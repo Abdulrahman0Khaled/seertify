@@ -2,6 +2,8 @@
 Comprehensive Performance and Latency Benchmark.
 Measures local Python microbenchmarks and Flask HTTP endpoint latencies across N=50 iterations.
 """
+
+import tests  # Isolate telemetry before importing monitored application code.
 import time
 import statistics
 import json

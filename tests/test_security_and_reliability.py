@@ -4,6 +4,8 @@ Verifies cross-user isolation, SQL injection prevention, concurrent SQLite acces
 and unauthenticated API rejection across the Career Intelligence system.
 """
 
+import tests  # Isolate telemetry before importing monitored application code.
+
 import tempfile
 import threading
 import unittest

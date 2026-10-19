@@ -23,7 +23,7 @@ class SourceFailure(RuntimeError):
     def __init__(self, status=502):
         super().__init__("The job source is temporarily unavailable")
         self.status = status
-        self.code = {429: "SOURCE_RATE_LIMITED", 401: "SOURCE_UNAUTHORIZED", 403: "SOURCE_FORBIDDEN",
+        self.code = {429: "SOURCE_RATE_LIMITED", 401: "SOURCE_UNAUTHORIZED", 402: "SOURCE_USAGE_LIMIT", 403: "SOURCE_FORBIDDEN",
             404: "SOURCE_NOT_FOUND", 408: "SOURCE_TIMEOUT", 413: "SOURCE_PAYLOAD_TOO_LARGE",
             503: "SOURCE_UNAVAILABLE", 504: "SOURCE_TIMEOUT"}.get(status, "SOURCE_ERROR")
 

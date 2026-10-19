@@ -4,6 +4,8 @@ Evaluates AI & scoring engines across 8 sectors (Tech, Finance, HR, Law, Marketi
 with strong, average, weak, incomplete, and contradictory/stuffing CV profiles in Arabic and English.
 """
 
+import tests  # Isolate telemetry before importing monitored application code.
+
 import re
 import unittest
 from market_insights import resume_evaluation

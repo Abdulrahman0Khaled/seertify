@@ -1,4 +1,6 @@
 """Fault injection for private tracing, bounded recovery and owner alert delivery."""
+
+import tests  # Isolate telemetry before importing monitored application code.
 import json
 import logging
 import os
@@ -42,7 +44,9 @@ class MonitorCase(unittest.TestCase):
         env = patch.dict(os.environ, {"OBSERVABILITY_DB": str(self.path),
                          "OWNER_ALERT_WEBHOOK_URL": "", "OPENROUTER_API_KEY": "test-operational-secret",
                          "OWNER_ALERT_CHANNEL": "", "OWNER_ALERTS_START_AT": "0",
-                         "TELEGRAM_BOT_TOKEN": "", "TELEGRAM_OWNER_CHAT_ID": ""})
+                         "TELEGRAM_BOT_TOKEN": "", "TELEGRAM_OWNER_CHAT_ID": "",
+                         "OWNER_ALERT_ERROR_DELAY_SECONDS": "0", "OWNER_ALERT_WARNING_DELAY_SECONDS": "0",
+                         "OWNER_ALERT_RECOVERY_DELAY_SECONDS": "0"})
         env.start()
         self.addCleanup(env.stop)
         self.monitor = get_monitor()
@@ -79,7 +83,7 @@ class StorageTests(MonitorCase):
         record(None)
         report = self.monitor.incidents()
         self.assertEqual(report["incidents"][0]["state"], "open")
-        self.assertEqual(report["delivery"]["pending"], 2)
+        self.assertEqual(report["delivery"]["pending"], 1)
         self.assertEqual(len(self.monitor.events()), 21)
 
     def test_storage_failure_does_not_raise_or_disclose_exception(self):

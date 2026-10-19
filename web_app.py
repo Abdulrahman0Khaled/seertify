@@ -25,6 +25,7 @@ import html
 import secrets
 import sqlite3
 import time
+import threading
 import fcntl
 import logging
 from concurrent.futures import ThreadPoolExecutor
@@ -51,7 +52,6 @@ from cv_parser import (
     build_suggested_queries,
     canonical_skill,
     extract_skills,
-    extract_text,
     parse_cv,
     split_sections,
     _SKILL_PATTERNS,
@@ -66,6 +66,10 @@ from market_taxonomy import (
 )
 
 from app_config import load_environment
+from cv_extraction_guard import CVExtractionLimit, extract_text
+from source_worker import search_source
+from operational_events import degraded, source_warning
+from web_observability import install as install_observability, observe_user, is_owner
 
 from job_archive import CERTIFICATES, JobArchive, required_years
 import bayt_search
@@ -327,7 +331,8 @@ def _user_from_payload(payload):
         "email": payload.get("email") or payload.get("preferred_username"),
         "name": payload.get("name") or payload.get("given_name") or payload.get("preferred_username"),
         "roles": roles,
-        "is_admin": is_admin
+        "is_admin": is_admin,
+        "is_owner": is_admin and str(payload.get("email") or payload.get("preferred_username") or "").strip().casefold() == os.environ.get("PLATFORM_OWNER_EMAIL", AUTHORIZED_AI_ADMIN).strip().casefold(),
     }
 
 
@@ -379,6 +384,7 @@ def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         user = get_current_user()
+        observe_user(user)
         if not user:
             return _unauthorized()
         return f(*args, user=user, **kwargs)
@@ -389,6 +395,7 @@ def admin_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         user = get_current_user()
+        observe_user(user)
         if not user:
             return _unauthorized()
         if not user.get("is_admin"):
@@ -894,8 +901,11 @@ def _read_json(path, default=None):
     try:
         with open(path, "r", encoding="utf-8") as f:
             return json.load(f)
-    except Exception:
+    except FileNotFoundError:
         return default
+    except (OSError, ValueError) as error:
+        degraded("/api/profile", error, code="PROFILE_READ_FAILED")
+        raise OSError("The saved profile could not be read") from error
 
 
 def _write_json(path, data):
@@ -1004,7 +1014,7 @@ def handle_cv_library_error(error):
 
 @app.errorhandler(RequestEntityTooLarge)
 def handle_too_large(_e):
-    return jsonify({"error": f"File too large. Maximum size is {MAX_CV_BYTES // (1024 * 1024)} MB."}), 413
+    return jsonify({"error": f"File too large. Maximum size is {MAX_CV_BYTES // (1024 * 1024)} MB.", "code": "PAYLOAD_TOO_LARGE", "max_file_bytes": MAX_CV_BYTES}), 413
 
 
 # --- Isolated Profile Endpoints ---
@@ -1142,6 +1152,8 @@ def api_cv_upload(user):
         text = extract_text(staging)
         if len(text) > MAX_TEXT_CHARS:
             raise CVExtractionError("The extracted CV exceeds the allowed document length.")
+    except CVExtractionLimit as error:
+        return jsonify({"error": str(error), "code": error.code}), 429 if error.code == "CV_EXTRACTION_BUSY" else 422
     except CVExtractionError as e:
         return jsonify({"error": str(e)}), 422
     except Exception as e:
@@ -1411,8 +1423,9 @@ def api_job_detail(user):
         details = run_detail(ROOT, portal, identity)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-    except (RuntimeError, subprocess.TimeoutExpired, OSError):
-        return jsonify({"job": job, "available": False, "warning": "Full description is temporarily unavailable. Open the original posting."})
+    except (RuntimeError, subprocess.TimeoutExpired, OSError) as error:
+        degraded("/api/jobs/detail", error, code="JOB_DETAIL_UNAVAILABLE", status=getattr(error, "status", 504 if isinstance(error, subprocess.TimeoutExpired) else 502))
+        return jsonify({"job": job, "available": False, "warning": "تعذّر عرض التفاصيل حالياً. يمكنك فتح الإعلان الأصلي أو التواصل مع مدير المنصة للمساعدة."})
     body = details.get("description") or details.get("body") or ""
     body = re.sub(r"<(?:script|style)\b[^>]*>[\s\S]*?</(?:script|style)>", "", str(body), flags=re.I)
     body = re.sub(r"</(?:p|li|div|h[1-6])>|<br\s*/?>", "\n", body, flags=re.I)
@@ -2208,7 +2221,7 @@ def evaluate_job_match(title, company, desc, job_skills, profile, job_location="
 # --- Job Search API (Multi-Portal, Multi-Position, Personalized) ---
 def _job_archive():
     """أرشيف الوظائف الدائم (مستوى المنصة لا مستوى المستخدم)."""
-    return JobArchive(ROOT / "job_archive.sqlite3")
+    return JobArchive(Path(os.environ.get("JOB_ARCHIVE_DB", str(ROOT / "job_archive.sqlite3"))))
 
 
 def _ai_rank_results(user, jobs, profile, language="ar", top=6, batch=2):
@@ -2305,6 +2318,7 @@ def _ai_rank_results(user, jobs, profile, language="ar", top=6, batch=2):
 
 # Separate from the CLI pool: coordinators wait for CLI tasks in that pool.
 _PORTAL_POOL = ThreadPoolExecutor(max_workers=9, thread_name_prefix="search-source")
+_PORTAL_SLOTS = threading.BoundedSemaphore(18)
 SEARCH_PORTALS = ("tanqeeb", "bayt", "jadarat", "freehire", "linkedin",
                   "jobindex", "jobnet", "jobdanmark", "jobbank")
 
@@ -2312,33 +2326,50 @@ SEARCH_PORTALS = ("tanqeeb", "bayt", "jadarat", "freehire", "linkedin",
 def _search_portal(portal, queries, locations, remote, seniority, limit, page):
     adapters = {"tanqeeb": tanqeeb_search, "bayt": bayt_search, "jadarat": jadarat_search}
     if portal in adapters:
-        results, warnings, hits = adapters[portal].search(queries, limit=limit)
+        results, warnings, hits = search_source(portal, queries, limit=limit)
         calls = len(queries or [""])
     else:
         commands = build_commands(ROOT, portal, queries, locations, remote, seniority, limit, page,
                                   parse_search_location, ISO_TO_COUNTRY_NAME)
         results, warnings, hits = run_searches(ROOT, commands)
         calls = len(commands)
+    for warning in warnings:
+        diagnostic = source_warning(warning, portal)
+        from observability import get_monitor
+        get_monitor().event("search.failure", source=diagnostic.get("provider", portal), code=diagnostic["code"],
+            status=diagnostic.get("status", 502), action=diagnostic.get("action", ""),
+            problem=True, data={"operation": "portal_search", "diagnostic": diagnostic})
     return ([{**item, "portal": portal} for item in results],
-            [{**warning, "portal": portal} for warning in warnings], hits, calls)
+            [source_warning(warning, portal, public=True) for warning in warnings], hits, calls)
 
 
 def _search_all_portals(queries, locations, remote, seniority, limit, page):
-    futures = {portal: _PORTAL_POOL.submit(_search_portal, portal, queries, locations,
-                                         remote, seniority, limit, page)
-               for portal in SEARCH_PORTALS}
     results, warnings, hits, calls = [], [], 0, 0
+    futures = {}
+    for portal in SEARCH_PORTALS:
+        if not _PORTAL_SLOTS.acquire(blocking=False):
+            warnings.append(source_warning({"code": "SEARCH_BUSY"}, portal, public=True))
+            continue
+        try:
+            future = _PORTAL_POOL.submit(_search_portal, portal, queries, locations, remote, seniority, limit, page)
+        except Exception:
+            _PORTAL_SLOTS.release()
+            raise
+        future.add_done_callback(lambda _: _PORTAL_SLOTS.release())
+        futures[portal] = future
+    deadline = time.monotonic() + 140
     # Stable source order also makes duplicate selection deterministic.
     for portal, future in futures.items():
         try:
-            found, errors, cached, count = future.result()
+            found, errors, cached, count = future.result(timeout=max(0, deadline - time.monotonic()))
             results.extend(found)
             warnings.extend(errors)
             hits += cached
             calls += count
-        except Exception:
-            warnings.append({"portal": portal, "code": "SOURCE_ERROR",
-                             "message": "The job source is temporarily unavailable."})
+        except Exception as error:
+            future.cancel()
+            degraded("/api/search", error, feature=portal, code="SOURCE_ERROR")
+            warnings.append(source_warning({"code": "SOURCE_ERROR"}, portal, public=True))
     return results, warnings, hits, calls
 
 
@@ -2356,8 +2387,7 @@ def api_search(user):
         # خياراً صريحاً بضغطة واحدة.
         saudi_only = False
         if portal in ("tanqeeb", "tanqeeb_sa", "bayt", "bayt_sa", "jadarat", "jadarat_sa"):
-            # تنقيب · Bayt · جدارات: تُجلب عبر فهرس Brave (الأولان يحجبان عناوين
-            # السيرفرات 403، وجدارات تطبيق JavaScript لا تُقرأ بـcurl)
+            # تنقيب · Bayt · جدارات: تُجلب مباشرة عبر البروكسي المحلي عند تفعيله.
             saudi_only = True
             if portal == "bayt_sa":
                 portal = "bayt"
@@ -2865,6 +2895,17 @@ def _cv_draft_store(user):
     return CVDraftStore(workspace)
 
 
+def _recommendation_choices(user):
+    from recommendation_choices import RecommendationChoices
+    workspace, _, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    return RecommendationChoices(workspace)
+
+
+def _saved_recommendation_context(user, profile):
+    from recommendation_choices import preference_context
+    return preference_context(_recommendation_choices(user).list(profile.get("cv_id") or ""))
+
+
 def _ai_workflow_response(user, result):
     enabled = _ai_service(user).status(user["id"]).get("enabled", False)
     return {**result, "ai": _ai_meta(result, enabled)}
@@ -2887,7 +2928,9 @@ def api_cv_review(user):
             return jsonify({"error": "Upload a CV or add confirmed experience and skills to your profile first.", "code": "PROFILE_REQUIRED"}), 422
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-    result = _ai_service(user).review_cv(user["id"], profile, evidence=evidence, job=job, language=payload.get("language", "ar"))
+    accepted = _saved_recommendation_context(user, profile)
+    result = _ai_service(user).review_cv(user["id"], profile, evidence=evidence, job=job, language=payload.get("language", "ar"),
+        **({"recommendation_context": accepted} if accepted else {}))
     return jsonify(_ai_workflow_response(user, result))
 
 
@@ -3029,6 +3072,54 @@ def _recommendation_report(user, payload, profile):
         location_matcher=lambda job, locs: not locs or check_job_matches_locations(str(job.get("location") or ""), str(job.get("work_mode") or ""), locs))
 
 
+@app.route("/api/recommendations/choices", methods=["GET", "POST"])
+@login_required
+def api_recommendation_choices(user):
+    from recommendation_choices import normalized, KINDS
+    from recommendation_support import catalog_support
+    store = _recommendation_choices(user)
+    if request.method == "GET":
+        return jsonify({"items": store.list()})
+    payload = request.get_json(silent=True)
+    try:
+        if not isinstance(payload, dict):
+            raise ValueError("Recommendation must be an object")
+        for key, maximum in (("kind", 30), ("name", 500), ("label", 500), ("source", 100), ("target_skill", 200)):
+            if key in payload and (not isinstance(payload[key], str) or not payload[key].strip() or len(payload[key]) > maximum):
+                raise ValueError("Invalid recommendation field")
+        if payload.get("kind") not in KINDS or not payload.get("name"):
+            raise ValueError("Choose a recommendation kind and name")
+        profile = _candidate_context(user)
+        if payload.get("cv_id") != profile.get("cv_id"):
+            return jsonify({"error": "Refresh the selected CV context", "code": "CV_CONTEXT_CHANGED"}), 409
+        report = _recommendation_report(user, payload, profile)
+        kind, name = payload["kind"], payload["name"].strip()
+        target = payload.get("target_skill", name) if kind == "project" else name
+        rows = report.get("certification_demand", []) if kind == "certification" else report.get("skill_demand", [])
+        column = "certification" if kind == "certification" else "skill"
+        support = next((row.get("support") for row in rows if normalized(str(row.get(column, ""))) == normalized(target)), None) or catalog_support()
+        item = {"kind": kind, "name": name, "label": payload.get("label", name), "source": payload.get("source", "market"),
+            "source_cv_id": profile.get("cv_id") or "", "source_cv_name": profile.get("cv_name", ""),
+            "target_skill": payload.get("target_skill"), "support": support, "preference_only": True}
+        saved = store.decide(item, payload.get("status"))
+        return jsonify({"item": saved, "items": store.list()})
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/recommendations/choices/<choice_id>", methods=["DELETE"])
+@login_required
+def api_delete_recommendation_choice(user, choice_id):
+    try:
+        store = _recommendation_choices(user)
+        store.remove(choice_id)
+        return jsonify({"items": store.list()})
+    except KeyError:
+        return jsonify({"error": "Recommendation not found"}), 404
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+
 @app.route("/api/cv/drafts/from-recommendations", methods=["POST"])
 @login_required
 def api_cv_from_recommendations(user):
@@ -3046,6 +3137,12 @@ def api_cv_from_recommendations(user):
             return jsonify({"error": "أضف سيرتك أو خبرتك الموثقة أولاً.", "code": "PROFILE_REQUIRED"}), 422
         report = _recommendation_report(user, payload, profile)
         priorities = draft_priorities(report)
+        from recommendation_choices import apply_choices
+        choices = _recommendation_choices(user).list(profile.get("cv_id") or "")
+        priorities = apply_choices(priorities, choices, accepted_only=payload.get("use_accepted_only") is True)
+        for priority in priorities:
+            priority["candidate_evidence_ids"] = [item["id"] for item in evidence if priority["kind"] == "skill"
+                and canonical_skill(priority["name"]) in set(extract_skills(item.get("text", "")))]
         if not priorities:
             return jsonify({"error": "العينة غير كافية لتوليد سيرة مبنية على توصيات متكررة. اجمع 5 إعلانات على الأقل؛ يلزم تكرار المتطلب في 3 إعلانات ومن جهتين على الأقل.",
                             "code": "INSUFFICIENT_MARKET_EVIDENCE", "sample": report["sample"]}), 422
@@ -3075,6 +3172,7 @@ def api_cv_from_recommendations(user):
             item["included_in_draft"] = bool(item["candidate_recorded"] and (
                 canonical_skill(item["name"]) in output_skills if item["kind"] == "skill" else item["name"].casefold() in body.casefold()))
         basis = {"policy_version": POLICY_VERSION, "sample": report["sample"], "priorities": priorities,
+            "accepted_selection_ids": [item["id"] for item in choices if item["status"] == "accepted"],
             "coverage": {"supported_priorities": len(priorities),
                 "recorded_before": sum(item["candidate_recorded"] for item in priorities),
                 "mentioned_in_draft": sum(item["included_in_draft"] for item in priorities)},
@@ -3085,6 +3183,8 @@ def api_cv_from_recommendations(user):
             target_role=target_role, target_pathway="market_recommendations", recommendation_basis=basis,
             source_cv_id=profile.get("cv_id", ""), source_cv_name=profile.get("cv_name", ""))
         return jsonify(response)
+    except CVLibraryError as exc:
+        return jsonify({"error": str(exc), "code": exc.code}), exc.status
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
 
@@ -3990,17 +4090,28 @@ def api_salary(user):
     try:
         proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=10)
         stdout = proc.stdout.strip()
+        if proc.returncode:
+            if company and not proc.stderr.strip() and stdout.startswith("No results found for '"):
+                return jsonify({"matches": []})
+            raise RuntimeError("Salary reference tool failed")
         if company:
-            try:
-                data = json.loads(stdout)
-                return jsonify({"matches": data})
-            except Exception:
-                return jsonify({"raw": stdout})
+            data = json.loads(stdout)
+            if not isinstance(data, list):
+                raise ValueError("Salary reference returned an invalid response")
+            return jsonify({"matches": data})
         else:
             return jsonify({"output": stdout})
     except Exception:
         logger.exception("salary: lookup failed")
         return jsonify({"error": INTERNAL_ERROR}), 500
+
+
+@app.get("/favicon.ico")
+def favicon():
+    response = app.send_static_file("favicon.svg")
+    response.cache_control.public = True
+    response.cache_control.max_age = 86400
+    return response
 
 
 @app.route("/")
@@ -4011,6 +4122,7 @@ def index():
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>أفق | AI Job Search</title>
@@ -4192,6 +4304,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <script src="/static/ui/horizon-platform.js?v=horizon2"></script>
   <link rel="stylesheet" href="/static/ui/workspace-help.css?v=clarity1">
   <script src="/static/ui/workspace-help.js?v=clarity1"></script>
+  <script src="/static/ui/owner-monitoring.js?v=3"></script>
+  <script src="/static/ui/platform-diagnostics.js?v=1"></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
@@ -5479,6 +5593,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <!-- 6. ADMIN & SYSTEM MANAGEMENT TAB (ADMIN ONLY) -->
     <section id="content-admin" class="tab-content hidden">
+      <div id="ownerMonitoringPanel" class="hidden bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-lg font-bold">مراقبة النظام وتنبيهات المالك</h2><button id="ownerMonitoringRefresh" type="button" class="px-4 py-2 rounded-xl border text-sm">تحديث</button></div>
+        <p id="ownerMonitoringSummary" class="text-sm my-3" role="status" aria-live="polite"></p>
+        <p id="ownerMonitoringDelivery" class="text-xs text-slate-500 mb-3"></p>
+        <p class="text-xs text-slate-500 mb-3">الأعطال الحرجة لها أولوية. تُجمع بقية التنبيهات، وتبقى تفاصيل كل الأحداث هنا دون إرسال رسالة لكل تكرار.</p>
+        <button id="ownerMonitoringRetry" type="button" class="hidden border rounded-lg px-3 py-2 text-xs mb-3">إعادة إرسال التنبيهات المتعثرة</button>
+        <div id="ownerMonitoringHealth" class="rounded-xl border p-3 my-3" role="status" aria-live="polite"></div>
+        <label class="text-sm">حالة المشكلة <select id="ownerMonitoringState" class="border rounded-lg p-2 dark:bg-slate-900"><option value="">جميع الحالات</option><option value="open">مفتوحة</option><option value="acknowledged">قيد المتابعة</option><option value="resolved">تمت المعالجة</option></select></label>
+        <div id="ownerMonitoringIncidents" class="space-y-3 mt-4"></div>
+        <details class="mt-5 border-t pt-4"><summary class="cursor-pointer font-bold">سجل الطلبات والمدخلات والمخرجات</summary>
+          <div class="flex flex-wrap gap-2 my-3"><input id="ownerMonitoringTrace" aria-label="الرقم المرجعي للطلب" placeholder="الرقم المرجعي للطلب (اختياري)" class="border rounded-lg p-2 text-sm dark:bg-slate-900 grow" dir="ltr"><button id="ownerMonitoringLoadEvents" type="button" class="border rounded-lg px-3 py-2 text-sm">عرض السجل</button></div>
+          <pre id="ownerMonitoringEvents" class="text-xs bg-slate-50 dark:bg-slate-900 p-3 rounded-xl max-h-96 overflow-auto whitespace-pre-wrap break-all" dir="ltr"></pre><button id="ownerMonitoringMoreEvents" type="button" class="hidden border rounded-lg px-3 py-2 text-sm mt-2">سجلات أقدم</button>
+        </details>
+      </div>
       <!-- AI Engine Management Card (Admin-only, Switchable by Abdulrahman4Khaled@gmail.com) -->
       <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 mb-6">
         <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-700">
@@ -6021,7 +6149,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return refreshPromise;
     }
     async function apiFetch(url, options = {}, retry = true) {
-      const response = await nativeFetch(url, {...options, credentials:'same-origin'});
+      let response;
+      try { response = await nativeFetch(url, {...options, credentials:'same-origin'}); }
+      catch (error) { window.PlatformDiagnostics?.report('CLIENT_NETWORK_ERROR', {type: error.name}); throw error; }
       if (response.status === 401 && retry && !String(url).startsWith('/api/auth/')) {
         try { await refreshSession(); return await apiFetch(url, options, false); }
         catch (error) {
@@ -6042,7 +6172,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     async function initializeUser() {
       document.getElementById('workspaceLoading').classList.remove('hidden');
       ['detailModal', 'addTrackerModal', 'createUserModal', 'renameCVModal'].forEach(id => hideDialog(id, false));
-      resetAIWorkflows(); HorizonUI.reset();
+      resetAIWorkflows(); HorizonUI.reset(); window.OwnerMonitoring?.reset();
       setUploadFeedback(''); document.getElementById('cvUploadSuccessActions').classList.add('hidden');
       selectedCVId = null; cvLibrary = []; cvContextChanging = false; userCvData = null;
       renderCVSelectors();
@@ -6155,6 +6285,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     function renderUserUI() {
       if (!currentUser) return;
+      window.OwnerMonitoring?.start(currentUser);
       const isAdmin = isAIAdminUser();
       const badge = document.getElementById('userHeaderBadge'); badge.classList.remove('hidden'); badge.classList.add('flex');
       document.getElementById('headerUserName').textContent = currentUser.name || currentUser.email;
@@ -9097,6 +9228,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </body>
 </html>
 """
+
+install_observability(app, owner_email=lambda: os.environ.get("PLATFORM_OWNER_EMAIL", AUTHORIZED_AI_ADMIN),
+                      login_required=login_required, storage_directory=lambda: USER_SPACES)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

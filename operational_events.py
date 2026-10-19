@@ -4,6 +4,11 @@ from monitoring_catalog import feature_for
 from observability import exception_frames, get_monitor
 
 
+SOURCE_CODES = {401: "SOURCE_UNAUTHORIZED", 402: "SOURCE_USAGE_LIMIT", 403: "SOURCE_FORBIDDEN",
+                404: "SOURCE_NOT_FOUND", 408: "SOURCE_TIMEOUT", 429: "SOURCE_RATE_LIMITED",
+                503: "SOURCE_UNAVAILABLE", 504: "SOURCE_TIMEOUT"}
+
+
 def degraded(operation, error=None, *, feature="", code="FEATURE_DEGRADED", impact="", action="", status=None):
     spec = feature_for(operation) if operation.startswith("/") else None
     return get_monitor().event("feature.degraded", source=feature or (spec.key if spec else "application"),
@@ -24,6 +29,15 @@ def source_warning(value, portal, *, public=False):
             result["status"] = int(status.group(1))
         elif "مفتاح" in text:
             result.update(code="SOURCE_CONFIGURATION", status=503)
+    if result["code"] == "SOURCE_ERROR":
+        result["code"] = SOURCE_CODES.get(result.get("status"), "SOURCE_ERROR")
+    if result["code"] == "SOURCE_PROXY_UNAVAILABLE":
+        result["action"] = "تحقق من warp-svc والبروكسي المحلي؛ استعادة الاتصال لا تتطلب تغيير توجيه الخادم أو DNS."
+    elif result["code"] == "SOURCE_FORBIDDEN":
+        result["action"] = "المصدر يرفض الجلب المباشر أو يعرض تحققاً أمنياً؛ لا تعتبر صفحة التحقق نتائج وظائف."
+    elif result["code"] in ("SOURCE_RESPONSE_INVALID", "SOURCE_SCHEMA_CHANGED"):
+        result["action"] = "تحقق من تغير بنية صفحات المصدر أو واجهة البحث العامة؛ لا تسجل الرد غير المقروء كبحث فارغ ناجح."
     if public:
         result["message"] = "تعذّر جلب بعض الفرص حالياً. يمكنك المحاولة لاحقاً أو التواصل مع مدير المنصة للمساعدة."
+        result.pop("action", None)
     return result

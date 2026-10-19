@@ -1,4 +1,6 @@
 """Persistent decisions, isolation, fresh evidence and preference-only CV context."""
+
+import tests  # Isolate telemetry before importing monitored application code.
 import tempfile
 import unittest
 from pathlib import Path

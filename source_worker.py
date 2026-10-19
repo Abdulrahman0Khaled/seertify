@@ -1,14 +1,17 @@
-"""Isolate the Brave-backed source adapters behind a real wall-clock deadline."""
+"""Isolate direct portal adapters behind a wall-clock deadline and per-site circuit."""
 import importlib
 import json
 import os
 import signal
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
 
-from observability import setting
+from observability import get_monitor, setting
+from operational_events import SOURCE_CODES, source_warning
 from resource_guard import reserve, release, CapacityError
+from portal_http import PortalFailure, route_scope
 
 SOURCES = {"tanqeeb": "tanqeeb_search", "bayt": "bayt_search", "jadarat": "jadarat_search"}
 
@@ -16,6 +19,26 @@ SOURCES = {"tanqeeb": "tanqeeb_search", "bayt": "bayt_search", "jadarat": "jadar
 def search_source(portal, queries, limit=20):
     if portal not in SOURCES:
         raise ValueError("Unsupported source")
+    # Sites fail independently. Changing the local proxy route creates a new
+    # scope; obsolete Brave quota circuits cannot block a direct portal search.
+    try:
+        scope = route_scope(portal)
+    except PortalFailure as error:
+        return [], [error.warning(portal)], 0
+    monitor = get_monitor()
+    wait = monitor.admit(scope, lease_seconds=setting("SOURCE_TIMEOUT_SECONDS", 90, 5, 120) + 5)
+    if wait:
+        status = 503
+        try:
+            with monitor.connection() as con:
+                row = con.execute("SELECT last_status FROM circuits WHERE scope=?", (scope,)).fetchone()
+                if row:
+                    status = row[0] or 503
+        except (OSError, sqlite3.Error):
+            pass
+        return [], [source_warning({"code": SOURCE_CODES.get(status, "SOURCE_UNAVAILABLE"),
+            "status": status, "provider": portal, "message": "Requests to this source are temporarily paused.",
+            "circuit_open": True, "retry_after": wait}, portal)], 0
     try:
         reservation = reserve(128)
     except CapacityError:
@@ -37,7 +60,12 @@ def search_source(portal, queries, limit=20):
             data = json.loads(output)
             if not isinstance(data, dict) or not isinstance(data.get("results"), list) or not isinstance(data.get("warnings"), list):
                 raise ValueError()
-            return data["results"], data["warnings"], 0
+            warnings = [source_warning(value, portal) for value in data["warnings"]]
+            if warnings and warnings[0].get("status", 502) not in (400, 422):
+                monitor.provider_failed(scope, warnings[0].get("status", 502), wait=warnings[0].get("retry_after"))
+            elif not warnings:
+                monitor.provider_succeeded(scope)
+            return data["results"], warnings, 0
         except (ValueError, UnicodeError):
             return [], [{"code": "SOURCE_RESPONSE_INVALID", "status": 502, "message": "Unreadable source response"}], 0
     finally:

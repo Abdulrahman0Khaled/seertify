@@ -1,4 +1,6 @@
 """No-network checks for owner-only Telegram delivery and durable retries."""
+
+import tests  # Isolate telemetry before importing monitored application code.
 import json
 import os
 import tempfile
@@ -39,7 +41,8 @@ class TelegramAlertTests(unittest.TestCase):
         env = patch.dict(os.environ, {
             "OWNER_ALERT_CHANNEL": "telegram", "TELEGRAM_BOT_TOKEN": "123456789:FAKE_TestCredential_abcdefghijklmnopqrstuvwxyz",
             "TELEGRAM_OWNER_CHAT_ID": "987654321", "OWNER_ALERT_WEBHOOK_URL": "",
-            "OWNER_ALERTS_START_AT": "0", "OWNER_ALERT_TIMEZONE": "Etc/GMT-3"})
+            "OWNER_ALERTS_START_AT": "0", "OWNER_ALERT_TIMEZONE": "Etc/GMT-3",
+            "OWNER_ALERT_ERROR_DELAY_SECONDS": "0", "OWNER_ALERT_WARNING_DELAY_SECONDS": "0"})
         env.start()
         self.addCleanup(env.stop)
         sleep = patch("owner_alerts.time.sleep")
@@ -75,7 +78,7 @@ class TelegramAlertTests(unittest.TestCase):
         self.assertEqual(deliver_pending(self.monitor, send=sender)["failed"], 1)
         with self.monitor.connection() as con:
             rows = con.execute("SELECT * FROM alert_outbox ORDER BY id").fetchall()
-        self.assertEqual([row["attempts"] for row in rows], [1, 0])
+        self.assertEqual([row["attempts"] for row in rows], [1, 1])
         self.assertGreaterEqual(rows[0]["next_attempt"], time.time() + 178)
         second_worker = Monitor(self.monitor.path)
         self.assertGreater(deliver_pending(second_worker, send=sender)["retry_after_seconds"], 0)
@@ -88,7 +91,7 @@ class TelegramAlertTests(unittest.TestCase):
         self.assertEqual(deliver_pending(self.monitor, send=sender)["failed"], 1)
         deliver_pending(self.monitor, send=sender)
         self.assertEqual(sender.call_count, 1)
-        self.assertEqual(self.monitor.incidents()["delivery"]["failed"], 1)
+        self.assertEqual(self.monitor.incidents()["delivery"]["failed"], 2)
 
     def test_partial_setup_keeps_alerts_pending_and_never_sends_to_unknown_user(self):
         self.incident()

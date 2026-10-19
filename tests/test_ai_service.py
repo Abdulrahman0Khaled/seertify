@@ -1,3 +1,5 @@
+
+import tests  # Isolate telemetry before importing monitored application code.
 import copy
 import json
 import os

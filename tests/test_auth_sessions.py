@@ -1,5 +1,7 @@
 """Regression coverage for persistent Keycloak browser authentication."""
 
+import tests  # Isolate telemetry before importing monitored application code.
+
 import os
 import tempfile
 import time

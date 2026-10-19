@@ -13,7 +13,6 @@ import sqlite3
 import subprocess
 import tempfile
 import time
-from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -22,6 +21,8 @@ import requests
 from app_config import load_environment
 from observability import encoded, get_monitor, scrub, setting
 from telegram_alerts import TelegramDeliveryError, send_alert
+from alert_policy import delivery_policy, notification_batch
+from market_status import last_success_timestamp
 
 
 ROOT = Path(__file__).resolve().parent
@@ -46,7 +47,7 @@ def save_private_json(path, value):
 
 
 def service_snapshot():
-    result = subprocess.run(["systemctl", "show", *SERVICES, "market-sweep.service", "market-sweep.timer",
+    result = subprocess.run(["systemctl", "show", *SERVICES, "warp-svc.service", "market-sweep.service", "market-sweep.timer",
         "-p", "Id", "-p", "ActiveState", "-p", "SubState", "-p", "NRestarts", "-p", "MainPID",
         "-p", "Result", "-p", "ExecMainStatus", "-p", "ExecMainStartTimestamp", "-p", "ExecMainExitTimestamp"],
         capture_output=True, text=True, timeout=3, check=False)
@@ -128,24 +129,27 @@ class Watchdog:
     def check(self, key, healthy, *, data=None, severity="error", impact, action, direct=False, after=1):
         now = self.now()
         previous = self.state["checks"].get(key, {})
+        was_down = previous.get("healthy") is False
+        successes = previous.get("successes", 0) + 1 if healthy else 0
+        confirmed = healthy and (not was_down or successes >= setting("WATCHDOG_RECOVERY_SAMPLES", 2, 1, 5))
         failures = 0 if healthy else previous.get("failures", 0) + 1
-        down = not healthy and failures >= after
-        entry = {"healthy": not down, "checked": now, "failures": failures, "severity": severity,
+        down = (not healthy and failures >= after) or (was_down and healthy and not confirmed)
+        entry = {"healthy": not down, "checked": now, "failures": failures, "successes": successes, "severity": severity,
                  "data": scrub(data or {}), "impact": impact, "action": action,
                  "incident_id": previous.get("incident_id"), "last_alert": previous.get("last_alert", 0)}
-        was_down = previous.get("healthy") is False
-        if down and (not was_down or previous.get("severity", severity) != severity or now - previous.get("last_alert", 0) >= 900):
+        repeat = delivery_policy("watchdog", key, None, severity).repeat
+        if down and not healthy and (not was_down or previous.get("severity", severity) != severity or now - previous.get("last_alert", 0) >= repeat):
             incident = self.monitor.event("health.failure", source="watchdog", code=key,
                 level=severity, problem=True, action=action, impact=impact, notify=not direct,
                 data={"operation": key, "measurements": data or {}})
             entry.update(incident_id=incident, last_alert=now)
             if direct or not incident:
                 self._emergency(key, entry, severity)
-        elif healthy and was_down:
+        elif confirmed and was_down:
             self.state.setdefault("emergency_pending", {}).pop(key, None)
             if previous.get("incident_id"):
                 self.monitor.recover(previous["incident_id"], source="watchdog", operation=key, impact=impact)
-            else:
+            if key in self.state.get("emergency_notified", {}):
                 self._emergency(key, entry, "info", recovered=True)
         self.state["checks"][key] = entry
         return not down
@@ -163,15 +167,21 @@ class Watchdog:
             return
         if self.now() < self.state.get("emergency_retry_after", 0):
             return
-        key = next(iter(pending))
+        keys = list(pending)[:30]
         try:
-            self.direct_send(pending[key])
+            self.direct_send(notification_batch([pending[key] for key in keys]))
         except TelegramDeliveryError as error:
             self.state["emergency_retry_after"] = self.now() + max(error.wait or 0, 60)
             self.state["emergency_delivery"] = {"state": "failed", "status": error.status, "checked": self.now()}
         else:
-            pending.pop(key, None)
-            self.state["emergency_retry_after"] = self.now() + 1.1
+            notified = self.state.setdefault("emergency_notified", {})
+            for key in keys:
+                if pending[key].get("recovered"):
+                    notified.pop(key, None)
+                else:
+                    notified[key] = self.now()
+                pending.pop(key, None)
+            self.state["emergency_retry_after"] = self.now() + setting("OWNER_ALERT_URGENT_MIN_SECONDS", 60, 15, 3600)
             self.state["emergency_delivery"] = {"state": "sent", "checked": self.now()}
 
     def check_services(self, snapshot):
@@ -191,6 +201,12 @@ class Watchdog:
                     action="أعادت systemd تشغيل الخدمة؛ راجع سبب الخروج أو نفاد الذاكرة قبل تكراره.",
                     data={"operation": service, "restart_delta": restarts - previous["restarts"], "result": value.get("Result")})
             self.state["services"][service] = {"restarts": restarts, "pid": value.get("MainPID")}
+        if os.environ.get("PORTAL_PROXY_ENABLED", "false").lower() in ("1", "true", "yes"):
+            proxy_service = snapshot.get("warp-svc.service", {})
+            self.check("service:warp-svc.service", proxy_service.get("ActiveState") == "active",
+                severity="warning", after=2, data={"state": proxy_service.get("ActiveState")},
+                impact="اتصال المصادر التي تستخدم البروكسي المحلي",
+                action="تحقق من warp-svc ووضع Local Proxy؛ لا تغيّر توجيه الخادم أو DNS العام.")
         timer = snapshot.get("market-sweep.timer", {})
         self.check("market:timer", timer.get("ActiveState") == "active", severity="error",
             impact="انتظام تحديث الفرص والأرشيف", action="فعّل مؤقت market-sweep.timer وتحقق من موعد الجولة المقبلة.")
@@ -206,7 +222,7 @@ class Watchdog:
             with self.monitor.connection() as con:
                 beats = {row["component"]: dict(row) for row in con.execute("SELECT * FROM heartbeats")}
                 operations = [dict(row) for row in con.execute("SELECT * FROM active_operations LIMIT 200")]
-                queue = con.execute("SELECT MIN(created) oldest,COUNT(*) n FROM alert_outbox WHERE state='pending'").fetchone()
+                queue = con.execute("SELECT MIN(next_attempt) oldest,COUNT(*) n FROM alert_outbox WHERE state='pending' AND next_attempt<=?", (self.now(),)).fetchone()
                 failed = con.execute("SELECT COUNT(*) FROM alert_outbox WHERE state='failed' AND created>?", (self.now() - 86400,)).fetchone()[0]
             self.check("storage:observability", True, impact="السجلات والتنبيهات", action="راجع قاعدة السجلات وصلاحياتها ومساحة القرص.")
         except (OSError, sqlite3.Error):
@@ -243,18 +259,24 @@ class Watchdog:
             except (ValueError, TypeError):
                 report = {}
                 self.check("market:heartbeat_format", False, impact="متابعة جولة السحب", action="راجع سلامة سجل تقدم الجولة.")
-            stamp = report.get("last_success", 0)
+            stamp = last_success_timestamp(report)
         else:
+            stamp = 0
+        # A new heartbeat must not hide the previous completed round, including
+        # during the first run after introducing heartbeat monitoring.
+        if not stamp:
             try:
-                report = json.loads((ROOT / "runtime/market_sweep_last.json").read_text())
-                stamp = datetime.fromisoformat(report["ran_at"]).timestamp()
+                saved = json.loads((ROOT / "runtime/market_sweep_last.json").read_text())
+                stamp = last_success_timestamp(saved)
+                if not sweep and isinstance(saved, dict):
+                    report = saved
             except (OSError, ValueError, KeyError):
                 stamp = 0
         max_age = setting("WATCHDOG_SWEEP_MAX_AGE_HOURS", 30, 2, 168) * 3600
         self.check("market:freshness", bool(stamp) and self.now() - stamp < max_age,
             data={"last_success": stamp, "max_age_hours": max_age / 3600},
             impact="حداثة الفرص والتوصيات", action="تحقق من نجاح الجولة اليومية؛ وجود وظائف قديمة في الأرشيف لا يعني أن السحب ما زال يعمل.")
-        if report.get("state") == "running":
+        if report.get("state") == "running" and sweep:
             self.check("market:progress", self.now() - sweep["updated"] < 300,
                 impact="جولة سحب الفرص", action="الجولة لا تحرز تقدماً؛ راجع المصدر الجاري ومهلة الخدمة.")
         elif report.get("state"):
@@ -269,12 +291,12 @@ class Watchdog:
         base = os.environ.get("WATCHDOG_APP_URL", "http://127.0.0.1:" + os.environ.get("PORT", "5000")).rstrip("/")
         for name in ("live", "ready"):
             ok, detail = http_probe(base + "/health/" + name)
-            self.check("http:" + name, ok, data=detail, severity="critical",
+            self.check("http:" + name, ok, data=detail, severity="critical", after=2,
                 impact="استجابة تطبيق الويب" if name == "live" else "استعداد التخزين والسجلات",
                 action="افحص عملية التطبيق إذا غاب رد الحيوية؛ افحص التخزين عند فشل الاستعداد. لا تعِد تشغيل الخدمة مراراً بسبب قرص ممتلئ.")
         identity = os.environ.get("KEYCLOAK_URL", "http://127.0.0.1:8080").rstrip("/") + "/realms/" + quote(os.environ.get("KEYCLOAK_REALM", "ai-job-search"), safe="") + "/.well-known/openid-configuration"
         ok, detail = http_probe(identity)
-        self.check("identity:discovery", ok, data=detail, impact="الدخول وتجديد الجلسات", action="راجع خدمة Keycloak والاتصال واسم realm؛ لا تُلغِ التحقق من الهوية.")
+        self.check("identity:discovery", ok, data=detail, after=2, impact="الدخول وتجديد الجلسات", action="راجع خدمة Keycloak والاتصال واسم realm؛ لا تُلغِ التحقق من الهوية.")
         try:
             values = resource_snapshot(ROOT)
             self.check("resources:inspection", True, impact="فحص موارد السيرفر", action="راجع قراءة /proc ومسار التخزين.")
@@ -316,8 +338,8 @@ class Watchdog:
                 configured = False
             self.check("configuration:ai", configured, impact="وظائف الذكاء الاصطناعي",
                 action="راجع إعدادات المزود والمفتاح وحدود الميزانية. هذا الفحص لا يرسل طلباً مدفوعاً للنموذج.")
-            for name, path in (("archive", ROOT / "job_archive.sqlite3"), ("market", Path(os.environ.get("MARKET_DB", ROOT / ".runtime/market_corpus.sqlite3"))),
-                               ("career", ROOT / ".runtime/career_intelligence.sqlite3"), ("events", self.monitor.path)):
+            for name, path in (("archive", Path(os.environ.get("JOB_ARCHIVE_DB", ROOT / "job_archive.sqlite3"))), ("market", Path(os.environ.get("MARKET_DB", ROOT / ".runtime/market_corpus.sqlite3"))),
+                               ("career", Path(os.environ.get("CAREER_INTELLIGENCE_DB", ROOT / ".runtime/career_intelligence.sqlite3"))), ("events", self.monitor.path)):
                 ok, detail = database_probe(path)
                 self.check("database:" + name, ok, data=detail, severity="critical", impact="بيانات المكوّن: " + name,
                     action="فحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً.")
@@ -332,7 +354,7 @@ class Watchdog:
                     pass
             if public_url and urlsplit(public_url).scheme == "https" and not urlsplit(public_url).username:
                 ok, detail = http_probe(public_url + "/health/live")
-                self.check("http:public", ok, data=detail, impact="وصول المستخدمين عبر النفق العام",
+                self.check("http:public", ok, data=detail, after=2, impact="وصول المستخدمين عبر النفق العام",
                     action="تحقق من عنوان النفق وCloudflare وDNS؛ قد يعمل التطبيق محلياً مع تعطل الوصول العام.")
             self.last_deep_check = self.now()
         self.check("watchdog:cycle", True, impact="تنفيذ فحص المراقبة", action="راجع سجل خدمة المراقب.")

@@ -41,12 +41,13 @@ from web_app import ISO_TO_COUNTRY_NAME, parse_search_location  # noqa: E402
 from observability import get_monitor, request_id_context  # noqa: E402
 from operational_events import source_warning  # noqa: E402
 from source_worker import search_source  # noqa: E402
+from market_status import last_success_timestamp  # noqa: E402
 
 
 
 
-# بوابات تُجلب عبر فهرس Brave (خوادمها تحجب السيرفر أو تعتمد JavaScript)
-BRAVE_PORTALS = {"tanqeeb": tanqeeb_search, "bayt": bayt_search, "jadarat": jadarat_search}
+# بوابات تُجلب مباشرة من صفحاتها وواجهاتها العامة، عبر البروكسي المحلي عند تفعيله.
+DIRECT_PORTALS = {"tanqeeb", "bayt", "jadarat"}
 
 # ── مجالات واسعة: كل مجال بعدة صيغ (إنجليزي + عربي) لتفادي فوات الفرص ──
 FIELDS: dict[str, list[str]] = {
@@ -228,15 +229,24 @@ def _run() -> int:
     with monitor.connection() as connection:
         previous = connection.execute("SELECT data FROM heartbeats WHERE component='market_sweep'").fetchone()
     try:
-        last_success = json.loads(previous[0]).get("last_success", 0) if previous else 0
+        last_success = last_success_timestamp(json.loads(previous[0])) if previous else 0
     except (ValueError, TypeError):
         last_success = 0
-    attempted = successful = found_count = storage_failures = 0
+    report = ROOT / "runtime" / "market_sweep_last.json"
+    try:
+        last_success = max(last_success, last_success_timestamp(json.loads(report.read_text(encoding="utf-8"))))
+    except (OSError, ValueError):
+        pass
+    attempted = successful = found_count = storage_failures = skipped = 0
+    blocked_providers = {}
+    sources = {portal: {"attempted": 0, "successful": 0, "found": 0, "failures": 0, "skipped": 0}
+               for portal in portals}
 
     def heartbeat(state="running"):
         monitor.heartbeat("market_sweep", {"state": state, "started": started.timestamp(),
             "attempted": attempted, "successful": successful, "found": found_count,
-            "failures": failures, "storage_failures": storage_failures, "last_success": last_success})
+            "failures": failures, "storage_failures": storage_failures, "last_success": last_success,
+            "skipped": skipped, "sources": sources, "blocked_providers": blocked_providers})
     print(f"═══ جولة سوقية · {started:%Y-%m-%d %H:%M UTC} ═══")
     print(f"  المجالات: {len(selected)} · البوابات: {', '.join(portals)} · "
           f"الموقع: {'عالمي' if args.worldwide else args.country}")
@@ -249,10 +259,16 @@ def _run() -> int:
         written_for_field = 0
         for query in queries_list:
             for portal in portals:
+                provider = portal
+                if provider in blocked_providers:
+                    skipped += 1
+                    sources[portal]["skipped"] += 1
+                    continue
                 attempted += 1
+                sources[portal]["attempted"] += 1
                 heartbeat()
                 try:
-                    if portal in BRAVE_PORTALS:
+                    if portal in DIRECT_PORTALS:
                         raw, _warnings, _cache = search_source(portal, [query], limit=args.limit)
                     else:
                         commands = ss.build_commands(ROOT, portal, [query], locations, "", "",
@@ -260,6 +276,7 @@ def _run() -> int:
                         raw, _warnings, _cache = ss.run_searches(ROOT, commands)
                 except Exception as exc:  # noqa: BLE001 - مصدر واحد لا يُسقط الجولة
                     failures += 1
+                    sources[portal]["failures"] += 1
                     monitor.event("sweep.source_failure", source=portal, code="SWEEP_SOURCE_FAILED", problem=True,
                         impact="مصدر واحد في الجولة اليومية", action="راجع المصدر والاتصال؛ تستمر الجولة مع البوابات الأخرى.",
                         data={"operation": "market_sweep", "exception_type": type(exc).__name__})
@@ -268,16 +285,23 @@ def _run() -> int:
                     continue
                 if _warnings:
                     failures += 1
+                    sources[portal]["failures"] += 1
                     for warning in _warnings:
                         diagnostic = source_warning(warning, portal)
-                        monitor.event("sweep.source_warning", source=portal, code=diagnostic["code"],
+                        if diagnostic.get("status") in (401, 402, 403) or diagnostic["code"] in (
+                                "SOURCE_CONFIGURATION", "SOURCE_PROXY_UNAVAILABLE", "SOURCE_ROBOTS_UNCONFIRMED"):
+                            blocked_providers[provider] = {"code": diagnostic["code"], "status": diagnostic.get("status")}
+                        monitor.event("sweep.source_warning", source=diagnostic.get("provider", portal), code=diagnostic["code"],
                             status=diagnostic.get("status", 502), problem=True,
-                            impact="جزء من نتائج الجولة اليومية", action="راجع رفض المصدر أو إعداداته؛ لا تعتبر التحذيرات نجاحاً صامتاً.",
+                            impact="مصدر " + portal + " في الجولة اليومية",
+                            action=diagnostic.get("action", ""),
                             data={"operation": "market_sweep", "diagnostic": diagnostic})
                 if raw or not _warnings:
                     successful += 1
+                    sources[portal]["successful"] += 1
                 jobs = [_to_job(item, portal, query) for item in (raw or []) if isinstance(item, dict)]
                 found_count += len(jobs)
+                sources[portal]["found"] += len(jobs)
                 try:
                     written_for_field += archive.record(jobs, query_text=f"{field}:{query}")
                 except Exception as error:
@@ -304,27 +328,31 @@ def _run() -> int:
     stats = archive.stats()
     print("\n  ── الملخص ──")
     print(f"  استعلامات نُفّذت : {total_queries}  (فشل: {failures})")
+    print(f"  استعلامات عُلّقت : {skipped}  (مزود مرفوض طوال الجولة)")
     print(f"  وظائف كُتبت      : {total_written}")
     print(f"  الأرشيف الآن     : {stats['total_jobs']} وظيفة · {stats['requirements']} متطلباً")
     print(f"  المدة            : {(datetime.now(timezone.utc) - started).total_seconds():.0f} ثانية")
 
-    state = "failed" if not successful or storage_failures else ("degraded" if failures else "ok")
+    state = "failed" if not successful or storage_failures else ("degraded" if failures or skipped else "ok")
+    completed = datetime.now(timezone.utc)
     if successful and not storage_failures:
-        last_success = datetime.now(timezone.utc).timestamp()
+        last_success = completed.timestamp()
     heartbeat(state)
-    if state != "ok" or not found_count:
-        monitor.event("sweep.completed_with_issues", source="market_sweep", code="SWEEP_" + (state.upper() if found_count else "EMPTY"),
+    if state != "ok":
+        monitor.event("sweep.completed_with_issues", source="market_sweep", code="SWEEP_" + state.upper(),
             problem=True, level="error" if state == "failed" else "warning",
             impact="حداثة الفرص وتوصيات السوق", action="راجع نتائج الجولة وأخطاء المصادر؛ عدم وجود نتائج وحده لا يثبت تعطل المصدر.",
             data={"operation": "market_sweep", "attempted": attempted, "successful": successful,
-                  "source_failures": failures, "storage_failures": storage_failures, "found": found_count})
-    report = ROOT / "runtime" / "market_sweep_last.json"
+                  "source_failures": failures, "storage_failures": storage_failures, "found": found_count,
+                  "skipped": skipped, "sources": sources, "blocked_providers": blocked_providers})
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps({
         "ran_at": started.isoformat(timespec="seconds"), "fields": per_field,
         "queries": total_queries, "written": total_written, "failures": failures,
         "archive_total": stats["total_jobs"],
         "state": state, "found": found_count, "successful": successful, "storage_failures": storage_failures,
+        "attempted": attempted, "skipped": skipped, "sources": sources, "blocked_providers": blocked_providers,
+        "completed_at": completed.isoformat(timespec="seconds"), "last_success": last_success,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     return 1 if state == "failed" else 0
 

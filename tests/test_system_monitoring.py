@@ -1,4 +1,6 @@
 """Failure drills use isolated storage and mock dependencies, never the live host."""
+
+import tests  # Isolate telemetry before importing monitored application code.
 import ast
 import io
 import json
@@ -43,15 +45,32 @@ class MonitoringCase(unittest.TestCase):
 
 
 class WatchdogTests(MonitoringCase):
+    def test_warp_is_monitored_only_when_the_portal_proxy_is_enabled(self):
+        services = self.services()
+        services["warp-svc.service"] = {"ActiveState": "inactive"}
+        self.watchdog.check_services(services)
+        self.assertNotIn("service:warp-svc.service", self.watchdog.state["checks"])
+        with patch.dict(os.environ, {"PORTAL_PROXY_ENABLED": "true"}):
+            self.watchdog.check_services(services)
+            self.watchdog.check_services(services)
+            self.assertFalse(self.watchdog.state["checks"]["service:warp-svc.service"]["healthy"])
+            services["warp-svc.service"]["ActiveState"] = "active"
+            self.watchdog.check_services(services)
+            self.watchdog.check_services(services)
+            self.assertTrue(self.watchdog.state["checks"]["service:warp-svc.service"]["healthy"])
+
     def test_fault_is_notified_once_then_recovery_closes_and_notifies_once(self):
         self.check(False)
         self.now += 15
         self.check(False)
         self.assertEqual(self.monitor.incidents()["delivery"]["pending"], 1)
+        with self.monitor.connection() as con:
+            con.execute("UPDATE alert_outbox SET state='sent'")
         self.check(True)
         self.check(True)
         report = self.monitor.incidents()
-        self.assertEqual(report["delivery"]["pending"], 2)
+        self.assertEqual(report["delivery"]["pending"], 1)
+        self.assertEqual(report["delivery"]["sent"], 1)
         self.assertEqual(report["incidents"][0]["state"], "resolved")
         with self.monitor.connection() as con:
             payloads = [json.loads(row[0]) for row in con.execute("SELECT payload FROM alert_outbox ORDER BY id")]
@@ -123,7 +142,7 @@ class WatchdogTests(MonitoringCase):
             self.watchdog.check("disk", False, severity=severity, impact="الكتابة", action="افحص المساحة")
         report = self.monitor.incidents()
         self.assertEqual(report["incidents"][0]["severity"], "critical")
-        self.assertEqual(report["delivery"]["pending"], 2)
+        self.assertEqual(report["delivery"]["pending"], 1)
 
     def test_health_cycle_catches_http_and_database_faults_and_keeps_other_checks(self):
         resources = {"disk_percent": 10, "disk_free_bytes": 5_000_000_000, "inode_percent": 1,
@@ -133,6 +152,8 @@ class WatchdogTests(MonitoringCase):
              patch("system_watchdog.resource_snapshot", return_value=resources), \
              patch("system_watchdog.database_probe", return_value=(False, {"reason": "unreadable"})), \
              patch.object(self.watchdog, "check_storage_and_work"):
+            self.watchdog.cycle()
+            self.now += 15
             self.watchdog.cycle()
         checks = self.watchdog.state["checks"]
         self.assertFalse(checks["http:live"]["healthy"])

@@ -497,7 +497,8 @@ def _fetch_market_demand(target_role: str, market_corpus=None, location: str = "
                 for r in rep.get("certification_demand", []):
                     c_name = r.get("certification", "").lower()
                     for c_key, c_spec in CERTIFICATIONS_CATALOG.items():
-                        if c_spec.canonical.lower() == c_name or c_key.lower() == c_name or c_name in [s.lower() for s in c_spec.synonyms]:
+                        if c_name and (c_spec.canonical.lower() == c_name or c_key.lower() == c_name
+                                       or CERTIFICATION_COMPILED_PATTERNS[c_key].search(c_name)):
                             if role_fam.canonical in c_spec.sectors or any(sec in role_fam.canonical.split("_") for sec in c_spec.sectors):
                                 curated_certs[c_name] = r
                             break

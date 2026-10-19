@@ -1,5 +1,7 @@
 """Public tracker contract and stale-browser protection with synthetic users."""
 
+import tests  # Isolate telemetry before importing monitored application code.
+
 import tempfile
 import unittest
 from pathlib import Path

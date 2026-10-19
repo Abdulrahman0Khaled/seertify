@@ -54,6 +54,18 @@ def bot_request(method, payload, *, send=None):
 
 def format_alert(payload):
     payload = scrub(payload)
+    if payload.get("notification_type") == "digest":
+        heading = "🚨 أعطال مهمة تحتاج متابعة" if payload.get("severity") == "critical" else "📋 ملخص تنبيهات أفق"
+        lines = [heading, "", f"جُمعت {payload.get('total', 0)} إشارات في {payload.get('group_count', 0)} مجموعات."]
+        for item in payload.get("items", []):
+            if not isinstance(item, dict):
+                continue
+            state = "✅ تعافٍ" if item.get("recovered") else "•"
+            lines.extend(["", f"{state} {item.get('source', '')} · {item.get('code', '')} ({item.get('count', 1)})",
+                str(item.get("impact") or item.get("action") or "راجع لوحة مراقبة النظام.")[:250],
+                "المرجع: " + str(item.get("incident_id") or "—")[:128]])
+        lines.extend(["", "التفاصيل والتكرارات محفوظة في لوحة مراقبة النظام."])
+        return "\n".join(lines).encode("utf-16-le")[:7800].decode("utf-16-le", errors="ignore")
     severity = {"critical": "حرج", "error": "خطأ", "warning": "تنبيه"}.get(payload.get("severity"), "تنبيه")
     heading = "✅ عادت الخدمة للعمل" if payload.get("recovered") else ("✅ اختبار تنبيهات أفق" if payload.get("code") == "TELEGRAM_CONNECTION_TEST" else "🚨 تنبيه من نظام أفق")
     if not payload.get("recovered") and payload.get("source") == "http" and payload.get("status") in (400, 401, 403, 404, 409, 413, 415, 422):

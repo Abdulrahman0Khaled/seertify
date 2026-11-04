@@ -1,0 +1,43 @@
+{
+  "test": "synthetic_live_provider_smoke",
+  "date": "2026-10-19",
+  "private_candidate_data": false,
+  "results": {
+    "openrouter": {
+      "status": "passed",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "operations": [
+        {
+          "tool": "replace_text",
+          "element_id": "field-basics-summary",
+          "text": "Developed APIs in Python.",
+          "start": 0,
+          "end": 23
+        }
+      ],
+      "usage": {
+        "charged": true,
+        "tokens": 3555,
+        "usd": 0.000127932
+      },
+      "fact_validation": "passed",
+      "structured_json": true,
+      "initial_failure": "Schema nullable anyOf unsupported by existing application validator; fixed to type arrays before successful retest"
+    },
+    "gemini": {
+      "status": "passed",
+      "model": "gemini-3.8-flash",
+      "code": "ok",
+      "page_count": 1,
+      "usage": {
+        "charged": true,
+        "cost_known": true,
+        "reserved_usd": 0.072,
+        "reserved_tokens": 40000,
+        "cost_kind": "configured_rate_estimate",
+        "tokens": 749,
+        "usd": 0.000945
+      }
+    }
+  }
+}

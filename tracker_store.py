@@ -9,6 +9,7 @@ import csv
 import fcntl
 import hashlib
 import io
+import json
 import os
 import tempfile
 from contextlib import contextmanager
@@ -82,6 +83,11 @@ class TrackerStore:
                 changes[key] = changes[key].strip()
                 if not changes[key]:
                     raise TrackerError("Company and role are required.")
+        if "status" in changes and changes["status"].strip().lower() not in {
+                "drafted", "applied", "active", "interview", "offer", "hired",
+                "rejected", "no_response", "no response", "withdrawn",
+                "offer_declined", "offer declined"}:
+            raise TrackerError("Choose a supported application status.", 400, "INVALID_TRACKER_STATUS")
         return changes
 
     @staticmethod
@@ -98,18 +104,38 @@ class TrackerStore:
     def snapshot(self):
         with self._locked():
             _, rows, revision = self._read()
-            return [{**row, "_id": index} for index, row in enumerate(rows)], revision
+            return [{key: value for key, value in row.items() if key not in {"_request_id", "_request_hash"}} | {"_id": index}
+                    for index, row in enumerate(rows)], revision
 
-    def add(self, data):
+    def add(self, data, idempotency_key="", idempotency_payload=None):
         changes = self._changes(data)
         if not changes.get("company") or not changes.get("role"):
             raise TrackerError("Company and role are required.")
+        if idempotency_key and (not isinstance(idempotency_key, str) or len(idempotency_key) > 200 or
+                                not all(c.isalnum() or c in "._:-" for c in idempotency_key)):
+            raise TrackerError("Invalid request identifier.", 400, "INVALID_IDEMPOTENCY_KEY")
+        fingerprint = hashlib.sha256(json.dumps(idempotency_payload if idempotency_payload is not None else changes,
+                                                sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
         with self._locked():
             fields, rows, _ = self._read()
+            if idempotency_key:
+                for existing in rows:
+                    if existing.get("_request_id") == idempotency_key:
+                        clean = {key: value for key, value in existing.items() if key not in {"_request_id", "_request_hash"}}
+                        if existing.get("_request_hash") != fingerprint:
+                            raise TrackerError("This request identifier was already used for different application data.",
+                                               409, "IDEMPOTENCY_KEY_REUSED")
+                        return clean
+                for reserved in ("_request_id", "_request_hash"):
+                    if reserved not in fields:
+                        fields.append(reserved)
             row = {field: changes.get(field, "") for field in fields}
+            if idempotency_key:
+                row["_request_id"] = idempotency_key
+                row["_request_hash"] = fingerprint
             rows.append(row)
             self._write(fields, rows)
-            return row
+            return {key: value for key, value in row.items() if key not in {"_request_id", "_request_hash"}}
 
     def update(self, index, changes, expected=None):
         changes = self._changes(changes)

@@ -852,7 +852,7 @@ def _guess_title(sections: dict[str, str], lines: list[str]) -> str:
                     return _clean_line(part)
         return ""
 
-    title = pick(lines[:10])
+    title = pick(sections.get("header", "").splitlines())
     if not title and sections.get("experience"):
         title = pick(sections["experience"].split("\n")[:14])
     return title
@@ -871,7 +871,48 @@ def _guess_name(lines: list[str]) -> str:
     return ""
 
 
-def _first_paragraph(text: str, limit: int = 500) -> str:
+# Contact details can occur before, inside, or after a section due to PDF
+# reading order. Keep their classification separate from professional prose.
+_CONTACT_URL_RE = re.compile(r"(?i)(?:https?://|www\.)[^\s<>|]+|(?:[a-z0-9-]+\.)?(?:linkedin\.com/in|github\.com|behance\.net)/[a-z0-9_%./?=&~-]+")
+_CONTACT_LABEL_RE = re.compile(r"(?i)(?:linkedin|github|behance|website|portfolio|e-?mail|phone|mobile|tel|لينكد\s*إن|لينكدان|البريد(?:\s*الإلكتروني)?|الهاتف|الجوال|الموقع|معرض\s*الأعمال)\s*[:：-]?\s*$")
+
+
+def _extract_contacts(text: str) -> dict:
+    profiles, website, seen = [], "", set()
+    for match in _CONTACT_URL_RE.finditer(text):
+        value = match.group(0).rstrip(".,;:)]}")
+        url = value if re.match(r"(?i)^https?://", value) else "https://" + value
+        if url.casefold() in seen:
+            continue
+        seen.add(url.casefold())
+        host = re.sub(r"(?i)^https?://(?:www\.)?", "", url).split("/", 1)[0].lower()
+        network = next((name for domain, name in (("linkedin.com", "LinkedIn"), ("github.com", "GitHub"), ("behance.net", "Behance")) if host == domain or host.endswith("." + domain)), "")
+        if network and len(profiles) < 20:
+            profiles.append({"network": network, "url": url[:500]})
+        elif not network and not website:
+            website = url[:500]
+    return {"profiles": profiles, "url": website}
+
+
+def _summary_without_contacts(text: str) -> str:
+    clean = []
+    for line in text.splitlines():
+        was_blank = not line.strip()
+        # Remove explicit contact values and their adjacent labels; retain other
+        # prose, including dates and quantities that resemble phone numbers.
+        line = _CONTACT_URL_RE.sub("", line)
+        line = _EMAIL_RE.sub("", line)
+        if _PHONE_RE.search(line) and (re.search(r"(?i)phone|mobile|tel|هاتف|جوال", line) or re.fullmatch(r"[\s+()\d.\-|]+", line)):
+            line = _PHONE_RE.sub("", line)
+        line = _CONTACT_LABEL_RE.sub("", line).strip(" \t|•·-–—:：")
+        if line:
+            clean.append(line)
+        elif was_blank and clean and clean[-1] != "":
+            clean.append("")
+    return _first_paragraph("\n".join(clean))
+
+
+def _first_paragraph(text: str, limit: int = 3000) -> str:
     para = re.split(r"\n\s*\n", text.strip())[0] if text.strip() else ""
     para = re.sub(r"\s+", " ", para).strip()
     return (para[: limit - 1] + "…") if len(para) > limit else para
@@ -1424,14 +1465,18 @@ def parse_cv(text: str, today: date | None = None) -> dict:
 
     email_m = _EMAIL_RE.search(text)
     email = email_m.group(0) if email_m else ""
-    phone_m = _PHONE_RE.search(sections.get("header", "") or "\n".join(lines[:8]))
+    phone_m = _PHONE_RE.search(sections.get("header", ""))
+    if not phone_m:
+        labeled_phone = re.search(r"(?im)(?:phone|mobile|tel|الهاتف|هاتف|الجوال|جوال)\s*[:：-]?\s*((?:\+|00)?\d[\d ().-]{7,}\d)", text)
+        phone_m = labeled_phone and _PHONE_RE.search(labeled_phone.group(1))
     phone = _clean_line(phone_m.group(0)) if phone_m else ""
 
-    summary = _first_paragraph(sections.get("summary", ""))
+    contacts = _extract_contacts("\n".join((sections.get("header", ""), sections.get("summary", ""))))
+    summary = _summary_without_contacts(sections.get("summary", ""))
     location = _guess_location(sections, lines)
 
     result = {
-        "name": _guess_name(lines),
+        "name": _guess_name(sections.get("header", "").splitlines()),
         "email": email,
         "phone": phone,
         "title": title,
@@ -1444,6 +1489,8 @@ def parse_cv(text: str, today: date | None = None) -> dict:
         "education": "; ".join(edu_lines),
         "languages": languages,
         "summary": summary,
+        "profiles": contacts["profiles"],
+        "url": contacts["url"],
         "sections_found": sorted(k for k in sections if k != "header"),
         "titles": all_titles,
         "companies": companies,

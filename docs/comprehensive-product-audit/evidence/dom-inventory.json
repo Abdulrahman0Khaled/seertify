@@ -1,0 +1,5009 @@
+[
+  {
+    "route": "/",
+    "title": "أفق | AI Job Search",
+    "sections": [
+      {
+        "id": "content-search",
+        "role": "tabpanel"
+      },
+      {
+        "id": "content-bookmarks",
+        "role": "tabpanel"
+      },
+      {
+        "id": "content-evaluator",
+        "role": "tabpanel"
+      },
+      {
+        "id": "content-tracker",
+        "role": "tabpanel"
+      },
+      {
+        "id": "content-salary",
+        "role": "tabpanel"
+      },
+      {
+        "id": "content-career",
+        "role": "tabpanel"
+      },
+      {
+        "id": "content-profile",
+        "role": "tabpanel"
+      },
+      {
+        "id": "content-admin",
+        "role": "tabpanel"
+      }
+    ],
+    "dialogs": [
+      {
+        "id": "loginOverlay",
+        "title": "تسجيل الدخول"
+      },
+      {
+        "id": "detailModal",
+        "title": ""
+      },
+      {
+        "id": "renameCVModal",
+        "title": "عدّل اسم السيرة ومسارها"
+      },
+      {
+        "id": "addTrackerModal",
+        "title": "إضافة طلب توظيف للتتبع"
+      },
+      {
+        "id": "createUserModal",
+        "title": "\n        \n        إنشاء حساب مستخدم جديد\n      "
+      },
+      {
+        "id": "careerElicitationModal",
+        "title": "\n          \n          استخراج أدلة الإنجاز (Skill Evidence Elicitation)\n        "
+      },
+      {
+        "id": "cvDraftDiffModal",
+        "title": "\n            \n            راجع تعديلات السيرة ومصادر المعلومات\n          "
+      },
+      {
+        "id": "acceptedRecommendationsModal",
+        "title": "التوصيات المقبولة"
+      }
+    ],
+    "controls": [
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "انتقل إلى المحتوى",
+        "action": null,
+        "href": "#mainContent",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "loginEmail",
+        "type": "email",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "loginOverlay",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "loginPassword",
+        "type": "password",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "loginOverlay",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "loginSubmitBtn",
+        "type": "submit",
+        "text": "دخول إلى النظام",
+        "action": null,
+        "href": null,
+        "section": "loginOverlay",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "",
+        "action": "handleLogout()",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "langToggle",
+        "type": null,
+        "text": "English",
+        "action": "toggleLanguage()",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "",
+        "action": "toggleDarkMode()",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "tab-search",
+        "type": null,
+        "text": "البحث عن الوظائف",
+        "action": "switchTab('search')",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "tab-evaluator",
+        "type": null,
+        "text": "تقييم ومطابقة الوظيفة",
+        "action": "switchTab('evaluator')",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "tab-bookmarks",
+        "type": null,
+        "text": "الوظائف المحفوظة\n          0",
+        "action": "switchTab('bookmarks')",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "tab-tracker",
+        "type": null,
+        "text": "متابعة الطلبات (خاص)\n          0",
+        "action": "switchTab('tracker')",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "tab-salary",
+        "type": null,
+        "text": "استعلام الرواتب",
+        "action": "switchTab('salary')",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "tab-career",
+        "type": null,
+        "text": "مساري المهني",
+        "action": "switchTab('career')",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "tab-profile",
+        "type": null,
+        "text": "الملف الشخصي والمهارات",
+        "action": "switchTab('profile')",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "id": "resumeStudioLink",
+        "type": null,
+        "text": "استوديو السيرة · Resume Studio",
+        "action": null,
+        "href": "/resume-studio/visual",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "tab-admin",
+        "type": null,
+        "text": "الإدارة",
+        "action": "switchTab('admin')",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "acceptedRecommendationsBtn",
+        "type": "button",
+        "text": "التوصيات المقبولة (0)",
+        "action": "openAcceptedRecommendations()",
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "مسح الاختيار",
+        "action": "clearComparison()",
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "comparisonPriorities",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "compareJobsBtn",
+        "type": null,
+        "text": "قارن الوظائف المختارة",
+        "action": "compareSelectedJobs()",
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "searchPortal",
+        "type": null,
+        "text": "جميع البوابات (الافتراضي)\n              🇸🇦 تنقيب — السعودية (عبر فهرس البحث)\n              🇸🇦 Ba",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "clearRolesBtn",
+        "type": "button",
+        "text": "مسح الكل",
+        "action": "clearSearchRoles()",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchQuery",
+        "type": "hidden",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "rolesDropdownTrigger",
+        "type": "button",
+        "text": "اختر مسمى أو أكثر0",
+        "action": "toggleRolesDropdown(event)",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "roleSearchInput",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption0",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption1",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption2",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption3",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption4",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption5",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption6",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption7",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption8",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption9",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption10",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption11",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption12",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption13",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption14",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption15",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption16",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption17",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption18",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption19",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption20",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption21",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption22",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption23",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption24",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption25",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption26",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption27",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption28",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption29",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption30",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption31",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption32",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption33",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchRoleOption34",
+        "type": "checkbox",
+        "text": "",
+        "action": "toggleSearchRole(this.dataset.role, this.checked)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "addCustomRoleBtn",
+        "type": "button",
+        "text": "أضف ما كتبته إلى الاختيارات",
+        "action": "addCustomSearchRoles()",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "rolesDoneBtn",
+        "type": "button",
+        "text": "تم الاختيار",
+        "action": "closeRolesDropdown(true)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "clearLocationsBtn",
+        "type": "button",
+        "text": "مسح الكل",
+        "action": "clearSelectedLocations(event)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchLocation",
+        "type": "hidden",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "locationDropdownTrigger",
+        "type": "button",
+        "text": "اختر المدن أو الدول\n              \n                0",
+        "action": "toggleLocationDropdown(event)",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "locationSearchInput",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "🌐 عن بُعد",
+        "action": "quickToggleLocation('Remote', '🌐 عن بُعد')",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "🇸🇦 الرياض",
+        "action": "quickToggleLocation('Riyadh', '🇸🇦 الرياض')",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "🇸🇦 جدة",
+        "action": "quickToggleLocation('Jeddah', '🇸🇦 جدة')",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "🇸🇦 الدمام",
+        "action": "quickToggleLocation('Dammam', '🇸🇦 الدمام')",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "🇦🇪 دبي",
+        "action": "quickToggleLocation('Dubai', '🇦🇪 دبي')",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "checkbox",
+        "text": "",
+        "action": "handleLocationCheckboxChange(this)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "addCustomLocationBtn",
+        "type": "button",
+        "text": "أضف الموقع المكتوب: \"\"\n                  موقع إضافي",
+        "action": "addCustomLocationFromSearch()",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "تم الاختيار",
+        "action": "closeLocationDropdown(true)",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "searchRemote",
+        "type": null,
+        "text": "الكل (All)\n              عن بُعد (Remote)\n              هجين (Hybrid)\n              حضوري (Onsite)",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "searchCompany",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "searchSeniority",
+        "type": null,
+        "text": "الكل\n              مبتدئ (Junior / Trainee)\n              متوسط (Mid-level)\n              خبير (Seni",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "searchMinScore",
+        "type": null,
+        "text": "جميع النتائج\n              توافق 50%+ (متوسط فأعلى)\n              توافق 70%+ (جيد وقوي)\n            ",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "searchLimit",
+        "type": null,
+        "text": "10 وظائف\n              20 وظيفة\n              40 وظيفة",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "searchCVSelect",
+        "type": null,
+        "text": "لا توجد سيرة مرفوعة — يُستخدم ملفك المحفوظ",
+        "action": "selectCV(this.value)",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "radio",
+        "text": "",
+        "action": "updateSearchModeUI()",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "",
+        "type": "radio",
+        "text": "",
+        "action": "updateSearchModeUI()",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "matchLocationPref",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "تعبئة تلقائية من سيرتي",
+        "action": "quickApplyCVParams()",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Python Remote",
+        "action": "setQuery('Python', 'Remote')",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Full Stack",
+        "action": "setQuery('Full Stack Developer', 'Remote')",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "AI Engineer",
+        "action": "setQuery('AI Engineer', '')",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Data Engineer",
+        "action": "setQuery('Data Engineer', '')",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "DevOps",
+        "action": "setQuery('DevOps', 'Remote')",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "searchGeneralBtn",
+        "type": null,
+        "text": "بحث عام",
+        "action": "performSearch(false)",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "searchTailoredBtn",
+        "type": null,
+        "text": "بحث حسب ملفي واهتماماتي",
+        "action": "performSearch(true)",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "discoverForMeBtn",
+        "type": null,
+        "text": "اكتشف وظائف لي دون كتابة",
+        "action": "discoverForMe()",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "searchIntent",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "refineSearchBtn",
+        "type": null,
+        "text": "اقتراح مسميات بحث أفضل",
+        "action": "refineSearch()",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "useRefinedRolesBtn",
+        "type": null,
+        "text": "استخدم هذه المسميات ثم ابحث",
+        "action": "applyRefinedRoles()",
+        "href": null,
+        "section": "content-search",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "marketPositions",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "marketLocations",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "marketDays",
+        "type": null,
+        "text": "30 يوماً90 يوماً180 يوماً",
+        "action": null,
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "استخدم مسميات البحث ومواقعه",
+        "action": "useSearchMarketFilters()",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "marketRefreshBtn",
+        "type": null,
+        "text": "احسب الطلب والفجوات مجاناً",
+        "action": "loadMarketInsights(false)",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "marketAIInsightsBtn",
+        "type": null,
+        "text": "اقترح خطة تطوير ذكية لهذه العينة",
+        "action": "loadMarketInsights(true)",
+        "href": null,
+        "section": "content-search",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "bookmarkSearch",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-bookmarks",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "evaluatorCVSelect",
+        "type": null,
+        "text": "لا توجد سيرة مرفوعة — يُستخدم ملفك المحفوظ",
+        "action": "selectCV(this.value)",
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "evalJobTitle",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "evalCompany",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "evalJobDesc",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "evalBtn",
+        "type": null,
+        "text": "تحليل التوافق الآن",
+        "action": "evaluateJob()",
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "semanticAnalysis",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "coverLetterBtn",
+        "type": null,
+        "text": "صياغة خطاب تقديم مخصص",
+        "action": "generateCoverLetter()",
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "حفظ في جدول تتبعي",
+        "action": "saveCurrentToTracker()",
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "interviewBtn",
+        "type": null,
+        "text": "حضّر مقابلة لهذه الوظيفة",
+        "action": "prepareInterview()",
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "نسخ النص",
+        "action": "copyCoverLetter()",
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "coverLetterText",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-evaluator",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "trackerSearchInput",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-tracker",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "trackerStatusFilter",
+        "type": null,
+        "text": "جميع الحالات\n            Drafted\n            Applied\n            Interview\n            Offer\n       ",
+        "action": "filterTrackerTable()",
+        "href": null,
+        "section": "content-tracker",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "إضافة تقديم جديد",
+        "action": "openAddTrackerModal()",
+        "href": null,
+        "section": "content-tracker",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "salarySearchInput",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-salary",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "بحث",
+        "action": "lookupSalary()",
+        "href": null,
+        "section": "content-salary",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "راجع سيرتي والوظيفة المستهدفة",
+        "action": "switchTab('profile')",
+        "href": null,
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "ما الذي أحتاج تحسينه؟",
+        "action": null,
+        "href": "#careerGapAnalysisContainer",
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "ابدأ خطة التطوير",
+        "action": null,
+        "href": "#roadmapMilestonesList",
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "تحديث التحليل",
+        "action": "refreshCareerHub()",
+        "href": null,
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "اختبر جاهزيتك لوظيفة أخرى",
+        "action": "document.getElementById('simRoleInput').focus()",
+        "href": null,
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "simRoleInput",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "محاكاة",
+        "action": "runRoleSimulation()",
+        "href": null,
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "reframeBtn",
+        "type": null,
+        "text": "اعرض الصياغة المقترحة لخبراتي",
+        "action": "reframeExperience()",
+        "href": null,
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "إنشاء خطة محدثة",
+        "action": "generateFreshRoadmap()",
+        "href": null,
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "advisorInput",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "إرسال",
+        "action": "sendAdvisorMessage()",
+        "href": null,
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "مسودة سيرة جديدة",
+        "action": "createNewPathDraft()",
+        "href": null,
+        "section": "content-career",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "personalizationEnabled",
+        "type": "checkbox",
+        "text": "",
+        "action": "savePersonalizationPreference()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "مسح سجل التخصيص",
+        "action": "resetPersonalizationHistory()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "profileCVSelect",
+        "type": null,
+        "text": "لا توجد سيرة مرفوعة — يُستخدم ملفك المحفوظ",
+        "action": "selectCV(this.value)",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "renameCVBtn",
+        "type": null,
+        "text": "عدّل اسم السيرة ومسارها",
+        "action": "renameSelectedCV()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "downloadOriginalCVBtn",
+        "type": null,
+        "text": "نزّل السيرة الأصلية",
+        "action": "downloadOriginalCV()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "البحث بوظائف سيرتي",
+        "action": "applyCVSearchKeywords()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "حذف السيرة",
+        "action": "deleteUserCV()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "cvUploadName",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "cvUploadRoles",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "cvActivateUpload",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "cvFileInput",
+        "type": "file",
+        "text": "",
+        "action": "cvFileChanged()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "cvUploadBtn",
+        "type": null,
+        "text": "رفع وتحليل السيرة",
+        "action": "uploadCV()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "ابحث باستخدام سيرتي المختارة",
+        "action": "searchFromUploadedCV()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "cvUseSelectedJob",
+        "type": "checkbox",
+        "text": "",
+        "action": "renderCVTarget()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "reviewCVBtn",
+        "type": null,
+        "text": "راجع سيرتي واقترح تحسينات",
+        "action": "reviewCV()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "generateCVBtn",
+        "type": null,
+        "text": "أنشئ مسودة سيرة من معلوماتي",
+        "action": "generateCVDraft()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "assessCVBtn",
+        "type": null,
+        "text": "قيّم اكتمال سيرتي مجاناً",
+        "action": "assessCV()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "cvDraftSelect",
+        "type": null,
+        "text": "لا توجد مسودات محفوظة بعد",
+        "action": "openSavedCVDraft()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "تحديث",
+        "action": "loadCVDrafts()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "cvDraftEditor",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "saveCVDraftBtn",
+        "type": null,
+        "text": "احفظ تعديلاتي",
+        "action": "saveCVDraft()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "downloadCVDocxBtn",
+        "type": null,
+        "text": "DOCX ↓",
+        "action": "downloadCVDraft('docx')",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "downloadCVMarkdownBtn",
+        "type": null,
+        "text": "Markdown ↓",
+        "action": "downloadCVDraft('md')",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "deleteCVDraftBtn",
+        "type": null,
+        "text": "احذف هذه المسودة",
+        "action": "deleteCVDraft()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "profName",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "profTitle",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "profTargetRoles",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "profDesiredLocations",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "profLanguages",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "profEmail",
+        "type": "email",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "profPhone",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "profExp",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "profSkills",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "profSummary",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "profExperience",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "profProjects",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "profAchievements",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "profCertifications",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "submit",
+        "text": "حفظ الملف الشخصي",
+        "action": null,
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "careerInsightsBtn",
+        "type": null,
+        "text": "خطة تطويري",
+        "action": "loadCareerInsights()",
+        "href": null,
+        "section": "content-profile",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "ownerMonitoringRefresh",
+        "type": "button",
+        "text": "تحديث",
+        "action": null,
+        "href": null,
+        "section": "content-admin",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "ownerMonitoringRetry",
+        "type": "button",
+        "text": "إعادة إرسال التنبيهات المتعثرة",
+        "action": null,
+        "href": null,
+        "section": "content-admin",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "ownerMonitoringState",
+        "type": null,
+        "text": "جميع الحالاتمفتوحةقيد المتابعةتمت المعالجة",
+        "action": null,
+        "href": null,
+        "section": "content-admin",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "ownerMonitoringTrace",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "content-admin",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "ownerMonitoringLoadEvents",
+        "type": "button",
+        "text": "عرض السجل",
+        "action": null,
+        "href": null,
+        "section": "content-admin",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "ownerMonitoringMoreEvents",
+        "type": "button",
+        "text": "سجلات أقدم",
+        "action": null,
+        "href": null,
+        "section": "content-admin",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "btnSwitchGemini",
+        "type": null,
+        "text": "تفعيل Gemini",
+        "action": "switchAIProvider('gemini')",
+        "href": null,
+        "section": "content-admin",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "btnSwitchOpenrouter",
+        "type": null,
+        "text": "تفعيل OpenRouter",
+        "action": "switchAIProvider('openrouter')",
+        "href": null,
+        "section": "content-admin",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "إنشاء حساب جديد",
+        "action": "openCreateUserModal()",
+        "href": null,
+        "section": "content-admin",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "",
+        "action": "closeModal()",
+        "href": null,
+        "section": "detailModal",
+        "visible": false
+      },
+      {
+        "tag": "A",
+        "id": "modalApplyLink",
+        "type": null,
+        "text": "التقديم على الموقع الأصلي",
+        "action": "recordActivity('apply', currentModalJob)",
+        "href": "#",
+        "section": "detailModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "modalBookmarkBtn",
+        "type": null,
+        "text": "حفظ الوظيفة",
+        "action": "toggleBookmark(currentModalJob)",
+        "href": null,
+        "section": "detailModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "تحليل التوافق",
+        "action": "evaluateFromModal()",
+        "href": null,
+        "section": "detailModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "إغلاق",
+        "action": "closeModal()",
+        "href": null,
+        "section": "detailModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "renameCVName",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "renameCVModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "renameCVRoles",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "renameCVModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "إلغاء",
+        "action": "hideDialog('renameCVModal')",
+        "href": null,
+        "section": "renameCVModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "saveCVDetailsBtn",
+        "type": "submit",
+        "text": "احفظ تعديلاتي",
+        "action": null,
+        "href": null,
+        "section": "renameCVModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "addTrackCompany",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "addTrackerModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "addTrackRole",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "addTrackerModal",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "addTrackStatus",
+        "type": null,
+        "text": "Drafted\n              Applied\n              Interview\n              Offer\n              Hired\n      ",
+        "action": null,
+        "href": null,
+        "section": "addTrackerModal",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "addTrackFit",
+        "type": null,
+        "text": "لم يتم التقييم\n              Strong Fit\n              Good Fit\n              Moderate Fit",
+        "action": null,
+        "href": null,
+        "section": "addTrackerModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "addTrackSource",
+        "type": "url",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "addTrackerModal",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "addTrackNotes",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "addTrackerModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "إلغاء",
+        "action": "closeAddTrackerModal()",
+        "href": null,
+        "section": "addTrackerModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "submit",
+        "text": "إضافة",
+        "action": null,
+        "href": null,
+        "section": "addTrackerModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "newFirstName",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "createUserModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "newLastName",
+        "type": "text",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "createUserModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "newEmail",
+        "type": "email",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "createUserModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "newPassword",
+        "type": "password",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "createUserModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "إلغاء",
+        "action": "closeCreateUserModal()",
+        "href": null,
+        "section": "createUserModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "submit",
+        "text": "إنشاء الحساب",
+        "action": null,
+        "href": null,
+        "section": "createUserModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elicitSkillName",
+        "type": "hidden",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "careerElicitationModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elicitRoleTitle",
+        "type": "hidden",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "careerElicitationModal",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elicitGapCategory",
+        "type": "hidden",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "careerElicitationModal",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "elicitAnswerInput",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "careerElicitationModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "إلغاء",
+        "action": "hideDialog('careerElicitationModal')",
+        "href": null,
+        "section": "careerElicitationModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "elicitSubmitBtn",
+        "type": "submit",
+        "text": "حفظ وتحديث الرسم البياني",
+        "action": null,
+        "href": null,
+        "section": "careerElicitationModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "",
+        "action": "hideDialog('cvDraftDiffModal')",
+        "href": null,
+        "section": "cvDraftDiffModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": "button",
+        "text": "إغلاق",
+        "action": "hideDialog('cvDraftDiffModal')",
+        "href": null,
+        "section": "cvDraftDiffModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "closeAcceptedRecommendations",
+        "type": "button",
+        "text": "إغلاق",
+        "action": "hideDialog('acceptedRecommendationsModal')",
+        "href": null,
+        "section": "acceptedRecommendationsModal",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "generateAcceptedCVBtn",
+        "type": "button",
+        "text": "أنشئ سيرة بالمقبولة للسيرة الحالية (0)",
+        "action": "generateFromAcceptedRecommendations()",
+        "href": null,
+        "section": "acceptedRecommendationsModal",
+        "visible": false
+      }
+    ],
+    "scripts": [
+      "http://127.0.0.1:46203/static/ui/horizon-platform.js?v=horizon3",
+      "http://127.0.0.1:46203/static/ui/recommendations.js?v=2",
+      "http://127.0.0.1:46203/static/ui/recommendation-choices.js?v=2",
+      "http://127.0.0.1:46203/static/ui/workspace-help.js?v=clarity2",
+      "http://127.0.0.1:46203/static/ui/owner-monitoring.js?v=4",
+      "http://127.0.0.1:46203/static/ui/platform-diagnostics.js?v=2",
+      "[inline]"
+    ],
+    "styles": [
+      "http://127.0.0.1:46203/static/ui/utilities.css?v=horizon3",
+      "http://127.0.0.1:46203/static/ui/workspace-help.css?v=clarity2",
+      "http://127.0.0.1:46203/static/ui/vendor/css/fontawesome.css",
+      "http://127.0.0.1:46203/static/ui/horizon-platform.css?v=horizon5"
+    ]
+  },
+  {
+    "route": "/resume-studio",
+    "title": "Resume Intelligence Studio · أفق",
+    "sections": [
+      {
+        "id": "workspace",
+        "role": null
+      },
+      {
+        "id": "editor",
+        "role": null
+      }
+    ],
+    "dialogs": [],
+    "controls": [
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "انتقل إلى المحرر",
+        "action": null,
+        "href": "#editor",
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "↗أفق RESUME INTELLIGENCE STUDIO",
+        "action": null,
+        "href": "/",
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "المحرر البصري · Visual editor",
+        "action": null,
+        "href": "/resume-studio/visual",
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "العودة إلى مساحتي",
+        "action": null,
+        "href": "/",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "toggleLocale",
+        "type": "button",
+        "text": "English",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "تسجيل الدخول · Sign in",
+        "action": null,
+        "href": "/",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "newResume",
+        "type": "button",
+        "text": "＋ سيرة جديدة",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "fromProfile",
+        "type": "button",
+        "text": "من ملفي الشخصي",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "importFile",
+        "type": "file",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "resumeSelect",
+        "type": null,
+        "text": "اختر سيرة أو أنشئ واحدة",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "externalOcr",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "ocrMode",
+        "type": null,
+        "text": "تلقائي: الصفحات قليلة النص فقطكل الصفحات: إعادة قراءة كاملة",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "resumeTitle",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "workspace",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "documentLanguage",
+        "type": null,
+        "text": "العربيةEnglish",
+        "action": null,
+        "href": null,
+        "section": "workspace",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "careerLevel",
+        "type": null,
+        "text": "—Graduate · خريجSpecialist · متخصصManager · مديرExecutive · تنفيذيConsultant · مستشارFreelance · مست",
+        "action": null,
+        "href": null,
+        "section": "workspace",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "saveResume",
+        "type": "button",
+        "text": "حفظ التعديلات",
+        "action": null,
+        "href": null,
+        "section": "workspace",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "undoEdit",
+        "type": "button",
+        "text": "تراجع",
+        "action": null,
+        "href": null,
+        "section": "workspace",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "redoEdit",
+        "type": "button",
+        "text": "إعادة",
+        "action": null,
+        "href": null,
+        "section": "workspace",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "addSectionType",
+        "type": null,
+        "text": "Experience · الخبراتEducation · التعليمSkills · المهاراتProjects · المشاريعCertificates · الشهاداتLa",
+        "action": null,
+        "href": null,
+        "section": "editor",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "addEntry",
+        "type": "button",
+        "text": "إضافة",
+        "action": null,
+        "href": null,
+        "section": "editor",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "templateSelect",
+        "type": null,
+        "text": "ATS ClassicModern CleanExecutiveGraduateTechnicalArabic Professional",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "exportFormat",
+        "type": null,
+        "text": "Word (.docx)PDFJSONTXTMarkdownHTML",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "exportResume",
+        "type": "button",
+        "text": "إعداد الملف وفحصه",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "A",
+        "id": "downloadExport",
+        "type": null,
+        "text": "تنزيل الملف",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "careerContext",
+        "type": "button",
+        "text": "تحليل مهني من حقائقي المؤكدة",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "linkApplication",
+        "type": "button",
+        "text": "تسجيل نسخة التصدير في طلباتي",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "confirmFacts",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "verifyFacts",
+        "type": "button",
+        "text": "تأكيد المعلومات",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "jobSearch",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "findJobs",
+        "type": "button",
+        "text": "بحث",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "jobSelect",
+        "type": null,
+        "text": "—",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "jobDescription",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "analyzeResume",
+        "type": "button",
+        "text": "تحليل السيرة والوظيفة",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "tailorResume",
+        "type": "button",
+        "text": "إنشاء نسخة مخصصة",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "fragmentSelect",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "localGuidance",
+        "type": "button",
+        "text": "أسئلة لاستكمال المعلومات",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "aiSuggest",
+        "type": "button",
+        "text": "طلب اقتراح AI",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "deleteResume",
+        "type": "button",
+        "text": "حذف هذه السيرة وملفاتها",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      }
+    ],
+    "scripts": [
+      "http://127.0.0.1:46203/static/ui/resume-studio.js"
+    ],
+    "styles": [
+      "http://127.0.0.1:46203/static/ui/resume-studio.css"
+    ]
+  },
+  {
+    "route": "/resume-studio/visual",
+    "title": "استوديو السيرة البصري · أفق",
+    "sections": [
+      {
+        "id": "propertiesPanel",
+        "role": null
+      }
+    ],
+    "dialogs": [
+      {
+        "id": "builderDialog",
+        "title": "من خبرتك إلى فرصتك التالية."
+      },
+      {
+        "id": "templatePreviewDialog",
+        "title": "معاينة القالب"
+      },
+      {
+        "id": "variantDialog",
+        "title": "نسخة مستقلة لفرصتك التالية"
+      },
+      {
+        "id": "recoveryDialog",
+        "title": "تعديلات تنتظر الاستعادة"
+      },
+      {
+        "id": "historyDialog",
+        "title": "كل خطوة محفوظة"
+      },
+      {
+        "id": "exportDialog",
+        "title": "جاهزة للفرصة التالية"
+      },
+      {
+        "id": "importDialog",
+        "title": "من ملفك إلى مساحة قابلة للتحرير"
+      },
+      {
+        "id": "factsDialog",
+        "title": "راجع معلوماتك المهنية"
+      },
+      {
+        "id": "syncDialog",
+        "title": "تغيّرت بيانات السيرة"
+      },
+      {
+        "id": "comparisonDialog",
+        "title": "مقارنة الإصدارات والنسخ"
+      }
+    ],
+    "controls": [
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "انتقل إلى مساحة التصميم",
+        "action": null,
+        "href": "#canvasViewport",
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "↗أفقRESUME STUDIO",
+        "action": null,
+        "href": "/",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "documentTitle",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "syncDocument",
+        "type": null,
+        "text": "مزامنة بيانات السيرة",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "interfaceLanguage",
+        "type": null,
+        "text": "العربيةEnglish",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "variantButton",
+        "type": null,
+        "text": "＋ نسخة مخصصة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "toggleAgent",
+        "type": null,
+        "text": "✧ المساعد",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "محرر البيانات",
+        "action": null,
+        "href": "/resume-studio",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "compareButton",
+        "type": null,
+        "text": "مقارنة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "historyButton",
+        "type": null,
+        "text": "◷ الإصدارات",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "exportButton",
+        "type": null,
+        "text": "تصدير ↗",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "atsMode",
+        "type": null,
+        "text": "▤ احترافي · ATS",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "freeMode",
+        "type": null,
+        "text": "▧ تصميم حر",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "undoButton",
+        "type": null,
+        "text": "↶",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "redoButton",
+        "type": null,
+        "text": "↷",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "zoomOut",
+        "type": null,
+        "text": "−",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "zoomIn",
+        "type": null,
+        "text": "＋",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "fitZoom",
+        "type": null,
+        "text": "⛶",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "designTab",
+        "type": null,
+        "text": "التصميم",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "contentTab",
+        "type": null,
+        "text": "العناصر",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "sourceTab",
+        "type": null,
+        "text": "الأصل",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "newDocument",
+        "type": null,
+        "text": "＋",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "documentSelect",
+        "type": null,
+        "text": "اختر سيرة…",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "importButton",
+        "type": null,
+        "text": "↥ استيراد سيرتك PDF، Word أو صورة",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "reviewFacts",
+        "type": null,
+        "text": "✓ مراجعة المعلومات المهنية",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "importFile",
+        "type": "file",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "templateSearch",
+        "type": "search",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "templateFilter",
+        "type": null,
+        "text": "كل القوالبATS · عمود واحدمتعدد الأعمدةالمفضلةالمستخدمة مؤخرًاATSExecutiveCorporateTechnologyAcademic",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Minimal ProfessionalATS · عمود واحد · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "ExecutiveATS · عمود واحد · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Modern Corporateأعمدة · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Consulting BriefATS · عمود واحد · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Technologyأعمدة · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Engineering Ledgerأعمدة · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Academic RecordATS · عمود واحد · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Research Indexأعمدة · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Creative Portfolioأعمدة · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Elegant EditorialATS · عمود واحد · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Luxury MinimalATS · عمود واحد · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "TraditionalATS · عمود واحد · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Contemporaryأعمدة · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Single Page FocusATS · عمود واحد · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Balanced Columnsأعمدة · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "عربي احترافيATS · عمود واحد · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Bilingual / ثنائي اللغةأعمدة · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Project Showcaseأعمدة · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Graduate StoryATS · عمود واحد · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Leadership Dossierأعمدة · AR / EN",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "معاينة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☆",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "saveTemplate",
+        "type": null,
+        "text": "＋ حفظ التصميم كقالب خاص",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "blankDocument",
+        "type": null,
+        "text": "＋ إنشاء سيرة بأسئلة موجّهة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "columnCount",
+        "type": null,
+        "text": "عمود واحدعمودانثلاثة أعمدة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "columnRatio",
+        "type": "range",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "showGuides",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "snapGrid",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "addPage",
+        "type": null,
+        "text": "＋ صفحة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "removePage",
+        "type": null,
+        "text": "حذف الصفحة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Tعنوان",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "¶نص",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "―فاصل",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "▰شكل",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "addSection",
+        "type": null,
+        "text": "▤قسم",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "addImage",
+        "type": null,
+        "text": "▧صورة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "imageFile",
+        "type": "file",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "globalFont",
+        "type": null,
+        "text": "ArialIBM Plex Sans ArabicGeorgiaTimes New Roman",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "globalSize",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "globalAccent",
+        "type": "color",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "resetTheme",
+        "type": null,
+        "text": "استعادة تصميم القالب",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "pagePadding",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "blockGap",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "sectionGap",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "globalLineHeight",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "paperSize",
+        "type": null,
+        "text": "A4Letter",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "fitOnePage",
+        "type": null,
+        "text": "محاولة الملاءمة في صفحة واحدة",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "careerRole",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "careerInsights",
+        "type": null,
+        "text": "عرض الأدلة والفجوات",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "sourceSelect",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "openSource",
+        "type": null,
+        "text": "عرض المصدر",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "closeProperties",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "elementPage",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "elementColumn",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementX",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementY",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementWidth",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementHeight",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "elementDirection",
+        "type": null,
+        "text": "من اليمينمن اليسارتلقائي",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "backgroundColor",
+        "type": "color",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "borderWidth",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementWeight",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementLetterSpacing",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementPadding",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementRadius",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementIndent",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementPageBreak",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "resetElement",
+        "type": null,
+        "text": "استعادة تنسيق العنصر من القالب",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "duplicateElement",
+        "type": null,
+        "text": "تكرار",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "deleteElement",
+        "type": null,
+        "text": "حذف العنصر",
+        "action": null,
+        "href": null,
+        "section": "propertiesPanel",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "headingTokenSize",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "nameTokenSize",
+        "type": "number",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "headingTokenFont",
+        "type": null,
+        "text": "ArialGeorgiaTimes New RomanTahomaCourier New",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "headingTokenTreatment",
+        "type": null,
+        "text": "بسيطفاصلخلفية فاتحةشريط ملون",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "elementBorderColor",
+        "type": "color",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "type": null,
+        "text": "↗ العودة إلى منصة أفق",
+        "action": null,
+        "href": "/",
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "fontFamily",
+        "type": null,
+        "text": "ArialIBM Plex ArabicGeorgiaTimes New RomanSans serif",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "fontSize",
+        "type": null,
+        "text": "1011121416182024283240",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "B",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "I",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "• ≡",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "1.",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "U",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "textColor",
+        "type": "color",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☷",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "≡",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "☰",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "SELECT",
+        "id": "lineHeight",
+        "type": null,
+        "text": "1.21.51.82.0",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "insertLink",
+        "type": null,
+        "text": "↗",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileSettings",
+        "type": null,
+        "text": "☷ التصميم",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "emptyImport",
+        "type": null,
+        "text": "استيراد سيرة ذاتية ↥",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "emptyNew",
+        "type": null,
+        "text": "إنشاء سيرة ذاتية جديدة",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "backToEditor",
+        "type": null,
+        "text": "العودة إلى المحرر",
+        "action": null,
+        "href": null,
+        "section": "",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "collapseAgent",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "INPUT",
+        "id": "agentWidth",
+        "type": "range",
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "✦ راجع سيرتي",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "↗ حسّن الملخص المهني",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "▧ اجعل التصميم أكثر رسمية",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "＋ أضف قسم المشاريع",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "clearSelection",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "agentInput",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "sendAgent",
+        "type": null,
+        "text": "↑",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "targetJob",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "visible": true
+      },
+      {
+        "tag": "BUTTON",
+        "id": "builderClose",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "01خطوة بخطوةأسئلة قصيرة تحوّل خبرتك إلى سيرة واضحة.",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "02ابدأ بمحادثةاكتب عن نفسك، وراجع الحقول قبل إدراجها.",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "builderImport",
+        "type": null,
+        "text": "03أعد بناء سيرتكاستورد PDF أو Word وغيّر التصميم.",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "04من ملفك المهنياستخدم بياناتك المحفوظة وأضف ما ينقصها.",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "05ابدأ من قالباختر التكوين، ثم أضف قصتك.",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "builderChatInput",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "builderUseProvider",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "builderSend",
+        "type": null,
+        "text": "اقتراح الحقول ↗",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "builderDelegate",
+        "type": null,
+        "text": "AI · اقتراح إكمال الحقول من المحادثة",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "builderApplyAnswers",
+        "type": null,
+        "text": "إدراج الحقول المحددة",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "builderBack",
+        "type": null,
+        "text": "رجوع",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "builderSkip",
+        "type": null,
+        "text": "تجاوز الآن",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "builderSaveLater",
+        "type": null,
+        "text": "حفظ واستكمال لاحقًا",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "builderNext",
+        "type": null,
+        "text": "متابعة ←",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "builderFinish",
+        "type": null,
+        "text": "إنشاء السيرة وفتح التصميم ←",
+        "action": null,
+        "href": null,
+        "section": "builderDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "section": "templatePreviewDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "applyPreviewTemplate",
+        "type": null,
+        "text": "استخدام هذا القالب",
+        "action": null,
+        "href": null,
+        "section": "templatePreviewDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "section": "variantDialog",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "variantTitle",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "variantDialog",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "variantRole",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "variantDialog",
+        "visible": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "id": "variantDescription",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "variantDialog",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "tailorVariant",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "variantDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "createVariant",
+        "type": null,
+        "text": "إنشاء نسخة مستقلة",
+        "action": null,
+        "href": null,
+        "section": "variantDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "recoverEdits",
+        "type": null,
+        "text": "استعادة التعديلات",
+        "action": null,
+        "href": null,
+        "section": "recoveryDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "downloadRecovery",
+        "type": null,
+        "text": "تنزيل نسخة الاسترداد JSON",
+        "action": null,
+        "href": null,
+        "section": "recoveryDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "dismissRecovery",
+        "type": null,
+        "text": "إغلاق دون تطبيق",
+        "action": null,
+        "href": null,
+        "section": "recoveryDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "اختصار",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "إعادة صياغة",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "تصحيح",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "ترجمة",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "تفصيل",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "تحسين",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "freeRewrite",
+        "type": null,
+        "text": "أمر مخصص ↗",
+        "action": null,
+        "href": null,
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "section": "historyDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "section": "exportDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "PDFمستند نصي قابل للمشاركة",
+        "action": null,
+        "href": null,
+        "section": "exportDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "Wordنسخة قابلة للتحرير",
+        "action": null,
+        "href": null,
+        "section": "exportDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "HTMLتخطيط ويب مستقل",
+        "action": null,
+        "href": null,
+        "section": "exportDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "JSONالمحتوى والتصميم كاملًا",
+        "action": null,
+        "href": null,
+        "section": "exportDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "PNGمعاينة بصرية",
+        "action": null,
+        "href": null,
+        "section": "exportDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "section": "importDialog",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "rebuildMode",
+        "type": null,
+        "text": "بنية احترافية مناسبة لـ ATSإعادة بناء احترافيةالحفاظ على مواضع الأصل قدر الإمكان",
+        "action": null,
+        "href": null,
+        "section": "importDialog",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "externalOcr",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "importDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "confirmImport",
+        "type": null,
+        "text": "استيراد وإعادة بناء",
+        "action": null,
+        "href": null,
+        "section": "importDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "section": "factsDialog",
+        "visible": false
+      },
+      {
+        "tag": "INPUT",
+        "id": "factsConfirmed",
+        "type": "checkbox",
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "factsDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "confirmFacts",
+        "type": null,
+        "text": "تأكيد المعلومات بعد المراجعة",
+        "action": null,
+        "href": null,
+        "section": "factsDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "section": "syncDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "downloadLocalCopy",
+        "type": null,
+        "text": "تنزيل نسخة JSON من الحالة الحالية",
+        "action": null,
+        "href": null,
+        "section": "syncDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "confirmSync",
+        "type": null,
+        "text": "إعادة البناء من أحدث البيانات",
+        "action": null,
+        "href": null,
+        "section": "syncDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "type": null,
+        "text": "×",
+        "action": null,
+        "href": null,
+        "section": "comparisonDialog",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "compareLeftResume",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "comparisonDialog",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "compareLeftVersion",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "comparisonDialog",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "compareRightResume",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "comparisonDialog",
+        "visible": false
+      },
+      {
+        "tag": "SELECT",
+        "id": "compareRightVersion",
+        "type": null,
+        "text": "",
+        "action": null,
+        "href": null,
+        "section": "comparisonDialog",
+        "visible": false
+      },
+      {
+        "tag": "BUTTON",
+        "id": "runComparison",
+        "type": null,
+        "text": "عرض الفروق",
+        "action": null,
+        "href": null,
+        "section": "comparisonDialog",
+        "visible": false
+      }
+    ],
+    "scripts": [
+      "http://127.0.0.1:46203/static/visual-studio/studio.js"
+    ],
+    "styles": [
+      "http://127.0.0.1:46203/static/visual-studio/studio.css",
+      "http://127.0.0.1:46203/static/visual-studio/studio-next.css"
+    ]
+  }
+]

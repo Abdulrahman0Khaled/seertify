@@ -1,0 +1,1642 @@
+{
+  "journeys": [
+    {
+      "name": "Search with explicit role/location, detail and bookmarks roundtrip",
+      "status": "PASS",
+      "ms": 38435,
+      "details": {
+        "count": 2,
+        "saved": 1,
+        "details": "Python Engineer\n\nExample Current • Riyadh • freehire\n\nPython SQL APIs. Requires 3 years experience.\nالتقديم على الموقع الأصلي\nحفظ الوظيفة\nتحليل التوافق\nإغلاق"
+      }
+    },
+    {
+      "name": "Desktop tracker persistence, update and delete",
+      "status": "PASS",
+      "ms": 31375,
+      "details": {
+        "remaining": 0
+      }
+    },
+    {
+      "name": "Mobile tracker create and persistence",
+      "status": "PASS",
+      "ms": 9746,
+      "details": {
+        "row": "2026-10-23\nRecovery Mobile\nAudit Engineer\nمسودة — لم أقدّم بعد\nتم التقديم\nمقابلة\nعرض وظيفي\nتم التوظيف\nمرفوض أو مغلق\nتوافق جيد\nOne, two سطر",
+        "overflow": false
+      }
+    },
+    {
+      "name": "Profile save failure feedback and local input retention",
+      "status": "PASS",
+      "ms": 1969,
+      "details": {
+        "value": "Unsaved Recovery Audit",
+        "feedback": "تعذر حفظ الملف الشخصي: Audit simulated unavailable",
+        "toastVisible": true
+      }
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "authenticated": true,
+        "expires_at": null,
+        "session_expires_at": null,
+        "token": null,
+        "user": {
+          "email": "recovery2@example.test",
+          "id": "audit-recovery2",
+          "is_admin": false,
+          "is_owner": false,
+          "name": "Audit recovery2"
+        }
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [],
+        "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "history_count": 0,
+        "last_search": {},
+        "personalization_enabled": true,
+        "remembered_locations": [],
+        "suggested_queries": []
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "education": "",
+        "email": "recovery2@example.test",
+        "experience_years": 0,
+        "location": "Remote / Worldwide",
+        "name": "Audit recovery2",
+        "phone": "",
+        "skills": [],
+        "summary": "",
+        "title": ""
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "bookmarks": []
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "budget": {
+          "calls": 60,
+          "day": "2026-10-23",
+          "timezone": "UTC",
+          "tokens": 200000,
+          "usd": 0.1
+        },
+        "enabled": false,
+        "model": "gemini-3.8-flash",
+        "provider": "gemini",
+        "reasoning_enabled": false,
+        "usage": {
+          "calls": 0,
+          "tokens": 0,
+          "usd": 0
+        }
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "active_cv_id": null,
+        "cv": null,
+        "cvs": [],
+        "has_cv": false
+      }
+    },
+    {
+      "path": "/api/search",
+      "status": 200,
+      "payload": "{\"cv_id\":null,\"portal\":\"freehire\",\"query\":\"Python Engineer\",\"queries\":[\"Python Engineer\"],\"company\":\"\",\"personalized\":false,\"location\":\"Riyadh\",\"locations\":[\"Riyadh\"],\"remote\":\"\",\"seniority\":\"\",\"limit\":20,\"cv_tailored\":false,\"match_location\":true,\"min_match_score\":0}",
+      "body": {
+        "ai": {
+          "cached": false,
+          "code": "LOCAL",
+          "enabled": false,
+          "error": null,
+          "usage": {},
+          "used": false
+        },
+        "cv_tailored": false,
+        "meta": {
+          "company_filter": null,
+          "locations_used": [
+            "Riyadh"
+          ],
+          "page": 1,
+          "portals_searched": [
+            "freehire"
+          ],
+          "queries_used": [
+            "Python Engineer"
+          ],
+          "query_source": "explicit",
+          "returned": 2,
+          "source_cache_hits": 0,
+          "source_calls": 1,
+          "total": 2,
+          "warnings": []
+        },
+        "personalized": false,
+        "portal": "freehire",
+        "results": [
+          {
+            "badge_color": "rose",
+            "bookmark_id": "e2dea168349ed42cc01fed535e01936d",
+            "bookmarked": false,
+            "company": "Example Current",
+            "company_logo": "",
+            "date": "2026-10-22",
+            "deadline": null,
+            "description": "Python SQL APIs. Requires 3 years experience.",
+            "fit_band": "Poor Fit",
+            "fit_band_ar": "غير متوافق",
+            "fit_score": 26,
+            "id": "current",
+            "location": "Riyadh",
+            "matched_queries": [
+              ""
+            ],
+            "matched_skills": [],
+            "portal": "freehire",
+            "preference_boost": 0,
+            "rank_boost": -6,
+            "rank_score": 20,
+            "skills": [
+              "Python",
+              "SQL"
+            ],
+            "title": "Python Engineer",
+            "url": "https://example.test/jobs/current",
+            "work_mode": null
+          },
+          {
+            "badge_color": "rose",
+            "bookmark_id": "af01cac4189d225650e534fc4422ec14",
+            "bookmarked": false,
+            "company": "Example Expired",
+            "company_logo": "",
+            "date": "2020-01-01",
+            "deadline": "2020-02-01",
+            "description": "Python SQL APIs. Requires 3 years experience.",
+            "fit_band": "Poor Fit",
+            "fit_band_ar": "غير متوافق",
+            "fit_score": 26,
+            "id": "expired",
+            "location": "Riyadh",
+            "matched_queries": [
+              ""
+            ],
+            "matched_skills": [],
+            "portal": "freehire",
+            "preference_boost": 0,
+            "rank_boost": -6,
+            "rank_score": 20,
+            "skills": [
+              "Python",
+              "SQL"
+            ],
+            "title": "Python Engineer",
+            "url": "https://example.test/jobs/expired",
+            "work_mode": null
+          }
+        ]
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "history_count": 1,
+        "last_search": {
+          "filters": {
+            "company": "",
+            "locations": [
+              "Riyadh"
+            ],
+            "partial_source_failures": 0,
+            "portal": "freehire",
+            "remote": "",
+            "result_count": 2,
+            "seniority": ""
+          },
+          "queries": [
+            "Python Engineer"
+          ]
+        },
+        "personalization_enabled": true,
+        "remembered_locations": [
+          "Riyadh"
+        ],
+        "suggested_queries": [
+          "Python Engineer"
+        ]
+      }
+    },
+    {
+      "path": "/api/activity",
+      "status": 200,
+      "payload": "{\"type\":\"view\",\"job\":{\"badge_color\":\"rose\",\"bookmark_id\":\"e2dea168349ed42cc01fed535e01936d\",\"bookmarked\":false,\"company\":\"Example Current\",\"company_logo\":\"\",\"date\":\"2026-10-22\",\"deadline\":null,\"description\":\"Python SQL APIs. Requires 3 years experience.\",\"fit_band\":\"Poor Fit\",\"fit_band_ar\":\"غير متوافق\",\"fit_score\":26,\"id\":\"current\",\"location\":\"Riyadh\",\"matched_queries\":[\"\"],\"matched_skills\":[],\"portal\":\"freehire\",\"preference_boost\":0,\"rank_boost\":-6,\"rank_score\":20,\"skills\":[\"Python\",\"SQL\"],\"title\":\"Python Engineer\",\"url\":\"https://example.test/jobs/current\",\"work_mode\":null}}",
+      "body": {
+        "success": true
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": "{\"badge_color\":\"rose\",\"bookmark_id\":\"e2dea168349ed42cc01fed535e01936d\",\"bookmarked\":false,\"company\":\"Example Current\",\"company_logo\":\"\",\"date\":\"2026-10-22\",\"deadline\":null,\"description\":\"Python SQL APIs. Requires 3 years experience.\",\"fit_band\":\"Poor Fit\",\"fit_band_ar\":\"غير متوافق\",\"fit_score\":26,\"id\":\"current\",\"location\":\"Riyadh\",\"matched_queries\":[\"\"],\"matched_skills\":[],\"portal\":\"freehire\",\"preference_boost\":0,\"rank_boost\":-6,\"rank_score\":20,\"skills\":[\"Python\",\"SQL\"],\"title\":\"Python Engineer\",\"url\":\"https://example.test/jobs/current\",\"work_mode\":null}",
+      "body": null
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": null
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "authenticated": true,
+        "expires_at": null,
+        "session_expires_at": null,
+        "token": null,
+        "user": {
+          "email": "recovery2@example.test",
+          "id": "audit-recovery2",
+          "is_admin": false,
+          "is_owner": false,
+          "name": "Audit recovery2"
+        }
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "history_count": 3,
+        "last_search": {
+          "filters": {
+            "company": "",
+            "locations": [
+              "Riyadh"
+            ],
+            "partial_source_failures": 0,
+            "portal": "freehire",
+            "remote": "",
+            "result_count": 2,
+            "seniority": ""
+          },
+          "queries": [
+            "Python Engineer"
+          ]
+        },
+        "personalization_enabled": true,
+        "remembered_locations": [
+          "Riyadh"
+        ],
+        "suggested_queries": [
+          "Python Engineer"
+        ]
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [],
+        "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "bookmarks": [
+          {
+            "badge_color": "rose",
+            "bookmark_id": "e2dea168349ed42cc01fed535e01936d",
+            "company": "Example Current",
+            "company_logo": "",
+            "date": "2026-10-22",
+            "description": "Python SQL APIs. Requires 3 years experience.",
+            "fit_band": "Poor Fit",
+            "fit_band_ar": "غير متوافق",
+            "fit_score": 26,
+            "id": "e2dea168349ed42cc01fed535e01936d",
+            "job_id": "current",
+            "location": "Riyadh",
+            "matched_skills": [],
+            "portal": "freehire",
+            "saved_at": 1792774909.4587739,
+            "skills": [
+              "Python",
+              "SQL"
+            ],
+            "title": "Python Engineer",
+            "url": "https://example.test/jobs/current"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "budget": {
+          "calls": 60,
+          "day": "2026-10-23",
+          "timezone": "UTC",
+          "tokens": 200000,
+          "usd": 0.1
+        },
+        "enabled": false,
+        "model": "gemini-3.8-flash",
+        "provider": "gemini",
+        "reasoning_enabled": false,
+        "usage": {
+          "calls": 0,
+          "tokens": 0,
+          "usd": 0
+        }
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "education": "",
+        "email": "recovery2@example.test",
+        "experience_years": 0,
+        "location": "Remote / Worldwide",
+        "name": "Audit recovery2",
+        "phone": "",
+        "skills": [],
+        "summary": "",
+        "title": ""
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "active_cv_id": null,
+        "cv": null,
+        "cvs": [],
+        "has_cv": false
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "bookmarks": [
+          {
+            "badge_color": "rose",
+            "bookmark_id": "e2dea168349ed42cc01fed535e01936d",
+            "company": "Example Current",
+            "company_logo": "",
+            "date": "2026-10-22",
+            "description": "Python SQL APIs. Requires 3 years experience.",
+            "fit_band": "Poor Fit",
+            "fit_band_ar": "غير متوافق",
+            "fit_score": 26,
+            "id": "e2dea168349ed42cc01fed535e01936d",
+            "job_id": "current",
+            "location": "Riyadh",
+            "matched_skills": [],
+            "portal": "freehire",
+            "saved_at": 1792774909.4587739,
+            "skills": [
+              "Python",
+              "SQL"
+            ],
+            "title": "Python Engineer",
+            "url": "https://example.test/jobs/current"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/api/bookmarks/e2dea168349ed42cc01fed535e01936d",
+      "status": 200,
+      "payload": null,
+      "body": null
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": null
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "authenticated": true,
+        "expires_at": null,
+        "session_expires_at": null,
+        "token": null,
+        "user": {
+          "email": "recovery2@example.test",
+          "id": "audit-recovery2",
+          "is_admin": false,
+          "is_owner": false,
+          "name": "Audit recovery2"
+        }
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "history_count": 3,
+        "last_search": {
+          "filters": {
+            "company": "",
+            "locations": [
+              "Riyadh"
+            ],
+            "partial_source_failures": 0,
+            "portal": "freehire",
+            "remote": "",
+            "result_count": 2,
+            "seniority": ""
+          },
+          "queries": [
+            "Python Engineer"
+          ]
+        },
+        "personalization_enabled": true,
+        "remembered_locations": [
+          "Riyadh"
+        ],
+        "suggested_queries": [
+          "Python Engineer"
+        ]
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "bookmarks": []
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [],
+        "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "education": "",
+        "email": "recovery2@example.test",
+        "experience_years": 0,
+        "location": "Remote / Worldwide",
+        "name": "Audit recovery2",
+        "phone": "",
+        "skills": [],
+        "summary": "",
+        "title": ""
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "budget": {
+          "calls": 60,
+          "day": "2026-10-23",
+          "timezone": "UTC",
+          "tokens": 200000,
+          "usd": 0.1
+        },
+        "enabled": false,
+        "model": "gemini-3.8-flash",
+        "provider": "gemini",
+        "reasoning_enabled": false,
+        "usage": {
+          "calls": 0,
+          "tokens": 0,
+          "usd": 0
+        }
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "active_cv_id": null,
+        "cv": null,
+        "cvs": [],
+        "has_cv": false
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "bookmarks": []
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "bookmarks": []
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [],
+        "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": "{\"company\":\"Recovery Desktop\",\"role\":\"Audit Engineer\",\"status\":\"drafted\",\"fit_rating\":\"\",\"source\":\"\",\"notes\":\"One, two\\nسطر\"}",
+      "body": {
+        "application": {
+          "channel": "portal",
+          "company": "Recovery Desktop",
+          "contact_person": "",
+          "cover_letter_file": "",
+          "cv_file": "",
+          "date": "2026-10-23",
+          "deadline": "",
+          "fit_rating": "Good Fit",
+          "notes": "One, two\nسطر",
+          "role": "Audit Engineer",
+          "role_type": "full_time",
+          "sector": "Technology",
+          "source": "",
+          "status": "drafted"
+        },
+        "success": true
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": null
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "authenticated": true,
+        "expires_at": null,
+        "session_expires_at": null,
+        "token": null,
+        "user": {
+          "email": "recovery2@example.test",
+          "id": "audit-recovery2",
+          "is_admin": false,
+          "is_owner": false,
+          "name": "Audit recovery2"
+        }
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "education": "",
+        "email": "recovery2@example.test",
+        "experience_years": 0,
+        "location": "Remote / Worldwide",
+        "name": "Audit recovery2",
+        "phone": "",
+        "skills": [],
+        "summary": "",
+        "title": ""
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [
+          {
+            "_id": 0,
+            "channel": "portal",
+            "company": "Recovery Desktop",
+            "contact_person": "",
+            "cover_letter_file": "",
+            "cv_file": "",
+            "date": "2026-10-23",
+            "deadline": "",
+            "fit_rating": "Good Fit",
+            "notes": "One, two\nسطر",
+            "role": "Audit Engineer",
+            "role_type": "full_time",
+            "sector": "Technology",
+            "source": "",
+            "status": "drafted"
+          }
+        ],
+        "revision": "7c642f15ef0b0ff9b97b3ec40fda1996c106924fb4bd5c96822f9940c515d623",
+        "stats": {
+          "applied": 0,
+          "drafted": 1,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "history_count": 3,
+        "last_search": {
+          "filters": {
+            "company": "",
+            "locations": [
+              "Riyadh"
+            ],
+            "partial_source_failures": 0,
+            "portal": "freehire",
+            "remote": "",
+            "result_count": 2,
+            "seniority": ""
+          },
+          "queries": [
+            "Python Engineer"
+          ]
+        },
+        "personalization_enabled": true,
+        "remembered_locations": [
+          "Riyadh"
+        ],
+        "suggested_queries": [
+          "Python Engineer"
+        ]
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "budget": {
+          "calls": 60,
+          "day": "2026-10-23",
+          "timezone": "UTC",
+          "tokens": 200000,
+          "usd": 0.1
+        },
+        "enabled": false,
+        "model": "gemini-3.8-flash",
+        "provider": "gemini",
+        "reasoning_enabled": false,
+        "usage": {
+          "calls": 0,
+          "tokens": 0,
+          "usd": 0
+        }
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "bookmarks": []
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "active_cv_id": null,
+        "cv": null,
+        "cvs": [],
+        "has_cv": false
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [
+          {
+            "_id": 0,
+            "channel": "portal",
+            "company": "Recovery Desktop",
+            "contact_person": "",
+            "cover_letter_file": "",
+            "cv_file": "",
+            "date": "2026-10-23",
+            "deadline": "",
+            "fit_rating": "Good Fit",
+            "notes": "One, two\nسطر",
+            "role": "Audit Engineer",
+            "role_type": "full_time",
+            "sector": "Technology",
+            "source": "",
+            "status": "drafted"
+          }
+        ],
+        "revision": "7c642f15ef0b0ff9b97b3ec40fda1996c106924fb4bd5c96822f9940c515d623",
+        "stats": {
+          "applied": 0,
+          "drafted": 1,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [
+          {
+            "_id": 0,
+            "channel": "portal",
+            "company": "Recovery Desktop",
+            "contact_person": "",
+            "cover_letter_file": "",
+            "cv_file": "",
+            "date": "2026-10-23",
+            "deadline": "",
+            "fit_rating": "Good Fit",
+            "notes": "One, two\nسطر",
+            "role": "Audit Engineer",
+            "role_type": "full_time",
+            "sector": "Technology",
+            "source": "",
+            "status": "drafted"
+          }
+        ],
+        "revision": "7c642f15ef0b0ff9b97b3ec40fda1996c106924fb4bd5c96822f9940c515d623",
+        "stats": {
+          "applied": 0,
+          "drafted": 1,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "path": "/api/tracker/0",
+      "status": 200,
+      "payload": "{\"status\":\"interview\"}",
+      "body": {
+        "application": {
+          "channel": "portal",
+          "company": "Recovery Desktop",
+          "contact_person": "",
+          "cover_letter_file": "",
+          "cv_file": "",
+          "date": "2026-10-23",
+          "deadline": "",
+          "fit_rating": "Good Fit",
+          "notes": "One, two\nسطر",
+          "role": "Audit Engineer",
+          "role_type": "full_time",
+          "sector": "Technology",
+          "source": "",
+          "status": "interview"
+        },
+        "success": true
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": null
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "authenticated": true,
+        "expires_at": null,
+        "session_expires_at": null,
+        "token": null,
+        "user": {
+          "email": "recovery2@example.test",
+          "id": "audit-recovery2",
+          "is_admin": false,
+          "is_owner": false,
+          "name": "Audit recovery2"
+        }
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [
+          {
+            "_id": 0,
+            "channel": "portal",
+            "company": "Recovery Desktop",
+            "contact_person": "",
+            "cover_letter_file": "",
+            "cv_file": "",
+            "date": "2026-10-23",
+            "deadline": "",
+            "fit_rating": "Good Fit",
+            "notes": "One, two\nسطر",
+            "role": "Audit Engineer",
+            "role_type": "full_time",
+            "sector": "Technology",
+            "source": "",
+            "status": "interview"
+          }
+        ],
+        "revision": "921c4a0933ac78d4735d0e6d73a33fc93edbe74f724a1a4a1a3b4e5a12799aca",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 1,
+          "offer": 0,
+          "rejected": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "education": "",
+        "email": "recovery2@example.test",
+        "experience_years": 0,
+        "location": "Remote / Worldwide",
+        "name": "Audit recovery2",
+        "phone": "",
+        "skills": [],
+        "summary": "",
+        "title": ""
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "bookmarks": []
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "budget": {
+          "calls": 60,
+          "day": "2026-10-23",
+          "timezone": "UTC",
+          "tokens": 200000,
+          "usd": 0.1
+        },
+        "enabled": false,
+        "model": "gemini-3.8-flash",
+        "provider": "gemini",
+        "reasoning_enabled": false,
+        "usage": {
+          "calls": 0,
+          "tokens": 0,
+          "usd": 0
+        }
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "history_count": 3,
+        "last_search": {
+          "filters": {
+            "company": "",
+            "locations": [
+              "Riyadh"
+            ],
+            "partial_source_failures": 0,
+            "portal": "freehire",
+            "remote": "",
+            "result_count": 2,
+            "seniority": ""
+          },
+          "queries": [
+            "Python Engineer"
+          ]
+        },
+        "personalization_enabled": true,
+        "remembered_locations": [
+          "Riyadh"
+        ],
+        "suggested_queries": [
+          "Python Engineer"
+        ]
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "active_cv_id": null,
+        "cv": null,
+        "cvs": [],
+        "has_cv": false
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [
+          {
+            "_id": 0,
+            "channel": "portal",
+            "company": "Recovery Desktop",
+            "contact_person": "",
+            "cover_letter_file": "",
+            "cv_file": "",
+            "date": "2026-10-23",
+            "deadline": "",
+            "fit_rating": "Good Fit",
+            "notes": "One, two\nسطر",
+            "role": "Audit Engineer",
+            "role_type": "full_time",
+            "sector": "Technology",
+            "source": "",
+            "status": "interview"
+          }
+        ],
+        "revision": "921c4a0933ac78d4735d0e6d73a33fc93edbe74f724a1a4a1a3b4e5a12799aca",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 1,
+          "offer": 0,
+          "rejected": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [
+          {
+            "_id": 0,
+            "channel": "portal",
+            "company": "Recovery Desktop",
+            "contact_person": "",
+            "cover_letter_file": "",
+            "cv_file": "",
+            "date": "2026-10-23",
+            "deadline": "",
+            "fit_rating": "Good Fit",
+            "notes": "One, two\nسطر",
+            "role": "Audit Engineer",
+            "role_type": "full_time",
+            "sector": "Technology",
+            "source": "",
+            "status": "interview"
+          }
+        ],
+        "revision": "921c4a0933ac78d4735d0e6d73a33fc93edbe74f724a1a4a1a3b4e5a12799aca",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 1,
+          "offer": 0,
+          "rejected": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "path": "/api/tracker/0",
+      "status": 200,
+      "payload": null,
+      "body": null
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": null
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "authenticated": true,
+        "expires_at": null,
+        "session_expires_at": null,
+        "token": null,
+        "user": {
+          "email": "recovery2@example.test",
+          "id": "audit-recovery2",
+          "is_admin": false,
+          "is_owner": false,
+          "name": "Audit recovery2"
+        }
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [],
+        "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "education": "",
+        "email": "recovery2@example.test",
+        "experience_years": 0,
+        "location": "Remote / Worldwide",
+        "name": "Audit recovery2",
+        "phone": "",
+        "skills": [],
+        "summary": "",
+        "title": ""
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "bookmarks": []
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "budget": {
+          "calls": 60,
+          "day": "2026-10-23",
+          "timezone": "UTC",
+          "tokens": 200000,
+          "usd": 0.1
+        },
+        "enabled": false,
+        "model": "gemini-3.8-flash",
+        "provider": "gemini",
+        "reasoning_enabled": false,
+        "usage": {
+          "calls": 0,
+          "tokens": 0,
+          "usd": 0
+        }
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "history_count": 3,
+        "last_search": {
+          "filters": {
+            "company": "",
+            "locations": [
+              "Riyadh"
+            ],
+            "partial_source_failures": 0,
+            "portal": "freehire",
+            "remote": "",
+            "result_count": 2,
+            "seniority": ""
+          },
+          "queries": [
+            "Python Engineer"
+          ]
+        },
+        "personalization_enabled": true,
+        "remembered_locations": [
+          "Riyadh"
+        ],
+        "suggested_queries": [
+          "Python Engineer"
+        ]
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "active_cv_id": null,
+        "cv": null,
+        "cvs": [],
+        "has_cv": false
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [],
+        "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [],
+        "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [],
+        "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+        "stats": {
+          "applied": 0,
+          "drafted": 0,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": "{\"company\":\"Recovery Mobile\",\"role\":\"Audit Engineer\",\"status\":\"drafted\",\"fit_rating\":\"\",\"source\":\"\",\"notes\":\"One, two\\nسطر\"}",
+      "body": {
+        "application": {
+          "channel": "portal",
+          "company": "Recovery Mobile",
+          "contact_person": "",
+          "cover_letter_file": "",
+          "cv_file": "",
+          "date": "2026-10-23",
+          "deadline": "",
+          "fit_rating": "Good Fit",
+          "notes": "One, two\nسطر",
+          "role": "Audit Engineer",
+          "role_type": "full_time",
+          "sector": "Technology",
+          "source": "",
+          "status": "drafted"
+        },
+        "success": true
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": null
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "authenticated": true,
+        "expires_at": null,
+        "session_expires_at": null,
+        "token": null,
+        "user": {
+          "email": "recovery2@example.test",
+          "id": "audit-recovery2",
+          "is_admin": false,
+          "is_owner": false,
+          "name": "Audit recovery2"
+        }
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "education": "",
+        "email": "recovery2@example.test",
+        "experience_years": 0,
+        "location": "Remote / Worldwide",
+        "name": "Audit recovery2",
+        "phone": "",
+        "skills": [],
+        "summary": "",
+        "title": ""
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "bookmarks": []
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [
+          {
+            "_id": 0,
+            "channel": "portal",
+            "company": "Recovery Mobile",
+            "contact_person": "",
+            "cover_letter_file": "",
+            "cv_file": "",
+            "date": "2026-10-23",
+            "deadline": "",
+            "fit_rating": "Good Fit",
+            "notes": "One, two\nسطر",
+            "role": "Audit Engineer",
+            "role_type": "full_time",
+            "sector": "Technology",
+            "source": "",
+            "status": "drafted"
+          }
+        ],
+        "revision": "274c9e1079414349f1106a1bbb4f29bb175de23e537acc29ee093d15b3809f8c",
+        "stats": {
+          "applied": 0,
+          "drafted": 1,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "budget": {
+          "calls": 60,
+          "day": "2026-10-23",
+          "timezone": "UTC",
+          "tokens": 200000,
+          "usd": 0.1
+        },
+        "enabled": false,
+        "model": "gemini-3.8-flash",
+        "provider": "gemini",
+        "reasoning_enabled": false,
+        "usage": {
+          "calls": 0,
+          "tokens": 0,
+          "usd": 0
+        }
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "history_count": 3,
+        "last_search": {
+          "filters": {
+            "company": "",
+            "locations": [
+              "Riyadh"
+            ],
+            "partial_source_failures": 0,
+            "portal": "freehire",
+            "remote": "",
+            "result_count": 2,
+            "seniority": ""
+          },
+          "queries": [
+            "Python Engineer"
+          ]
+        },
+        "personalization_enabled": true,
+        "remembered_locations": [
+          "Riyadh"
+        ],
+        "suggested_queries": [
+          "Python Engineer"
+        ]
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "active_cv_id": null,
+        "cv": null,
+        "cvs": [],
+        "has_cv": false
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [
+          {
+            "_id": 0,
+            "channel": "portal",
+            "company": "Recovery Mobile",
+            "contact_person": "",
+            "cover_letter_file": "",
+            "cv_file": "",
+            "date": "2026-10-23",
+            "deadline": "",
+            "fit_rating": "Good Fit",
+            "notes": "One, two\nسطر",
+            "role": "Audit Engineer",
+            "role_type": "full_time",
+            "sector": "Technology",
+            "source": "",
+            "status": "drafted"
+          }
+        ],
+        "revision": "274c9e1079414349f1106a1bbb4f29bb175de23e537acc29ee093d15b3809f8c",
+        "stats": {
+          "applied": 0,
+          "drafted": 1,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "payload": null,
+      "body": {
+        "applications": [
+          {
+            "_id": 0,
+            "channel": "portal",
+            "company": "Recovery Mobile",
+            "contact_person": "",
+            "cover_letter_file": "",
+            "cv_file": "",
+            "date": "2026-10-23",
+            "deadline": "",
+            "fit_rating": "Good Fit",
+            "notes": "One, two\nسطر",
+            "role": "Audit Engineer",
+            "role_type": "full_time",
+            "sector": "Technology",
+            "source": "",
+            "status": "drafted"
+          }
+        ],
+        "revision": "274c9e1079414349f1106a1bbb4f29bb175de23e537acc29ee093d15b3809f8c",
+        "stats": {
+          "applied": 0,
+          "drafted": 1,
+          "hired": 0,
+          "interview": 0,
+          "offer": 0,
+          "rejected": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 503,
+      "payload": "{\"name\":\"Unsaved Recovery Audit\",\"title\":\"\",\"target_roles\":[],\"desired_locations\":[],\"languages\":[],\"phone\":\"\",\"experience_years\":0,\"skills\":[],\"summary\":\"\",\"experience\":\"\",\"projects\":\"\",\"achievements\":\"\",\"certifications\":[]}",
+      "body": {
+        "error": "Audit simulated unavailable"
+      }
+    }
+  ],
+  "errors": []
+}

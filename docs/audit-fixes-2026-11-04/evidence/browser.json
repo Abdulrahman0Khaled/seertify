@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "checks": [
+    "CV completeness renders actual six-dimension endpoint response and releases button",
+    "roadmap step completes and reverses through real APIs",
+    "503 retains source diagnosis and safe external navigation; retry preserves role and switches to all sources"
+  ],
+  "errors": [],
+  "scope": "loopback fixture with real local APIs; only unavailable-source responses simulated"
+}

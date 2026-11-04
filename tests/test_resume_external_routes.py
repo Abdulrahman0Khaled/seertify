@@ -68,18 +68,18 @@ class ResumeExternalRoutesTests(unittest.TestCase):
         with service._connect() as connection:
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM ai_cache").fetchone()[0], 0)
 
-    def test_explicit_upload_choice_is_required_and_default_scanned_import_stays_local(self):
+    def test_default_scanned_import_uses_ocr_and_local_mode_remains_available(self):
         service = self.provider()
         blob = pdf_with_pages([""])
-        with patch.object(service, "_post") as wire:
-            missing_choice = self.upload(blob, processing_mode="auto")
-            local = self.upload(blob)
-        self.assertEqual(missing_choice.status_code, 400)
-        self.assertEqual(missing_choice.json["code"], "OCR_CHOICE_REQUIRED")
+        data = {"pages": [{"page_number": 1, "text": "Maya Salem\nEngineer\nmaya@example.invalid"}], "warnings": []}
+        with patch.object(service, "_post", return_value=provider_response(data)) as wire:
+            result = self.upload(blob)
+            local = self.upload(blob, processing_mode="local")
+        self.assertEqual(result.status_code, 201, result.json)
+        self.assertTrue(result.json["extraction"]["ocr_used"])
         self.assertEqual(local.status_code, 422)
         self.assertEqual(local.json["code"], "OCR_UNAVAILABLE")
-        wire.assert_not_called()
-        self.assertEqual(self.client.get("/api/resumes").json["resumes"], [])
+        wire.assert_called_once()
 
     def test_auto_text_pdf_needs_no_paid_call_but_external_mode_uses_all_pages(self):
         service = self.provider()
@@ -136,7 +136,7 @@ class ResumeExternalRoutesTests(unittest.TestCase):
         with patch.object(service, "_post") as wire:
             available = self.client.get("/api/resumes/capabilities")
         self.assertEqual(available.status_code, 200)
-        self.assertTrue(available.json["capabilities"]["ingest"]["external_ocr"]["requires_upload_choice"])
+        self.assertFalse(available.json["capabilities"]["ingest"]["external_ocr"]["requires_upload_choice"])
         wire.assert_not_called()
 
     def test_invalid_ai_configuration_does_not_disable_local_studio_capabilities(self):

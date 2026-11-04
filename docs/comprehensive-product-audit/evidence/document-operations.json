@@ -1,0 +1,74 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/profile",
+    "format": null,
+    "status": 200,
+    "ms": 134.2215072363615,
+    "bytes": 1210,
+    "validation": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/resumes",
+    "format": null,
+    "status": 201,
+    "ms": 64.73428290337324,
+    "bytes": 2599,
+    "validation": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/studio/resumes/c08d142d348a4d76bc9dd8dfedf93cc4",
+    "format": null,
+    "status": 200,
+    "ms": 169.17393915355206,
+    "bytes": 7803,
+    "validation": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/studio/resumes/c08d142d348a4d76bc9dd8dfedf93cc4/export",
+    "format": "docx",
+    "status": 200,
+    "ms": 713.9504388906062,
+    "bytes": 36867,
+    "validation": "{\"status\":\"valid_with_warnings\",\"text_layer\":true,\"checked_elements\":8,\"missing_element_ids\":[],\"warnings\":[\"Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF.\"],\"validation_scope\":\"Unicode token preservation against the current document; not real-world fact certification\"}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/studio/resumes/c08d142d348a4d76bc9dd8dfedf93cc4/export",
+    "format": "pdf",
+    "status": 200,
+    "ms": 1972.4982189945877,
+    "bytes": 7169,
+    "validation": "{\"status\":\"valid\",\"text_layer\":true,\"checked_elements\":8,\"missing_element_ids\":[],\"warnings\":[],\"validation_scope\":\"Unicode token preservation against the current document; not real-world fact certification\"}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/studio/resumes/c08d142d348a4d76bc9dd8dfedf93cc4/export",
+    "format": "png",
+    "status": 200,
+    "ms": 1452.3590258322656,
+    "bytes": 27891,
+    "validation": "{\"status\":\"valid_with_warnings\",\"text_layer\":false,\"warnings\":[\"PNG is a visual preview without editable text or ATS text layer.\"]}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/studio/resumes/c08d142d348a4d76bc9dd8dfedf93cc4/export",
+    "format": "html",
+    "status": 200,
+    "ms": 320.6009208224714,
+    "bytes": 297045,
+    "validation": "{\"status\":\"valid\",\"text_layer\":true,\"checked_elements\":8,\"missing_element_ids\":[],\"warnings\":[],\"validation_scope\":\"Unicode token preservation against the current document; not real-world fact certification\"}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/studio/resumes/c08d142d348a4d76bc9dd8dfedf93cc4/export",
+    "format": "json",
+    "status": 200,
+    "ms": 297.60350100696087,
+    "bytes": 11861,
+    "validation": "{\"status\":\"valid\",\"text_layer\":true,\"checked_elements\":8,\"missing_element_ids\":[],\"warnings\":[],\"validation_scope\":\"Unicode token preservation against the current document; not real-world fact certification\"}"
+  }
+]

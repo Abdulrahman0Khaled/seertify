@@ -1,0 +1,9 @@
+{
+  "name":"afaq-visual-resume-studio",
+  "version":"1.0.0",
+  "private":true,
+  "type":"module",
+  "scripts":{"build":"node build.mjs"},
+  "dependencies":{"@tiptap/core":"^3.0.0","@tiptap/starter-kit":"^3.0.0","@tiptap/extension-text-style":"^3.0.0","@tiptap/extension-text-align":"^3.0.0","interactjs":"1.10.27","pdfjs-dist":"5.4.624"},
+  "devDependencies":{"esbuild":"^0.25.0"}
+}

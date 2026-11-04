@@ -1,0 +1,479 @@
+{
+  "schema_version": "1.0",
+  "document_id": "c08d142d348a4d76bc9dd8dfedf93cc4",
+  "version_id": 1,
+  "language": "en",
+  "pages": [
+    {
+      "id": "page-1",
+      "width": 794.0,
+      "height": 1123.0
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-basics",
+      "title": "Profile",
+      "order": 0,
+      "visible": true
+    },
+    {
+      "id": "section-skills",
+      "title": "Skills",
+      "order": 1,
+      "visible": true
+    }
+  ],
+  "elements": [
+    {
+      "id": "field-basics-name",
+      "type": "heading",
+      "text": "Synthetic Audit",
+      "page_id": "page-1",
+      "section_id": "section-basics",
+      "field_path": "basics.name",
+      "source_reference_ids": [],
+      "reading_order": 1,
+      "style": {
+        "font_family": "Arial",
+        "font_size": 19.0,
+        "font_weight": 700,
+        "color": "#183048",
+        "background": "transparent",
+        "align": "start",
+        "direction": "ltr",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 48.0,
+        "y": 48.0,
+        "width": 698.0,
+        "height": 30.0,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "field-basics-label",
+      "type": "text",
+      "text": "Python Engineer",
+      "page_id": "page-1",
+      "section_id": "section-basics",
+      "field_path": "basics.label",
+      "source_reference_ids": [],
+      "reading_order": 2,
+      "style": {
+        "font_family": "Arial",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#183048",
+        "background": "transparent",
+        "align": "start",
+        "direction": "ltr",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 48.0,
+        "y": 84.0,
+        "width": 698.0,
+        "height": 30.0,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "field-basics-email",
+      "type": "text",
+      "text": "documents@example.test",
+      "page_id": "page-1",
+      "section_id": "section-basics",
+      "field_path": "basics.email",
+      "source_reference_ids": [],
+      "reading_order": 3,
+      "style": {
+        "font_family": "Arial",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#183048",
+        "background": "transparent",
+        "align": "start",
+        "direction": "ltr",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 48.0,
+        "y": 120.0,
+        "width": 698.0,
+        "height": 30.0,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "field-basics-location",
+      "type": "text",
+      "text": "Remote / Worldwide",
+      "page_id": "page-1",
+      "section_id": "section-basics",
+      "field_path": "basics.location",
+      "source_reference_ids": [],
+      "reading_order": 4,
+      "style": {
+        "font_family": "Arial",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#183048",
+        "background": "transparent",
+        "align": "start",
+        "direction": "ltr",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 48.0,
+        "y": 156.0,
+        "width": 698.0,
+        "height": 30.0,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "field-basics-summary",
+      "type": "text",
+      "text": "Built Python services.",
+      "page_id": "page-1",
+      "section_id": "section-basics",
+      "field_path": "basics.summary",
+      "source_reference_ids": [],
+      "reading_order": 5,
+      "style": {
+        "font_family": "Arial",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#183048",
+        "background": "transparent",
+        "align": "start",
+        "direction": "ltr",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 48.0,
+        "y": 192.0,
+        "width": 698.0,
+        "height": 30.0,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "el-fc04d7ec0d4c4609",
+      "type": "heading",
+      "text": "Skills",
+      "page_id": "page-1",
+      "section_id": "section-skills",
+      "field_path": "",
+      "source_reference_ids": [],
+      "reading_order": 6,
+      "style": {
+        "font_family": "Arial",
+        "font_size": 19.0,
+        "font_weight": 700,
+        "color": "#183048",
+        "background": "transparent",
+        "align": "start",
+        "direction": "ltr",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 48.0,
+        "y": 228.0,
+        "width": 698.0,
+        "height": 30.0,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "field-skills-0-name",
+      "type": "text",
+      "text": "python",
+      "page_id": "page-1",
+      "section_id": "section-skills",
+      "field_path": "skills.0.name",
+      "source_reference_ids": [],
+      "reading_order": 7,
+      "style": {
+        "font_family": "Arial",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#183048",
+        "background": "transparent",
+        "align": "start",
+        "direction": "ltr",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 48.0,
+        "y": 264.0,
+        "width": 698.0,
+        "height": 30.0,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "field-skills-1-name",
+      "type": "text",
+      "text": "sql",
+      "page_id": "page-1",
+      "section_id": "section-skills",
+      "field_path": "skills.1.name",
+      "source_reference_ids": [],
+      "reading_order": 8,
+      "style": {
+        "font_family": "Arial",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#183048",
+        "background": "transparent",
+        "align": "start",
+        "direction": "ltr",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 48.0,
+        "y": 300.0,
+        "width": 698.0,
+        "height": 30.0,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    }
+  ],
+  "content": {
+    "schema_version": "1.0",
+    "language": "en",
+    "career_level": "",
+    "basics": {
+      "name": "Synthetic Audit",
+      "label": "Python Engineer",
+      "email": "documents@example.test",
+      "phone": "",
+      "location": "Remote / Worldwide",
+      "summary": "Built Python services.",
+      "url": "",
+      "profiles": []
+    },
+    "work": [],
+    "education": [],
+    "certificates": [],
+    "skills": [
+      {
+        "name": "python",
+        "keywords": [],
+        "level": "",
+        "category": ""
+      },
+      {
+        "name": "sql",
+        "keywords": [],
+        "level": "",
+        "category": ""
+      }
+    ],
+    "projects": [],
+    "languages": [],
+    "sections": [],
+    "section_order": [],
+    "evidence": [
+      {
+        "id": "ev-0001",
+        "field_path": "basics.name",
+        "source_type": "profile",
+        "source_id": "",
+        "original_text": "Synthetic Audit",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T17:07:18Z"
+      },
+      {
+        "id": "ev-0002",
+        "field_path": "basics.label",
+        "source_type": "profile",
+        "source_id": "",
+        "original_text": "Python Engineer",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T17:07:18Z"
+      },
+      {
+        "id": "ev-0003",
+        "field_path": "basics.email",
+        "source_type": "profile",
+        "source_id": "",
+        "original_text": "documents@example.test",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T17:07:18Z"
+      },
+      {
+        "id": "ev-0004",
+        "field_path": "basics.location",
+        "source_type": "profile",
+        "source_id": "",
+        "original_text": "Remote / Worldwide",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T17:07:18Z"
+      },
+      {
+        "id": "ev-0005",
+        "field_path": "basics.summary",
+        "source_type": "profile",
+        "source_id": "",
+        "original_text": "Built Python services.",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T17:07:18Z"
+      },
+      {
+        "id": "ev-0006",
+        "field_path": "skills.0.name",
+        "source_type": "profile",
+        "source_id": "",
+        "original_text": "python",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T17:07:18Z"
+      },
+      {
+        "id": "ev-0007",
+        "field_path": "skills.1.name",
+        "source_type": "profile",
+        "source_id": "",
+        "original_text": "sql",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T17:07:18Z"
+      }
+    ]
+  },
+  "styles": {},
+  "layout": {
+    "mode": "ats",
+    "columns": [
+      1.0
+    ],
+    "gap": 24.0,
+    "padding": 48.0
+  },
+  "source_references": [],
+  "template_id": "ats-classic",
+  "agent_operations": [],
+  "warnings": [
+    "The document is reconstructed as editable text; original typography is approximate."
+  ]
+}

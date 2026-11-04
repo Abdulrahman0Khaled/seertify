@@ -14,13 +14,7 @@ async function main(){
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'/resume-studio',{waitUntil:'networkidle'});
- await page.locator('#externalProcessing summary').click();
- await page.waitForFunction(()=>!document.querySelector('#externalOcr').disabled);
- assert.equal(await page.locator('#externalOcr').isChecked(),false);
- assert.equal(await page.locator('#ocrMode').isDisabled(),true);
- await page.locator('#externalOcr').check();
- assert.equal(await page.locator('#ocrMode').isDisabled(),false);
- assert.equal(await page.locator('#ocrMode').inputValue(),'auto');
+ assert.ok((await page.locator('#ocrPrivacy').textContent()).includes('تلقائيًا'));
  const scan=path.join(root,'.runtime/resume-verification/synthetic-scan.pdf');
  const completion=page.waitForResponse(r=>r.url().endsWith('/api/resumes/import')&&r.request().method()==='POST');
  await page.locator('#importFile').setInputFiles(scan);
@@ -31,8 +25,6 @@ async function main(){
  assert.equal(result.usage.charged,true);
  assert.equal(result.usage.cost_known,false);
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('اكتمل الاستيراد'));
- assert.equal(await page.locator('#externalOcr').isChecked(),false);
- assert.equal(await page.locator('#ocrMode').isDisabled(),true);
  assert.ok((await page.locator('#status').textContent()).includes('حجز الميزانية'));
  assert.ok((await page.locator('#importText').textContent()).includes('Maya Salem'));
  assert.equal(await page.locator('#field-basics-name').inputValue(),'Maya Salem');
@@ -45,7 +37,7 @@ async function main(){
  assert.equal(reopened.fact_review.factual_truth_verified,false);
  assert.ok((await page.locator('#importReview').textContent()).includes('اجتازت مؤشرات قابلية القراءة'));
  assert.equal(result.processing_mode,'auto');
- // A later ordinary import must not silently reuse the previous external choice.
+ // A later non-PDF import stays local.
  const localDone=page.waitForResponse(r=>r.url().endsWith('/api/resumes/import')&&r.request().method()==='POST');
  await page.locator('#importFile').setInputFiles({name:'local.txt',mimeType:'text/plain',buffer:Buffer.from('Local Person\nEngineer\nlocal@example.test')});
  const local=await (await localDone).json();
@@ -53,7 +45,7 @@ async function main(){
  assert.equal(local.processing_mode,'local');
  await page.waitForFunction(()=>!document.body.hasAttribute('aria-busy'));
  await page.locator('#toggleLocale').click();
- assert.ok((await page.locator('#ocrPrivacy').textContent()).includes('contact details'));
+ assert.ok((await page.locator('#ocrPrivacy').textContent()).includes('personal data'));
  const sizes=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
  assert.ok(sizes.scroll<=sizes.viewport+1);
  assert.deepEqual(errors,[]);

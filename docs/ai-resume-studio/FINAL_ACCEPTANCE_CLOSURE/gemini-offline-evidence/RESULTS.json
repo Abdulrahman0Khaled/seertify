@@ -1,0 +1,31 @@
+{
+  "status": "GEMINI HTTP 400 UNRESOLVED — DIAGNOSTIC EVIDENCE REQUIRED",
+  "new_provider_calls": 0,
+  "historical_ledger_unchanged": true,
+  "python_tests": {
+    "run": 127,
+    "passed": 127,
+    "skipped": 0
+  },
+  "sdk_contract_tests": 15,
+  "browser_rejection": "passed, synthetic HTTP transport",
+  "guided_chromium": "passed, 16 checks, AI disabled",
+  "closure_chromium": "passed, AI disabled",
+  "webkit": "passed, Arabic guided draft save only",
+  "historical_cause_verified": false,
+  "future_proposal": {
+    "authorized": false,
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions",
+    "calls": 3,
+    "estimated_budget_usd": 0.08,
+    "estimated_token_bound_usd": 0.0765,
+    "input_tokens_per_call": 24000,
+    "combined_output_thinking_tokens_per_call": 2000,
+    "prompt_price_per_million": 0.75,
+    "completion_price_per_million": 3.75,
+    "max_attempts": 1,
+    "stop_on_first_failure": true
+  }
+}

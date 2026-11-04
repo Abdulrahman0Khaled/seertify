@@ -98,7 +98,7 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
         try:
             remote = ai_service(user).resume_ocr_status()
         except (AIError, OSError, sqlite3.Error):
-            remote = {"enabled": False, "code": "OCR_NOT_CONFIGURED", "requires_upload_choice": True}
+            remote = {"enabled": False, "code": "OCR_NOT_CONFIGURED", "requires_upload_choice": False}
         available["ingest"].update({"ocr": bool(remote.get("enabled")), "external_ocr": remote,
             "ocr_languages": remote.get("languages", []), "ocr_execution": "external_provider"})
         return jsonify(capabilities=available, templates=TEMPLATES,
@@ -170,21 +170,20 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
         if file is None:
             raise ResumeError("Choose a PDF, DOCX, TXT or supported JSON file.")
         blob = file.read(5 * 1024 * 1024 + 1)
-        external = request.form.get("run_ocr") == "true"
-        processing = request.form.get("processing_mode", "auto" if external else "local")
+        processing = request.form.get("processing_mode", "auto")
         if processing not in {"local", "auto", "external"}:
             raise ResumeError("Choose local, auto or external document processing.")
-        if processing != "local" and not external:
-            raise ResumeError("Select external processing for this upload first.", 400, "OCR_CHOICE_REQUIRED")
-        if external and processing != "local":
-            if not str(file.filename or "").lower().endswith(".pdf"):
-                raise ResumeError("External document processing currently accepts PDF files.", 415, "OCR_PDF_REQUIRED")
+        is_pdf = str(file.filename or "").lower().endswith(".pdf")
+        if processing == "external" and not is_pdf:
+            raise ResumeError("External document processing currently accepts PDF files.", 415, "OCR_PDF_REQUIRED")
+        if is_pdf and processing != "local":
             from resume_ingestion import ingest_pdf_hybrid
             processor = ai_service(user)
             result = ingest_pdf_hybrid(blob, file.filename or "upload.pdf", user_id=user["id"],
                 ocr_service=processor, language_hint=request.form.get("language_hint", "auto"),
                 processing_mode=processing)
         else:
+            processing = "local"
             result = ingest_document(blob, file.filename or "upload")
         extraction = result["extraction"]
         extraction["text_sha256"] = hashlib.sha256(extraction["text"].encode("utf-8")).hexdigest()

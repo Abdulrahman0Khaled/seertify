@@ -1,0 +1,508 @@
+{
+  "updated": 1793738161.653237,
+  "checks": {
+    "services:inspection": {
+      "healthy": true,
+      "checked": 1793738161.5904927,
+      "failures": 0,
+      "successes": 80427,
+      "severity": "error",
+      "data": {},
+      "impact": "فحص الخدمات",
+      "action": "تحقق من توفر systemd وصلاحية قراءة حالة الخدمات.",
+      "incident_id": "d01cab09c7034c378cce079e64409cd6",
+      "last_alert": 1792531605.1983886
+    },
+    "service:ai-job-search.service": {
+      "healthy": true,
+      "checked": 1793738161.5907323,
+      "failures": 0,
+      "successes": 81216,
+      "severity": "critical",
+      "data": {
+        "ActiveState": "active",
+        "SubState": "running",
+        "Result": "success",
+        "NRestarts": "0",
+        "ExecMainStatus": "0"
+      },
+      "impact": "الخدمة: [redacted].service",
+      "action": "تحقق من حالة الخدمة وسجل systemd؛ سياسة إعادة التشغيل التلقائي مفعّلة للخدمات المستمرة.",
+      "incident_id": "374fd491caef4ae782518a3eab37ea3a",
+      "last_alert": 1792519316.0400715
+    },
+    "service:ai-job-search-alerts.service": {
+      "healthy": true,
+      "checked": 1793738161.590947,
+      "failures": 0,
+      "successes": 92220,
+      "severity": "critical",
+      "data": {
+        "ActiveState": "active",
+        "SubState": "running",
+        "Result": "success",
+        "NRestarts": "0",
+        "ExecMainStatus": "0"
+      },
+      "impact": "الخدمة: [redacted]-alerts.service",
+      "action": "تحقق من حالة الخدمة وسجل systemd؛ سياسة إعادة التشغيل التلقائي مفعّلة للخدمات المستمرة.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "service:keycloak.service": {
+      "healthy": true,
+      "checked": 1793738161.5911398,
+      "failures": 0,
+      "successes": 92220,
+      "severity": "critical",
+      "data": {
+        "ActiveState": "active",
+        "SubState": "running",
+        "Result": "success",
+        "NRestarts": "0",
+        "ExecMainStatus": "0"
+      },
+      "impact": "الخدمة: keycloak.service",
+      "action": "تحقق من حالة الخدمة وسجل systemd؛ سياسة إعادة التشغيل التلقائي مفعّلة للخدمات المستمرة.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "service:cloudflared-tunnel.service": {
+      "healthy": true,
+      "checked": 1793738161.5913296,
+      "failures": 0,
+      "successes": 92220,
+      "severity": "critical",
+      "data": {
+        "ActiveState": "active",
+        "SubState": "running",
+        "Result": "success",
+        "NRestarts": "0",
+        "ExecMainStatus": "0"
+      },
+      "impact": "الخدمة: cloudflared-tunnel.service",
+      "action": "تحقق من حالة الخدمة وسجل systemd؛ سياسة إعادة التشغيل التلقائي مفعّلة للخدمات المستمرة.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "market:timer": {
+      "healthy": true,
+      "checked": 1793738161.591735,
+      "failures": 0,
+      "successes": 92220,
+      "severity": "error",
+      "data": {},
+      "impact": "انتظام تحديث الفرص والأرشيف",
+      "action": "فعّل مؤقت market-sweep.timer وتحقق من موعد الجولة المقبلة.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "market:last_exit": {
+      "healthy": true,
+      "checked": 1793738161.5918968,
+      "failures": 0,
+      "successes": 92220,
+      "severity": "error",
+      "data": {
+        "result": "success",
+        "exit_status": "0"
+      },
+      "impact": "السحب المجدول",
+      "action": "راجع سجل الجولة؛ قد يكون السبب مهلة المصدر أو فشل حفظ الأرشيف.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "http:live": {
+      "healthy": true,
+      "checked": 1793738161.6230779,
+      "failures": 0,
+      "successes": 16,
+      "severity": "critical",
+      "data": {
+        "status": 200,
+        "duration_ms": 31
+      },
+      "impact": "استجابة تطبيق الويب",
+      "action": "افحص عملية التطبيق إذا غاب رد الحيوية؛ افحص التخزين عند فشل الاستعداد. لا تعِد تشغيل الخدمة مراراً بسبب قرص ممتلئ.",
+      "incident_id": null,
+      "last_alert": 1793735930.2514803
+    },
+    "http:ready": {
+      "healthy": true,
+      "checked": 1793738161.6429496,
+      "failures": 0,
+      "successes": 16,
+      "severity": "critical",
+      "data": {
+        "status": 200,
+        "duration_ms": 20
+      },
+      "impact": "استعداد التخزين والسجلات",
+      "action": "افحص عملية التطبيق إذا غاب رد الحيوية؛ افحص التخزين عند فشل الاستعداد. لا تعِد تشغيل الخدمة مراراً بسبب قرص ممتلئ.",
+      "incident_id": null,
+      "last_alert": 1793735935.3799112
+    },
+    "identity:discovery": {
+      "healthy": true,
+      "checked": 1793738161.6459427,
+      "failures": 0,
+      "successes": 92222,
+      "severity": "error",
+      "data": {
+        "status": 200,
+        "duration_ms": 3
+      },
+      "impact": "الدخول وتجديد الجلسات",
+      "action": "راجع خدمة Keycloak والاتصال واسم realm؛ لا تُلغِ التحقق من الهوية.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "resources:inspection": {
+      "healthy": true,
+      "checked": 1793738161.64631,
+      "failures": 0,
+      "successes": 92222,
+      "severity": "error",
+      "data": {},
+      "impact": "فحص موارد السيرفر",
+      "action": "راجع قراءة /proc ومسار التخزين.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "resources:disk_percent": {
+      "healthy": true,
+      "checked": 1793738161.6464822,
+      "failures": 0,
+      "successes": 92222,
+      "severity": "warning",
+      "data": {
+        "value": 17.7,
+        "threshold": 90
+      },
+      "impact": "قدرة السيرفر على معالجة الطلبات والحفظ",
+      "action": "راجع مصدر استهلاك المورد؛ لا تحذف بيانات المستخدمين أو تعِد تشغيل الخدمات جماعياً تلقائياً.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "resources:inode_percent": {
+      "healthy": true,
+      "checked": 1793738161.6466882,
+      "failures": 0,
+      "successes": 92222,
+      "severity": "warning",
+      "data": {
+        "value": 3.2,
+        "threshold": 95
+      },
+      "impact": "قدرة السيرفر على معالجة الطلبات والحفظ",
+      "action": "راجع مصدر استهلاك المورد؛ لا تحذف بيانات المستخدمين أو تعِد تشغيل الخدمات جماعياً تلقائياً.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "resources:memory_percent": {
+      "healthy": true,
+      "checked": 1793738161.6468534,
+      "failures": 0,
+      "successes": 80428,
+      "severity": "warning",
+      "data": {
+        "value": 81.2,
+        "threshold": 92
+      },
+      "impact": "قدرة السيرفر على معالجة الطلبات والحفظ",
+      "action": "راجع مصدر استهلاك المورد؛ لا تحذف بيانات المستخدمين أو تعِد تشغيل الخدمات جماعياً تلقائياً.",
+      "incident_id": "0df99f9b956240d08e4f594eb05d8ab8",
+      "last_alert": 1792527752.3408508
+    },
+    "resources:load_per_core": {
+      "healthy": true,
+      "checked": 1793738161.6470153,
+      "failures": 0,
+      "successes": 5,
+      "severity": "warning",
+      "data": {
+        "value": 0.83,
+        "threshold": 2
+      },
+      "impact": "قدرة السيرفر على معالجة الطلبات والحفظ",
+      "action": "راجع مصدر استهلاك المورد؛ لا تحذف بيانات المستخدمين أو تعِد تشغيل الخدمات جماعياً تلقائياً.",
+      "incident_id": "03ac334aa9d24f1a87deadb94af87a7c",
+      "last_alert": 1793738011.8495092
+    },
+    "resources:disk_free": {
+      "healthy": true,
+      "checked": 1793738161.6471772,
+      "failures": 0,
+      "successes": 92222,
+      "severity": "critical",
+      "data": {
+        "free_bytes": 170185650176
+      },
+      "impact": "الرفع والكتابة وقواعد البيانات",
+      "action": "المساحة الحرة شديدة الانخفاض؛ حرر سجلات أو وسّع التخزين بعد مراجعتها. لا تحذف السير أو قواعد البيانات تلقائياً.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "storage:observability": {
+      "healthy": true,
+      "checked": 1793738161.6514575,
+      "failures": 0,
+      "successes": 49,
+      "severity": "error",
+      "data": {},
+      "impact": "السجلات والتنبيهات",
+      "action": "راجع قاعدة السجلات وصلاحياتها ومساحة القرص.",
+      "incident_id": "668b48d364e24ce5abb2377a2a7cb21d",
+      "last_alert": 1793737440.5123343
+    },
+    "delivery:heartbeat": {
+      "healthy": true,
+      "checked": 1793738161.6516938,
+      "failures": 0,
+      "successes": 92204,
+      "severity": "critical",
+      "data": {
+        "age_seconds": 3
+      },
+      "impact": "سرعة تسليم تنبيهات المالك",
+      "action": "راجع عامل [redacted]-alerts.service؛ المراقب يعمل مستقلاً عنه.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "delivery:backlog": {
+      "healthy": true,
+      "checked": 1793738161.6518626,
+      "failures": 0,
+      "successes": 92204,
+      "severity": "error",
+      "data": {
+        "pending": 0,
+        "oldest_seconds": 0
+      },
+      "impact": "تأخر تنبيهات المالك",
+      "action": "راجع حالة قناة الإرسال وحدود تيليجرام؛ الرسائل محفوظة في الطابور.",
+      "incident_id": "08888ea1a098483fbb0ba27194d181b5",
+      "last_alert": 1792352633.3548343
+    },
+    "delivery:failed": {
+      "healthy": true,
+      "checked": 1793738161.6520274,
+      "failures": 0,
+      "successes": 92204,
+      "severity": "error",
+      "data": {
+        "failed_last_day": 0
+      },
+      "impact": "تنبيهات تعذّر تسليمها",
+      "action": "راجع سبب رفض قناة التنبيه والتوكن وحظر البوت؛ لا تغيّر المستلم تلقائياً.",
+      "incident_id": "d11598a51a1c43c3850b7ba968780963",
+      "last_alert": 1792352378.3559518
+    },
+    "requests:stalled": {
+      "healthy": true,
+      "checked": 1793738161.6521895,
+      "failures": 0,
+      "successes": 92204,
+      "severity": "error",
+      "data": {
+        "count": 0,
+        "features": []
+      },
+      "impact": "الطلبات التي تجاوزت مهلة وظيفتها",
+      "action": "راجع الرقم المرجعي والاعتماد المتعطل. لا تكرر كتابة أو توليداً مدفوعاً قد تم تنفيذه بالفعل.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "market:freshness": {
+      "healthy": true,
+      "checked": 1793738161.6525428,
+      "failures": 0,
+      "successes": 90695,
+      "severity": "error",
+      "data": {
+        "last_success": 1793673597.68757,
+        "max_age_hours": 30.0
+      },
+      "impact": "حداثة الفرص والتوصيات",
+      "action": "تحقق من نجاح الجولة اليومية؛ وجود وظائف قديمة في الأرشيف لا يعني أن السحب ما زال يعمل.",
+      "incident_id": "dbacd8b0576d462eb6bd4c60059340f2",
+      "last_alert": 1792375469.8765833
+    },
+    "storage:inspection": {
+      "healthy": true,
+      "checked": 1793738161.6528842,
+      "failures": 0,
+      "successes": 92222,
+      "severity": "error",
+      "data": {},
+      "impact": "فحص التخزين والمهام",
+      "action": "راجع السجلات والأقفال وسلامة سجلات متابعة المهام.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "dependencies:search_cli": {
+      "healthy": true,
+      "checked": 1793737918.321358,
+      "failures": 0,
+      "successes": 4393,
+      "severity": "error",
+      "data": {},
+      "impact": "سحب الفرص عبر أدوات البحث",
+      "action": "تحقق من تثبيت Bun وملفات بوابات البحث؛ لا تعطل بقية وظائف المنصة.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "dependencies:assets": {
+      "healthy": true,
+      "checked": 1793737918.3216524,
+      "failures": 0,
+      "successes": 4393,
+      "severity": "error",
+      "data": {},
+      "impact": "الواجهة ولوحة المراقبة",
+      "action": "راجع ملفات إصدار الواجهة والأصول المحلية.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "configuration:ai": {
+      "healthy": true,
+      "checked": 1793737918.3317518,
+      "failures": 0,
+      "successes": 4393,
+      "severity": "error",
+      "data": {},
+      "impact": "وظائف الذكاء الاصطناعي",
+      "action": "راجع إعدادات المزود والمفتاح وحدود الميزانية. هذا الفحص لا يرسل طلباً مدفوعاً للنموذج.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "database:archive": {
+      "healthy": true,
+      "checked": 1793737923.0824223,
+      "failures": 0,
+      "successes": 5,
+      "severity": "critical",
+      "data": {
+        "result": "ok"
+      },
+      "impact": "بيانات المكوّن: archive",
+      "action": "فحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً.",
+      "incident_id": "8b69d8722fee40df9c6f53e06e95d5a7",
+      "last_alert": 1793735838.2424054
+    },
+    "database:market": {
+      "healthy": true,
+      "checked": 1793737930.774784,
+      "failures": 0,
+      "successes": 5,
+      "severity": "critical",
+      "data": {
+        "result": "ok"
+      },
+      "impact": "بيانات المكوّن: market",
+      "action": "فحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً.",
+      "incident_id": "f5b68e7d9b2a4ac495c1b9ef8972def8",
+      "last_alert": 1793735841.850268
+    },
+    "database:career": {
+      "healthy": true,
+      "checked": 1793737930.8445036,
+      "failures": 0,
+      "successes": 4393,
+      "severity": "critical",
+      "data": {
+        "result": "ok"
+      },
+      "impact": "بيانات المكوّن: career",
+      "action": "فحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "database:events": {
+      "healthy": true,
+      "checked": 1793737934.9952312,
+      "failures": 0,
+      "successes": 5,
+      "severity": "critical",
+      "data": {
+        "result": "ok"
+      },
+      "impact": "بيانات المكوّن: events",
+      "action": "فحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً.",
+      "incident_id": "e1e4150144f141a6ae1db6451ef132a1",
+      "last_alert": 1793736165.8619342
+    },
+    "http:public": {
+      "healthy": true,
+      "checked": 1793737935.5513172,
+      "failures": 0,
+      "successes": 3475,
+      "severity": "error",
+      "data": {
+        "status": 200,
+        "duration_ms": 550
+      },
+      "impact": "وصول المستخدمين عبر النفق العام",
+      "action": "تحقق من عنوان النفق وCloudflare وDNS؛ قد يعمل التطبيق محلياً مع تعطل الوصول العام.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "watchdog:cycle": {
+      "healthy": true,
+      "checked": 1793738161.6530423,
+      "failures": 0,
+      "successes": 92222,
+      "severity": "error",
+      "data": {},
+      "impact": "تنفيذ فحص المراقبة",
+      "action": "راجع سجل خدمة المراقب.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "market:heartbeat_format": {
+      "healthy": true,
+      "checked": 1793738161.652379,
+      "failures": 0,
+      "successes": 90789,
+      "severity": "error",
+      "data": {},
+      "impact": "متابعة جولة السحب",
+      "action": "راجع سلامة سجل تقدم الجولة.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "market:progress": {
+      "healthy": true,
+      "checked": 1793738161.6527226,
+      "failures": 0,
+      "successes": 90789,
+      "severity": "error",
+      "data": {},
+      "impact": "جولة سحب الفرص",
+      "action": "راجع فشل الجولة أو التخزين؛ لا تعتبر الجولة ناجحة إذا فشلت جميع مصادرها.",
+      "incident_id": null,
+      "last_alert": 0
+    },
+    "service:warp-svc.service": {
+      "healthy": true,
+      "checked": 1793738161.59152,
+      "failures": 0,
+      "successes": 88953,
+      "severity": "warning",
+      "data": {
+        "state": "active"
+      },
+      "impact": "اتصال المصادر التي تستخدم البروكسي المحلي",
+      "action": "تحقق من warp-svc ووضع Local Proxy؛ لا تغيّر توجيه الخادم أو DNS العام.",
+      "incident_id": null,
+      "last_alert": 0
+    }
+  },
+  "resources": {
+    "disk_percent": 17.7,
+    "disk_free_bytes": 170185650176,
+    "inode_percent": 3.2,
+    "memory_percent": 81.2,
+    "load_per_core": 0.83
+  }
+}

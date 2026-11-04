@@ -1,0 +1,1549 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>من الحرف إلى المعرفة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="تصوّر للصفحة الرئيسية في مركز المعرفة: حروف عربية تتجمع في كلمة ثم تتفكك إلى شبكة معرفة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<script>(function(){var r=document.documentElement,m="dark";try{m=localStorage.getItem("kh-home-mode")||"dark"}catch(e){}r.setAttribute("data-mode",m);r.lang="ar";r.dir="rtl";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)r.classList.add("intro");})();</script>
+<style>
+/* Layout: a manuscript-like stage. The statement and the field on one side, a calligraphy stage on the other where
+   particles write a word and then loosen into a network; an index of figures in gold under them, a ribbon of topics,
+   then framed folios for connection and intelligence. */
+:root {
+  color-scheme: dark;
+  --bg: #090d1f; --fg: #f5f0e4; --fg-muted: #bab5c9; --fg-subtle: #918da6;
+  --line: rgba(226, 184, 87, .17); --line-strong: rgba(226, 184, 87, .4);
+  --glass: rgba(14, 19, 44, .66); --glass-line: rgba(226, 184, 87, .2); --chip-bg: rgba(255, 255, 255, .045); --input-bg: rgba(255, 255, 255, .04);
+  --gold: #e2b857; --gold-hi: #f6e3a1; --gold-grad: linear-gradient(135deg, #f8e7ad 0%, #e2b857 38%, #b8892f 68%, #f3d98b 100%);
+  --accent: #e2b857; --on-accent: #1d1505; --accent-2: #86d9b4; --accent-ink: #ecc970; --accent-soft: rgba(226, 184, 87, .14); --focus: #ecc970;
+  --ok: #86d9b4; --warn: #f2a65a; --warn-soft: rgba(242, 166, 90, .14); --warn-line: rgba(242, 166, 90, .45); --danger: #e5484d;
+  --mark-bg: rgba(226, 184, 87, .18); --mark-fg: #f6e3a1; --bubble: rgba(226, 184, 87, .1); --orb: linear-gradient(135deg, #f3d98b, #b8892f);
+  --paper: rgba(246, 227, 161, .06); --paper-line: rgba(246, 227, 161, .2); --paper-head: rgba(246, 227, 161, .5); --paper-img: rgba(226, 184, 87, .22); --beam: rgba(226, 184, 87, .3);
+  --g-edge: rgba(226, 184, 87, .32); --g-edge-hot: #f6e3a1; --g-halo: rgba(9, 13, 31, .9); --g-signal: #f6e3a1; --g-filter: url(#kh-glow);
+  --top-bg: rgba(9, 13, 31, .72); --toast-bg: #f5f0e4; --toast-fg: #141834;
+  --sb-bg: #0b1029; --sb-filter: none; --sb-line: rgba(226, 184, 87, .14); --sb-fg: #e9e5da; --sb-muted: #9b97ae; --sb-strong: #ffffff;
+  --sb-hover: rgba(226, 184, 87, .07); --sb-active: rgba(226, 184, 87, .13); --sb-ind: #e2b857; --sb-mark-bg: linear-gradient(135deg, #f3d98b, #b8892f); --sb-mark-fg: #1d1505;
+  --sb-mark-glow: 0 0 22px rgba(226, 184, 87, .35); --sb-count-bg: #e2b857; --sb-count-fg: #1d1505;
+  --avatar-bg: linear-gradient(135deg, #f3d98b, #b8892f); --avatar-fg: #1d1505;
+  --radius-card: 6px; --blur: 14px; --lift: 0 26px 60px -30px rgba(226, 184, 87, .35);
+  --lattice: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23e2b857' stroke-width='1'><rect x='32' y='32' width='56' height='56'/><rect x='32' y='32' width='56' height='56' transform='rotate(45 60 60)'/><circle cx='60' cy='60' r='13'/><path d='M60 0v20M60 100v20M0 60h20M100 60h20'/><circle cx='0' cy='0' r='9'/><circle cx='120' cy='0' r='9'/><circle cx='0' cy='120' r='9'/><circle cx='120' cy='120' r='9'/></g></svg>");
+  --k-document: #e9e1cc; --k-folder: #22b573; --k-project: #9ccc3c; --k-client: #2fc6c6; --k-section: #8fe8bc; --k-topic: #e8692e;
+  --k-entity: #ef4f7f; --k-vendor: #c98a5a; --k-type: #3b82f6; --k-stage: #9b6cf2; --k-sector: #e05ad6; --k-owner: #8cccff; --k-similar: #e9b93a;
+  --font-ui: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-display: "Reem Kufi", "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
+  --font-num: "Reem Kufi", "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
+  --font-callig: "Aref Ruqaa", "Amiri", serif;
+  --display-weight: 600;
+}
+:root[data-mode="light"] {
+  color-scheme: light;
+  --bg: #f7f3ea; --fg: #171a33; --fg-muted: #4d4a60; --fg-subtle: #67637a;
+  --line: rgba(138, 93, 15, .2); --line-strong: rgba(138, 93, 15, .42);
+  --glass: rgba(255, 253, 247, .78); --glass-line: rgba(138, 93, 15, .22); --chip-bg: rgba(255, 253, 247, .8); --input-bg: #fffdf8;
+  --gold: #a7740f; --gold-hi: #c9952c; --gold-grad: linear-gradient(135deg, #c9952c 0%, #8a5d0f 45%, #b98422 75%, #7a520c 100%);
+  --accent: #1b2144; --on-accent: #f7f3ea; --accent-2: #14806a; --accent-ink: #8a5d0f; --accent-soft: rgba(138, 93, 15, .1); --focus: #1b2144;
+  --ok: #14806a; --warn: #a35a00; --warn-soft: rgba(196, 110, 0, .12); --warn-line: rgba(196, 110, 0, .45); --danger: #c62f35;
+  --mark-bg: rgba(167, 116, 15, .16); --mark-fg: #5e3f06; --bubble: rgba(27, 33, 68, .06); --orb: linear-gradient(135deg, #1b2144, #3f3d8c);
+  --paper: #fffdf8; --paper-line: #e9e1cf; --paper-head: #cdbf9f; --paper-img: rgba(167, 116, 15, .16); --beam: rgba(167, 116, 15, .22);
+  --g-edge: rgba(27, 33, 68, .26); --g-edge-hot: #8a5d0f; --g-halo: rgba(250, 247, 240, .94); --g-signal: #a7740f; --g-filter: none;
+  --top-bg: rgba(247, 243, 234, .82); --toast-bg: #171a33; --toast-fg: #f7f3ea;
+  --sb-bg: #141a3a; --sb-line: rgba(226, 184, 87, .14);
+  --lift: 0 24px 50px -30px rgba(27, 33, 68, .4);
+  --lattice: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%238a5d0f' stroke-width='1'><rect x='32' y='32' width='56' height='56'/><rect x='32' y='32' width='56' height='56' transform='rotate(45 60 60)'/><circle cx='60' cy='60' r='13'/><path d='M60 0v20M60 100v20M0 60h20M100 60h20'/><circle cx='0' cy='0' r='9'/><circle cx='120' cy='0' r='9'/><circle cx='0' cy='120' r='9'/><circle cx='120' cy='120' r='9'/></g></svg>");
+  --k-document: #5b6687; --k-folder: #138a55; --k-project: #6a9418; --k-client: #0f8c8c; --k-section: #239466; --k-topic: #c24f17;
+  --k-entity: #cc2f5d; --k-vendor: #985a2e; --k-type: #2563eb; --k-stage: #7246d6; --k-sector: #b02f98; --k-owner: #2a7fd0; --k-similar: #b07d06;
+}
+/* ---------- shared frame: the app shell, the field, the scenes and «waiting». Each concept sets the tokens. ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-ui); font-size: 15px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+/* the living background: fixed behind everything, never catches the pointer */
+.stage-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.stage-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- shell ---------- */
+.app { position: relative; z-index: 1; display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+.sb {
+  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+  background: var(--sb-bg); color: var(--sb-fg); border-inline-end: 1px solid var(--sb-line);
+  -webkit-backdrop-filter: var(--sb-filter); backdrop-filter: var(--sb-filter);
+}
+.sb-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 12px; color: var(--sb-strong); text-decoration: none; font-weight: 600; font-size: 15.5px; }
+.sb-mark { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--sb-mark-bg); color: var(--sb-mark-fg); box-shadow: var(--sb-mark-glow); }
+.sb-mark .ic { width: 25px; height: 25px; stroke-width: 1.6; }
+.sb-nav { flex: 1; overflow: auto; padding: 0 12px 12px; scrollbar-width: none; }
+.sb-group { margin: 16px 10px 6px; font-size: 12px; color: var(--sb-muted); }
+.sb-item { position: relative; display: flex; align-items: center; gap: 10px; height: 38px; padding-inline: 10px; border-radius: 9px; color: var(--sb-fg); text-decoration: none; font-size: 14px; transition: background .2s, color .2s; }
+.sb-item .ic { width: 18px; height: 18px; color: var(--sb-muted); transition: color .2s; }
+.sb-item:hover { background: var(--sb-hover); }
+.sb-item:hover .ic { color: var(--sb-strong); }
+.sb-item.is-active { background: var(--sb-active); color: var(--sb-strong); }
+.sb-item.is-active .ic { color: var(--sb-ind); }
+.sb-item.is-active::before { content: ""; position: absolute; inset-inline-start: -12px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--sb-ind); box-shadow: 0 0 12px var(--sb-ind); }
+.sb-count { margin-inline-start: auto; min-width: 20px; height: 20px; padding-inline: 6px; border-radius: 10px; display: grid; place-items: center; font-size: 11.5px; font-weight: 600; background: var(--sb-count-bg); color: var(--sb-count-fg); }
+.sb-user { display: flex; align-items: center; gap: 10px; margin: 10px 12px 14px; padding: 10px; border-radius: 12px; background: var(--sb-hover); }
+.sb-user-text { display: flex; flex-direction: column; line-height: 1.35; min-width: 0; }
+.sb-user-text b { font-size: 13.5px; font-weight: 600; color: var(--sb-strong); }
+.sb-user-text small { font-size: 12px; color: var(--sb-muted); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--avatar-bg); color: var(--avatar-fg); font-weight: 600; font-size: 14px; }
+
+.main { min-width: 0; display: flex; flex-direction: column; overflow-x: clip; }
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; align-items: center; gap: 12px; height: 62px;
+  padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid transparent; transition: background-color .35s, border-color .35s;
+}
+.top.scrolled { background: var(--top-bg); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border-color: var(--line); }
+.top-brand { display: none; width: 36px; height: 36px; border-radius: 10px; place-items: center; background: var(--sb-mark-bg); color: var(--sb-mark-fg); }
+.top-brand .ic { width: 23px; height: 23px; stroke-width: 1.6; }
+.concept-tag { margin: 0; display: inline-flex; align-items: center; gap: 8px; padding-block: 4px; padding-inline: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip-bg); font-size: 12.5px; color: var(--fg-muted); }
+.concept-no { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 12px; font-family: var(--font-num); }
+.top-tools { margin-inline-start: auto; display: flex; align-items: center; gap: 6px; }
+.tool { position: relative; height: 36px; min-width: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--chip-bg); color: var(--fg); font-size: 13px; cursor: pointer; transition: border-color .2s, background .2s; }
+.tool:hover { border-color: var(--line-strong); }
+.tool .ic { width: 18px; height: 18px; }
+.ic-play { display: none; }
+.tool[aria-pressed="true"] .ic-pause { display: none; }
+.tool[aria-pressed="true"] .ic-play { display: block; }
+:root[data-mode="light"] .ic-sun, :root:not([data-mode="light"]) .ic-moon { display: none; }
+.dot-count { position: absolute; top: -7px; inset-inline-end: -7px; min-width: 19px; height: 19px; padding-inline: 4px; border-radius: 10px; display: grid; place-items: center; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; font-family: var(--font-num); }
+.top-sep { width: 1px; height: 22px; background: var(--line); margin-inline: 4px; }
+.top-avatar { width: 36px; height: 36px; }
+
+.page {
+  display: flex; flex-direction: column; gap: clamp(56px, 7vw, 96px);
+  padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px));
+  padding-block: 8px 40px;
+}
+.page > * { min-width: 0; }
+
+/* ---------- section heads ---------- */
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin-bottom: 22px; }
+.sec-kicker { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--accent-ink); }
+.sec-title { margin: 0; font-family: var(--font-display); font-size: clamp(23px, 2.5vw, 32px); line-height: 1.3; font-weight: var(--display-weight, 700); color: var(--fg); text-wrap: balance; }
+.sec-sub { margin: 4px 0 0; color: var(--fg-muted); font-size: 15px; max-width: 60ch; }
+.go-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--accent-ink); text-decoration: none; }
+.go-link .ic { width: 16px; height: 16px; transition: transform .25s; }
+.go-link:hover .ic { transform: translate(-3px, -3px); }
+
+/* ---------- the field: search or ask ---------- */
+.field-modes { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--chip-bg); border: 1px solid var(--line); }
+.field-modes button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding-inline: 12px; border: 0; border-radius: 9px; background: transparent; color: var(--fg-muted); font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background .25s, color .25s; }
+.field-modes button .ic { width: 16px; height: 16px; }
+.field-modes button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.field-row { position: relative; display: flex; align-items: center; gap: 10px; }
+.field-row > .ic { color: var(--fg-muted); width: 22px; height: 22px; }
+.field-row input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--fg); font: inherit; font-size: 17px; }
+.field-row input::placeholder { color: var(--fg-subtle); opacity: 1; }
+.field-row input::-webkit-search-cancel-button { display: none; }
+.field-row kbd { font-family: var(--font-num); font-size: 12px; color: var(--fg-subtle); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+.field-go { flex: none; height: 46px; padding-inline: 22px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 600; cursor: pointer; transition: transform .2s, box-shadow .25s, background .25s; }
+.field-go:hover { transform: translateY(-1px); box-shadow: 0 8px 28px -8px var(--accent); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-muted); }
+.chips button { height: 32px; padding-inline: 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip-bg); color: var(--fg); font-size: 13px; cursor: pointer; transition: border-color .2s, transform .2s; }
+.chips button:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.field-toast { position: fixed; z-index: 40; inset-inline: 0; margin: 0 auto; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 14px; background: var(--toast-bg); color: var(--toast-fg); font-size: 14px; box-shadow: 0 18px 50px -12px rgba(0, 0, 0, .45); }
+
+/* ---------- universe counters (structure) ---------- */
+.uni { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.uni a { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--fg); min-width: 0; }
+.uni-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1; }
+.uni-label { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--fg-muted); white-space: nowrap; }
+.uni-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--kc); box-shadow: 0 0 10px var(--kc); }
+.uni-note { margin: 10px 0 0; font-size: 12.5px; color: var(--fg-subtle); }
+
+/* ---------- scene: the assistant answers with its sources ---------- */
+.ask { display: flex; flex-direction: column; gap: 12px; min-height: 100%; }
+.ask-q { align-self: flex-start; max-width: 92%; padding: 10px 14px; border-radius: 16px 16px 16px 5px; background: var(--bubble); color: var(--fg); font-size: 14.5px; line-height: 1.7; min-height: 44px; }
+.caret { display: inline-block; width: 2px; height: 1.05em; margin-inline-start: 2px; background: currentColor; vertical-align: -3px; animation: kh-blink 1s steps(1) infinite; }
+.ask-who { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--fg-muted); }
+.ask-orb { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--orb); color: #fff; }
+.ask-orb .ic { width: 14px; height: 14px; stroke-width: 2; }
+.ask-think { display: inline-flex; gap: 4px; margin-inline-start: 4px; }
+.ask-think i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent-ink); animation: kh-dot 1s ease-in-out infinite; }
+.ask-think i:nth-child(2) { animation-delay: .15s; }
+.ask-think i:nth-child(3) { animation-delay: .3s; }
+.ask-a { margin: 0; font-size: 14.5px; line-height: 1.95; color: var(--fg); min-height: 5.9em; }
+.cite { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding-inline: 4px; margin-inline: 3px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); font-size: 11px; font-weight: 700; font-family: var(--font-num); vertical-align: 2px; line-height: 1; }
+.ask-src { list-style: none; margin: auto 0 0; padding: 0; display: grid; gap: 6px; }
+.ask-src li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 10px; border-radius: 10px; background: var(--chip-bg); border: 1px solid var(--line); font-size: 12.5px; color: var(--fg-muted); opacity: .0; transform: translateY(6px); transition: opacity .45s, transform .45s; }
+.ask-src li span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ask-src li.on { opacity: 1; transform: none; }
+.ask-src .cite { flex: none; margin: 0; }
+
+/* ---------- scene: search by meaning ---------- */
+.srch { display: flex; flex-direction: column; gap: 10px; }
+.srch-box { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 12px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--line); font-size: 14.5px; }
+.srch-box .ic { width: 18px; height: 18px; color: var(--fg-muted); }
+.srch-status { min-height: 20px; font-size: 12.5px; color: var(--accent-ink); display: flex; align-items: center; gap: 6px; }
+.srch-status .ic { width: 14px; height: 14px; }
+.srch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; transition: opacity .4s, filter .4s; }
+.srch-list.dim { opacity: .28; filter: blur(1.5px); }
+.srch-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 10px 12px; border-radius: 12px; background: var(--chip-bg); border: 1px solid var(--line); opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
+.srch-list li.on { opacity: 1; transform: none; }
+.srch-title { font-size: 14px; font-weight: 600; color: var(--fg); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.srch-score { font-size: 12.5px; font-weight: 700; color: var(--accent-ink); font-family: var(--font-num); }
+.srch-snip { grid-column: 1 / -1; font-size: 12.5px; color: var(--fg-muted); line-height: 1.7; }
+.srch-snip mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 4px; padding-inline: 3px; }
+.srch-meta { grid-column: 1 / -1; font-size: 11.5px; color: var(--fg-subtle); }
+.srch-bar { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.srch-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(to left, var(--accent), var(--accent-2)); transition: width 1.1s cubic-bezier(.16, .84, .24, 1); }
+
+/* ---------- scene: the platform reads a document and fills its fields ---------- */
+.read { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: start; }
+.read-left { display: flex; flex-direction: column; gap: 8px; }
+.read-doc { position: relative; aspect-ratio: 3 / 4; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); overflow: hidden; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+.read-doc i { display: block; height: 5px; border-radius: 3px; background: var(--paper-line); }
+.read-doc i.h { height: 8px; width: 70%; background: var(--paper-head); margin-bottom: 4px; }
+.read-doc i.img { height: 34px; border-radius: 5px; background: var(--paper-img); }
+.read-beam { position: absolute; inset-inline: 0; top: -44px; height: 40px; background: linear-gradient(to bottom, transparent, var(--beam)); border-bottom: 2px solid var(--accent-2); box-shadow: 0 6px 18px -2px var(--accent-2); opacity: 0; }
+.read.scanning .read-beam { opacity: 1; animation: kh-scan 1.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+.read-file { font-size: 11.5px; color: var(--fg-muted); line-height: 1.5; overflow-wrap: anywhere; }
+.read-fields { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.read-fields li { display: grid; grid-template-columns: 104px minmax(0, 1fr) 16px; align-items: center; gap: 8px; min-height: 32px; padding: 4px 10px; border-radius: 9px; background: var(--chip-bg); border: 1px solid var(--line); font-size: 12.5px; transition: border-color .3s, box-shadow .3s; }
+.rf-label { color: var(--fg-muted); }
+.rf-val { color: var(--fg); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-ok { width: 16px; height: 16px; color: var(--ok); opacity: 0; transform: scale(.4); transition: opacity .3s, transform .3s; stroke-width: 2.4; }
+.read-fields li.active { border-color: var(--accent-2); box-shadow: 0 0 0 3px var(--accent-soft); }
+.read-fields li.done .rf-ok { opacity: 1; transform: none; }
+.read-prog { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--fg-muted); }
+.read-meter { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.read-meter i { display: block; height: 100%; width: 0; background: linear-gradient(to left, var(--accent), var(--accent-2)); transition: width .45s; }
+
+/* ---------- scene: a document and everything it touches ---------- */
+.gscene { position: relative; }
+.gscene svg { display: block; width: 100%; height: auto; overflow: visible; }
+.g-edge { stroke: var(--g-edge); stroke-width: 1.3; fill: none; transition: stroke-dashoffset 1s cubic-bezier(.16, .84, .24, 1), stroke .3s, stroke-width .3s; }
+.g-edge.similar { stroke: var(--k-similar); stroke-dasharray: 5 6; opacity: 0; transition: opacity .8s; }
+.g-edge.similar.on { opacity: .9; }
+.g-edge.hot { stroke: var(--g-edge-hot); stroke-width: 2; }
+.g-edge.thin { stroke-width: .8; opacity: .55; }
+.g-node { cursor: pointer; }
+.g-shape { fill: var(--kc); stroke: none; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .6s cubic-bezier(.34, 1.56, .64, 1); filter: var(--g-filter); }
+.g-shape.ring { fill: none; stroke: var(--kc); stroke-width: 3; }
+.g-node.on .g-shape { transform: scale(1); }
+.g-node:hover .g-shape, .g-node:focus-visible .g-shape { transform: scale(1.25); }
+.g-text { opacity: 0; transition: opacity .6s; pointer-events: none; }
+.g-node.on .g-text { opacity: 1; }
+.g-label { font-family: var(--font-ui); font-size: 13px; font-weight: 600; fill: var(--fg); paint-order: stroke; stroke: var(--g-halo); stroke-width: 5px; stroke-linejoin: round; }
+.g-kind { font-family: var(--font-ui); font-size: 11px; fill: var(--fg-muted); paint-order: stroke; stroke: var(--g-halo); stroke-width: 4px; stroke-linejoin: round; }
+.g-dust { fill: var(--k-document); opacity: 0; transition: opacity 1s; }
+.g-dust.on { opacity: .55; }
+.g-signal { fill: var(--g-signal); filter: var(--g-filter); }
+
+/* ---------- «waiting for you» ---------- */
+.wait-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.wait { position: relative; display: flex; align-items: flex-start; gap: 12px; height: 100%; padding: 16px; border-radius: var(--radius-card); border: 1px solid var(--glass-line); background: var(--glass); -webkit-backdrop-filter: blur(var(--blur)) saturate(150%); backdrop-filter: blur(var(--blur)) saturate(150%); color: var(--fg); text-decoration: none; transition: transform .3s, border-color .3s, box-shadow .3s; }
+.wait:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: var(--lift); }
+.wait-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--accent-soft); color: var(--accent-ink); }
+.wait.is-late { border-color: var(--warn-line); }
+.wait.is-late .wait-ic { background: var(--warn-soft); color: var(--warn); }
+.wait-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.wait-body b { font-size: 30px; line-height: 1; font-weight: 700; }
+.wait-body span { font-size: 13.5px; color: var(--fg-muted); line-height: 1.5; }
+.wait-body em { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--warn); }
+.wait-go { width: 16px; height: 16px; color: var(--fg-subtle); transition: color .25s, transform .25s; }
+.wait:hover .wait-go { color: var(--accent-ink); transform: translate(-2px, -2px); }
+
+.foot { margin-top: -24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.foot p { margin: 0; font-size: 12.5px; color: var(--fg-subtle); }
+
+/* ---------- entrance (once per load here; once per session in the platform) and reveals ---------- */
+.intro [data-in] { animation: kh-in 1.05s cubic-bezier(.16, .84, .24, 1) both; animation-delay: calc(var(--base, 250ms) + var(--d, 0) * 110ms); }
+[data-reveal].pre { opacity: 0; transform: translateY(30px); }
+[data-reveal].shown { transition: opacity 1s ease, transform 1s cubic-bezier(.16, .84, .24, 1); }
+.paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+
+@keyframes kh-in { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes kh-blink { 50% { opacity: 0; } }
+@keyframes kh-dot { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-4px); opacity: 1; } }
+@keyframes kh-scan { 0% { top: -44px; } 100% { top: 100%; } }
+
+/* ---------- tablet and phone ---------- */
+.tabbar { display: none; }
+@media (max-width: 1180px) {
+  .uni { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 22px; }
+  .wait-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sb { display: none; }
+  .top { height: 58px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); gap: 8px; }
+  .top-brand { display: grid; }
+  .concept-tag > span:last-child, .tool-lang, .top-sep, .tool-label { display: none; }
+  .concept-tag { padding-inline: 4px; }
+  .page { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .tabbar {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; z-index: 30; inset: auto 0 0;
+    padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px));
+    background: var(--top-bg); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border-top: 1px solid var(--line);
+  }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 50px; font-size: 11.5px; color: var(--fg-muted); text-decoration: none; }
+  .tabbar a .ic { width: 22px; height: 22px; }
+  .tabbar a.is-active { color: var(--accent-ink); }
+  .field-toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 560px) {
+  .uni { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .read { grid-template-columns: 78px minmax(0, 1fr); gap: 12px; }
+  .read-fields li { grid-template-columns: 84px minmax(0, 1fr) 16px; }
+  .field-row input { font-size: 16px; }
+  .field-row kbd { display: none; }
+  .wait { padding: 14px; flex-direction: column; }
+  .wait-go { position: absolute; top: 14px; inset-inline-end: 14px; }
+  .tool-bell { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+
+/* ---------- stage: lattice, ink wash, particles ---------- */
+.wash { position: absolute; inset: 0; background:
+  radial-gradient(50% 45% at 28% 30%, rgba(226, 184, 87, .12), transparent 70%),
+  radial-gradient(45% 50% at 80% 85%, rgba(111, 112, 178, .16), transparent 70%),
+  radial-gradient(120% 100% at 50% 30%, #0e1430, var(--bg) 72%); }
+:root[data-mode="light"] .wash { background:
+  radial-gradient(50% 45% at 28% 30%, rgba(201, 149, 44, .12), transparent 70%),
+  radial-gradient(45% 50% at 80% 85%, rgba(63, 61, 140, .07), transparent 70%),
+  var(--bg); }
+.lattice { position: absolute; inset: -120px; background-image: var(--lattice); background-size: 120px 120px; opacity: .085; animation: l-drift 80s linear infinite;
+  -webkit-mask-image: radial-gradient(60% 55% at 32% 32%, #000 0%, rgba(0, 0, 0, .35) 55%, transparent 80%); mask-image: radial-gradient(60% 55% at 32% 32%, #000 0%, rgba(0, 0, 0, .35) 55%, transparent 80%); }
+:root[data-mode="light"] .lattice { opacity: .11; }
+
+/* ---------- hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "copy stage" "index index"; gap: 30px clamp(28px, 4vw, 60px); align-items: center; padding-top: clamp(26px, 5vh, 64px); }
+.hero-copy { grid-area: copy; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.hero-meta { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--fg-muted); }
+.hero-meta::before { content: ""; width: 26px; height: 1px; background: var(--gold); }
+.hero-meta b { color: var(--fg); font-weight: 600; }
+.hero-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(34px, 4.3vw, 62px); line-height: 1.38; color: var(--fg); text-wrap: balance; }
+.hero-title em { font-style: normal; font-family: var(--font-callig); font-weight: 700; font-size: 1.12em; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-inline: .04em; }
+.hero-lead { margin: 0; max-width: 52ch; font-size: clamp(15.5px, 1.25vw, 18px); color: var(--fg-muted); }
+
+.field { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
+.field-row { height: 60px; padding-inline: 16px 6px; border-radius: 6px; background: var(--glass); border: 1px solid var(--line-strong); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); position: relative; transition: border-color .3s, box-shadow .3s; }
+.field-row::before, .field-row::after { content: ""; position: absolute; width: 12px; height: 12px; border: 2px solid var(--gold); pointer-events: none; }
+.field-row::before { top: -5px; inset-inline-start: -5px; border-inline-end: 0; border-bottom: 0; }
+.field-row::after { bottom: -5px; inset-inline-end: -5px; border-inline-start: 0; border-top: 0; }
+.field.is-focus .field-row { border-color: var(--gold); box-shadow: 0 0 0 4px var(--accent-soft), 0 0 50px -10px rgba(226, 184, 87, .5); }
+.field-go { border-radius: 4px; height: 48px; }
+.field-modes { align-self: flex-start; border-radius: 6px; }
+.field-modes button { border-radius: 4px; }
+.chips button { border-radius: 4px; }
+
+.word-stage { grid-area: stage; position: relative; height: clamp(260px, 38vh, 400px); min-width: 0; display: flex; align-items: flex-end; justify-content: center; }
+.word-stage::before { content: ""; position: absolute; inset: 8% 4%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(226, 184, 87, .1), transparent 70%); }
+.stage-cap { position: relative; margin: 0; display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--fg-muted); transition: opacity .5s; min-height: 22px; }
+.stage-cap::before, .stage-cap::after { content: ""; width: 7px; height: 7px; transform: rotate(45deg); background: var(--gold); flex: none; }
+.stage-cap.swap { opacity: 0; }
+
+.index { grid-area: index; margin-top: clamp(10px, 3vh, 34px); border-block: 1px solid var(--line-strong); padding-block: 18px; position: relative; }
+.index::before, .index::after { content: ""; position: absolute; top: -5px; width: 9px; height: 9px; transform: rotate(45deg); background: var(--gold); }
+.index::before { inset-inline-start: -4px; }
+.index::after { inset-inline-end: -4px; }
+.index-head { margin: 0 0 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--fg-subtle); }
+.index-head b { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--accent-ink); }
+.uni { gap: 0; }
+.uni li { position: relative; padding-inline: 16px; }
+.uni li + li::before { content: ""; position: absolute; inset-inline-start: 0; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+.uni li:first-child { padding-inline-start: 0; }
+.uni a { padding-block: 2px; transition: transform .35s; }
+.uni a:hover, .uni a:focus-visible { transform: translateY(-3px); }
+.uni-num { font-size: clamp(28px, 2.8vw, 42px); font-weight: 600; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 4px; }
+.uni-dot { border-radius: 1px; transform: rotate(45deg); width: 7px; height: 7px; }
+.uni a:hover .uni-label, .uni a:focus-visible .uni-label { color: var(--fg); }
+
+/* ---------- ribbon of topics ---------- */
+.ribbon { position: relative; display: grid; gap: 10px; margin-inline: -8px; -webkit-mask-image: linear-gradient(to left, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to left, transparent, #000 8%, #000 92%, transparent); overflow: hidden; }
+.ribbon-row { display: flex; width: max-content; gap: 0; animation: l-marquee 70s linear infinite; }
+.ribbon-row.rev { animation-direction: reverse; animation-duration: 85s; }
+.ribbon-row span { display: inline-flex; align-items: center; gap: 22px; padding-inline-end: 22px; font-family: var(--font-display); font-size: clamp(17px, 1.6vw, 22px); color: var(--fg-muted); white-space: nowrap; }
+.ribbon-row.rev span { font-size: clamp(14px, 1.2vw, 16px); color: var(--fg-subtle); font-family: var(--font-ui); }
+.ribbon-row span::after { content: ""; width: 7px; height: 7px; transform: rotate(45deg); background: var(--gold); opacity: .7; }
+
+/* ---------- frames and folios ---------- */
+.frame { position: relative; border: 1px solid var(--glass-line); background: var(--glass); -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); border-radius: var(--radius-card); }
+.frame > .c { position: absolute; width: 16px; height: 16px; border: 2px solid var(--gold); pointer-events: none; }
+.frame > .c.tr { top: -6px; right: -6px; border-left: 0; border-bottom: 0; }
+.frame > .c.tl { top: -6px; left: -6px; border-right: 0; border-bottom: 0; }
+.frame > .c.br { bottom: -6px; right: -6px; border-left: 0; border-top: 0; }
+.frame > .c.bl { bottom: -6px; left: -6px; border-right: 0; border-top: 0; }
+.sec-center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 30px; }
+.sec-center .sec-sub { margin: 0; }
+.orn { display: flex; align-items: center; gap: 12px; color: var(--gold); font-size: 13px; font-weight: 600; }
+.orn::before, .orn::after { content: ""; width: 48px; height: 1px; background: linear-gradient(to left, var(--gold), transparent); }
+.orn::before { background: linear-gradient(to right, var(--gold), transparent); }
+
+.connect-frame { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: 0; }
+.connect-frame [data-scene="graph"] { padding: clamp(14px, 2vw, 26px); border-inline-end: 1px solid var(--line); }
+.relations { padding: clamp(18px, 2vw, 28px); display: flex; flex-direction: column; gap: 6px; }
+.relations h3 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.5; }
+.relations ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.relations li { display: flex; align-items: center; gap: 12px; padding-block: 11px; border-bottom: 1px dashed var(--line); font-size: 14px; color: var(--fg-muted); }
+.relations li b { font-family: var(--font-num); font-weight: 600; font-size: 20px; color: var(--fg); min-width: 2.2ch; }
+.relations li i { width: 9px; height: 9px; background: var(--kc); transform: rotate(45deg); flex: none; }
+.relations .go-link { margin-top: auto; padding-top: 14px; }
+.g-pulse { fill: none; stroke: var(--gold); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: l-pulse 2.6s ease-out infinite; opacity: 0; }
+.g-node.on .g-pulse { opacity: 1; }
+
+.folios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.folio { container-type: inline-size; display: flex; flex-direction: column; gap: 18px; padding: 24px 22px 20px; overflow: hidden; transition: transform .4s, box-shadow .4s, border-color .4s; }
+.folio:hover { transform: translateY(-4px); box-shadow: var(--lift); border-color: var(--line-strong); }
+.folio::before { content: attr(data-initial); position: absolute; top: -34px; inset-inline-end: 6px; font-family: var(--font-callig); font-weight: 700; font-size: 150px; line-height: 1; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .13; pointer-events: none; }
+.folio-head { position: relative; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.folio-head small { display: block; font-size: 12.5px; color: var(--accent-ink); font-weight: 600; margin-bottom: 4px; }
+.folio-head h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.4; }
+.folio-head p { margin: 4px 0 0; font-size: 13.5px; color: var(--fg-muted); }
+.folio-body { position: relative; flex: 1; }
+.folio-body > * { transition: opacity .45s; }
+.folio-body.fade > * { opacity: 0; }
+.folio .go-link { position: relative; align-self: flex-start; }
+@container (max-width: 440px) {
+  .read { grid-template-columns: minmax(0, 1fr); }
+  .read-left { flex-direction: row; align-items: center; gap: 12px; }
+  .read-doc { width: 58px; flex: none; padding: 7px 6px; gap: 4px; }
+  .read-doc i { height: 3px; }
+  .read-doc i.h { height: 5px; }
+  .read-doc i.img { height: 14px; }
+}
+.wait { border-radius: 6px; }
+.wait-ic { border-radius: 4px; transform: none; }
+.ask-q { border-radius: 6px; }
+.srch-box, .srch-list li, .read-fields li, .ask-src li { border-radius: 4px; }
+.cite { border-radius: 3px; }
+
+/* ---------- motion ---------- */
+@keyframes l-drift { to { transform: translate(120px, 120px); } }
+@keyframes l-marquee { to { transform: translateX(50%); } }
+@keyframes l-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.8); opacity: 0; } }
+.cite.pop { animation: l-pop .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes l-pop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.intro .hero-title em { animation: l-ink 2.2s ease-out .9s both; }
+@keyframes l-ink { from { filter: blur(10px); opacity: 0; letter-spacing: 0; } to { filter: none; opacity: 1; } }
+
+@media (max-width: 1240px) {
+  .folios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .folio:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 1180px) {
+  .uni li:nth-child(3n+1) { padding-inline-start: 0; }
+  .uni li:nth-child(3n+1)::before { display: none; }
+}
+@media (max-width: 1000px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "copy" "index"; gap: 18px; }
+  .word-stage { height: clamp(170px, 26vh, 260px); }
+  .connect-frame { grid-template-columns: minmax(0, 1fr); }
+  .connect-frame [data-scene="graph"] { border-inline-end: 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 680px) {
+  .folios { grid-template-columns: minmax(0, 1fr); }
+  .field-row { height: 54px; padding-inline: 10px 4px; }
+  .field-row > .ic { display: none; }
+  .field-go { height: 44px; padding-inline: 16px; }
+  .uni li, .uni li:nth-child(3n+1) { padding-inline: 12px; }
+  .uni li:nth-child(odd) { padding-inline-start: 0; }
+  .uni li:nth-child(odd)::before { display: none; }
+  .uni li:nth-child(4)::before { display: block; }
+  .folio::before { font-size: 110px; top: -24px; }
+}
+</style>
+
+<div class="stage-bg" aria-hidden="true"><div class="wash"></div><div class="lattice"></div><canvas id="letters"></canvas></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3.5 12.6 8a3 3 0 0 0 1.9 1.9L19 11.5l-4.5 1.6a3 3 0 0 0-1.9 1.9L11 19.5 9.4 15a3 3 0 0 0-1.9-1.9L3 11.5l4.5-1.6A3 3 0 0 0 9.4 8z"/><path d="M19 3v4M21 5h-4"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2 6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/></symbol>
+    <symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M8 7v7M12 7v4M16 7v9"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 4v16"/><path d="m17 4.5 3.5 15"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.4 3.6a2 2 0 0 1 2.9 2.9L7.5 18.3 3.5 19.5l1.2-4z"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></symbol>
+    <symbol id="i-handshake" viewBox="0 0 24 24"><path d="m11 17 2 2a1.4 1.4 0 0 0 2-2"/><path d="m14 14 2.5 2.5a1.4 1.4 0 0 0 2-2L15 11"/><path d="M21 9 17 5l-3 3h-3L8 5 3 10l4 4 3 3a1.4 1.4 0 0 0 2-2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M17 6l2.5 2.5M15 8l2 2"/></symbol>
+    <symbol id="i-badge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-filequestion" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M10 12.5a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1M12 18h.01"/></symbol>
+    <symbol id="i-filepen" viewBox="0 0 24 24"><path d="M12.5 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8l6 6v3"/><path d="M14 3v6h6"/><path d="m18.4 13.6 2 2L15 21h-2v-2z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M17 17 7 7M7 16V7h9"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 32 32"><circle cx="16" cy="6" r="2.6"/><circle cx="6" cy="22" r="2.6"/><circle cx="26" cy="22" r="2.6"/><circle cx="16" cy="16" r="3.4"/><path d="M16 8.6v4M8.2 20.6l5-3M23.8 20.6l-5-3M8.6 22h14.8M14.6 7.5 7.4 19.8M17.4 7.5l7.2 12.3"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <aside class="sb" aria-label="التنقل الرئيسي">
+    <a class="sb-brand" href="#top">
+      <span class="sb-mark"><svg class="ic"><use href="#i-logo"/></svg></span>
+      <span class="sb-name">مركز المعرفة</span>
+    </a>
+    <nav class="sb-nav">
+      <p class="sb-group">مساحة العمل</p>
+      <a class="sb-item is-active" href="#top" aria-current="page"><svg class="ic"><use href="#i-grid"/></svg>الرئيسية</a>
+      <a class="sb-item" href="#search"><svg class="ic"><use href="#i-search"/></svg>مستكشف المعرفة</a>
+      <a class="sb-item" href="#ask"><svg class="ic"><use href="#i-sparkles"/></svg>المساعد الذكي</a>
+      <a class="sb-item" href="#graph"><svg class="ic"><use href="#i-network"/></svg>شبكة العلاقات</a>
+      <a class="sb-item" href="#top"><svg class="ic"><use href="#i-users"/></svg>دليل الخبراء</a>
+      <p class="sb-group">المعرفة</p>
+      <a class="sb-item" href="#top"><svg class="ic"><use href="#i-kanban"/></svg>ذكاء المشاريع</a>
+      <a class="sb-item" href="#top"><svg class="ic"><use href="#i-library"/></svg>تصفّح المعرفة</a>
+      <a class="sb-item" href="#read"><svg class="ic"><use href="#i-pen"/></svg>المساهمة المعرفية</a>
+      <a class="sb-item" href="#waiting"><svg class="ic"><use href="#i-clipboard"/></svg>المراجعات<span class="sb-count">3</span></a>
+      <a class="sb-item" href="#top"><svg class="ic"><use href="#i-handshake"/></svg>المقاولون</a>
+      <p class="sb-group">عملي</p>
+      <a class="sb-item" href="#top"><svg class="ic"><use href="#i-bell"/></svg>الإشعارات</a>
+      <a class="sb-item" href="#top"><svg class="ic"><use href="#i-history"/></svg>نشاطي</a>
+      <a class="sb-item" href="#waiting"><svg class="ic"><use href="#i-key"/></svg>الطلبات</a>
+    </nav>
+    <div class="sb-user">
+      <span class="avatar">ن</span>
+      <span class="sb-user-text"><b>نورة السالم</b><small>إدارة المعرفة</small></span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top" id="top">
+      <a class="top-brand" href="#top" aria-label="مركز المعرفة"><svg class="ic"><use href="#i-logo"/></svg></a>
+      <p class="concept-tag"><span class="concept-no">3</span><span>تصوّر للرئيسية: من الحرف إلى المعرفة</span></p>
+      <div class="top-tools">
+        <button class="tool" type="button" data-act="replay" title="أعد مشهد الدخول" aria-label="أعد مشهد الدخول"><svg class="ic"><use href="#i-replay"/></svg></button>
+        <button class="tool" type="button" data-act="motion" aria-pressed="false" title="أوقف الحركة" aria-label="أوقف الحركة"><svg class="ic ic-pause"><use href="#i-pause"/></svg><svg class="ic ic-play"><use href="#i-play"/></svg></button>
+        <button class="tool tool-mode" type="button" data-act="mode" title="الوضع الفاتح" aria-label="الوضع الفاتح"><svg class="ic ic-sun"><use href="#i-sun"/></svg><svg class="ic ic-moon"><use href="#i-moon"/></svg><span class="tool-label"></span></button>
+        <span class="top-sep" aria-hidden="true"></span>
+        <button class="tool tool-lang" type="button" aria-label="English"><svg class="ic"><use href="#i-lang"/></svg><span>EN</span></button>
+        <button class="tool tool-bell" type="button" aria-label="الإشعارات: 15 جديدة"><svg class="ic"><use href="#i-bell"/></svg><span class="dot-count">15</span></button>
+        <span class="avatar top-avatar" aria-label="نورة السالم">ن</span>
+      </div>
+    </header>
+    <main class="page" id="content">
+
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="hero-meta" data-in style="--d:0"><b><span data-greet>مساء الخير</span>، نورة</b><span data-date></span></p>
+          <h1 id="hero-title" class="hero-title" data-in style="--d:1">كل حرف كتبته الشركة صار <em>معرفة</em> بين يديك</h1>
+          <p class="hero-lead" data-in style="--d:2">آلاف الوثائق والمشاريع والخبرات، مقروءة ومترابطة ومفهومة. ابحث بالمعنى، واسأل المساعد، وتتبّع الصلات بينها.</p>
+          <form class="field" data-field role="search" aria-label="ابحث أو اسأل" data-in style="--d:3">
+            <div class="field-modes" role="group" aria-label="ماذا تريد؟">
+              <button type="button" data-fmode="search" aria-pressed="true"><svg class="ic"><use href="#i-search"/></svg>ابحث</button>
+              <button type="button" data-fmode="ask" aria-pressed="false"><svg class="ic"><use href="#i-sparkles"/></svg>اسأل المساعد</button>
+            </div>
+            <div class="field-row">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <label class="sr-only" for="q">ابحث في المعرفة</label>
+              <input id="q" name="q" type="search" autocomplete="off" placeholder="تجارب سابقة في رقمنة خدمات البلديات">
+              <kbd>/</kbd>
+              <button class="field-go" type="submit">ابحث</button>
+            </div>
+          </form>
+          <div class="chips" data-in style="--d:4"><span>جرّب:</span><button type="button" data-chip>حوكمة البيانات</button><button type="button" data-chip>المدن الذكية</button><button type="button" data-chip>قالب العرض الفني</button><button type="button" data-chip>تجربة المريض</button></div>
+        </div>
+        <div class="word-stage" aria-hidden="true"><p class="stage-cap">4,286 وثيقة مقروءة ومفهرسة</p></div>
+        <div class="index" data-in style="--d:5">
+          <p class="index-head"><b>فهرس معرفتك</b><span>مما يحق لك الاطلاع عليه. مرّر المؤشر على رقم لتكتبه الحروف.</span></p>
+          <ul class="uni">
+            <li><a href="#search" data-kind="document" style="--kc: var(--gold)"><b class="uni-num" data-count="4286">4,286</b><span class="uni-label"><i class="uni-dot"></i>وثيقة</span></a></li>
+            <li><a href="#top" data-kind="project" style="--kc: var(--k-project)"><b class="uni-num" data-count="318">318</b><span class="uni-label"><i class="uni-dot"></i>مشروعًا</span></a></li>
+            <li><a href="#top" data-kind="client" style="--kc: var(--k-client)"><b class="uni-num" data-count="142">142</b><span class="uni-label"><i class="uni-dot"></i>عميلًا</span></a></li>
+            <li><a href="#top" data-kind="owner" style="--kc: var(--k-owner)"><b class="uni-num" data-count="264">264</b><span class="uni-label"><i class="uni-dot"></i>خبيرًا</span></a></li>
+            <li><a href="#top" data-kind="vendor" style="--kc: var(--k-vendor)"><b class="uni-num" data-count="587">587</b><span class="uni-label"><i class="uni-dot"></i>مقاولًا</span></a></li>
+            <li><a href="#graph" data-kind="link" style="--kc: var(--k-similar)"><b class="uni-num" data-count="38450">38,450</b><span class="uni-label"><i class="uni-dot"></i>صلة بينها</span></a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="ribbon" aria-label="من مواضيع المعرفة" data-reveal>
+        <div class="ribbon-row" aria-hidden="true"></div>
+        <div class="ribbon-row rev" aria-hidden="true"></div>
+      </section>
+
+      <section class="connect" id="graph" aria-labelledby="connect-title" data-reveal>
+        <div class="sec-center">
+          <p class="orn">الترابط</p>
+          <h2 class="sec-title" id="connect-title">وثيقة واحدة تقودك إلى كل ما يتصل بها</h2>
+          <p class="sec-sub">مشروعها وعميلها، والخبراء الذين عملوا عليها، والمقاولون، والوثائق التي تشبهها.</p>
+        </div>
+        <div class="frame connect-frame">
+          <span class="c tr"></span><span class="c tl"></span><span class="c br"></span><span class="c bl"></span>
+          <div data-scene="graph"></div>
+          <div class="relations">
+            <h3>ما يتصل بهذه الوثيقة</h3>
+            <ul>
+              <li style="--kc: var(--k-project)"><i></i><b class="num">1</b>مشروع واحد</li>
+              <li style="--kc: var(--k-client)"><i></i><b class="num">1</b>عميل</li>
+              <li style="--kc: var(--k-owner)"><i></i><b class="num">3</b>خبراء عملوا عليها</li>
+              <li style="--kc: var(--k-vendor)"><i></i><b class="num">2</b>مقاولان شاركا في التنفيذ</li>
+              <li style="--kc: var(--k-similar)"><i></i><b class="num">12</b>وثيقة تشبهها في المحتوى</li>
+              <li style="--kc: var(--k-topic)"><i></i><b class="num">5</b>مواضيع مشتركة</li>
+            </ul>
+            <a class="go-link" href="#graph">افتح شبكة العلاقات<svg class="ic"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="smart" aria-labelledby="smart-title" data-reveal>
+        <div class="sec-center">
+          <p class="orn">الذكاء</p>
+          <h2 class="sec-title" id="smart-title">منصة تقرأ عنك، وتفهم ما تقصد، وتجيبك بالدليل</h2>
+        </div>
+        <div class="folios">
+          <article class="folio frame" id="ask" data-initial="س">
+            <header class="folio-head"><small>المساعد الذكي</small><h3>اسأل، تأتك الإجابة ومصادرها</h3><p>إجابة مختصرة من وثائق الشركة.</p></header>
+            <div class="folio-body" data-scene="ask"></div>
+            <a class="go-link" href="#ask">اطرح سؤالًا<svg class="ic"><use href="#i-arrow"/></svg></a>
+          </article>
+          <article class="folio frame" id="search" data-initial="ب">
+            <header class="folio-head"><small>البحث بالمعنى</small><h3>يفهم ما تقصده</h3><p>ولو اختلفت الكلمات بين سؤالك والوثيقة.</p></header>
+            <div class="folio-body" data-scene="search"></div>
+            <a class="go-link" href="#search">افتح المستكشف<svg class="ic"><use href="#i-arrow"/></svg></a>
+          </article>
+          <article class="folio frame" id="read" data-initial="ق">
+            <header class="folio-head"><small>القراءة الآلية</small><h3>ارفع الملف، والمنصة تقرؤه</h3><p>وتملأ حقوله، ثم يذهب للمراجعة.</p></header>
+            <div class="folio-body" data-scene="read"></div>
+            <a class="go-link" href="#read">ابدأ المساهمة<svg class="ic"><use href="#i-arrow"/></svg></a>
+          </article>
+        </div>
+      </section>
+      <section class="waiting" id="waiting" aria-labelledby="waiting-title" data-reveal>
+        <div class="sec-head">
+          <div>
+            <h2 id="waiting-title" class="sec-title">بانتظارك</h2>
+            <p class="sec-sub">ما ينتظر قرارك الآن.</p>
+          </div>
+        </div>
+        <ul class="wait-grid">
+          <li><a class="wait is-late" href="#waiting"><span class="wait-ic"><svg class="ic"><use href="#i-clipboard"/></svg></span><span class="wait-body"><b class="num">3</b><span>مراجعات مسندة إليك</span><em>تجاوز موعده: 1</em></span><svg class="ic wait-go"><use href="#i-arrow"/></svg></a></li>
+          <li><a class="wait" href="#waiting"><span class="wait-ic"><svg class="ic"><use href="#i-key"/></svg></span><span class="wait-body"><b class="num">2</b><span>طلبات وصول بانتظار قرارك</span></span><svg class="ic wait-go"><use href="#i-arrow"/></svg></a></li>
+          <li><a class="wait" href="#waiting"><span class="wait-ic"><svg class="ic"><use href="#i-filequestion"/></svg></span><span class="wait-body"><b class="num">1</b><span>طلبات وثائق بانتظارك</span></span><svg class="ic wait-go"><use href="#i-arrow"/></svg></a></li>
+          <li><a class="wait" href="#waiting"><span class="wait-ic"><svg class="ic"><use href="#i-filepen"/></svg></span><span class="wait-body"><b class="num">4</b><span>مسوداتك</span></span><svg class="ic wait-go"><use href="#i-arrow"/></svg></a></li>
+        </ul>
+      </section>
+
+      <footer class="foot">
+        <p>تصوّر للعرض فقط. الأسماء والأرقام كلها وهمية، وفي المنصة يأتي كل رقم من الخادم ويُحسب بصلاحيات من يشاهد.</p>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="التنقل السريع">
+  <a class="is-active" href="#top" aria-current="page"><svg class="ic"><use href="#i-grid"/></svg>الرئيسية</a>
+  <a href="#search"><svg class="ic"><use href="#i-search"/></svg>البحث</a>
+  <a href="#ask"><svg class="ic"><use href="#i-sparkles"/></svg>المساعد</a>
+  <a href="#read"><svg class="ic"><use href="#i-plus"/></svg>أضف</a>
+  <a href="#top"><svg class="ic"><use href="#i-menu"/></svg>المزيد</a>
+</nav>
+<p class="field-toast" role="status" aria-live="polite" hidden></p>
+
+
+<script>
+/* Shared behaviour of the three home concepts: theme and motion switches, the entrance, the counters, the field
+ * «search or ask», and four small scenes that show what the platform does. Every engine of a concept listens to the
+ * events here (kind, typing, submit, mode, motion, replay). No library. */
+(() => {
+  const root = document.documentElement;
+  const KH = (window.KH = window.KH || {});
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  KH.$ = $; KH.$$ = $$;
+
+  KH.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  KH.motion = !KH.reduced;
+  KH.typing = false;
+  KH.focusKind = null;
+  const ls = {};
+  KH.on = (e, f) => (ls[e] = ls[e] || []).push(f);
+  KH.emit = (e, ...a) => (ls[e] || []).forEach((f) => f(...a));
+  KH.running = () => KH.motion && !document.hidden;
+  KH.small = () => innerWidth < 900;
+  KH.dpr = () => Math.min(window.devicePixelRatio || 1, KH.small() ? 1.5 : 1.75);
+  const nf = new Intl.NumberFormat("ar-SA-u-nu-latn");
+  KH.fmt = (n) => nf.format(n);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage may be blocked */ } },
+  };
+
+  /* ---------- colours of the kinds, read from the tokens of the current mode ---------- */
+  KH.kinds = {};
+  const hex = (h) => {
+    h = h.trim().replace("#", "");
+    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+    const n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  KH.css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  KH.rgb = (name) => hex(KH.css(name) || "#888888");
+  function readKinds() {
+    ["document", "folder", "project", "client", "section", "topic", "entity", "vendor", "type", "stage", "sector", "owner", "similar"].forEach((k) => {
+      const v = KH.css("--k-" + k);
+      if (v) KH.kinds[k] = hex(v);
+    });
+  }
+
+  /* ---------- mode: dark is the default, light on request ---------- */
+  KH.mode = root.getAttribute("data-mode") || "dark";
+  function paintModeButton() {
+    const b = $('[data-act="mode"]');
+    if (!b) return;
+    const toLight = KH.mode !== "light";
+    const t = toLight ? "الوضع الفاتح" : "الوضع الداكن";
+    b.title = t;
+    b.setAttribute("aria-label", t);
+    const l = $(".tool-label", b);
+    if (l) l.textContent = toLight ? "فاتح" : "داكن";
+  }
+  KH.setMode = (m) => {
+    KH.mode = m;
+    root.setAttribute("data-mode", m);
+    store.set("kh-home-mode", m);
+    paintModeButton();
+    readKinds();
+    KH.emit("mode", m);
+  };
+
+  /* ---------- motion: the pause button, reduced motion, hidden tab ---------- */
+  function setMotion(on) {
+    KH.motion = on;
+    root.classList.toggle("paused", !on);
+    const b = $('[data-act="motion"]');
+    if (b) {
+      b.setAttribute("aria-pressed", String(!on));
+      const t = on ? "أوقف الحركة" : "شغّل الحركة";
+      b.title = t;
+      b.setAttribute("aria-label", t);
+    }
+    KH.emit("motion", on);
+  }
+  KH.setMotion = setMotion;
+  document.addEventListener("visibilitychange", () => KH.emit("motion", KH.running()));
+
+  /* ---------- pointer and scroll, shared by the engines ---------- */
+  KH.pointer = { x: 0.5, y: 0.4, px: -9999, py: -9999, inside: false };
+  addEventListener("pointermove", (e) => {
+    KH.pointer.x = e.clientX / innerWidth;
+    KH.pointer.y = e.clientY / innerHeight;
+    KH.pointer.px = e.clientX;
+    KH.pointer.py = e.clientY;
+    KH.pointer.inside = true;
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => { KH.pointer.inside = false; KH.pointer.px = KH.pointer.py = -9999; });
+
+  KH.loop = (fn) => {
+    let last = performance.now();
+    const f = (t) => {
+      const dt = Math.max(0, Math.min(50, t - last));
+      last = t;
+      fn(t, dt, KH.running());
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  };
+
+  /* ---------- the scenes' clock: time passes only while the scene is seen and motion is on ---------- */
+  const scenes = [];
+  class Scene {
+    constructor(el) { this.el = el; this.vis = false; this.timers = []; this.gen = 0; this.started = false; scenes.push(this); }
+    wait(ms) { return new Promise((res) => this.timers.push({ left: ms, res })); }
+    restart() { this.gen++; this.timers = []; this.started = false; if (this.vis) this.start(); }
+    start() {
+      if (this.started) return;
+      this.started = true;
+      if (!KH.motion) { this.still(); this.isStill = true; return; }
+      this.isStill = false;
+      this.run(this.gen);
+    }
+  }
+  KH.Scene = Scene;
+  let lastTick = performance.now();
+  (function tick(now) {
+    const dt = Math.max(0, Math.min(100, now - lastTick));
+    lastTick = now;
+    if (KH.running()) {
+      for (const s of scenes) {
+        if (!s.vis || !s.timers.length) continue;
+        const due = [];
+        s.timers = s.timers.filter((t) => ((t.left -= dt) > 0 ? true : (due.push(t), false)));
+        due.forEach((t) => t.res());
+      }
+    }
+    requestAnimationFrame(tick);
+  })(lastTick);
+  const sio = "IntersectionObserver" in window
+    ? new IntersectionObserver((es) => es.forEach((en) => {
+      const s = en.target.__scene;
+      s.vis = en.isIntersecting;
+      if (s.vis) s.start();
+    }), { threshold: 0.12 })
+    : null;
+  KH.addScene = (s) => { s.el.__scene = s; if (sio) sio.observe(s.el); else { s.vis = true; s.start(); } };
+  KH.on("motion", (on) => { if (on && KH.motion) scenes.forEach((s) => { if (s.isStill) s.restart(); }); });
+
+  const typeInto = async (scene, g, el, text, ms) => {
+    for (let i = 1; i <= text.length; i++) {
+      if (g !== scene.gen) return false;
+      el.textContent = text.slice(0, i);
+      await scene.wait(ms);
+    }
+    return g === scene.gen;
+  };
+
+  /* ---------- scene: the assistant answers, with its sources ---------- */
+  const ASK = [
+    {
+      q: "ما أبرز دروس مشاريع حوكمة البيانات؟",
+      a: "ثلاثة دروس تتكرر في هذه المشاريع: يُعيَّن لكل مجموعة بيانات مالك واضح من اليوم الأول [1]، ويبدأ العمل بنطاق صغير يُثبت قيمته قبل التوسع [2]، ويُربط تصنيف البيانات بسياسة تداول المعلومات حتى لا يبقى حبرًا على ورق [3].",
+      src: ["إطار حوكمة البيانات المؤسسية — الإصدار الثالث", "الدروس المستفادة: حوكمة البيانات للخدمات البلدية", "سياسة تصنيف المعلومات وتداولها"],
+    },
+    {
+      q: "كيف خفّضنا انتظار المرضى في العيادات الخارجية؟",
+      a: "بثلاث خطوات: أُعيدت جدولة المواعيد حسب ساعات الذروة [1]، وفُصل مسار المراجعات القصيرة عن الحالات الجديدة [2]، ورُبطت شاشات الانتظار بنظام المواعيد فصار المراجع يعرف دوره [1]. وانخفض متوسط الانتظار في المرحلة الأولى بنحو الثلث [3].",
+      src: ["تحسين تجربة المريض في العيادات الخارجية: تقرير المرحلة الثانية", "منهجية رسم رحلة المستفيد", "محضر اللجنة التوجيهية: الاجتماع الرابع"],
+    },
+  ];
+  class AskScene extends Scene {
+    constructor(el) {
+      super(el);
+      el.innerHTML = `<div class="ask">
+        <div class="ask-q"><span class="ask-qt"></span><i class="caret"></i></div>
+        <div class="ask-who"><span class="ask-orb"><svg class="ic"><use href="#i-sparkles"/></svg></span><span class="ask-whot">المساعد</span><span class="ask-think" hidden><i></i><i></i><i></i></span></div>
+        <p class="ask-a"></p>
+        <ol class="ask-src"></ol></div>`;
+      this.qt = $(".ask-qt", el); this.caret = $(".caret", el); this.whot = $(".ask-whot", el);
+      this.think = $(".ask-think", el); this.a = $(".ask-a", el); this.src = $(".ask-src", el);
+      this.fill(ASK[0], true);
+    }
+    fill(d, all) {
+      this.qt.textContent = all ? d.q : "";
+      this.caret.hidden = all;
+      this.a.innerHTML = all ? d.a.replace(/\[(\d)\]/g, '<span class="cite">$1</span>') : "";
+      this.whot.textContent = all ? "المساعد · من 3 وثائق" : "المساعد";
+      this.src.innerHTML = d.src.map((t, i) => `<li class="${all ? "on" : ""}"><span class="cite">${i + 1}</span><span>${t}</span></li>`).join("");
+    }
+    still() { this.fill(ASK[0], true); }
+    async run(g) {
+      for (let k = 0; ; k++) {
+        const d = ASK[k % ASK.length];
+        this.fill(d, false);
+        this.el.classList.remove("fade");
+        await this.wait(500);
+        if (!(await typeInto(this, g, this.qt, d.q, 42))) return;
+        this.caret.hidden = true;
+        this.think.hidden = false;
+        await this.wait(1100);
+        if (g !== this.gen) return;
+        this.think.hidden = true;
+        this.whot.textContent = "المساعد · من 3 وثائق";
+        for (const part of d.a.split(/(\[\d\])/)) {
+          if (!part) continue;
+          const m = part.match(/^\[(\d)\]$/);
+          if (m) {
+            const c = document.createElement("span");
+            c.className = "cite pop";
+            c.textContent = m[1];
+            this.a.append(c);
+            await this.wait(160);
+          } else {
+            for (const w of part.split(/(\s+)/)) {
+              this.a.append(w);
+              if (w.trim()) await this.wait(48);
+              if (g !== this.gen) return;
+            }
+          }
+        }
+        for (const li of $$("li", this.src)) { await this.wait(240); li.classList.add("on"); }
+        await this.wait(5600);
+        if (g !== this.gen) return;
+        this.el.classList.add("fade");
+        await this.wait(450);
+      }
+    }
+  }
+
+  /* ---------- scene: search by meaning ---------- */
+  const SEARCH = [
+    {
+      q: "كيف نقلّل انتظار المرضى؟",
+      r: [
+        { t: "تحسين تجربة المريض في العيادات الخارجية: تقرير المرحلة الثانية", s: 96, n: "خفّضت إعادة جدولة المواعيد <mark>مدة بقاء المراجع في العيادة</mark> بوضوح.", m: "مخرج مشروع · تجمع النخيل الصحي" },
+        { t: "منهجية رسم رحلة المستفيد", s: 84, n: "حدِّد <mark>نقاط التعطّل</mark> في رحلة المستفيد قبل اقتراح الحلول.", m: "منهجية · مساحة إدارة التحول الرقمي" },
+        { t: "دراسة قطاع الصحة: مؤشرات الأداء التشغيلي", s: 77, n: "<mark>زمن تقديم الخدمة</mark> من أقوى مؤشرات رضا المرضى.", m: "دراسة قطاعية · الصحة" },
+      ],
+    },
+    {
+      q: "تجارب سابقة في رقمنة خدمات البلديات",
+      r: [
+        { t: "إطار حوكمة البيانات للخدمات البلدية", s: 93, n: "البيانات الموثوقة أساس <mark>تحويل الخدمات البلدية إلى خدمات إلكترونية</mark>.", m: "مخرج مشروع · هيئة الخدمات البلدية الرقمية" },
+        { t: "الاستراتيجية الرقمية لهيئة تطوير المدن الذكية", s: 88, n: "<mark>منصة موحدة لخدمات المستفيدين</mark> في المدينة بدل عشرات البوابات.", m: "مخرج مشروع · هيئة تطوير المدن الذكية" },
+        { t: "نموذج تقييم النضج الرقمي", s: 74, n: "يقيس <mark>جاهزية الجهة للتحول الرقمي</mark> في ستة محاور.", m: "قالب · مساحة إدارة التحول الرقمي" },
+      ],
+    },
+  ];
+  class SearchScene extends Scene {
+    constructor(el) {
+      super(el);
+      el.innerHTML = `<div class="srch">
+        <div class="srch-box"><svg class="ic"><use href="#i-search"/></svg><span class="srch-qt"></span><i class="caret"></i></div>
+        <div class="srch-status"><svg class="ic"><use href="#i-sparkles"/></svg><span></span></div>
+        <ol class="srch-list"></ol></div>`;
+      this.qt = $(".srch-qt", el); this.caret = $(".caret", el); this.status = $(".srch-status span", el); this.list = $(".srch-list", el);
+      this.fill(SEARCH[0], true);
+    }
+    fill(d, all) {
+      this.qt.textContent = all ? d.q : "";
+      this.caret.hidden = all;
+      this.status.textContent = all ? "مرتبة حسب قربها من المعنى، ولو اختلفت الكلمات" : "";
+      this.list.innerHTML = d.r.map((x) => `<li class="${all ? "on" : ""}"><span class="srch-title">${x.t}</span><span class="srch-score">${x.s}٪</span><span class="srch-snip">${x.n}</span><span class="srch-bar"><i style="width:${all ? x.s : 0}%"></i></span><span class="srch-meta">${x.m}</span></li>`).join("");
+    }
+    still() { this.fill(SEARCH[0], true); }
+    async run(g) {
+      for (let k = 0; ; k++) {
+        const d = SEARCH[k % SEARCH.length];
+        this.qt.textContent = "";
+        this.caret.hidden = false;
+        this.status.textContent = "";
+        this.list.classList.add("dim");
+        await this.wait(500);
+        if (!(await typeInto(this, g, this.qt, d.q, 55))) return;
+        this.caret.hidden = true;
+        this.status.textContent = "يبحث بالمعنى في 4,286 وثيقة…";
+        await this.wait(900);
+        if (g !== this.gen) return;
+        this.fill(d, false);
+        this.qt.textContent = d.q;
+        this.caret.hidden = true;
+        this.list.classList.remove("dim");
+        this.status.textContent = "مرتبة حسب قربها من المعنى، ولو اختلفت الكلمات";
+        const lis = $$("li", this.list);
+        for (let i = 0; i < lis.length; i++) {
+          lis[i].classList.add("on");
+          const bar = $(".srch-bar i", lis[i]);
+          requestAnimationFrame(() => (bar.style.width = d.r[i].s + "%"));
+          await this.wait(320);
+        }
+        await this.wait(5200);
+        if (g !== this.gen) return;
+      }
+    }
+  }
+
+  /* ---------- scene: a file is read and its fields fill themselves ---------- */
+  const FIELDS = [
+    ["نوع الوثيقة", "عرض فني"],
+    ["العميل", "هيئة تطوير المدن الذكية"],
+    ["القطاع", "البلديات والإسكان"],
+    ["المرحلة", "ما قبل التعاقد"],
+    ["اللغة", "العربية"],
+    ["التصنيف", "داخلي"],
+    ["الكلمات المفتاحية", "المدن الذكية، إنترنت الأشياء، التحول الرقمي"],
+    ["الملخص", "عرض فني لتصميم منصة موحدة لخدمات المدينة وتشغيلها"],
+  ];
+  class ReadScene extends Scene {
+    constructor(el) {
+      super(el);
+      const lines = ["h", 92, 84, 96, "img", 88, 70, 94, 60, 90, 78].map((w) => (w === "h" ? '<i class="h"></i>' : w === "img" ? '<i class="img"></i>' : `<i style="width:${w}%"></i>`)).join("");
+      el.innerHTML = `<div class="read">
+        <div class="read-left"><div class="read-doc" aria-hidden="true">${lines}<span class="read-beam"></span></div>
+          <p class="read-file">العرض_الفني_منصة_المدينة.pdf<br>24 صفحة</p></div>
+        <div><ul class="read-fields">${FIELDS.map(([l]) => `<li><span class="rf-label">${l}</span><span class="rf-val"></span><svg class="ic rf-ok"><use href="#i-check"/></svg></li>`).join("")}</ul>
+          <div class="read-prog"><span class="read-meter"><i></i></span><span class="read-count"></span></div></div></div>`;
+      this.box = $(".read", el); this.lis = $$("li", el); this.meter = $(".read-meter i", el); this.count = $(".read-count", el);
+      this.still();
+    }
+    set(n) { this.meter.style.width = (n / FIELDS.length) * 100 + "%"; this.count.textContent = `اكتمل ${KH.fmt(n)} من ${KH.fmt(FIELDS.length)}`; }
+    still() {
+      this.lis.forEach((li, i) => { $(".rf-val", li).textContent = FIELDS[i][1]; li.className = "done"; });
+      this.box.classList.remove("scanning");
+      this.set(FIELDS.length);
+    }
+    async run(g) {
+      for (;;) {
+        this.lis.forEach((li) => { $(".rf-val", li).textContent = ""; li.className = ""; });
+        this.set(0);
+        await this.wait(600);
+        this.box.classList.add("scanning");
+        await this.wait(900);
+        for (let i = 0; i < this.lis.length; i++) {
+          if (g !== this.gen) return;
+          const li = this.lis[i];
+          li.className = "active";
+          if (!(await typeInto(this, g, $(".rf-val", li), FIELDS[i][1], 22))) return;
+          await this.wait(140);
+          li.className = "done";
+          this.set(i + 1);
+          await this.wait(160);
+        }
+        this.box.classList.remove("scanning");
+        this.count.textContent = "اكتملت الحقول، والوثيقة جاهزة للمراجعة";
+        await this.wait(5000);
+        if (g !== this.gen) return;
+      }
+    }
+  }
+
+  /* ---------- scene: one document and everything it touches ---------- */
+  const GN = [
+    { k: "document", sh: "circle", label: "إطار حوكمة البيانات للخدمات البلدية", kind: "وثيقة", a: 0, c: true },
+    { k: "project", sh: "square", label: "حوكمة البيانات للخدمات البلدية", kind: "مشروع", a: -90 },
+    { k: "client", sh: "diamond", label: "هيئة الخدمات البلدية الرقمية", kind: "عميل", a: -30 },
+    { k: "owner", sh: "ring", label: "م. ريم القحطاني", kind: "خبيرة", a: 22 },
+    { k: "vendor", sh: "square", label: "شركة مدار للبيانات", kind: "مقاول", a: 76 },
+    { k: "sector", sh: "diamond", label: "البلديات والإسكان", kind: "قطاع", a: 130 },
+    { k: "topic", sh: "circle", label: "جودة البيانات", kind: "موضوع", a: 180 },
+    { k: "similar", sh: "circle", label: "إطار حوكمة البيانات المؤسسية", kind: "وثيقة مشابهة", a: 232 },
+  ];
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs, parent) => {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.append(e);
+    return e;
+  };
+  function shape(sh, r, parent) {
+    if (sh === "square") return mk("rect", { x: -r * 0.85, y: -r * 0.85, width: r * 1.7, height: r * 1.7, rx: 2, class: "g-shape" }, parent);
+    if (sh === "diamond") return mk("polygon", { points: `0,${-r * 1.2} ${r * 1.2},0 0,${r * 1.2} ${-r * 1.2},0`, class: "g-shape" }, parent);
+    if (sh === "ring") return mk("circle", { r: r * 0.85, class: "g-shape ring" }, parent);
+    return mk("circle", { r, class: "g-shape" }, parent);
+  }
+  class GraphScene extends Scene {
+    constructor(el) {
+      super(el);
+      const W = 640, H = 400, cx = 320, cy = 198, rx = 222, ry = 140;
+      const svg = mk("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "وثيقة واحدة وما يرتبط بها: مشروعها وعميلها وخبيرتها ومقاولها وقطاعها وموضوعها ووثيقة تشبهها" });
+      mk("defs", {}, svg).innerHTML = '<filter id="kh-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+      const gEdges = mk("g", {}, svg), gDust = mk("g", {}, svg), gSig = mk("g", {}, svg), gNodes = mk("g", {}, svg);
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      this.nodes = GN.map((n, i) => {
+        const rad = (n.a * Math.PI) / 180;
+        const x = n.c ? cx : cx + Math.cos(rad) * rx, y = n.c ? cy : cy + Math.sin(rad) * ry;
+        const g = mk("g", { class: "g-node", tabindex: "0", style: `--kc: var(--k-${n.k})` }, gNodes);
+        if (n.c) mk("circle", { r: 15, class: "g-pulse" }, g);
+        shape(n.sh, n.c ? 14 : 9, g);
+        const t = mk("g", { class: "g-text" }, g);
+        const top = !n.c && Math.sin(rad) < -0.45;
+        const ly = n.c ? 38 : top ? -24 : 28, ky = n.c ? 55 : top ? -42 : 45;
+        mk("text", { class: "g-label", y: ly, "text-anchor": "middle" }, t).textContent = n.label;
+        mk("text", { class: "g-kind", y: ky, "text-anchor": "middle" }, t).textContent = n.kind;
+        return { ...n, x, y, g, ph: rnd() * 6.28, dx: 0, dy: 0 };
+      });
+      const c = this.nodes[0];
+      this.edges = this.nodes.slice(1).map((n) => ({ a: c, b: n, el: mk("line", { class: "g-edge" + (n.k === "similar" ? " similar" : ""), pathLength: 1 }, gEdges) }));
+      this.dust = [];
+      this.nodes.slice(1).forEach((n) => {
+        for (let j = 0; j < 3; j++) {
+          const rad = ((n.a + (rnd() - 0.5) * 34) * Math.PI) / 180, f = 1.32 + rnd() * 0.22;
+          const x = Math.max(12, Math.min(W - 12, cx + Math.cos(rad) * rx * f)), y = Math.max(10, Math.min(H - 10, cy + Math.sin(rad) * ry * f));
+          const d = { x, y, ph: rnd() * 6.28, dx: 0, dy: 0, el: mk("circle", { r: 2.6, class: "g-dust" }, gDust) };
+          d.edge = { a: n, b: d, el: mk("line", { class: "g-edge thin", pathLength: 1 }, gEdges) };
+          this.edges.push(d.edge);
+          this.dust.push(d);
+        }
+      });
+      this.sigs = Array.from({ length: 5 }, () => ({ el: mk("circle", { r: 3, class: "g-signal", opacity: 0 }, gSig), t: 1, e: null, dur: 1 }));
+      this.nodes.forEach((n, i) => {
+        if (i === 0) return;
+        n.g.addEventListener("pointerenter", () => this.edges[i - 1].el.classList.add("hot"));
+        n.g.addEventListener("pointerleave", () => this.edges[i - 1].el.classList.remove("hot"));
+      });
+      el.append(svg);
+      this.place();
+      this.still();
+      KH.loop((t, dt, run) => {
+        if (!run || !this.vis || this.isStill) return;
+        this.float(t);
+        this.signals(dt);
+      });
+    }
+    place() {
+      const put = (n) => (n.g || n.el).setAttribute("transform", `translate(${(n.x + n.dx).toFixed(1)} ${(n.y + n.dy).toFixed(1)})`);
+      this.nodes.forEach(put);
+      this.dust.forEach((d) => { d.el.setAttribute("cx", (d.x + d.dx).toFixed(1)); d.el.setAttribute("cy", (d.y + d.dy).toFixed(1)); });
+      this.edges.forEach((e) => {
+        e.el.setAttribute("x1", (e.a.x + e.a.dx).toFixed(1)); e.el.setAttribute("y1", (e.a.y + e.a.dy).toFixed(1));
+        e.el.setAttribute("x2", (e.b.x + e.b.dx).toFixed(1)); e.el.setAttribute("y2", (e.b.y + e.b.dy).toFixed(1));
+      });
+    }
+    float(t) {
+      for (const n of this.nodes) { if (n.c) continue; n.dx = Math.sin(t * 0.0007 + n.ph) * 5; n.dy = Math.cos(t * 0.0006 + n.ph) * 4; }
+      for (const d of this.dust) { d.dx = Math.sin(t * 0.0009 + d.ph) * 6; d.dy = Math.cos(t * 0.0008 + d.ph) * 5; }
+      this.place();
+    }
+    signals(dt) {
+      for (const s of this.sigs) {
+        if (s.t >= 1) {
+          if (Math.random() < 0.012) { s.e = this.edges[1 + Math.floor(Math.random() * 6)]; s.t = 0; s.dur = 900 + Math.random() * 700; s.back = Math.random() < 0.4; }
+          else { s.el.setAttribute("opacity", 0); continue; }
+        }
+        s.t = Math.min(1, s.t + dt / s.dur);
+        const p = s.back ? 1 - s.t : s.t, a = s.e.a, b = s.e.b;
+        s.el.setAttribute("cx", (a.x + a.dx + (b.x + b.dx - a.x - a.dx) * p).toFixed(1));
+        s.el.setAttribute("cy", (a.y + a.dy + (b.y + b.dy - a.y - a.dy) * p).toFixed(1));
+        s.el.setAttribute("opacity", Math.sin(Math.PI * s.t).toFixed(2));
+      }
+    }
+    still() {
+      this.nodes.forEach((n) => n.g.classList.add("on"));
+      this.edges.forEach((e) => { e.el.style.strokeDasharray = e.el.classList.contains("similar") ? "" : "none"; e.el.classList.add("on"); });
+      this.dust.forEach((d) => d.el.classList.add("on"));
+      this.sigs.forEach((s) => s.el.setAttribute("opacity", 0));
+    }
+    async run(g) {
+      this.nodes.forEach((n) => n.g.classList.remove("on"));
+      this.dust.forEach((d) => d.el.classList.remove("on"));
+      this.edges.forEach((e) => {
+        e.el.classList.remove("on");
+        if (!e.el.classList.contains("similar")) { e.el.style.transition = "none"; e.el.style.strokeDasharray = "1"; e.el.style.strokeDashoffset = "1"; }
+      });
+      void this.el.offsetWidth;
+      this.edges.forEach((e) => (e.el.style.transition = ""));
+      await this.wait(300);
+      this.nodes[0].g.classList.add("on");
+      await this.wait(450);
+      for (let i = 1; i < this.nodes.length; i++) {
+        if (g !== this.gen) return;
+        const e = this.edges[i - 1];
+        if (e.el.classList.contains("similar")) e.el.classList.add("on"); else e.el.style.strokeDashoffset = "0";
+        await this.wait(260);
+        this.nodes[i].g.classList.add("on");
+        await this.wait(120);
+      }
+      for (const d of this.dust) {
+        if (g !== this.gen) return;
+        d.edge.el.style.strokeDashoffset = "0";
+        d.el.classList.add("on");
+        await this.wait(40);
+      }
+    }
+  }
+
+  /* ---------- counters ---------- */
+  function count(el, delay) {
+    const to = +el.dataset.count;
+    if (!KH.running()) { el.textContent = KH.fmt(to); return; }
+    const t0 = performance.now() + delay, dur = 2000;
+    el.textContent = KH.fmt(0);
+    const step = (t) => {
+      const p = Math.min(1, Math.max(0, (t - t0) / dur));
+      const e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+      el.textContent = KH.fmt(Math.round(to * e));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function initCounters(base) {
+    const els = $$("[data-count]");
+    if (!("IntersectionObserver" in window)) { els.forEach((el, i) => count(el, i * 90)); return; }
+    const io = new IntersectionObserver((es) => es.forEach((en) => {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      const i = els.indexOf(en.target);
+      count(en.target, (root.classList.contains("intro") && scrollY < 40 ? base : 0) + (i % 6) * 110);
+    }), { threshold: 0.4 });
+    els.forEach((el) => io.observe(el));
+    KH.on("replay", () => els.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight) count(el, base + (i % 6) * 110); }));
+  }
+
+  /* ---------- the field «search or ask» ---------- */
+  const EX = {
+    search: ["تجارب سابقة في رقمنة خدمات البلديات", "قالب العرض الفني", "من خبراؤنا في المدن الذكية؟", "منهجية رسم رحلة المستفيد"],
+    ask: ["ما أبرز دروس مشاريع حوكمة البيانات؟", "كيف خفّضنا انتظار المرضى في العيادات؟", "ما الذي يميّز عروضنا الفنية الفائزة؟", "لخّص لي الاستراتيجية الرقمية للمدن الذكية"],
+  };
+  let toastTimer;
+  KH.toast = (msg) => {
+    const t = $(".field-toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (t.hidden = true), 3600);
+  };
+  function initField(form) {
+    const input = $("input", form), go = $(".field-go", form), label = $("label", form);
+    let mode = "search", i = 0, j = 0, phase = "type";
+    const tick = () => {
+      const list = EX[mode], text = list[i % list.length];
+      if (!KH.running() || document.activeElement === input || input.value) { input.placeholder = text; j = text.length; phase = "hold"; setTimeout(tick, 500); return; }
+      if (phase === "type") {
+        j = Math.min(text.length, j + 1);
+        input.placeholder = text.slice(0, j);
+        if (j >= text.length) { phase = "hold"; setTimeout(tick, 2600); return; }
+        setTimeout(tick, 45);
+      } else if (phase === "hold") { phase = "del"; setTimeout(tick, 30); }
+      else {
+        j -= 2;
+        input.placeholder = text.slice(0, Math.max(0, j));
+        if (j <= 0) { j = 0; i++; phase = "type"; setTimeout(tick, 350); return; }
+        setTimeout(tick, 18);
+      }
+    };
+    input.placeholder = EX.search[0];
+    setTimeout(tick, 2400);
+    $$("[data-fmode]", form).forEach((b) => b.addEventListener("click", () => {
+      mode = b.dataset.fmode;
+      $$("[data-fmode]", form).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      go.textContent = mode === "ask" ? "اسأل" : "ابحث";
+      if (label) label.textContent = mode === "ask" ? "اسأل المساعد" : "ابحث في المعرفة";
+      form.dataset.mode = mode;
+      i = 0; j = 0; phase = "type";
+      input.placeholder = EX[mode][0];
+      KH.emit("fieldmode", mode);
+    }));
+    input.addEventListener("focus", () => { KH.typing = true; form.classList.add("is-focus"); KH.emit("typing", true); });
+    input.addEventListener("blur", () => { KH.typing = false; form.classList.remove("is-focus"); KH.emit("typing", false); });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = input.value.trim() || EX[mode][i % EX[mode].length];
+      KH.toast(mode === "ask" ? `في المنصة يفتح المساعد ويجيب عن: «${q}»` : `في المنصة يفتح مستكشف المعرفة بنتائج: «${q}»`);
+      KH.emit("submit", mode);
+    });
+    $$("[data-chip]").forEach((c) => c.addEventListener("click", () => { input.value = c.textContent.trim(); input.focus(); }));
+    addEventListener("keydown", (e) => {
+      if (e.key === "/" && !/^(input|textarea)$/i.test(document.activeElement?.tagName || "")) { e.preventDefault(); input.focus(); }
+    });
+  }
+
+  /* ---------- reveals below the fold ---------- */
+  function initReveals() {
+    if (KH.reduced || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("shown");
+      en.target.classList.remove("pre");
+      io.unobserve(en.target);
+    }), { rootMargin: "0px 0px -6% 0px" });
+    $$("[data-reveal]").forEach((el) => { if (el.getBoundingClientRect().top > innerHeight * 0.96) { el.classList.add("pre"); io.observe(el); } });
+  }
+
+  /* ---------- start ---------- */
+  KH.boot = (opts = {}) => {
+    readKinds();
+    paintModeButton();
+    $$("[data-date]").forEach((el) => (el.textContent = new Intl.DateTimeFormat("ar-SA-u-nu-latn-ca-gregory", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date())));
+    $$("[data-greet]").forEach((el) => (el.textContent = new Date().getHours() < 12 ? "صباح الخير" : "مساء الخير"));
+    const top = $(".top");
+    const onScroll = () => top && top.classList.toggle("scrolled", scrollY > 8);
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    $('[data-act="mode"]')?.addEventListener("click", () => KH.setMode(KH.mode === "light" ? "dark" : "light"));
+    $('[data-act="motion"]')?.addEventListener("click", () => setMotion(!KH.motion));
+    $('[data-act="replay"]')?.addEventListener("click", () => {
+      if (!KH.motion) setMotion(true);
+      root.classList.remove("intro");
+      void root.offsetWidth;
+      root.classList.add("intro");
+      scrollTo({ top: 0, behavior: "instant" });
+      KH.emit("replay");
+    });
+    if (KH.reduced) setMotion(false);
+    $$("[data-kind]").forEach((el) => {
+      const k = el.dataset.kind;
+      const on = () => { KH.focusKind = k; KH.emit("kind", k); };
+      const off = () => { KH.focusKind = null; KH.emit("kind", null); };
+      el.addEventListener("pointerenter", on); el.addEventListener("pointerleave", off);
+      el.addEventListener("focus", on); el.addEventListener("blur", off);
+    });
+    $$("form[data-field]").forEach(initField);
+    initCounters(opts.countDelay ?? 900);
+    initReveals();
+    $$('[data-scene="ask"]').forEach((el) => KH.addScene(new AskScene(el)));
+    $$('[data-scene="search"]').forEach((el) => KH.addScene(new SearchScene(el)));
+    $$('[data-scene="read"]').forEach((el) => KH.addScene(new ReadScene(el)));
+    $$('[data-scene="graph"]').forEach((el) => KH.addScene(new GraphScene(el)));
+    KH.on("replay", () => scenes.forEach((s) => s.restart()));
+  };
+})();
+
+</script>
+<script>
+/* Letters into knowledge: particles start as Arabic letters, gather into a calligraphic word, then loosen into a
+ * network of glowing clusters. The pointer stirs them; the figures below write their own word. Plain 2D canvas. */
+(() => {
+  const KH = window.KH;
+  KH.boot({ countDelay: 2200 });
+  const { $, $$ } = KH;
+
+  /* ribbon of topics */
+  const TOPICS = ["حوكمة البيانات", "المدن الذكية", "تجربة المستفيد", "الاستراتيجية المؤسسية", "الطاقة المتجددة", "إدارة المخاطر", "التحول الرقمي", "المشتريات والعقود", "تطوير القيادات", "الصحة الرقمية", "التعليم المدمج", "الخدمات اللوجستية", "إدارة المعرفة", "الذكاء الاصطناعي"];
+  const DOCS = ["إطار حوكمة البيانات المؤسسية", "قالب العرض الفني", "منهجية رسم رحلة المستفيد", "نموذج تقييم النضج الرقمي", "دليل إدارة المشاريع الاستشارية", "سياسة تصنيف المعلومات وتداولها", "سجل المخاطر والقضايا", "نموذج توثيق الدروس المستفادة", "برنامج محو الأمية البيانية", "دليل إدارة فئات المشتريات"];
+  const rows = $$(".ribbon-row");
+  const fillRow = (el, list) => { const html = list.map((t) => `<span>${t}</span>`).join(""); el.innerHTML = html + html; };
+  fillRow(rows[0], TOPICS); fillRow(rows[1], DOCS);
+
+  /* ---------- particles ---------- */
+  const canvas = $("#letters"), ctx = canvas.getContext("2d");
+  const stageEl = $(".word-stage"), capEl = $(".stage-cap");
+  const GLYPHS = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
+  const CYCLE = [["المعرفة", "4,286 وثيقة مقروءة ومفهرسة"], ["الترابط", "38,450 صلة بين عناصر المعرفة"], ["الذكاء", "إجابات من وثائق الشركة، ومعها مصادرها"]];
+  const KIND_WORD = {
+    document: ["الوثائق", "4,286 وثيقة يحق لك فتحها"], project: ["المشاريع", "318 مشروعًا"], client: ["العملاء", "142 عميلًا"],
+    owner: ["الخبراء", "264 خبيرًا"], vendor: ["المقاولون", "587 مقاولًا"], link: ["الصلات", "38,450 صلة بين عناصر المعرفة"],
+  };
+  let W = 0, H = 0, dpr = 1, light = false;
+  let N = 0, PX, PY, VX, VY, TX, TY, M, A, G, C, S, ND, OX, OY, PH;
+  let nodes = [], links = [], state = "scatter", netA = 0, TA = 0.85, sweep = -1;
+  let atlas = null, cell = 32, dots = [], palette = [];
+  let D = 0, DX, DY, DV, DG, DC, DA, DS;
+
+  function stageRect() {
+    const r = stageEl.getBoundingClientRect();
+    return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height - 30 };
+  }
+  function alloc(n) {
+    N = n;
+    [PX, PY, VX, VY, TX, TY, M, A, S, OX, OY, PH] = Array.from({ length: 12 }, () => new Float32Array(n));
+    G = new Uint8Array(n); C = new Uint8Array(n); ND = new Uint16Array(n);
+    for (let i = 0; i < n; i++) {
+      PX[i] = Math.random() * W; PY[i] = scrollY + Math.random() * H;
+      G[i] = Math.floor(Math.random() * GLYPHS.length);
+      const r = Math.random();
+      C[i] = r < (light ? 0.7 : 0.72) ? 0 : r < (light ? 0.97 : 0.92) ? 1 : 2;
+      S[i] = 0.65 + Math.random() * 0.55; M[i] = 1; A[i] = 0;
+      PH[i] = Math.random() * 6.283;
+      const a = Math.random() * 6.283, rr = Math.abs(gauss()) * 11;
+      OX[i] = Math.cos(a) * rr; OY[i] = Math.sin(a) * rr;
+    }
+    D = KH.small() ? 70 : 170;
+    [DX, DY, DV, DA, DS] = Array.from({ length: 5 }, () => new Float32Array(D));
+    DG = new Uint8Array(D); DC = new Uint8Array(D);
+    for (let i = 0; i < D; i++) { DX[i] = Math.random() * W; DY[i] = Math.random() * H; DV[i] = 0.1 + Math.random() * 0.25; DA[i] = 0.08 + Math.random() * 0.16; DS[i] = 0.6 + Math.random() * 0.7; DG[i] = Math.floor(Math.random() * GLYPHS.length); DC[i] = Math.random() < 0.7 ? 0 : 1; }
+  }
+  function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  function paint() {
+    light = KH.mode === "light";
+    palette = light ? ["#1b2144", "#a7740f", "#14806a"] : ["#ebc76c", "#a9abff", "#86d9b4"];
+    atlas = document.createElement("canvas");
+    atlas.width = cell * GLYPHS.length; atlas.height = cell * palette.length;
+    const g = atlas.getContext("2d");
+    g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl";
+    g.font = '700 22px "Aref Ruqaa", "Amiri", serif';
+    palette.forEach((col, ci) => { g.fillStyle = col; GLYPHS.split("").forEach((ch, gi) => g.fillText(ch, gi * cell + cell / 2, ci * cell + cell / 2 + 3)); });
+    dots = palette.map((col) => {
+      const c = document.createElement("canvas"), n = 32;
+      c.width = c.height = n;
+      const x = c.getContext("2d"), gr = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+      const v = parseInt(col.slice(1), 16), rgb = `${(v >> 16) & 255},${(v >> 8) & 255},${v & 255}`;
+      if (light) { gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.4, `rgba(${rgb},.9)`); gr.addColorStop(0.55, `rgba(${rgb},.15)`); gr.addColorStop(1, `rgba(${rgb},0)`); }
+      else { gr.addColorStop(0, "rgba(255,250,235,1)"); gr.addColorStop(0.18, `rgba(${rgb},1)`); gr.addColorStop(0.45, `rgba(${rgb},.3)`); gr.addColorStop(1, `rgba(${rgb},0)`); }
+      x.fillStyle = gr; x.fillRect(0, 0, n, n);
+      return c;
+    });
+  }
+
+  /* where a word's ink falls: draw it off screen in Ruqaa and keep the inked pixels */
+  const cache = new Map();
+  function sample(word) {
+    const r = stageRect();
+    const key = `${word}|${Math.round(r.w)}x${Math.round(r.h)}`;
+    if (cache.has(key)) return { pts: cache.get(key), r };
+    const w = Math.max(10, Math.round(r.w)), h = Math.max(10, Math.round(r.h));
+    const off = document.createElement("canvas");
+    off.width = w; off.height = h;
+    const g = off.getContext("2d", { willReadFrequently: true });
+    let fs = h * 0.66;
+    g.direction = "rtl"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = `700 ${fs}px "Aref Ruqaa", "Amiri", serif`;
+    const tw = g.measureText(word).width;
+    if (tw > w * 0.9) { fs *= (w * 0.9) / tw; g.font = `700 ${fs}px "Aref Ruqaa", "Amiri", serif`; }
+    g.fillStyle = "#fff";
+    g.fillText(word, w / 2, h * 0.5);
+    const data = g.getImageData(0, 0, w, h).data, pts = [], step = KH.small() ? 3 : 3;
+    for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) if (data[(y * w + x) * 4 + 3] > 150) pts.push(x, y);
+    for (let i = pts.length / 2 - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pts[2 * i], pts[2 * j]] = [pts[2 * j], pts[2 * i]]; [pts[2 * i + 1], pts[2 * j + 1]] = [pts[2 * j + 1], pts[2 * i + 1]]; }
+    cache.set(key, pts);
+    return { pts, r };
+  }
+  function makeNet() {
+    const r = stageRect(), m = KH.small() ? 26 : 46;
+    nodes = [];
+    for (let i = 0; i < m; i++) {
+      const a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random());
+      nodes.push({ x: r.x + r.w / 2 + Math.cos(a) * rr * r.w * 0.5, y: r.y + r.h / 2 + Math.sin(a) * rr * r.h * 0.52, ph: Math.random() * 6.28, dx: 0, dy: 0 });
+    }
+    links = [];
+    nodes.forEach((n, i) => {
+      nodes.map((o, j) => [j, (o.x - n.x) ** 2 + (o.y - n.y) ** 2]).sort((a, b) => a[1] - b[1]).slice(1, 3).forEach(([j]) => { if (j > i || Math.random() < 0.5) links.push([i, j]); });
+    });
+    for (let i = 0; i < N; i++) ND[i] = i % nodes.length;
+  }
+
+  function toWord(word, cap) {
+    const { pts, r } = sample(word);
+    const n = pts.length / 2;
+    state = "word"; TA = 1; sweep = 0;
+    for (let i = 0; i < N; i++) {
+      if (n === 0) break;
+      const k = i % n;
+      TX[i] = r.x + pts[2 * k] + (i >= n ? (Math.random() - 0.5) * 3 : 0);
+      TY[i] = r.y + pts[2 * k + 1] + (i >= n ? (Math.random() - 0.5) * 3 : 0);
+    }
+    caption(cap);
+  }
+  function toNet() { state = "net"; TA = 0.8; caption(null); }
+  function toScatter() {
+    state = "scatter"; TA = 0.75;
+    for (let i = 0; i < N; i++) { TX[i] = Math.random() * W; TY[i] = scrollY + Math.random() * H * 0.9; }
+  }
+  let capTimer;
+  function caption(text) {
+    capEl.classList.add("swap");
+    clearTimeout(capTimer);
+    capTimer = setTimeout(() => { if (text) capEl.textContent = text; capEl.classList.toggle("swap", !text); }, 350);
+  }
+
+  /* a clock that only runs with the motion */
+  let now = 0, timer = null, cycleI = 0;
+  const later = (ms, fn) => (timer = { at: now + ms, fn });
+  function cycle(i) {
+    cycleI = i;
+    const [w, cap] = CYCLE[i % CYCLE.length];
+    toWord(w, cap);
+    later(5600, () => { toNet(); later(5200, () => cycle(i + 1)); });
+  }
+
+  function resize() {
+    dpr = KH.dpr();
+    W = innerWidth; H = innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  }
+
+  function frame(dt) {
+    now += dt;
+    if (timer && now >= timer.at) { const f = timer.fn; timer = null; f(); }
+    const k = state === "word" ? 0.055 : state === "net" ? 0.03 : 0.012;
+    const damp = state === "word" ? 0.82 : 0.86;
+    const dim = KH.typing ? 0.5 : 1;
+    netA += ((state === "net" ? 1 : 0) - netA) * 0.04;
+    for (const n of nodes) { n.dx = Math.sin(now * 0.0006 + n.ph) * 10; n.dy = Math.cos(now * 0.0005 + n.ph) * 8; }
+    const pin = KH.pointer.inside, ppx = KH.pointer.px, ppy = KH.pointer.py + scrollY, RAD = 90;
+    const f = dt / 16.7;
+    if (state === "word") sweep += dt / 2400;
+    const r = stageEl.getBoundingClientRect();
+    const sweepX = r.right - ((sweep % 1.4) / 1.4) * (r.width * 1.3);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // floating letters across the whole page
+    ctx.globalCompositeOperation = "source-over";
+    for (let i = 0; i < D; i++) {
+      DY[i] -= DV[i] * f;
+      if (DY[i] < -30) { DY[i] = H + 20; DX[i] = Math.random() * W; }
+      const x = DX[i] + Math.sin(now * 0.0004 + i) * 14, sz = 20 * DS[i];
+      ctx.globalAlpha = DA[i] * dim;
+      ctx.drawImage(atlas, DG[i] * cell, DC[i] * cell, cell, cell, x - sz / 2, DY[i] - sz / 2, sz, sz);
+    }
+    // threads of the network
+    if (netA > 0.02 && nodes.length) {
+      ctx.globalAlpha = netA * (light ? 0.35 : 0.42) * dim;
+      ctx.strokeStyle = light ? "rgba(27,33,68,.55)" : "rgba(235,199,108,.6)";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      for (const [a, b] of links) {
+        const na = nodes[a], nb = nodes[b];
+        ctx.moveTo(na.x + na.dx, na.y + na.dy - scrollY);
+        ctx.lineTo(nb.x + nb.dx, nb.y + nb.dy - scrollY);
+      }
+      ctx.stroke();
+    }
+    ctx.globalCompositeOperation = light ? "source-over" : "lighter";
+    for (let i = 0; i < N; i++) {
+      let tx = TX[i], ty = TY[i];
+      if (state === "net") { const n = nodes[ND[i]]; tx = n.x + n.dx + OX[i]; ty = n.y + n.dy + OY[i]; }
+      else if (state === "scatter") { tx += Math.sin(now * 0.0005 + PH[i]) * 30; ty += Math.cos(now * 0.0004 + PH[i]) * 24; }
+      let ax = (tx - PX[i]) * k, ay = (ty - PY[i]) * k;
+      if (pin) {
+        const dx = PX[i] - ppx, dy = PY[i] - ppy, d2 = dx * dx + dy * dy;
+        if (d2 < RAD * RAD) { const d = Math.sqrt(d2) || 1, p = (1 - d / RAD) * 2.6; ax += (dx / d) * p; ay += (dy / d) * p; }
+      }
+      VX[i] = (VX[i] + ax * f) * damp; VY[i] = (VY[i] + ay * f) * damp;
+      PX[i] += VX[i] * f; PY[i] += VY[i] * f;
+      const dist = Math.abs(tx - PX[i]) + Math.abs(ty - PY[i]);
+      const mt = state === "scatter" ? 1 : Math.min(1, dist / 160);
+      M[i] += (mt - M[i]) * 0.07 * f;
+      A[i] += (TA - A[i]) * 0.035 * f;
+      const y = PY[i] - scrollY;
+      if (y < -30 || y > H + 30) continue;
+      let boost = 1;
+      if (state === "word") { const dd = Math.abs(PX[i] - sweepX); if (dd < 60) boost = 1 + (1 - dd / 60) * 1.3; }
+      const a = A[i] * dim;
+      if (M[i] > 0.04) {
+        const sz = 21 * S[i];
+        ctx.globalAlpha = Math.min(1, a * M[i] * 0.85);
+        ctx.drawImage(atlas, G[i] * cell, C[i] * cell, cell, cell, PX[i] - sz / 2, y - sz / 2, sz, sz);
+      }
+      if (M[i] < 0.96) {
+        const rr = (state === "word" ? 3.4 : 3.8) * S[i] * (boost > 1 ? 1 + (boost - 1) * 0.35 : 1);
+        ctx.globalAlpha = Math.min(1, a * (1 - M[i]) * boost);
+        ctx.drawImage(dots[C[i]], PX[i] - rr, y - rr, rr * 2, rr * 2);
+      }
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
+
+  /* a still page: the word stands written */
+  function still() {
+    if (state !== "word") return frame(0);
+    for (let i = 0; i < N; i++) { PX[i] = TX[i]; PY[i] = TY[i]; VX[i] = VY[i] = 0; M[i] = 0; A[i] = 1; }
+    frame(0);
+  }
+
+  resize(); paint(); alloc(KH.small() ? 1000 : 2300); makeNet();
+  const begin = () => {
+    if (!KH.motion) { toWord(CYCLE[0][0], CYCLE[0][1]); capEl.classList.remove("swap"); capEl.textContent = CYCLE[0][1]; still(); return; }
+    toScatter(); later(1100, () => cycle(0));
+  };
+  begin();
+  document.fonts?.load('700 60px "Aref Ruqaa"', "المعرفة").then(() => { cache.clear(); paint(); if (state === "word") { const [w] = CYCLE[cycleI % CYCLE.length]; toWord(w, null); } if (!KH.running()) still(); }).catch(() => {});
+  KH.loop((t, dt, run) => { if (run) frame(dt); });
+
+  let rt;
+  addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { const wasSmall = N < 1500; resize(); if (wasSmall !== KH.small()) alloc(KH.small() ? 1000 : 2300); cache.clear(); makeNet(); if (state === "word") toWord(CYCLE[cycleI % CYCLE.length][0], null); if (!KH.running()) still(); }, 150);
+  });
+  KH.on("mode", () => { paint(); for (let i = 0; i < N; i++) { const r = Math.random(); C[i] = r < (light ? 0.7 : 0.72) ? 0 : r < (light ? 0.97 : 0.92) ? 1 : 2; } if (!KH.running()) still(); });
+  KH.on("kind", (kind) => {
+    if (kind && KIND_WORD[kind]) { timer = null; toWord(KIND_WORD[kind][0], KIND_WORD[kind][1]); }
+    else if (KH.motion) { toNet(); later(3800, () => cycle(cycleI + 1)); }
+    if (!KH.running()) still();
+  });
+  KH.on("typing", (on) => { if (!KH.motion) return; if (on) { timer = null; toNet(); } else later(2500, () => cycle(cycleI + 1)); });
+  KH.on("submit", () => { for (let i = 0; i < N; i++) { const a = Math.random() * 6.283, v = 6 + Math.random() * 14; VX[i] += Math.cos(a) * v; VY[i] += Math.sin(a) * v; } });
+  KH.on("replay", () => { now = 0; timer = null; for (let i = 0; i < N; i++) { PX[i] = Math.random() * W; PY[i] = scrollY + Math.random() * H; M[i] = 1; A[i] = 0; } toScatter(); later(1100, () => cycle(0)); });
+})();
+</script>
+
+</html>

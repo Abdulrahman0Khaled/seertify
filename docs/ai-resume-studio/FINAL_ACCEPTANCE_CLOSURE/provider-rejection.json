@@ -1,0 +1,5 @@
+{
+  "status": 400,
+  "path": "/v1beta/interactions",
+  "message": "Request contains an invalid argument."
+}

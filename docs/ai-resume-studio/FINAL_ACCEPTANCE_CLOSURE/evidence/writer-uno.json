@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "renderer": "LibreOffice Writer UNO",
+  "cases": [
+    {
+      "file": "word-ar-ats-classic.docx",
+      "actual_writer_open_edit_save_reopen": true,
+      "text_before_characters": 134,
+      "saved_bytes": 20577,
+      "pdf_bytes": 47421,
+      "marker": "WRITER_EDITED_SYNTHETIC",
+      "microsoft_word": "NOT VERIFIED",
+      "pages_before": 1,
+      "pages_after": 1
+    },
+    {
+      "file": "word-ar-creative.docx",
+      "actual_writer_open_edit_save_reopen": true,
+      "text_before_characters": 134,
+      "saved_bytes": 20596,
+      "pdf_bytes": 47484,
+      "marker": "WRITER_EDITED_SYNTHETIC",
+      "microsoft_word": "NOT VERIFIED",
+      "pages_before": 1,
+      "pages_after": 1
+    },
+    {
+      "file": "word-ar-modern-columns.docx",
+      "actual_writer_open_edit_save_reopen": true,
+      "text_before_characters": 134,
+      "saved_bytes": 20594,
+      "pdf_bytes": 47478,
+      "marker": "WRITER_EDITED_SYNTHETIC",
+      "microsoft_word": "NOT VERIFIED",
+      "pages_before": 1,
+      "pages_after": 1
+    },
+    {
+      "file": "word-en-ats-classic.docx",
+      "actual_writer_open_edit_save_reopen": true,
+      "text_before_characters": 137,
+      "saved_bytes": 20549,
+      "pdf_bytes": 39738,
+      "marker": "WRITER_EDITED_SYNTHETIC",
+      "microsoft_word": "NOT VERIFIED",
+      "pages_before": 1,
+      "pages_after": 1
+    },
+    {
+      "file": "word-en-creative.docx",
+      "actual_writer_open_edit_save_reopen": true,
+      "text_before_characters": 137,
+      "saved_bytes": 20566,
+      "pdf_bytes": 39800,
+      "marker": "WRITER_EDITED_SYNTHETIC",
+      "microsoft_word": "NOT VERIFIED",
+      "pages_before": 1,
+      "pages_after": 1
+    },
+    {
+      "file": "word-en-modern-columns.docx",
+      "actual_writer_open_edit_save_reopen": true,
+      "text_before_characters": 137,
+      "saved_bytes": 20564,
+      "pdf_bytes": 39801,
+      "marker": "WRITER_EDITED_SYNTHETIC",
+      "microsoft_word": "NOT VERIFIED",
+      "pages_before": 1,
+      "pages_after": 1
+    }
+  ]
+}

@@ -1,0 +1,4700 @@
+{
+  "environment": "Isolated loopback; synthetic identity/external job source; real app APIs/CSS; no paid AI",
+  "journeys": [
+    {
+      "name": "Profile save and reload",
+      "status": "PASS",
+      "steps": 5,
+      "ms": 3647,
+      "details": "Name persisted through real API"
+    },
+    {
+      "name": "Search, details, bookmark persistence and deletion",
+      "status": "FAIL_OR_TEST_BLOCKED",
+      "steps": 10,
+      "ms": 12325,
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.job-card').first() to be visible\u001b[22m\n"
+    },
+    {
+      "name": "Tracker add, reload, change status and delete",
+      "status": "FAIL_OR_TEST_BLOCKED",
+      "steps": 9,
+      "ms": 15339,
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#trackerBody tr').filter({ hasText: 'Audit Browser Co' }) to be visible\u001b[22m\n"
+    },
+    {
+      "name": "Salary lookup known and empty",
+      "status": "PASS",
+      "steps": 4,
+      "ms": 1249,
+      "details": {
+        "known": "Microsoft\n Lyngby\nAll Employees\n550 موظف\nالمؤشر المرجعي: 128.5 (+28.5%)\nSoftware Engineering\n320 موظف\nالمؤشر المرجعي: 134 (+34.0%)",
+        "empty": "لم يتم العثور على بيانات رواتب محددة لهذه الشركة في قاعدة البيانات المرجعية."
+      }
+    },
+    {
+      "name": "Mobile tracker add and reload",
+      "status": "FAIL_OR_TEST_BLOCKED",
+      "steps": 7,
+      "ms": 4718,
+      "error": "Mobile row missing after reload"
+    }
+  ],
+  "metrics": [
+    {
+      "scenario": "desktop-cold",
+      "wall_ms": 19025,
+      "ttfb_ms": 2448.800000190735,
+      "dom_content_loaded_ms": 10653.800000190735,
+      "load_ms": 13848.200000286102,
+      "fcp_ms": 10260,
+      "observed_lcp_ms": 10260,
+      "observed_cls": 0.23283474516691985,
+      "long_tasks": [
+        {
+          "start": 4706.800000190735,
+          "duration": 71
+        },
+        {
+          "start": 4886.400000095367,
+          "duration": 90
+        },
+        {
+          "start": 4976.700000286102,
+          "duration": 453
+        },
+        {
+          "start": 5430.5,
+          "duration": 69
+        },
+        {
+          "start": 8180.5,
+          "duration": 109
+        },
+        {
+          "start": 8289.900000095367,
+          "duration": 358
+        },
+        {
+          "start": 9859,
+          "duration": 56
+        },
+        {
+          "start": 10003.700000286102,
+          "duration": 69
+        },
+        {
+          "start": 10197,
+          "duration": 2183
+        },
+        {
+          "start": 13715.900000095367,
+          "duration": 109
+        },
+        {
+          "start": 13847.800000190735,
+          "duration": 448
+        },
+        {
+          "start": 14296.700000286102,
+          "duration": 115
+        },
+        {
+          "start": 15466.700000286102,
+          "duration": 487
+        },
+        {
+          "start": 16340.10000038147,
+          "duration": 87
+        },
+        {
+          "start": 16667.60000038147,
+          "duration": 146
+        },
+        {
+          "start": 16856.400000095367,
+          "duration": 62
+        },
+        {
+          "start": 17000,
+          "duration": 85
+        },
+        {
+          "start": 17211,
+          "duration": 384
+        },
+        {
+          "start": 17609.300000190735,
+          "duration": 130
+        },
+        {
+          "start": 17756.10000038147,
+          "duration": 54
+        },
+        {
+          "start": 17810.200000286102,
+          "duration": 1288
+        }
+      ],
+      "resource_count": 16,
+      "transfer_bytes": 384276,
+      "cdp": [
+        {
+          "name": "Timestamp",
+          "value": 3474613.768937
+        },
+        {
+          "name": "AudioHandlers",
+          "value": 0
+        },
+        {
+          "name": "AudioWorkletProcessors",
+          "value": 0
+        },
+        {
+          "name": "Documents",
+          "value": 6
+        },
+        {
+          "name": "Frames",
+          "value": 5
+        },
+        {
+          "name": "JSEventListeners",
+          "value": 230
+        },
+        {
+          "name": "LayoutObjects",
+          "value": 436
+        },
+        {
+          "name": "MediaKeySessions",
+          "value": 0
+        },
+        {
+          "name": "MediaKeys",
+          "value": 0
+        },
+        {
+          "name": "Nodes",
+          "value": 4278
+        },
+        {
+          "name": "Resources",
+          "value": 30
+        },
+        {
+          "name": "ContextLifecycleStateObservers",
+          "value": 45
+        },
+        {
+          "name": "V8PerContextDatas",
+          "value": 5
+        },
+        {
+          "name": "WorkerGlobalScopes",
+          "value": 0
+        },
+        {
+          "name": "UACSSResources",
+          "value": 0
+        },
+        {
+          "name": "RTCPeerConnections",
+          "value": 0
+        },
+        {
+          "name": "ResourceFetchers",
+          "value": 6
+        },
+        {
+          "name": "AdSubframes",
+          "value": 0
+        },
+        {
+          "name": "DetachedScriptStates",
+          "value": 2
+        },
+        {
+          "name": "ArrayBufferContents",
+          "value": 0
+        },
+        {
+          "name": "LayoutCount",
+          "value": 11
+        },
+        {
+          "name": "RecalcStyleCount",
+          "value": 20
+        },
+        {
+          "name": "LayoutDuration",
+          "value": 1.040074
+        },
+        {
+          "name": "RecalcStyleDuration",
+          "value": 1.20481
+        },
+        {
+          "name": "DevToolsCommandDuration",
+          "value": 1.501373
+        },
+        {
+          "name": "ScriptDuration",
+          "value": 0.725574
+        },
+        {
+          "name": "V8CompileDuration",
+          "value": 0.149955
+        },
+        {
+          "name": "TaskDuration",
+          "value": 13.685743
+        },
+        {
+          "name": "TaskOtherDuration",
+          "value": 9.063957
+        },
+        {
+          "name": "ThreadTime",
+          "value": 0.681465
+        },
+        {
+          "name": "ProcessTime",
+          "value": 1.08
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 2397920
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 3739648
+        },
+        {
+          "name": "FirstMeaningfulPaint",
+          "value": 0
+        },
+        {
+          "name": "DomContentLoaded",
+          "value": 3474603.742033
+        },
+        {
+          "name": "NavigationStart",
+          "value": 3474593.538681
+        }
+      ]
+    },
+    {
+      "scenario": "desktop-warm",
+      "wall_ms": 12591,
+      "ttfb_ms": 2491.9000000953674,
+      "dom_content_loaded_ms": 6253.599999904633,
+      "load_ms": 7477.299999713898,
+      "fcp_ms": 6548,
+      "observed_lcp_ms": 6548,
+      "observed_cls": 0.2328327180537471,
+      "long_tasks": [
+        {
+          "start": 4585.5,
+          "duration": 63
+        },
+        {
+          "start": 4697.099999904633,
+          "duration": 68
+        },
+        {
+          "start": 4862.199999809265,
+          "duration": 117
+        },
+        {
+          "start": 5464.400000095367,
+          "duration": 61
+        },
+        {
+          "start": 6060.699999809265,
+          "duration": 1266
+        },
+        {
+          "start": 7456.799999713898,
+          "duration": 71
+        },
+        {
+          "start": 7592.400000095367,
+          "duration": 80
+        },
+        {
+          "start": 7695.299999713898,
+          "duration": 202
+        },
+        {
+          "start": 7898.5,
+          "duration": 210
+        },
+        {
+          "start": 9921.900000095367,
+          "duration": 102
+        },
+        {
+          "start": 10507.799999713898,
+          "duration": 332
+        },
+        {
+          "start": 11243.599999904633,
+          "duration": 63
+        }
+      ],
+      "resource_count": 23,
+      "transfer_bytes": 387155,
+      "cdp": [
+        {
+          "name": "Timestamp",
+          "value": 3474626.382071
+        },
+        {
+          "name": "AudioHandlers",
+          "value": 0
+        },
+        {
+          "name": "AudioWorkletProcessors",
+          "value": 0
+        },
+        {
+          "name": "Documents",
+          "value": 10
+        },
+        {
+          "name": "Frames",
+          "value": 9
+        },
+        {
+          "name": "JSEventListeners",
+          "value": 530
+        },
+        {
+          "name": "LayoutObjects",
+          "value": 900
+        },
+        {
+          "name": "MediaKeySessions",
+          "value": 0
+        },
+        {
+          "name": "MediaKeys",
+          "value": 0
+        },
+        {
+          "name": "Nodes",
+          "value": 9267
+        },
+        {
+          "name": "Resources",
+          "value": 63
+        },
+        {
+          "name": "ContextLifecycleStateObservers",
+          "value": 82
+        },
+        {
+          "name": "V8PerContextDatas",
+          "value": 7
+        },
+        {
+          "name": "WorkerGlobalScopes",
+          "value": 0
+        },
+        {
+          "name": "UACSSResources",
+          "value": 0
+        },
+        {
+          "name": "RTCPeerConnections",
+          "value": 0
+        },
+        {
+          "name": "ResourceFetchers",
+          "value": 10
+        },
+        {
+          "name": "AdSubframes",
+          "value": 0
+        },
+        {
+          "name": "DetachedScriptStates",
+          "value": 4
+        },
+        {
+          "name": "ArrayBufferContents",
+          "value": 0
+        },
+        {
+          "name": "LayoutCount",
+          "value": 13
+        },
+        {
+          "name": "RecalcStyleCount",
+          "value": 17
+        },
+        {
+          "name": "LayoutDuration",
+          "value": 0.630253
+        },
+        {
+          "name": "RecalcStyleDuration",
+          "value": 0.525583
+        },
+        {
+          "name": "DevToolsCommandDuration",
+          "value": 0.130138
+        },
+        {
+          "name": "ScriptDuration",
+          "value": 0.328055
+        },
+        {
+          "name": "V8CompileDuration",
+          "value": 0.039308
+        },
+        {
+          "name": "TaskDuration",
+          "value": 5.424929
+        },
+        {
+          "name": "TaskOtherDuration",
+          "value": 3.771592
+        },
+        {
+          "name": "ThreadTime",
+          "value": 0.465078
+        },
+        {
+          "name": "ProcessTime",
+          "value": 1.94
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 3763488
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 5906432
+        },
+        {
+          "name": "FirstMeaningfulPaint",
+          "value": 3474620.38207
+        },
+        {
+          "name": "DomContentLoaded",
+          "value": 3474619.898799
+        },
+        {
+          "name": "NavigationStart",
+          "value": 3474613.837982
+        }
+      ]
+    },
+    {
+      "scenario": "mobile-simulated",
+      "wall_ms": 7945,
+      "ttfb_ms": 720.8000001907349,
+      "dom_content_loaded_ms": 4719.699999809265,
+      "load_ms": 5236.400000095367,
+      "fcp_ms": 4228,
+      "observed_lcp_ms": 4228,
+      "observed_cls": 0.3108941067460818,
+      "long_tasks": [
+        {
+          "start": 1759.0999999046326,
+          "duration": 80
+        },
+        {
+          "start": 1897.9000000953674,
+          "duration": 101
+        },
+        {
+          "start": 2147.800000190735,
+          "duration": 212
+        },
+        {
+          "start": 2780.5999999046326,
+          "duration": 101
+        },
+        {
+          "start": 3895,
+          "duration": 53
+        },
+        {
+          "start": 3948.5999999046326,
+          "duration": 97
+        },
+        {
+          "start": 4125.800000190735,
+          "duration": 103
+        },
+        {
+          "start": 4620.199999809265,
+          "duration": 576
+        },
+        {
+          "start": 5398.599999904633,
+          "duration": 68
+        },
+        {
+          "start": 5532.400000095367,
+          "duration": 94
+        },
+        {
+          "start": 6697.099999904633,
+          "duration": 66
+        },
+        {
+          "start": 6763.900000095367,
+          "duration": 94
+        }
+      ],
+      "resource_count": 23,
+      "transfer_bytes": 387155,
+      "cdp": [
+        {
+          "name": "Timestamp",
+          "value": 3474634.550991
+        },
+        {
+          "name": "AudioHandlers",
+          "value": 0
+        },
+        {
+          "name": "AudioWorkletProcessors",
+          "value": 0
+        },
+        {
+          "name": "Documents",
+          "value": 14
+        },
+        {
+          "name": "Frames",
+          "value": 13
+        },
+        {
+          "name": "JSEventListeners",
+          "value": 793
+        },
+        {
+          "name": "LayoutObjects",
+          "value": 1325
+        },
+        {
+          "name": "MediaKeySessions",
+          "value": 0
+        },
+        {
+          "name": "MediaKeys",
+          "value": 0
+        },
+        {
+          "name": "Nodes",
+          "value": 13820
+        },
+        {
+          "name": "Resources",
+          "value": 94
+        },
+        {
+          "name": "ContextLifecycleStateObservers",
+          "value": 118
+        },
+        {
+          "name": "V8PerContextDatas",
+          "value": 9
+        },
+        {
+          "name": "WorkerGlobalScopes",
+          "value": 0
+        },
+        {
+          "name": "UACSSResources",
+          "value": 0
+        },
+        {
+          "name": "RTCPeerConnections",
+          "value": 0
+        },
+        {
+          "name": "ResourceFetchers",
+          "value": 14
+        },
+        {
+          "name": "AdSubframes",
+          "value": 0
+        },
+        {
+          "name": "DetachedScriptStates",
+          "value": 6
+        },
+        {
+          "name": "ArrayBufferContents",
+          "value": 0
+        },
+        {
+          "name": "LayoutCount",
+          "value": 13
+        },
+        {
+          "name": "RecalcStyleCount",
+          "value": 18
+        },
+        {
+          "name": "LayoutDuration",
+          "value": 0.987196
+        },
+        {
+          "name": "RecalcStyleDuration",
+          "value": 0.564337
+        },
+        {
+          "name": "DevToolsCommandDuration",
+          "value": 0.146387
+        },
+        {
+          "name": "ScriptDuration",
+          "value": 0.111998
+        },
+        {
+          "name": "V8CompileDuration",
+          "value": 0.000135
+        },
+        {
+          "name": "TaskDuration",
+          "value": 4.723796
+        },
+        {
+          "name": "TaskOtherDuration",
+          "value": 2.913743
+        },
+        {
+          "name": "ThreadTime",
+          "value": 1.919822
+        },
+        {
+          "name": "ProcessTime",
+          "value": 4.53
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 4990104
+        },
+        {
+          "name": "JSHeapTotalSize",
+          "value": 6500352
+        },
+        {
+          "name": "FirstMeaningfulPaint",
+          "value": 3474630.913543
+        },
+        {
+          "name": "DomContentLoaded",
+          "value": 3474631.308583
+        },
+        {
+          "name": "NavigationStart",
+          "value": 3474626.68608
+        }
+      ]
+    }
+  ],
+  "layouts": [
+    {
+      "width": 320,
+      "lang": "ar",
+      "tab": "search",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 4
+    },
+    {
+      "width": 320,
+      "lang": "ar",
+      "tab": "evaluator",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 2
+    },
+    {
+      "width": 320,
+      "lang": "ar",
+      "tab": "bookmarks",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 1
+    },
+    {
+      "width": 320,
+      "lang": "ar",
+      "tab": "tracker",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 1
+    },
+    {
+      "width": 320,
+      "lang": "ar",
+      "tab": "salary",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 1
+    },
+    {
+      "width": 320,
+      "lang": "ar",
+      "tab": "career",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 1
+    },
+    {
+      "width": 320,
+      "lang": "ar",
+      "tab": "profile",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 4
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "tab": "search",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 4
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "tab": "evaluator",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 2
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "tab": "bookmarks",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 1
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "tab": "tracker",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 1
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "tab": "salary",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 1
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "tab": "career",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 1
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "tab": "profile",
+      "bodyOverflow": false,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "smallTargets": 4
+    },
+    {
+      "width": 390,
+      "lang": "ar",
+      "tab": "search",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 4
+    },
+    {
+      "width": 390,
+      "lang": "ar",
+      "tab": "evaluator",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 2
+    },
+    {
+      "width": 390,
+      "lang": "ar",
+      "tab": "bookmarks",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 1
+    },
+    {
+      "width": 390,
+      "lang": "ar",
+      "tab": "tracker",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 1
+    },
+    {
+      "width": 390,
+      "lang": "ar",
+      "tab": "salary",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 1
+    },
+    {
+      "width": 390,
+      "lang": "ar",
+      "tab": "career",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 1
+    },
+    {
+      "width": 390,
+      "lang": "ar",
+      "tab": "profile",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 4
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "tab": "search",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 4
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "tab": "evaluator",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 2
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "tab": "bookmarks",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 1
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "tab": "tracker",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 1
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "tab": "salary",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 1
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "tab": "career",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 1
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "tab": "profile",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "smallTargets": 4
+    },
+    {
+      "width": 768,
+      "lang": "ar",
+      "tab": "search",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 4
+    },
+    {
+      "width": 768,
+      "lang": "ar",
+      "tab": "evaluator",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 2
+    },
+    {
+      "width": 768,
+      "lang": "ar",
+      "tab": "bookmarks",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 1
+    },
+    {
+      "width": 768,
+      "lang": "ar",
+      "tab": "tracker",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 1
+    },
+    {
+      "width": 768,
+      "lang": "ar",
+      "tab": "salary",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 1
+    },
+    {
+      "width": 768,
+      "lang": "ar",
+      "tab": "career",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 1
+    },
+    {
+      "width": 768,
+      "lang": "ar",
+      "tab": "profile",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 4
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "tab": "search",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 4
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "tab": "evaluator",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 2
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "tab": "bookmarks",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 1
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "tab": "tracker",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 1
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "tab": "salary",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 1
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "tab": "career",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 1
+    },
+    {
+      "width": 768,
+      "lang": "en",
+      "tab": "profile",
+      "bodyOverflow": false,
+      "scrollWidth": 768,
+      "viewport": 768,
+      "smallTargets": 4
+    },
+    {
+      "width": 1440,
+      "lang": "ar",
+      "tab": "search",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 4
+    },
+    {
+      "width": 1440,
+      "lang": "ar",
+      "tab": "evaluator",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 2
+    },
+    {
+      "width": 1440,
+      "lang": "ar",
+      "tab": "bookmarks",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 1
+    },
+    {
+      "width": 1440,
+      "lang": "ar",
+      "tab": "tracker",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 1
+    },
+    {
+      "width": 1440,
+      "lang": "ar",
+      "tab": "salary",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 1
+    },
+    {
+      "width": 1440,
+      "lang": "ar",
+      "tab": "career",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 1
+    },
+    {
+      "width": 1440,
+      "lang": "ar",
+      "tab": "profile",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 4
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "tab": "search",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 4
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "tab": "evaluator",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 2
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "tab": "bookmarks",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 1
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "tab": "tracker",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 1
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "tab": "salary",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 1
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "tab": "career",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 1
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "tab": "profile",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "smallTargets": 4
+    },
+    {
+      "width": 1920,
+      "lang": "ar",
+      "tab": "search",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 4
+    },
+    {
+      "width": 1920,
+      "lang": "ar",
+      "tab": "evaluator",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 2
+    },
+    {
+      "width": 1920,
+      "lang": "ar",
+      "tab": "bookmarks",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 1
+    },
+    {
+      "width": 1920,
+      "lang": "ar",
+      "tab": "tracker",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 1
+    },
+    {
+      "width": 1920,
+      "lang": "ar",
+      "tab": "salary",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 1
+    },
+    {
+      "width": 1920,
+      "lang": "ar",
+      "tab": "career",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 1
+    },
+    {
+      "width": 1920,
+      "lang": "ar",
+      "tab": "profile",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 4
+    },
+    {
+      "width": 1920,
+      "lang": "en",
+      "tab": "search",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 4
+    },
+    {
+      "width": 1920,
+      "lang": "en",
+      "tab": "evaluator",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 2
+    },
+    {
+      "width": 1920,
+      "lang": "en",
+      "tab": "bookmarks",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 1
+    },
+    {
+      "width": 1920,
+      "lang": "en",
+      "tab": "tracker",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 1
+    },
+    {
+      "width": 1920,
+      "lang": "en",
+      "tab": "salary",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 1
+    },
+    {
+      "width": 1920,
+      "lang": "en",
+      "tab": "career",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 1
+    },
+    {
+      "width": 1920,
+      "lang": "en",
+      "tab": "profile",
+      "bodyOverflow": false,
+      "scrollWidth": 1920,
+      "viewport": 1920,
+      "smallTargets": 4
+    }
+  ],
+  "axe": [
+    {
+      "tab": "search",
+      "dark": false,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "tab": "evaluator",
+      "dark": false,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "bookmarks",
+      "dark": false,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "tracker",
+      "dark": false,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "salary",
+      "dark": false,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "career",
+      "dark": false,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "profile",
+      "dark": false,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "description": "Ensure every form element has a label",
+          "nodes": [
+            {
+              "target": [
+                "#profName"
+              ],
+              "html": "<input type=\"text\" id=\"profName\" class=\"w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none\" style=\"\">",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            },
+            {
+              "target": [
+                "#profTitle"
+              ],
+              "html": "<input type=\"text\" id=\"profTitle\" class=\"w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none\" style=\"\">",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            },
+            {
+              "target": [
+                "#profEmail"
+              ],
+              "html": "<input type=\"email\" id=\"profEmail\" readonly=\"\" class=\"w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm text-slate-500 outline-none\" style=\"\">",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            },
+            {
+              "target": [
+                "#profPhone"
+              ],
+              "html": "<input type=\"text\" id=\"profPhone\" class=\"w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none\" style=\"\">",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            },
+            {
+              "target": [
+                "#profExp"
+              ],
+              "html": "<input type=\"number\" id=\"profExp\" min=\"0\" max=\"80\" step=\"0.5\" class=\"w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none\" style=\"\">",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            },
+            {
+              "target": [
+                "#profSummary"
+              ],
+              "html": "<textarea id=\"profSummary\" rows=\"3\" class=\"w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl p-3 text-sm outline-none\" style=\"\"></textarea>",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "search",
+      "dark": true,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "tab": "evaluator",
+      "dark": true,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "bookmarks",
+      "dark": true,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "tracker",
+      "dark": true,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "salary",
+      "dark": true,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "career",
+      "dark": true,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    },
+    {
+      "tab": "profile",
+      "dark": true,
+      "violations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "description": "Ensure elements with an ARIA role that require child roles contain them",
+          "nodes": [
+            {
+              "target": [
+                "#mainTabs"
+              ],
+              "html": "<div id=\"mainTabs\" role=\"tablist\" aria-label=\"أقسام المنصة\" data-i18n-label=\"navigationSections\" class=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2\">",
+              "summary": "Fix any of the following:\n  Element has children which are not allowed: a",
+              "any": [
+                {
+                  "id": "aria-required-children",
+                  "data": {
+                    "messageKey": "unallowed",
+                    "values": "a"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<a href=\"/resume-studio/visual\" id=\"resumeStudioLink\" class=\"tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2\">\n          <i class=\"fa-solid fa-file-lines\" aria-hidden=\"true\"></i><span>استوديو السيرة · Resume Studio</span>\n        </a>",
+                      "target": [
+                        "#resumeStudioLink"
+                      ]
+                    }
+                  ],
+                  "impact": "critical",
+                  "message": "Element has children which are not allowed: a"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "description": "Ensure every form element has a label",
+          "nodes": [
+            {
+              "target": [
+                "#profName"
+              ],
+              "html": "<input type=\"text\" id=\"profName\" class=\"w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none\" style=\"\">",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            },
+            {
+              "target": [
+                "#profTitle"
+              ],
+              "html": "<input type=\"text\" id=\"profTitle\" class=\"w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none\" style=\"\">",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            },
+            {
+              "target": [
+                "#profEmail"
+              ],
+              "html": "<input type=\"email\" id=\"profEmail\" readonly=\"\" class=\"w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm text-slate-500 outline-none\" style=\"\">",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            },
+            {
+              "target": [
+                "#profPhone"
+              ],
+              "html": "<input type=\"text\" id=\"profPhone\" class=\"w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none\" style=\"\">",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            },
+            {
+              "target": [
+                "#profExp"
+              ],
+              "html": "<input type=\"number\" id=\"profExp\" min=\"0\" max=\"80\" step=\"0.5\" class=\"w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm outline-none\" style=\"\">",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            },
+            {
+              "target": [
+                "#profSummary"
+              ],
+              "html": "<textarea id=\"profSummary\" rows=\"3\" class=\"w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl p-3 text-sm outline-none\" style=\"\"></textarea>",
+              "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "any": [
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "non-empty-placeholder",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no placeholder attribute"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "incomplete": []
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774598068.813,
+        "domainLookupStart": 0.259,
+        "domainLookupEnd": 0.318,
+        "connectStart": 0.318,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.461,
+        "requestStart": 0.633,
+        "responseStart": 1072.523,
+        "responseEnd": 2608.523
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774604384.417,
+        "domainLookupStart": 59.057,
+        "domainLookupEnd": 59.067,
+        "connectStart": 59.067,
+        "secureConnectionStart": -1,
+        "connectEnd": 126.691,
+        "requestStart": 126.847,
+        "responseStart": 3157.909,
+        "responseEnd": 3630.367
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774604496.0151,
+        "domainLookupStart": 67.681,
+        "domainLookupEnd": 67.685,
+        "connectStart": 67.685,
+        "secureConnectionStart": -1,
+        "connectEnd": 68.106,
+        "requestStart": 174.959,
+        "responseStart": 3720.992,
+        "responseEnd": 4193.803
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774604443.0952,
+        "domainLookupStart": 67.689,
+        "domainLookupEnd": 67.692,
+        "connectStart": 67.692,
+        "secureConnectionStart": -1,
+        "connectEnd": 68.007,
+        "requestStart": 174.929,
+        "responseStart": 4646.735,
+        "responseEnd": 5054.401
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774604442.8762,
+        "domainLookupStart": 67.596,
+        "domainLookupEnd": 67.608,
+        "connectStart": 67.608,
+        "secureConnectionStart": -1,
+        "connectEnd": 68.225,
+        "requestStart": 174.956,
+        "responseStart": 5195.952,
+        "responseEnd": 5913.594
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774604465.48,
+        "domainLookupStart": 67.671,
+        "domainLookupEnd": 67.677,
+        "connectStart": 67.677,
+        "secureConnectionStart": -1,
+        "connectEnd": 67.801,
+        "requestStart": 174.855,
+        "responseStart": 5443.961,
+        "responseEnd": -1
+      }
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774613091.9358,
+        "domainLookupStart": 0.32,
+        "domainLookupEnd": 0.377,
+        "connectStart": 0.377,
+        "secureConnectionStart": -1,
+        "connectEnd": 6.603,
+        "requestStart": 12.889,
+        "responseStart": 646.263,
+        "responseEnd": 751.13
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774615017.426,
+        "domainLookupStart": 30.828,
+        "domainLookupEnd": 30.838,
+        "connectStart": 30.838,
+        "secureConnectionStart": -1,
+        "connectEnd": 59.912,
+        "requestStart": 89.339,
+        "responseStart": 1610.474,
+        "responseEnd": 2029.059
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774615048.1372,
+        "domainLookupStart": 29.147,
+        "domainLookupEnd": 29.156,
+        "connectStart": 29.156,
+        "secureConnectionStart": -1,
+        "connectEnd": 29.267,
+        "requestStart": 59.09,
+        "responseStart": 1834.74,
+        "responseEnd": 2217.432
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774615017.554,
+        "domainLookupStart": 59.268,
+        "domainLookupEnd": 59.28,
+        "connectStart": 59.28,
+        "secureConnectionStart": -1,
+        "connectEnd": 59.788,
+        "requestStart": 89.394,
+        "responseStart": 2376.258,
+        "responseEnd": 2750.328
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774615047.821,
+        "domainLookupStart": 29.216,
+        "domainLookupEnd": 29.221,
+        "connectStart": 29.221,
+        "secureConnectionStart": -1,
+        "connectEnd": 29.537,
+        "requestStart": 59.213,
+        "responseStart": 2647.01,
+        "responseEnd": 3056.335
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774614986.357,
+        "domainLookupStart": 3.471,
+        "domainLookupEnd": 3.527,
+        "connectStart": 3.527,
+        "secureConnectionStart": -1,
+        "connectEnd": 19.358,
+        "requestStart": 19.813,
+        "responseStart": 2879.345,
+        "responseEnd": 3228.492
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774615048.003,
+        "domainLookupStart": 29.159,
+        "domainLookupEnd": 29.165,
+        "connectStart": 29.165,
+        "secureConnectionStart": -1,
+        "connectEnd": 29.379,
+        "requestStart": 59.129,
+        "responseStart": 2886.767,
+        "responseEnd": 3254.951
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774616806.458,
+        "domainLookupStart": 109.528,
+        "domainLookupEnd": 109.716,
+        "connectStart": 109.716,
+        "secureConnectionStart": -1,
+        "connectEnd": 133.419,
+        "requestStart": 134.472,
+        "responseStart": 1188.318,
+        "responseEnd": 1276.178
+      }
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774624366.732,
+        "domainLookupStart": 0.256,
+        "domainLookupEnd": 0.266,
+        "connectStart": 0.266,
+        "secureConnectionStart": -1,
+        "connectEnd": 1.985,
+        "requestStart": 2.48,
+        "responseStart": 150.636,
+        "responseEnd": 170.748
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774625194.556,
+        "domainLookupStart": 5.984,
+        "domainLookupEnd": 5.996,
+        "connectStart": 5.996,
+        "secureConnectionStart": -1,
+        "connectEnd": 6.326,
+        "requestStart": 13.328,
+        "responseStart": 673.904,
+        "responseEnd": 773.262
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774625147.127,
+        "domainLookupStart": 0.257,
+        "domainLookupEnd": 0.268,
+        "connectStart": 0.268,
+        "secureConnectionStart": -1,
+        "connectEnd": 1.685,
+        "requestStart": 2.02,
+        "responseStart": 810.093,
+        "responseEnd": 864.987
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774625188.4993,
+        "domainLookupStart": 3.577,
+        "domainLookupEnd": 3.585,
+        "connectStart": 3.585,
+        "secureConnectionStart": -1,
+        "connectEnd": 9.187,
+        "requestStart": 19.008,
+        "responseStart": 847.635,
+        "responseEnd": 937.863
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774625195.5461,
+        "domainLookupStart": 5.229,
+        "domainLookupEnd": 5.234,
+        "connectStart": 5.234,
+        "secureConnectionStart": -1,
+        "connectEnd": 5.349,
+        "requestStart": 14.424,
+        "responseStart": 875.085,
+        "responseEnd": 962.074
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774625184.8992,
+        "domainLookupStart": 0.996,
+        "domainLookupEnd": 1.007,
+        "connectStart": 1.007,
+        "secureConnectionStart": -1,
+        "connectEnd": 9.522,
+        "requestStart": 16.975,
+        "responseStart": 930.326,
+        "responseEnd": 1020.135
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774625194.202,
+        "domainLookupStart": 3.01,
+        "domainLookupEnd": 3.019,
+        "connectStart": 3.019,
+        "secureConnectionStart": -1,
+        "connectEnd": 6.65,
+        "requestStart": 12.472,
+        "responseStart": 951.723,
+        "responseEnd": 1043.42
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774626196.322,
+        "domainLookupStart": 0.401,
+        "domainLookupEnd": 0.456,
+        "connectStart": 0.456,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.694,
+        "requestStart": 2.891,
+        "responseStart": 134.285,
+        "responseEnd": 153.593
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774627723.71,
+        "domainLookupStart": 2.405,
+        "domainLookupEnd": 2.416,
+        "connectStart": 2.416,
+        "secureConnectionStart": -1,
+        "connectEnd": 8.116,
+        "requestStart": 8.293,
+        "responseStart": 374.061,
+        "responseEnd": 401.854
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774627715.836,
+        "domainLookupStart": 2.162,
+        "domainLookupEnd": 2.221,
+        "connectStart": 2.221,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.939,
+        "requestStart": 3.02,
+        "responseStart": 451.366,
+        "responseEnd": 481.25
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774627724.166,
+        "domainLookupStart": 4.878,
+        "domainLookupEnd": 4.886,
+        "connectStart": 4.886,
+        "secureConnectionStart": -1,
+        "connectEnd": 7.669,
+        "requestStart": 8.104,
+        "responseStart": 507.359,
+        "responseEnd": 532.095
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "POST",
+      "timing": {
+        "startTime": 1792774628109.9832,
+        "domainLookupStart": 0.22,
+        "domainLookupEnd": 0.23,
+        "connectStart": 0.23,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.876,
+        "requestStart": 2.316,
+        "responseStart": 234.849,
+        "responseEnd": 267.409
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774628190.24,
+        "domainLookupStart": 0.255,
+        "domainLookupEnd": 0.266,
+        "connectStart": 0.266,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.495,
+        "requestStart": 2.65,
+        "responseStart": 203.038,
+        "responseEnd": 215.129
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774628406.9368,
+        "domainLookupStart": 0.223,
+        "domainLookupEnd": 0.233,
+        "connectStart": 0.233,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.364,
+        "requestStart": 0.511,
+        "responseStart": 197.823,
+        "responseEnd": 237.66
+      }
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774629399.1877,
+        "domainLookupStart": 0.43,
+        "domainLookupEnd": 0.442,
+        "connectStart": 0.442,
+        "secureConnectionStart": -1,
+        "connectEnd": 1.761,
+        "requestStart": 2.136,
+        "responseStart": 181.955,
+        "responseEnd": 201.472
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774629667.4858,
+        "domainLookupStart": 1.748,
+        "domainLookupEnd": 1.76,
+        "connectStart": 1.76,
+        "secureConnectionStart": -1,
+        "connectEnd": 12.616,
+        "requestStart": 17.223,
+        "responseStart": 352.252,
+        "responseEnd": 402.747
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774629668.953,
+        "domainLookupStart": 7.368,
+        "domainLookupEnd": 7.378,
+        "connectStart": 7.378,
+        "secureConnectionStart": -1,
+        "connectEnd": 11.142,
+        "requestStart": 18.634,
+        "responseStart": 371.827,
+        "responseEnd": 431.404
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774629676.083,
+        "domainLookupStart": 3.871,
+        "domainLookupEnd": 3.882,
+        "connectStart": 3.882,
+        "secureConnectionStart": -1,
+        "connectEnd": 4.279,
+        "requestStart": 20.34,
+        "responseStart": 414.082,
+        "responseEnd": 482.739
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774629676.948,
+        "domainLookupStart": 3.313,
+        "domainLookupEnd": 3.317,
+        "connectStart": 3.317,
+        "secureConnectionStart": -1,
+        "connectEnd": 3.445,
+        "requestStart": 25.247,
+        "responseStart": 449.975,
+        "responseEnd": 499.578
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774629676.6482,
+        "domainLookupStart": 3.524,
+        "domainLookupEnd": 3.529,
+        "connectStart": 3.529,
+        "secureConnectionStart": -1,
+        "connectEnd": 3.749,
+        "requestStart": 23.543,
+        "responseStart": 490.162,
+        "responseEnd": 541.629
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774629679.734,
+        "domainLookupStart": 25.219,
+        "domainLookupEnd": 25.232,
+        "connectStart": 25.232,
+        "secureConnectionStart": -1,
+        "connectEnd": 26.08,
+        "requestStart": 31.587,
+        "responseStart": 519.058,
+        "responseEnd": 573.283
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774630063.9482,
+        "domainLookupStart": 2.207,
+        "domainLookupEnd": 2.257,
+        "connectStart": 2.257,
+        "secureConnectionStart": -1,
+        "connectEnd": 4.925,
+        "requestStart": 5.089,
+        "responseStart": 158.144,
+        "responseEnd": 168.724
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774630247.206,
+        "domainLookupStart": 0.476,
+        "domainLookupEnd": 0.482,
+        "connectStart": 0.482,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.579,
+        "requestStart": 4.715,
+        "responseStart": 224.622,
+        "responseEnd": 253.741
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774630246.95,
+        "domainLookupStart": 0.511,
+        "domainLookupEnd": 0.523,
+        "connectStart": 0.523,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.843,
+        "requestStart": 2.794,
+        "responseStart": 252.994,
+        "responseEnd": 274.753
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774630251.7021,
+        "domainLookupStart": 0.356,
+        "domainLookupEnd": 0.363,
+        "connectStart": 0.363,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.461,
+        "requestStart": 0.508,
+        "responseStart": 277.002,
+        "responseEnd": 301.041
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774630519.832,
+        "domainLookupStart": 0.224,
+        "domainLookupEnd": 0.235,
+        "connectStart": 0.235,
+        "secureConnectionStart": -1,
+        "connectEnd": 1.771,
+        "requestStart": 2.354,
+        "responseStart": 65.808,
+        "responseEnd": 75.633
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774631182.433,
+        "domainLookupStart": 1.903,
+        "domainLookupEnd": 1.908,
+        "connectStart": 1.908,
+        "secureConnectionStart": -1,
+        "connectEnd": 2,
+        "requestStart": 5.377,
+        "responseStart": 275.357,
+        "responseEnd": 314.713
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774631182.162,
+        "domainLookupStart": 2.049,
+        "domainLookupEnd": 2.055,
+        "connectStart": 2.055,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.272,
+        "requestStart": 5.539,
+        "responseStart": 455.051,
+        "responseEnd": 491.667
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774631181.8528,
+        "domainLookupStart": 0.833,
+        "domainLookupEnd": 0.89,
+        "connectStart": 0.89,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.583,
+        "requestStart": 3.864,
+        "responseStart": 570.347,
+        "responseEnd": 591.663
+      }
+    },
+    {
+      "path": "/api/search",
+      "status": 200,
+      "method": "POST",
+      "timing": {
+        "startTime": 1792774631492.1382,
+        "domainLookupStart": 0.22,
+        "domainLookupEnd": 0.231,
+        "connectStart": 0.231,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.377,
+        "requestStart": 1.587,
+        "responseStart": 361.761,
+        "responseEnd": 394.572
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774631767.272,
+        "domainLookupStart": 0.254,
+        "domainLookupEnd": 0.265,
+        "connectStart": 0.265,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.476,
+        "requestStart": 0.613,
+        "responseStart": 142.554,
+        "responseEnd": 171.861
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774631896.927,
+        "domainLookupStart": 0.924,
+        "domainLookupEnd": 0.935,
+        "connectStart": 0.935,
+        "secureConnectionStart": -1,
+        "connectEnd": 1.859,
+        "requestStart": 1.935,
+        "responseStart": 151.35,
+        "responseEnd": 173.561
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774643686.2778,
+        "domainLookupStart": 0.254,
+        "domainLookupEnd": 0.31,
+        "connectStart": 0.31,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.63,
+        "requestStart": 3.087,
+        "responseStart": 132.911,
+        "responseEnd": 149.182
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "POST",
+      "timing": {
+        "startTime": 1792774643978.788,
+        "domainLookupStart": 0.245,
+        "domainLookupEnd": 0.257,
+        "connectStart": 0.257,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.409,
+        "requestStart": 0.782,
+        "responseStart": 81.578,
+        "responseEnd": 94.184
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774644078.571,
+        "domainLookupStart": 2.228,
+        "domainLookupEnd": 2.239,
+        "connectStart": 2.239,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.395,
+        "requestStart": 3.61,
+        "responseStart": 66.453,
+        "responseEnd": 74.771
+      }
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774645260.8809,
+        "domainLookupStart": 0.242,
+        "domainLookupEnd": 0.255,
+        "connectStart": 0.255,
+        "secureConnectionStart": -1,
+        "connectEnd": 1.859,
+        "requestStart": 2.016,
+        "responseStart": 240.868,
+        "responseEnd": 273.552
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774645650.625,
+        "domainLookupStart": 0.266,
+        "domainLookupEnd": 0.278,
+        "connectStart": 0.278,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.444,
+        "requestStart": 0.589,
+        "responseStart": 281.191,
+        "responseEnd": 356.383
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774645654.969,
+        "domainLookupStart": 12.444,
+        "domainLookupEnd": 12.45,
+        "connectStart": 12.45,
+        "secureConnectionStart": -1,
+        "connectEnd": 17.698,
+        "requestStart": 24.636,
+        "responseStart": 323.765,
+        "responseEnd": 399.998
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774645671.822,
+        "domainLookupStart": 4.026,
+        "domainLookupEnd": 4.031,
+        "connectStart": 4.031,
+        "secureConnectionStart": -1,
+        "connectEnd": 5.329,
+        "requestStart": 9.967,
+        "responseStart": 331.987,
+        "responseEnd": 427.556
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774645654.727,
+        "domainLookupStart": 12.225,
+        "domainLookupEnd": 12.232,
+        "connectStart": 12.232,
+        "secureConnectionStart": -1,
+        "connectEnd": 17.926,
+        "requestStart": 24.688,
+        "responseStart": 372.878,
+        "responseEnd": 451.267
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774645654.395,
+        "domainLookupStart": 10.135,
+        "domainLookupEnd": 10.145,
+        "connectStart": 10.145,
+        "secureConnectionStart": -1,
+        "connectEnd": 18.221,
+        "requestStart": 24.547,
+        "responseStart": 399.441,
+        "responseEnd": 484.32
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774645655.23,
+        "domainLookupStart": 14.994,
+        "domainLookupEnd": 14.999,
+        "connectStart": 14.999,
+        "secureConnectionStart": -1,
+        "connectEnd": 21.49,
+        "requestStart": 25.576,
+        "responseStart": 443.505,
+        "responseEnd": 518.511
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774646100.024,
+        "domainLookupStart": 4.545,
+        "domainLookupEnd": 4.593,
+        "connectStart": 4.593,
+        "secureConnectionStart": -1,
+        "connectEnd": 8.541,
+        "requestStart": 10.601,
+        "responseStart": 132.063,
+        "responseEnd": 149.166
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774646251.856,
+        "domainLookupStart": 0.231,
+        "domainLookupEnd": 0.242,
+        "connectStart": 0.242,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.397,
+        "requestStart": 0.542,
+        "responseStart": 115.096,
+        "responseEnd": 127.093
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774646952.211,
+        "domainLookupStart": 0.583,
+        "domainLookupEnd": 0.595,
+        "connectStart": 0.595,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.761,
+        "requestStart": 2.421,
+        "responseStart": 85.779,
+        "responseEnd": 93.166
+      }
+    },
+    {
+      "path": "/api/salary",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774659224.4539,
+        "domainLookupStart": 0.49,
+        "domainLookupEnd": 0.548,
+        "connectStart": 0.548,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.69,
+        "requestStart": 2.35,
+        "responseStart": 158.01,
+        "responseEnd": 167.337
+      }
+    },
+    {
+      "path": "/api/salary",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774659803.3208,
+        "domainLookupStart": 0.23,
+        "domainLookupEnd": 0.241,
+        "connectStart": 0.241,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.425,
+        "requestStart": 1.449,
+        "responseStart": 106.201,
+        "responseEnd": 114.089
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774671215.384,
+        "domainLookupStart": 0.626,
+        "domainLookupEnd": 0.681,
+        "connectStart": 0.681,
+        "secureConnectionStart": -1,
+        "connectEnd": 1.112,
+        "requestStart": 1.266,
+        "responseStart": 404.978,
+        "responseEnd": 464.039
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774674532.7341,
+        "domainLookupStart": 5.986,
+        "domainLookupEnd": 6.045,
+        "connectStart": 6.045,
+        "secureConnectionStart": -1,
+        "connectEnd": 8.692,
+        "requestStart": 11.085,
+        "responseStart": 495.733,
+        "responseEnd": 541.869
+      }
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774679037.476,
+        "domainLookupStart": 0.255,
+        "domainLookupEnd": 0.339,
+        "connectStart": 0.339,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.468,
+        "requestStart": 0.8,
+        "responseStart": 667.912,
+        "responseEnd": 685.464
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774680818.33,
+        "domainLookupStart": 0.815,
+        "domainLookupEnd": 0.873,
+        "connectStart": 0.873,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.905,
+        "requestStart": 3.133,
+        "responseStart": 356.613,
+        "responseEnd": 396.184
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774680818.9238,
+        "domainLookupStart": 2.211,
+        "domainLookupEnd": 2.215,
+        "connectStart": 2.215,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.308,
+        "requestStart": 2.966,
+        "responseStart": 410.535,
+        "responseEnd": 451.857
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774680818.692,
+        "domainLookupStart": 2.298,
+        "domainLookupEnd": 2.307,
+        "connectStart": 2.307,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.538,
+        "requestStart": 3.108,
+        "responseStart": 442.954,
+        "responseEnd": 482.925
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774682257.746,
+        "domainLookupStart": 0.323,
+        "domainLookupEnd": 0.38,
+        "connectStart": 0.38,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.521,
+        "requestStart": 0.85,
+        "responseStart": 126.035,
+        "responseEnd": 287.099
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774684637.1318,
+        "domainLookupStart": 0.502,
+        "domainLookupEnd": 0.563,
+        "connectStart": 0.563,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.099,
+        "requestStart": 2.172,
+        "responseStart": 144.185,
+        "responseEnd": 161.046
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774685456.6821,
+        "domainLookupStart": 1.49,
+        "domainLookupEnd": 1.501,
+        "connectStart": 1.501,
+        "secureConnectionStart": -1,
+        "connectEnd": 3.068,
+        "requestStart": 5.472,
+        "responseStart": 108.43,
+        "responseEnd": 126.967
+      }
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774686609.9292,
+        "domainLookupStart": 0.241,
+        "domainLookupEnd": 0.299,
+        "connectStart": 0.299,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.631,
+        "requestStart": 0.817,
+        "responseStart": 259.3,
+        "responseEnd": 268.527
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774687472.839,
+        "domainLookupStart": 0.272,
+        "domainLookupEnd": 0.283,
+        "connectStart": 0.283,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.762,
+        "requestStart": 1.936,
+        "responseStart": 294.928,
+        "responseEnd": 306.049
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774687490.995,
+        "domainLookupStart": 1.215,
+        "domainLookupEnd": 1.221,
+        "connectStart": 1.221,
+        "secureConnectionStart": -1,
+        "connectEnd": 3.7,
+        "requestStart": 5.521,
+        "responseStart": 319.23,
+        "responseEnd": 345.478
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774687483.926,
+        "domainLookupStart": 6.922,
+        "domainLookupEnd": 6.933,
+        "connectStart": 6.933,
+        "secureConnectionStart": -1,
+        "connectEnd": 10.316,
+        "requestStart": 11.756,
+        "responseStart": 365.446,
+        "responseEnd": 386.739
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774688543.967,
+        "domainLookupStart": 10.746,
+        "domainLookupEnd": 10.806,
+        "connectStart": 10.806,
+        "secureConnectionStart": -1,
+        "connectEnd": 15.892,
+        "requestStart": 15.986,
+        "responseStart": 392.814,
+        "responseEnd": 675.232
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774689363.321,
+        "domainLookupStart": 0.233,
+        "domainLookupEnd": 0.243,
+        "connectStart": 0.243,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.424,
+        "requestStart": 0.571,
+        "responseStart": 210.28,
+        "responseEnd": 231.964
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774689402.0332,
+        "domainLookupStart": 6.825,
+        "domainLookupEnd": 6.837,
+        "connectStart": 6.837,
+        "secureConnectionStart": -1,
+        "connectEnd": 6.997,
+        "requestStart": 7.421,
+        "responseStart": 565.723,
+        "responseEnd": 581.437
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774689576.921,
+        "domainLookupStart": 7.482,
+        "domainLookupEnd": 7.486,
+        "connectStart": 7.486,
+        "secureConnectionStart": -1,
+        "connectEnd": 11.199,
+        "requestStart": 16.856,
+        "responseStart": 682.282,
+        "responseEnd": 714.021
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774689575.475,
+        "domainLookupStart": 8.719,
+        "domainLookupEnd": 8.726,
+        "connectStart": 8.726,
+        "secureConnectionStart": -1,
+        "connectEnd": 12.56,
+        "requestStart": 14.371,
+        "responseStart": 905.539,
+        "responseEnd": 934.569
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774689574.5461,
+        "domainLookupStart": 7.826,
+        "domainLookupEnd": 7.871,
+        "connectStart": 7.871,
+        "secureConnectionStart": -1,
+        "connectEnd": 13.484,
+        "requestStart": 14.242,
+        "responseStart": 1090.37,
+        "responseEnd": 1124.017
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774689838.18,
+        "domainLookupStart": 0.24,
+        "domainLookupEnd": 0.251,
+        "connectStart": 0.251,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.407,
+        "requestStart": 3.947,
+        "responseStart": 916.77,
+        "responseEnd": 948.658
+      }
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774689479.298,
+        "domainLookupStart": 1.147,
+        "domainLookupEnd": 1.158,
+        "connectStart": 1.158,
+        "secureConnectionStart": -1,
+        "connectEnd": 2.146,
+        "requestStart": 2.686,
+        "responseStart": 1565.738,
+        "responseEnd": 1603.798
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774689871.932,
+        "domainLookupStart": 97.594,
+        "domainLookupEnd": 97.606,
+        "connectStart": 97.606,
+        "secureConnectionStart": -1,
+        "connectEnd": 102.616,
+        "requestStart": 107.1,
+        "responseStart": 1532.145,
+        "responseEnd": 1557.92
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690043.8362,
+        "domainLookupStart": 445.138,
+        "domainLookupEnd": 445.15,
+        "connectStart": 445.15,
+        "secureConnectionStart": -1,
+        "connectEnd": 446.214,
+        "requestStart": 448.063,
+        "responseStart": 1441.001,
+        "responseEnd": 1462.642
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690048.207,
+        "domainLookupStart": 730.558,
+        "domainLookupEnd": 730.571,
+        "connectStart": 730.571,
+        "secureConnectionStart": -1,
+        "connectEnd": 731.509,
+        "requestStart": 732.488,
+        "responseStart": 1493.523,
+        "responseEnd": 1516.666
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690044.284,
+        "domainLookupStart": 626.33,
+        "domainLookupEnd": 626.405,
+        "connectStart": 626.405,
+        "secureConnectionStart": -1,
+        "connectEnd": 631.623,
+        "requestStart": 632.091,
+        "responseStart": 1653.132,
+        "responseEnd": 1676.609
+      }
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774689948.001,
+        "domainLookupStart": 318.476,
+        "domainLookupEnd": 318.488,
+        "connectStart": 318.488,
+        "secureConnectionStart": -1,
+        "connectEnd": 320.73,
+        "requestStart": 321.81,
+        "responseStart": 1874.986,
+        "responseEnd": 1899.683
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690392.968,
+        "domainLookupStart": 675.885,
+        "domainLookupEnd": 675.898,
+        "connectStart": 675.898,
+        "secureConnectionStart": -1,
+        "connectEnd": 677.069,
+        "requestStart": 677.15,
+        "responseStart": 1628.158,
+        "responseEnd": 1653.423
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690587.3132,
+        "domainLookupStart": 958.184,
+        "domainLookupEnd": 958.199,
+        "connectStart": 958.199,
+        "secureConnectionStart": -1,
+        "connectEnd": 959.88,
+        "requestStart": 961.247,
+        "responseStart": 1957.481,
+        "responseEnd": 1983.58
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690413.544,
+        "domainLookupStart": 1009.628,
+        "domainLookupEnd": 1009.647,
+        "connectStart": 1009.647,
+        "secureConnectionStart": -1,
+        "connectEnd": 1015.013,
+        "requestStart": 1018.41,
+        "responseStart": 2253.165,
+        "responseEnd": 2268.407
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690599.45,
+        "domainLookupStart": 1233.486,
+        "domainLookupEnd": 1233.499,
+        "connectStart": 1233.499,
+        "secureConnectionStart": -1,
+        "connectEnd": 1236.684,
+        "requestStart": 1237.237,
+        "responseStart": 2235.673,
+        "responseEnd": 2264.55
+      }
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690480.748,
+        "domainLookupStart": 1007.449,
+        "domainLookupEnd": 1007.462,
+        "connectStart": 1007.462,
+        "secureConnectionStart": -1,
+        "connectEnd": 1012.167,
+        "requestStart": 1015.162,
+        "responseStart": 2467.891,
+        "responseEnd": 2485.882
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690598.578,
+        "domainLookupStart": 1104.201,
+        "domainLookupEnd": 1104.249,
+        "connectStart": 1104.249,
+        "secureConnectionStart": -1,
+        "connectEnd": 1112.155,
+        "requestStart": 1112.534,
+        "responseStart": 2483.219,
+        "responseEnd": 2510.713
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690830.7449,
+        "domainLookupStart": 1198.379,
+        "domainLookupEnd": 1198.392,
+        "connectStart": 1198.392,
+        "secureConnectionStart": -1,
+        "connectEnd": 1202.552,
+        "requestStart": 1205.517,
+        "responseStart": 2339.334,
+        "responseEnd": 2355.585
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690870.655,
+        "domainLookupStart": 1683.655,
+        "domainLookupEnd": 1683.668,
+        "connectStart": 1683.668,
+        "secureConnectionStart": -1,
+        "connectEnd": 1691.853,
+        "requestStart": 1692.319,
+        "responseStart": 2431.65,
+        "responseEnd": 2455.316
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690895.378,
+        "domainLookupStart": 1777.521,
+        "domainLookupEnd": 1777.534,
+        "connectStart": 1777.534,
+        "secureConnectionStart": -1,
+        "connectEnd": 1781.337,
+        "requestStart": 1784.934,
+        "responseStart": 2575.569,
+        "responseEnd": 2592.484
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691034.101,
+        "domainLookupStart": 1919.636,
+        "domainLookupEnd": 1919.648,
+        "connectStart": 1919.648,
+        "secureConnectionStart": -1,
+        "connectEnd": 1923.132,
+        "requestStart": 1925.7,
+        "responseStart": 3034.201,
+        "responseEnd": 3068.343
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691034.41,
+        "domainLookupStart": 2055.159,
+        "domainLookupEnd": 2055.172,
+        "connectStart": 2055.172,
+        "secureConnectionStart": -1,
+        "connectEnd": 2062.406,
+        "requestStart": 2062.842,
+        "responseStart": 3707.515,
+        "responseEnd": 3738.63
+      }
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774690946.7837,
+        "domainLookupStart": 1897.851,
+        "domainLookupEnd": 1897.938,
+        "connectStart": 1897.938,
+        "secureConnectionStart": -1,
+        "connectEnd": 1899.451,
+        "requestStart": 1903.586,
+        "responseStart": 4147.497,
+        "responseEnd": 4173.577
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691427.3638,
+        "domainLookupStart": 2049.06,
+        "domainLookupEnd": 2049.073,
+        "connectStart": 2049.073,
+        "secureConnectionStart": -1,
+        "connectEnd": 2053.115,
+        "requestStart": 2055.965,
+        "responseStart": 3811.548,
+        "responseEnd": 3841.669
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691034.71,
+        "domainLookupStart": 2140.382,
+        "domainLookupEnd": 2140.395,
+        "connectStart": 2140.395,
+        "secureConnectionStart": -1,
+        "connectEnd": 2143.246,
+        "requestStart": 2147.615,
+        "responseStart": 4459.62,
+        "responseEnd": 4490.996
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691386.1711,
+        "domainLookupStart": 1925.378,
+        "domainLookupEnd": 1925.39,
+        "connectStart": 1925.39,
+        "secureConnectionStart": -1,
+        "connectEnd": 1925.923,
+        "requestStart": 1926.798,
+        "responseStart": 4299.541,
+        "responseEnd": 4319.31
+      }
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691538.7058,
+        "domainLookupStart": 2540.037,
+        "domainLookupEnd": 2540.087,
+        "connectStart": 2540.087,
+        "secureConnectionStart": -1,
+        "connectEnd": 2543.034,
+        "requestStart": 2549.057,
+        "responseStart": 4263.125,
+        "responseEnd": 4291.768
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691632.926,
+        "domainLookupStart": 3120.513,
+        "domainLookupEnd": 3120.525,
+        "connectStart": 3120.525,
+        "secureConnectionStart": -1,
+        "connectEnd": 3120.821,
+        "requestStart": 3120.933,
+        "responseStart": 4214.179,
+        "responseEnd": 4249.385
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691649.7158,
+        "domainLookupStart": 3593.336,
+        "domainLookupEnd": 3593.349,
+        "connectStart": 3593.349,
+        "secureConnectionStart": -1,
+        "connectEnd": 3594.102,
+        "requestStart": 3597.08,
+        "responseStart": 4384.083,
+        "responseEnd": 4440.227
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691642.251,
+        "domainLookupStart": 3468.498,
+        "domainLookupEnd": 3468.549,
+        "connectStart": 3468.549,
+        "secureConnectionStart": -1,
+        "connectEnd": 3469.574,
+        "requestStart": 3470.528,
+        "responseStart": 4577.152,
+        "responseEnd": 4604.392
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691650.739,
+        "domainLookupStart": 3851.522,
+        "domainLookupEnd": 3851.534,
+        "connectStart": 3851.534,
+        "secureConnectionStart": -1,
+        "connectEnd": 3858.974,
+        "requestStart": 3859.428,
+        "responseStart": 4736.052,
+        "responseEnd": 4781.901
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691981.297,
+        "domainLookupStart": 3836.199,
+        "domainLookupEnd": 3836.212,
+        "connectStart": 3836.212,
+        "secureConnectionStart": -1,
+        "connectEnd": 3837.762,
+        "requestStart": 3837.851,
+        "responseStart": 4472.94,
+        "responseEnd": 4497.445
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774691955.222,
+        "domainLookupStart": 3734.762,
+        "domainLookupEnd": 3734.775,
+        "connectStart": 3734.775,
+        "secureConnectionStart": -1,
+        "connectEnd": 3739.608,
+        "requestStart": 3742.699,
+        "responseStart": 4650.112,
+        "responseEnd": 4672.533
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774692159.827,
+        "domainLookupStart": 3901.369,
+        "domainLookupEnd": 3901.382,
+        "connectStart": 3901.382,
+        "secureConnectionStart": -1,
+        "connectEnd": 3905.151,
+        "requestStart": 3911.112,
+        "responseStart": 4486.111,
+        "responseEnd": 4527.99
+      }
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774692064.4438,
+        "domainLookupStart": 3795.913,
+        "domainLookupEnd": 3795.926,
+        "connectStart": 3795.926,
+        "secureConnectionStart": -1,
+        "connectEnd": 3802.272,
+        "requestStart": 3802.505,
+        "responseStart": 4685.407,
+        "responseEnd": 4761.297
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774692161.148,
+        "domainLookupStart": 4065.676,
+        "domainLookupEnd": 4065.725,
+        "connectStart": 4065.725,
+        "secureConnectionStart": -1,
+        "connectEnd": 4067.469,
+        "requestStart": 4071.115,
+        "responseStart": 4680.415,
+        "responseEnd": 4719.349
+      }
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774692176.8032,
+        "domainLookupStart": 4226.69,
+        "domainLookupEnd": 4226.703,
+        "connectStart": 4226.703,
+        "secureConnectionStart": -1,
+        "connectEnd": 4229.982,
+        "requestStart": 4230.464,
+        "responseStart": 4761.105,
+        "responseEnd": 4819.382
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774692613.3152,
+        "domainLookupStart": 3849.321,
+        "domainLookupEnd": 3849.333,
+        "connectStart": 3849.333,
+        "secureConnectionStart": -1,
+        "connectEnd": 3856.496,
+        "requestStart": 3856.72,
+        "responseStart": 4392.804,
+        "responseEnd": 4412.588
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774692646.2178,
+        "domainLookupStart": 3967.15,
+        "domainLookupEnd": 3967.162,
+        "connectStart": 3967.162,
+        "secureConnectionStart": -1,
+        "connectEnd": 3969.402,
+        "requestStart": 3971.582,
+        "responseStart": 4651.08,
+        "responseEnd": 4675.798
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774692693.7048,
+        "domainLookupStart": 3962.147,
+        "domainLookupEnd": 3962.16,
+        "connectStart": 3962.16,
+        "secureConnectionStart": -1,
+        "connectEnd": 3966.227,
+        "requestStart": 3967.91,
+        "responseStart": 4789.718,
+        "responseEnd": 4821.314
+      }
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774699213.299,
+        "domainLookupStart": 0.232,
+        "domainLookupEnd": 0.243,
+        "connectStart": 0.243,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.647,
+        "requestStart": 1.233,
+        "responseStart": 152.126,
+        "responseEnd": 169.557
+      }
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774699516.335,
+        "domainLookupStart": 3.746,
+        "domainLookupEnd": 3.75,
+        "connectStart": 3.75,
+        "secureConnectionStart": -1,
+        "connectEnd": 3.889,
+        "requestStart": 5.237,
+        "responseStart": 333.499,
+        "responseEnd": 390.011
+      }
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774699517.7178,
+        "domainLookupStart": 18.78,
+        "domainLookupEnd": 18.825,
+        "connectStart": 18.825,
+        "secureConnectionStart": -1,
+        "connectEnd": 26.733,
+        "requestStart": 29.385,
+        "responseStart": 366.57,
+        "responseEnd": 421.829
+      }
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774699508.038,
+        "domainLookupStart": 9.975,
+        "domainLookupEnd": 9.986,
+        "connectStart": 9.986,
+        "secureConnectionStart": -1,
+        "connectEnd": 12.169,
+        "requestStart": 12.352,
+        "responseStart": 401.799,
+        "responseEnd": 445.548
+      }
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774699512.37,
+        "domainLookupStart": 7.557,
+        "domainLookupEnd": 7.564,
+        "connectStart": 7.564,
+        "secureConnectionStart": -1,
+        "connectEnd": 7.844,
+        "requestStart": 9.127,
+        "responseStart": 419.427,
+        "responseEnd": 467.883
+      }
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774699500.553,
+        "domainLookupStart": 0.275,
+        "domainLookupEnd": 0.288,
+        "connectStart": 0.288,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.435,
+        "requestStart": 2.909,
+        "responseStart": 451.26,
+        "responseEnd": 489.887
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774699488.75,
+        "domainLookupStart": 0.238,
+        "domainLookupEnd": 0.249,
+        "connectStart": 0.249,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.402,
+        "requestStart": 2.964,
+        "responseStart": 492.733,
+        "responseEnd": 517.053
+      }
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774699976.8118,
+        "domainLookupStart": 0.229,
+        "domainLookupEnd": 0.24,
+        "connectStart": 0.24,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.646,
+        "requestStart": 1.874,
+        "responseStart": 69.509,
+        "responseEnd": 79.178
+      }
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET",
+      "timing": {
+        "startTime": 1792774700061.022,
+        "domainLookupStart": 0.257,
+        "domainLookupEnd": 0.268,
+        "connectStart": 0.268,
+        "secureConnectionStart": -1,
+        "connectEnd": 0.408,
+        "requestStart": 0.552,
+        "responseStart": 175.176,
+        "responseEnd": 184.28
+      }
+    }
+  ],
+  "failures": [],
+  "dialog": {
+    "activeElement": "addTrackCompany",
+    "inert": true,
+    "rect": {
+      "x": 20,
+      "y": 124.140625,
+      "width": 350,
+      "height": 595.703125,
+      "top": 124.140625,
+      "right": 370,
+      "bottom": 719.84375,
+      "left": 20
+    },
+    "closedWithEscape": true
+  },
+  "interactions": [
+    {
+      "name": "pointerdown",
+      "duration": 32
+    },
+    {
+      "name": "pointerup",
+      "duration": 32
+    },
+    {
+      "name": "click",
+      "duration": 32
+    }
+  ]
+}

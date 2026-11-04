@@ -1,0 +1,32 @@
+[
+  {
+    "stage": "documents",
+    "exit": 0,
+    "seconds": 18.624
+  },
+  {
+    "stage": "writer",
+    "exit": 0,
+    "seconds": 2.646
+  },
+  {
+    "stage": "reliability",
+    "exit": 0,
+    "seconds": 12.454
+  },
+  {
+    "stage": "python",
+    "exit": 0,
+    "seconds": 114.475
+  },
+  {
+    "stage": "visual",
+    "exit": 0,
+    "seconds": 84.074
+  },
+  {
+    "stage": "guided",
+    "exit": 0,
+    "seconds": 85.254
+  }
+]

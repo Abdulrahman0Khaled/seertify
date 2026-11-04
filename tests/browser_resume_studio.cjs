@@ -64,6 +64,16 @@ async function main() {
   // A keyboard-triggered new resume tests the actual accessible action path.
   await page.locator('#newResume').focus();
   await page.keyboard.press('Enter');
+  await page.locator('#builderDialog').waitFor();
+  await page.locator('[data-builder-start="questions"]').click();
+  await page.locator('[data-builder-step="1"]').click();
+  await page.locator('[data-builder-path="document.basics.name"]').fill('اسم تجريبي');
+  await page.locator('[data-builder-step="10"]').click();
+  await page.locator('#builderFinish').click();
+  await page.locator('#builderDialog').waitFor({state:'hidden'});
+  const guidedId=await page.evaluate(()=>window.visualStudio.document.document_id);
+  await page.goto(`${base}/resume-studio`,{waitUntil:'networkidle'});
+  await page.locator('#resumeSelect').selectOption(guidedId);
   await page.locator('#workspace:not([hidden])').waitFor();
   await page.locator('#addSectionType').selectOption('work');
   await page.locator('#addEntry').click();

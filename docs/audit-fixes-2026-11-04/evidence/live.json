@@ -1,0 +1,350 @@
+{
+  "checks": [
+    {
+      "name": "upload synthetic CV",
+      "status": "PASS",
+      "ms": 9149,
+      "details": {
+        "status": 200
+      }
+    },
+    {
+      "name": "CV completeness finishes and displays result",
+      "status": "PASS",
+      "ms": 301,
+      "details": {
+        "status": 200,
+        "ms": 301,
+        "dimensions": 6
+      }
+    },
+    {
+      "name": "roadmap generate complete reverse and reload",
+      "status": "PASS",
+      "ms": 32637,
+      "details": {
+        "milestones": 7,
+        "reverted_and_persisted": true
+      }
+    },
+    {
+      "name": "blocked bayt exposes recovery",
+      "status": "PASS",
+      "ms": 2994,
+      "details": {
+        "status": 503,
+        "warning": [
+          {
+            "code": "SOURCE_FORBIDDEN",
+            "status": 403
+          }
+        ],
+        "source_unavailable": true,
+        "recovery_visible": true
+      }
+    },
+    {
+      "name": "blocked jobbank exposes recovery",
+      "status": "PASS",
+      "ms": 6961,
+      "details": {
+        "status": 503,
+        "warning": [
+          {
+            "code": "SOURCE_FORBIDDEN",
+            "status": 403
+          }
+        ],
+        "source_unavailable": true,
+        "recovery_visible": true
+      }
+    },
+    {
+      "name": "blocked jobbank exposes recovery",
+      "status": "PASS",
+      "ms": 3283,
+      "details": {
+        "status": 503,
+        "warning": [
+          {
+            "code": "SOURCE_FORBIDDEN",
+            "status": 403
+          }
+        ],
+        "source_unavailable": true,
+        "recovery_visible": true
+      }
+    },
+    {
+      "name": "retry other sources retrieves actual jobs",
+      "status": "PASS",
+      "ms": 7816,
+      "details": {
+        "results": 20,
+        "warnings": [
+          {
+            "portal": "bayt",
+            "code": "SOURCE_FORBIDDEN"
+          },
+          {
+            "portal": "jobbank",
+            "code": "SOURCE_FORBIDDEN"
+          }
+        ],
+        "selected": "all"
+      }
+    }
+  ],
+  "errors": [],
+  "responses": [
+    {
+      "path": "/api/auth/me",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv/assess",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/career/roadmap/generate",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/career/roadmap/milestones/m-630761f1/status",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/career/roadmap/milestones/m-630761f1/status",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/search",
+      "status": 503,
+      "method": "POST"
+    },
+    {
+      "path": "/api/search",
+      "status": 503,
+      "method": "POST"
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/search",
+      "status": 503,
+      "method": "POST"
+    },
+    {
+      "path": "/api/search",
+      "status": 200,
+      "method": "POST"
+    }
+  ],
+  "build": {
+    "build_id": "0d5de1152c86-bfdcf321f9d63a9dcf28",
+    "git_revision": "0d5de1152c86b6d01a9a53f75384d93cd7822561",
+    "runtime_hash": "bfdcf321f9d63a9dcf28",
+    "source_hash": "852f5ea620c86d66",
+    "started_at": "2026-11-04T07:56:33+00:00",
+    "working_tree_dirty_at_start": true
+  },
+  "completed": "2026-11-04T07:59:21.937Z"
+}

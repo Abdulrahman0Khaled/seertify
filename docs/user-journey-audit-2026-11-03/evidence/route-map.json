@@ -1,0 +1,841 @@
+[
+  {
+    "path": "/static/<path:filename>",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "static"
+  },
+  {
+    "path": "/health/version",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "health_version"
+  },
+  {
+    "path": "/api/auth/login",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "auth_login"
+  },
+  {
+    "path": "/api/auth/refresh",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "auth_refresh"
+  },
+  {
+    "path": "/api/auth/me",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "auth_me"
+  },
+  {
+    "path": "/api/auth/logout",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "auth_logout"
+  },
+  {
+    "path": "/api/admin/ai/provider",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "admin_get_ai_provider"
+  },
+  {
+    "path": "/api/admin/ai/provider",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "admin_set_ai_provider"
+  },
+  {
+    "path": "/api/admin/users",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "admin_list_users"
+  },
+  {
+    "path": "/api/admin/users",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "admin_create_user"
+  },
+  {
+    "path": "/api/admin/users/<user_id>",
+    "methods": [
+      "DELETE"
+    ],
+    "endpoint": "admin_delete_user"
+  },
+  {
+    "path": "/api/profile",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "api_profile"
+  },
+  {
+    "path": "/api/cv",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_cv_get"
+  },
+  {
+    "path": "/api/cvs",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_cvs_get"
+  },
+  {
+    "path": "/api/cv",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_cv_upload"
+  },
+  {
+    "path": "/api/cv",
+    "methods": [
+      "DELETE"
+    ],
+    "endpoint": "api_cv_delete"
+  },
+  {
+    "path": "/api/cvs/<cv_id>/activate",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_cvs_activate"
+  },
+  {
+    "path": "/api/cvs/<cv_id>",
+    "methods": [
+      "DELETE",
+      "PATCH"
+    ],
+    "endpoint": "api_cvs_modify"
+  },
+  {
+    "path": "/api/cvs/<cv_id>/download",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_cvs_download"
+  },
+  {
+    "path": "/api/preferences",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "api_preferences"
+  },
+  {
+    "path": "/api/bookmarks",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "api_bookmarks"
+  },
+  {
+    "path": "/api/bookmarks/<bookmark_id>",
+    "methods": [
+      "DELETE"
+    ],
+    "endpoint": "api_bookmark_delete"
+  },
+  {
+    "path": "/api/activity",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_activity"
+  },
+  {
+    "path": "/api/jobs/detail",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_job_detail"
+  },
+  {
+    "path": "/api/ai/status",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_ai_status"
+  },
+  {
+    "path": "/api/tracker",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_tracker_get"
+  },
+  {
+    "path": "/api/tracker",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_tracker_add"
+  },
+  {
+    "path": "/api/tracker/<int:index>",
+    "methods": [
+      "PUT"
+    ],
+    "endpoint": "api_tracker_update"
+  },
+  {
+    "path": "/api/tracker/<int:index>",
+    "methods": [
+      "DELETE"
+    ],
+    "endpoint": "api_tracker_delete"
+  },
+  {
+    "path": "/api/search",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_search"
+  },
+  {
+    "path": "/api/jobs/cloud",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_job_cloud"
+  },
+  {
+    "path": "/api/evaluate",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_evaluate"
+  },
+  {
+    "path": "/api/generate-cover-letter",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_cover_letter"
+  },
+  {
+    "path": "/api/interview",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_interview"
+  },
+  {
+    "path": "/api/career-insights",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_career_insights"
+  },
+  {
+    "path": "/api/cv/review",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_cv_review"
+  },
+  {
+    "path": "/api/cv/assess",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_cv_assess"
+  },
+  {
+    "path": "/api/market/insights",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_market_insights"
+  },
+  {
+    "path": "/api/recommendations/choices",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "api_recommendation_choices"
+  },
+  {
+    "path": "/api/recommendations/choices/<choice_id>",
+    "methods": [
+      "DELETE"
+    ],
+    "endpoint": "api_delete_recommendation_choice"
+  },
+  {
+    "path": "/api/cv/drafts/from-recommendations",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_cv_from_recommendations"
+  },
+  {
+    "path": "/api/cv/drafts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "api_cv_drafts"
+  },
+  {
+    "path": "/api/cv/drafts/<draft_id>",
+    "methods": [
+      "DELETE",
+      "GET",
+      "PUT"
+    ],
+    "endpoint": "api_cv_draft"
+  },
+  {
+    "path": "/api/cv/drafts/<draft_id>/download",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_cv_draft_download"
+  },
+  {
+    "path": "/api/cv/drafts/<draft_id>/diff",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_cv_draft_diff"
+  },
+  {
+    "path": "/api/cv/elicit-questions",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "api_cv_elicit_questions"
+  },
+  {
+    "path": "/api/cv/elicit-answer",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_cv_elicit_answer"
+  },
+  {
+    "path": "/api/career/roadmap",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_career_roadmap_get"
+  },
+  {
+    "path": "/api/career/roadmap/generate",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_career_roadmap_generate"
+  },
+  {
+    "path": "/api/career/roadmap/milestones/<milestone_id>/status",
+    "methods": [
+      "PATCH",
+      "POST"
+    ],
+    "endpoint": "api_career_milestone_status"
+  },
+  {
+    "path": "/api/career/roadmap/milestone",
+    "methods": [
+      "PATCH",
+      "POST"
+    ],
+    "endpoint": "api_career_milestone_status"
+  },
+  {
+    "path": "/api/career/hub",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_career_hub_get"
+  },
+  {
+    "path": "/api/career/simulate-role",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_career_simulate_role"
+  },
+  {
+    "path": "/api/career/reframe-experience",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_career_reframe_experience"
+  },
+  {
+    "path": "/api/career/advisor/chat",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_career_advisor_chat"
+  },
+  {
+    "path": "/api/career/diagnostics",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_career_diagnostics_get"
+  },
+  {
+    "path": "/api/jobs/compare",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_compare_jobs"
+  },
+  {
+    "path": "/api/search/refine",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "api_refine_search"
+  },
+  {
+    "path": "/api/salary",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "api_salary"
+  },
+  {
+    "path": "/favicon.ico",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "favicon"
+  },
+  {
+    "path": "/preview/<page>",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "index"
+  },
+  {
+    "path": "/",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "index"
+  },
+  {
+    "path": "/resume-studio",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "resume_studio.studio"
+  },
+  {
+    "path": "/api/resumes/capabilities",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "resume_studio.get_capabilities"
+  },
+  {
+    "path": "/api/resumes/jobs",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "resume_studio.jobs"
+  },
+  {
+    "path": "/api/resumes",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "resume_studio.collection"
+  },
+  {
+    "path": "/api/resumes/import",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "resume_studio.import_resume"
+  },
+  {
+    "path": "/api/resumes/<resume_id>",
+    "methods": [
+      "DELETE",
+      "GET",
+      "PATCH"
+    ],
+    "endpoint": "resume_studio.item"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/versions",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "resume_studio.versions"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/restore",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "resume_studio.restore"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/sources/<source_id>",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "resume_studio.source"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/verify",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "resume_studio.verify"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/analyze",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "resume_studio.analyze"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/career-context",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "resume_studio.career_context"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/link-application",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "resume_studio.link_application"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/tailor",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "resume_studio.tailor"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/suggest",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "resume_studio.suggest"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/suggestions/<suggestion_id>",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "resume_studio.decide"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/render",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "resume_studio.render"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/download",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "resume_studio.download"
+  },
+  {
+    "path": "/api/resumes/<resume_id>/validate",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "resume_studio.validate"
+  },
+  {
+    "path": "/resume-studio/visual",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "visual_resume_studio.editor"
+  },
+  {
+    "path": "/api/studio/capabilities",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "visual_resume_studio.capabilities"
+  },
+  {
+    "path": "/api/studio/builder/drafts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.builder_drafts"
+  },
+  {
+    "path": "/api/studio/builder/drafts/<draft_id>",
+    "methods": [
+      "DELETE",
+      "GET",
+      "PATCH"
+    ],
+    "endpoint": "visual_resume_studio.builder_draft"
+  },
+  {
+    "path": "/api/studio/builder/drafts/<draft_id>/finish",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.finish_builder"
+  },
+  {
+    "path": "/api/studio/builder/profile",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "visual_resume_studio.builder_profile"
+  },
+  {
+    "path": "/api/studio/builder/extract",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.builder_extract"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/variant",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.variant"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "endpoint": "visual_resume_studio.document"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/preview",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.preview"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/title",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.rename"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/verify",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.verify"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/proposals/<proposal_id>/apply",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.apply"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/proposals/<proposal_id>/reject",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.reject"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/versions",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "visual_resume_studio.versions"
+  },
+  {
+    "path": "/api/studio/compare",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.compare"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/restore-difference",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.restore_difference"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/revert-change",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.revert_change"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/restore",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.restore"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/undo",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.undo"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/sync",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.sync"
+  },
+  {
+    "path": "/api/studio/templates",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.templates"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/inspect",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.inspect"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/template-preview",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.template_preview"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/agent",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_resume_studio.agent"
+  },
+  {
+    "path": "/api/studio/io-capabilities",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "visual_studio_io.io_capabilities"
+  },
+  {
+    "path": "/api/studio/import",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_studio_io.import_document"
+  },
+  {
+    "path": "/api/studio/resumes/<resume_id>/export",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "visual_studio_io.export_document"
+  },
+  {
+    "path": "/health/live",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "liveness"
+  },
+  {
+    "path": "/health/ready",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "readiness"
+  },
+  {
+    "path": "/api/admin/observability/health",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "operational_health"
+  },
+  {
+    "path": "/api/client-error",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "client_error"
+  },
+  {
+    "path": "/api/admin/observability/delivery/retry",
+    "methods": [
+      "POST"
+    ],
+    "endpoint": "retry_delivery"
+  },
+  {
+    "path": "/api/admin/observability/incidents",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "list_incidents"
+  },
+  {
+    "path": "/api/admin/observability/events",
+    "methods": [
+      "GET"
+    ],
+    "endpoint": "list_events"
+  },
+  {
+    "path": "/api/admin/observability/incidents/<incident_id>",
+    "methods": [
+      "PATCH"
+    ],
+    "endpoint": "update_incident"
+  }
+]

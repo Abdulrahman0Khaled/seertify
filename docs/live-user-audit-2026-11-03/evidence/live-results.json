@@ -1,0 +1,293 @@
+{
+  "steps": [
+    {
+      "name": "login",
+      "result": {
+        "user": false,
+        "loginVisible": false,
+        "toast": "تم استعادة جلستك"
+      },
+      "url": "https://references-refugees-ages-twisted.trycloudflare.com/"
+    },
+    {
+      "name": "tab search",
+      "status": "completed",
+      "result": {
+        "visibleText": "مساحة لخطوتك القادمة\nفرص كثيرة.\nمسار يشبهك.\n\nابحث عن الفرص المناسبة، واحفظ ما يهمك، وتابع طلباتك من مكان واحد.\n\nبحث أذكى. قرارات مدروسة.\nالتوصيات المقبولة (0)\nبوصلة مسارك\nYOUR NEXT CHAPTER / 01\nاختر خطوتك بثقة.\n\nالتوافق بداية القرار، والتفاصيل تكمله.\n\n0\nفرص محفوظة\n0\nطلبات تتابعها\n↙\nمساحتك تجمع البحث والمقارنة والتقديم.\nمحرك البحث عن الوظائف متعدد المصادر\nبوابة الوظائف\nجميع البوابات (الافتراضي)\n🇸🇦 تنقيب — السعودية (عبر فهرس البحث)\n🇸🇦 Bayt — السعودية (عبر فهرس البحث)\n🇸🇦 جدارات — السعودية (وظائف حكومية/رسمية)\n🇸🇦 Freehire — السعودية فقط\n🇸🇦 LinkedIn — السعودية فقط\nFreehire (عالمي / تقني / Remote)\nLinkedIn (عالمي / شامل)\nJobindex (الدنمارك Jobindex.dk)\nJobnet (بوابة الحكومة الدنماركية)\nJobdanmark.dk\nAkademikernes Jobbank\nالمسميات الوظيفية (متعدد)\nاختر مسمى أو أكثر\n\nاختر أكثر من مسمى من القائمة، أو اكتب مسمى جديداً وأضفه.\n\nالموقع / المدينة / الدولة (متعدد)\nاختر المدن أو الدول\n\nاختر عدة مدن، أو اكتب مدينة أخرى ثم اضغط إضافة.\n\nفلاتر وخيارات إضافية\nبحث عام\nبحث حسب ملفي واهتماماتي\nاكتشف وظائف لي دون كتابة\nمن سيرتك وملفك والوظائف التي اهتممت بها\n+ AI & Generative AI Engineer\n+ AI Engineer & Solutions Architect\nساعدني في صياغة بحث أدق\nماذا تطلب الوظائف من مهارات وشهادات؟\n\nاختر مسميات ومواقع، أو اضغط «اكتشف وظائف لي» للبدء من ملفك واهتماماتك.\n\nأفق · مساحة لمستقبلك المهني\nNEXT CHAPTER ↗"
+      }
+    },
+    {
+      "name": "tab evaluator",
+      "status": "completed",
+      "result": {
+        "visibleText": "مساحة لخطوتك القادمة\nهل هذه الوظيفة مناسبة لك؟\n\nأضف تفاصيل الوظيفة وقارن متطلباتها بخبراتك ومهاراتك.\n\nالتوصيات المقبولة (0)\nتحليل ومطابقة الوظيفة\n\nيقيم النظام الوظيفة مع ملفك الشخصي الخاص ويستخرج نقاط القوة ونسب التوافق.\n\nالسيرة المستخدمة في البحث والتحليل\nAbdulrahman Halemadin artificial intelligence\nالمسمى الوظيفي\nاسم الشركة\nالوصف الوظيفي والمتطلبات\nتحليل التوافق الآن\nتحليل ذكي مفصل عند الضغط على التقييم\n\nالتحليل الذكي والكتابة متاحان عند طلبهما. نتائج البحث تستخدم مطابقة سريعة.\n\nلم يتم إجراء تحليل بعد\n\nاختر وظيفة من نتائج البحث واضغط على \"تقييم\"، أو الصق الوصف الوظيفي يدوياً.\n\nأفق · مساحة لمستقبلك المهني\nNEXT CHAPTER ↗"
+      }
+    },
+    {
+      "name": "tab bookmarks",
+      "status": "completed",
+      "result": {
+        "visibleText": "مساحة لخطوتك القادمة\nفرص تستحق العودة إليها\n\nراجع الوظائف التي حفظتها واختر خطوتك التالية.\n\nالتوصيات المقبولة (0)\nالوظائف المحفوظة\n\nاحتفظ بالوظائف للعودة إليها لاحقاً. الحفظ لا يسجل تقديم طلب.\n\nالبحث في المحفوظات\n\nلم تحفظ وظائف بعد. اضغط علامة الحفظ على أي نتيجة للعودة إليها هنا.\n\nأفق · مساحة لمستقبلك المهني\nNEXT CHAPTER ↗"
+      }
+    },
+    {
+      "name": "tab tracker",
+      "status": "completed",
+      "result": {
+        "visibleText": "مساحة لخطوتك القادمة\nطلباتك، بوضوح\n\nتابع كل طلب من المسودة حتى العرض الوظيفي.\n\nالتوصيات المقبولة (0)\nإجمالي تقديماتي\n0\nمسودات (Drafted)\n0\nقيد المتابعة (Active)\n0\nمقابلات (Interview)\n0\nعروض (Offer)\n0\nتم التوظيف (Hired)\n0\nجميع الحالات\nDrafted\nApplied\nInterview\nOffer\nHired\nRejected/Closed\nإضافة تقديم جديد\nالتاريخ\tالشركة\tالوظيفة\tالحالة\tالتقييم\tملاحظات\tإجراءات\nلا توجد طلبات مسجلة في حسابك تطابق البحث.\nأفق · مساحة لمستقبلك المهني\nNEXT CHAPTER ↗"
+      }
+    },
+    {
+      "name": "tab salary",
+      "status": "completed",
+      "result": {
+        "visibleText": "مساحة لخطوتك القادمة\nتعرّف على الرواتب\n\nابحث عن مؤشرات الرواتب وقارن بين الشركات.\n\nالتوصيات المقبولة (0)\nأداة الاستعلام ومقارنة الرواتب\n\nابحث عن مؤشرات الرواتب المرجعية للشركات (Index 100 = متوسط السوق).\n\nبحث\nأفق · مساحة لمستقبلك المهني\nNEXT CHAPTER ↗"
+      }
+    },
+    {
+      "name": "tab career",
+      "status": "completed",
+      "result": {
+        "visibleText": "مساحة لخطوتك القادمة\nمسارك المهني والجاهزية\n\nحلل فجواتك، واكتشف مساراتك الأربعة، وتابع خارطة تطورك المهني.\n\nالتوصيات المقبولة (0)\nابدأ من هنا: كيف أستخدم مساري المهني؟\n\n١. راجع سيرتك والوظيفة المستهدفة. ٢. افهم ما يحتاج توثيقاً أو تعلّماً. ٣. نفّذ خطوة من خطة التطوير ثم حدّث التحليل.\n\nراجع سيرتي والوظيفة المستهدفة\nما الذي أحتاج تحسينه؟\nابدأ خطة التطوير\nدليل الأدوات ومعنى النتائج\n\nجارٍ تحديث التحليل من معلوماتك المحفوظة…\n\n--\nجاهزية\nجاري التحميل...\n--\nجاهزية المسار المهني\n\nتقدير مبني على سيرتك المختارة وبيانات متطلبات الوظائف المتاحة.\n\n تحديث التحليل\n اختبر جاهزيتك لوظيفة أخرى\nنقاط قوتك وما يحتاج تحسيناً\n\nابدأ بما يحتاج توثيقاً في سيرتك، ثم بما يحتاج تعلّماً أو خبرة إضافية. الأرقام بجوار التصنيفات هي عدد العناصر.\n\nشهادات قد تدعم هدفك\nمشاريع تثبت مهاراتك عملياً\nاختبر جاهزيتك لوظيفة أخرى\nمقارنة محلية\nمحاكاة\nأبرز صلة خبرتك بالوظيفة\nيعرض مصدر الصياغة\n\nاعرض كيف ترتبط خبرتك الحالية بالوظيفة المستهدفة، مع مقارنة الصياغة المقترحة بالنص الأصلي.\n\n اعرض الصياغة المقترحة لخبراتي\n\nاضغط لعرض الصياغة المقترحة ومصدرها في خبرتك.\n\nأربعة اتجاهات لمسارك المهني\nخارطة طريق التطوير (14 / 45 / 90 يوماً)\nإنشاء خطة محدثة\nاسأل مستشارك المهني\nجاهز\nمرحباً بك! أنا مستشارك المهني المسند إلى بيانات سوق العمل وملفك الشخصي. اسألني عن أفضل مسار لك، أو كيف تسد فجواتك، أو جاهزيتك لمسمى وظيفي معين.\nإرسال\nمسودة سيرة لكل مسار\n\nأنشئ مسودة موجهة ثم راجع تغييراتها ومصادر المعلومات قبل استخدامها.\n\n مسودة سيرة جديدة\nأفق · مساحة لمستقبلك المهني\nNEXT CHAPTER ↗"
+      }
+    },
+    {
+      "name": "tab profile",
+      "status": "completed",
+      "result": {
+        "visibleText": "مساحة لخطوتك القادمة\nخبراتك تصنع الفرق\n\nحدّث ملفك وسيرتك لتجد فرصاً أقرب إلى أهدافك.\n\nالتوصيات المقبولة (0)\nالتخصيص من نشاطي\nتعلم اهتماماتي من الوظائف التي أشاهدها وأحفظها وأتقدم لها\n3 نشاط محفوظ لتخصيص الاقتراحات\nمسح سجل التخصيص\nالملف الشخصي والمهارات (خاص بحسابك فقط)\n\nتُحفظ هذه التخصيصات والمهارات وسيرتك الذاتية بشكل معزول تماماً ومحمي داخل حسابك الشخصي (لا يمكن لأي مستخدم آخر رؤيتها أو التأثير عليها).\n\nتخصيص الوظائف والبحث بواسطة السيرة الذاتية (CV)\n\nارفع سيرتك لاستخراج معلوماتها وتخصيص البحث محلياً. يمكنك طلب مراجعة ذكية أو مسودة جديدة عند الحاجة.\n\nخاص بحسابك\nسيرتك وملفك خاصان بحسابك. عند طلب تحليل ذكي، تُرسل المعلومات اللازمة للتحليل إلى مزود النموذج. تُحفظ المسودة منفصلة عن سيرتك الأصلية لتراجعها وتعدلها.\nمكتبة سيرتي — اختر السيرة المستخدمة\nAbdulrahman Halemadin artificial intelligence\n\nاختر سيرة لكل مسار مهني. البحث والتقييم والمسودات تستخدم السيرة المختارة، وتبقى بقية السير محفوظة.\n\nعدّل اسم السيرة ومسارها\nنزّل السيرة الأصلية\n\nالسيرة المختارة: Abdulrahman Halemadin artificial intelligence\n\nAbdulrahman Halemadin artificial intelligence\nتم الرفع: 10/14/2026\n•\n43 KB\nالبحث بوظائف سيرتي\nحذف السيرة\nالمسمى المستخرج:\nAI & Generative AI Engineer\nسنوات الخبرة المقدرة:\n3 سنوات\nالمستوى الوظيفي:\nMiddle\nكلمات بحث مقترحة ومستخرجة من سيرتك:\n AI & Generative AI Engineer\n AI Engineer & Solutions Architect\n Consulting\n generative ai\n computer vision\n compliance\n machine learning\n presentation skills\n generative ai computer vision\nاسم السيرة (اختياري)\nمسميات هذه السيرة (اختياري، حتى 4)\nاستخدم السيرة الجديدة بعد رفعها\nملف السيرة الذاتية\nرفع وتحليل السيرة\n\nPDF، DOCX، TXT، MD، TEX — حتى 5 ميجابايت. اختر ملفاً يحتوي على نص قابل للقراءة.\n\nكل رفع يضيف سيرة جديدة؛ لا يستبدل الملفات السابقة.\n\nمساعد السيرة الذاتية\nخصص للوظيفة الموجودة في التقييم\n\nالمراجعة والمسودة اعتماداً على سيرتك وملفك المحفوظين.\n\nراجع سيرتي واقترح تحسينات\nأنشئ مسودة سيرة من معلوماتي\n\nيُطلب التحليل عند الضغط فقط. تعديل المسودات وتنزيلها لا يستهلك النموذج.\n\nالمسودة تستخدم معلوماتك المثبتة وتحتاج مراجعتك. تبقى السيرة الأصلية محفوظة، وتظهر المعلومات الناقصة لتكملها.\n\nقيّم اكتمال سيرتي مجاناً\n\nفحص محلي للمعلومات ووضوح النص والكلمات المذكورة؛ ليس ضمان قبول أو محاكاة لنظام ATS. يستخدم الوظيفة المختارة عند تفعيل التخصيص.\n\nمسودات سيرتي المحفوظة\nلا توجد مسودات محفوظة بعد\nتحديث\nالاسم الكامل\nالمسمى المهني المستهدف\nالمسميات التي أبحث عنها (حتى 4)\nالمواقع المفضلة (كل موقع في سطر)\nاللغات ومستواك فيها (كل لغة في سطر)\nالبريد الإلكتروني\nرقم الهاتف\nسنوات الخبرة\nالمهارات التقنية (مفصولة بفواصل)\nنبذة عن مسارك المهني\nخبراتي وأم"
+      }
+    },
+    {
+      "name": "tab admin",
+      "status": "completed",
+      "result": {
+        "visibleText": "مساحة لخطوتك القادمة\nلوحة الإدارة والتحكم\n\nالتحكم بمحرك الذكاء الاصطناعي وإدارة حسابات ومستخدمي المنصة.\n\nالتوصيات المقبولة (0)\nمراقبة النظام وتنبيهات المالك\nتحديث\n\n19 مشكلة مفتوحة · 0 قيد المتابعة · 4 تمت معالجتها\n\nتنبيهات تيليجرام: 90 أُرسلت · 0 بانتظار الإرسال · 0 تعذّر إرسالها. مدة الاحتفاظ: 14 يوماً.\n\nالأعطال الحرجة لها أولوية. تُجمع بقية التنبيهات، وتبقى تفاصيل كل الأحداث هنا دون إرسال رسالة لكل تكرار.\n\n35 فحصاً دورياً · 3 مكوّنات تحتاج متابعة\n\nآخر فحص: 11/3/2026, 7:10:13 PM\n\nالتخزين: 17.7% · الذاكرة: 79.2%\n\ndatabase:archive: بيانات المكوّن: archive\n\ndatabase:events: بيانات المكوّن: events\n\ndatabase:market: بيانات المكوّن: market\n\nحالة المشكلة \nجميع الحالات\nمفتوحة\nقيد المتابعة\nتمت المعالجة\n\nhttp · UNAUTHORIZED · 401\n\nمفتوحة · تكررت 50 مرة · 11/3/2026, 7:10:19 PM\n\nتحقق من خدمة الهوية والشبكة والصلاحيات؛ لا تتجاوز التحقق من الهوية.\n\nالطلب: d5875ad2f0924dc181400c370d9f2d25\n\nتتبع الطلب\nقيد المتابعة\nتمت المعالجة\n\nhttp · SESSION_EXPIRED · 401\n\nمفتوحة · تكررت 1 مرة · 11/3/2026, 7:08:50 PM\n\nتحقق من خدمة الهوية والشبكة والصلاحيات؛ لا تتجاوز التحقق من الهوية.\n\nالطلب: b8da0653ccb24e21b32fabb38b2b7da5\n\nتتبع الطلب\nقيد المتابعة\nتمت المعالجة\n\nwatchdog · resources:load_per_core\n\nتمت المعالجة · تكررت 46 مرة · 11/3/2026, 7:05:43 PM\n\nراجع مصدر استهلاك المورد؛ لا تحذف بيانات المستخدمين أو تعِد تشغيل الخدمات جماعياً تلقائياً.\n\nالطلب: 0a64079608b84312a89e46ad02e6746d\n\nتتبع الطلب\nقيد المتابعة\nمفتوحة\n\nwatchdog · database:events\n\nمفتوحة · تكررت 8 مرة · 11/3/2026, 7:04:45 PM\n\nفحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً.\n\nالطلب: 85038fe81cc448d3ae6952591ce5cc6c\n\nتتبع الطلب\nقيد المتابعة\nتمت المعالجة\n\nwatchdog · database:market\n\nمفتوحة · تكررت 21 مرة · 11/3/2026, 6:47:55 PM\n\nفحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً.\n\nالطلب: cc0889e66848417288c63a6ed52aec69\n\nتتبع الطلب\nقيد المتابعة\nتمت المعالجة\n\nwatchdog · database:archive\n\nمفتوحة · تكررت 22 مرة · 11/3/2026, 6:47:52 PM\n\nفحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً.\n\nالطلب: 4412a725af8f4781bc0d4f7e64343a25\n\nتتبع الطلب\nقيد المتابعة\nتمت المعالجة\n\nmarket_sweep · SWEEP_DEGRADED\n\nمفتوحة · تكررت 18 مرة · 11/3/2026, 2:39:57 AM\n\nراجع نتائج الجولة وأخطاء المصادر؛ عدم وجود نتائج وحده لا يثبت تعطل المصدر.\n\nالطلب: 918ccba9050d476fb849ffaaa1d370d4\n\nتتبع الطلب\nقيد المتابعة\nتمت المعالجة\n\ntanqeeb · SOURCE_TIMEOUT · 504\n\nمفتوحة · تكررت 31 مرة · 11/3/2026, 2:25:08 AM\n\nتحقق من مهل"
+      }
+    },
+    {
+      "name": "salary lookup Microsoft",
+      "status": "completed",
+      "result": "انتقل إلى المحتوى\nالمساعد الذكي جاهز\nAbdulrahman Khaled\nAdmin\n English\nمساحتك المهنية\n/\nاستعلام الرواتب\n↗\nأفق\nAI JOB SEARCH\n\nمساحتك المهنية\n\nالبحث عن الوظائف\nتقييم ومطابقة الوظيفة\nالوظائف المحفوظة\n0\nمتابعة الطلبات (خاص)\n0\nاستعلام الرواتب\nمساري المهني\nالملف الشخصي والمهارات\nاستوديو السيرة · Resume Studio\nالإدارة\n19 مشكلة\n✳\n\nخطوتك القادمة، أكثر وضوحاً.\n\nابحث بوعي. اختر بثقة.\nمساحة لخطوتك القادمة\nتعرّف على الرواتب\n\nابحث عن مؤشرات الرواتب وقارن بين الشركات.\n\nالتوصيات المقبولة (0)\nأداة الاستعلام ومقارنة الرواتب\n\nابحث عن مؤشرات الرواتب المرجعية للشركات (Index 100 = متوسط السوق).\n\nبحث\nMicrosoft\n Lyngby\nAll Employees\n550 موظف\nالمؤشر المرجعي: 128.5 (+28.5%)\nSoftware Engineering\n320 موظف\nالمؤشر المرجعي: 134 (+34.0%)\nأفق · مساحة لمستقبلك المهني\nNEXT CHAPTER ↗"
+    },
+    {
+      "name": "search freehire Riyadh",
+      "status": "completed",
+      "result": {
+        "cards": 10,
+        "text": "tware Engineer\n+ AI & Generative AI Engineer\n+ AI Engineer & Solutions Architect\nساعدني في صياغة بحث أدق\n10 وظيفة · Software Engineer\nماذا تطلب الوظائف من مهارات وشهادات؟\nFreehire\n2026-10-11\nSoftware Engineer\nClient of imploy\n61%\nتوافق أولي\nRiyadh, Saudi Arabia\napi\ncsharp\ngit\njava\njavascript\npython\nلماذا هذه الدرجة؟\nأضف للمقارنة\nالتقديم ↗\nتخصيص السيرة\nالتفاصيل\nقيّم الآن\nتتبع الطلب\nغير مهتم\nFreehire\n2026-10-15\nsoftware\ndevelopment\nsolutions\nSoftware Engineer\nImploy\n60%\nتوافق أولي\nRiyadh, Saudi Arabia\napi\ngit\nversion-control\nلماذا هذه الدرجة؟\nأضف للمقارنة\nالتقديم ↗\nتخصيص السيرة\nالتفاصيل\nقيّم الآن\nتتبع الطلب\nغير مهتم\nFreehire\n2026-09-21\nsoftware\nstrong\nmaintain\nSoftware Engineer\nSpecialized Security Services\n56%\nتوافق أولي\nRiyadh, Saudi Arabia\ncsharp\njava\nmysql\noracle\npython\nsql\nلماذا هذه الدرجة؟\nأضف للمقارنة\nالتقديم ↗\nتخصيص السيرة\nالتفاصيل\nقيّم الآن\nتتبع الطلب\nغير مهتم\nFreehire\n2026-09-09\nsoftware\nstrong\ndevelop\nSoftware Engineer\nS3 Arabia\n55%\nتوافق أولي\nRiyadh- jeddah, Saudi Arabia\nangular\ncsharp\njava\njavascript\nlaravel\nmysql\nلماذا هذه الدرجة؟\nأضف للمقارنة\nالتقديم ↗\nتخصيص السيرة\nالتفاصيل\nقيّم الآن\nتتبع الطلب\nغير مهتم\nFreehire\n2026-10-29\nsoftware\nmore\nmembers\nSoftware Engineer\nDXC Technology\n48%\nتوافق أولي\nSAU - RIYADH\nلماذا هذه الدرجة؟\nأضف للمقارنة\nالتقديم ↗\nتخصيص السيرة\nالتفاصيل\nقيّم الآن\nتتبع الطلب\nغير مهتم\nFreehire\n2026-10-25\nsoftware\napplication\nengineer\nSoftware Engineer\nClearTrail Technologies Pvt. Ltd.\n48%\nتوافق أولي\nRiyadh, Saudi Arabia\ncsharp\ndotnet\nلماذا هذه الدرجة؟\nأضف للمقارنة\nالتقديم ↗\nتخصيص السيرة\nالتفاصيل\nقيّم الآن\nتتبع الطلب\nغير مهتم\nFreehire\n2026-02-25\nsoftware\npractices\nknowledge\nsoftware engineer\nJobs for Humanity\n55%\nتوافق أولي\nRiyadh, sa\nagile\napi\naws\nazure\nci-cd\ncloud\nلماذا هذه الدرجة؟\nأضف للمقارنة\nالتقديم ↗\nتخصيص السيرة\nالتفاصيل\nقيّم الآن\nتتبع الطلب\nغير مهتم\nFreehire\n2026-11-01\nsoftware\nsupport\ndxc\nSoftware Engineer - Learn, Build & Collaborate\nDXC Technology Company\n48%\nتوافق أولي\nRiyadh, Saudi Arabia\nلماذا هذه الدرجة؟\nأضف للمقارنة\nالتقديم ↗\nتخصيص السيرة\nالتفاصيل\nقيّم الآن\nتتبع الطلب\nغير مهتم\nFreehire\n2026-10-19\nweb\ndevelopment\ndesign\nSoftware Engineer\nFts Ksa\n48%\nتوافق أولي\nRiyadh, Saudi Arabia\nلماذا هذه الدرجة؟\nأضف للمقارنة\nالتقديم ↗\nتخصيص السيرة\nالتفاصيل\nقيّم الآن\nتتبع الطلب\nغير مهتم\nFreehire\n2026-10-08\nour\nproject\nvelstar\nSoftware Engineer\nQTC\n48%\nتوافق أولي\nRiyadh, Saudi Arabia\necommerce\nshopify\nلماذا هذه الدرجة؟\nأضف للمقارنة\nالتقديم ↗\nتخصيص السيرة\nالتفاصيل\nقيّم الآن\nتتبع الطلب\nغير مهتم\nأفق · مساحة لمستقبلك المهني\nNEXT CHAPTER ↗"
+      }
+    },
+    {
+      "name": "visual resume studio",
+      "status": "completed",
+      "result": {
+        "url": "https://references-refugees-ages-twisted.trycloudflare.com/resume-studio/visual",
+        "text": "انتقل إلى مساحة التصميم\n↗\nأفق\nRESUME STUDIO\nافتح سيرة أو أنشئ مستندًا\nمحرر البيانات\n◷ الإصدارات\nتصدير\n↗\n▤ احترافي · ATS\n▧ تصميم حر\nمحتوى منظم، وتدفق واضح للقارئ وأنظمة التوظيف\n↶\n↷\n−\n75%\n＋\n⛶\nالتصميم\nالعناصر\nالأصل\nمساحتك المهنية\n＋\nاختر سيرة…\n↥\nاستيراد سيرتك\nPDF، Word أو صورة\n✓ مراجعة المعلومات المهنية\nقالب يعبّر عنك\nقابل للتخصيص\n\nابدأ ببنية واضحة، ثم أضف لمستك.\n\n＋ حفظ التصميم كقالب خاص\n□ بدء صفحة فارغة\nتخطيط الصفحة\nA4\nالأعمدة\nعمود واحد\nعمودان\nثلاثة أعمدة\nإظهار الأدلة والمحاذاة\nمحاذاة تلقائية إلى الشبكة\n＋ صفحة\nحذف الصفحة\nأضف إلى التصميم\nT\nعنوان\n¶\nنص\n―\nفاصل\n▰\nشكل\n▤\nقسم\n▧\nصورة\n↗ العودة إلى منصة أفق\nArial\nIBM Plex Arabic\nGeorgia\nTimes New Roman\nSans serif\n10\n11\n12\n14\n16\n18\n20\n24\n28\n32\n40\nB\nI\nU\nA\n☷\n≡\n☰\n1.2\n1.5\n1.8\n2.0\n↗\nسيرتك، كما تريدها\nمساحة A4\nCV\nمساحتك. قصتك. فرصتك التالية.\n\nاستورد سيرتك لتحرير كل فقرة، أو ابدأ مستندًا جديدًا.\n\nاستيراد سيرة ذاتية ↥\nالبدء من صفحة جديدة\n\nيبقى المحتوى المهني مستقلًا عن التصميم، مع سجل لكل تعديل.\n\nالتحرير المحلي لا يستهلك رصيد AI\nمساحة خاصة، وإصدارات مستقلة\n✧\nشريكك في الصياغة\n\nيفهم المحتوى والتصميم\n\n✧\nلنمنح خبرتك حضورًا أوضح.\n\nأستطيع تحسين صياغتك، مراجعة سيرتك، أو اقتراح تعديل في التصميم. ستراجع التغييرات قبل تطبيقها.\n\n✦ راجع سيرتي\n↗ حسّن الملخص المهني\n▧ اجعل التصميم أكثر رسمية\n＋ أضف قسم المشاريع\nطلبك للمساعد\nحقائقك أولًا، والقرار لك\n↑\nإضافة وظيفة مستهدفة"
+      }
+    },
+    {
+      "name": "mobile home",
+      "status": "completed",
+      "result": {
+        "width": 390,
+        "scrollWidth": 390
+      }
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/auth/me",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/login",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/observability/incidents",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/observability/health",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv/drafts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/users",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/career/hub",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/salary",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/observability/incidents",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/observability/health",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/search",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/jobs/cloud",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "path": "/api/auth/me",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/ai/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/observability/incidents",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/bookmarks",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/preferences",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/tracker",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/profile",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/admin/observability/health",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/cv",
+      "status": 200,
+      "method": "GET"
+    }
+  ],
+  "errors": [
+    "Cannot set properties of null (setting 'onchange')"
+  ]
+}

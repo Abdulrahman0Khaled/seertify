@@ -1,0 +1,134 @@
+[
+  {
+    "sample": 1,
+    "time": 1793738014.2522514,
+    "checks": [
+      {
+        "base": "http://127.0.0.1:5000",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 683
+      },
+      {
+        "base": "https://references-refugees-ages-twisted.trycloudflare.com",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 805
+      }
+    ]
+  },
+  {
+    "sample": 2,
+    "time": 1793738025.7578292,
+    "checks": [
+      {
+        "base": "http://127.0.0.1:5000",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 128
+      },
+      {
+        "base": "https://references-refugees-ages-twisted.trycloudflare.com",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 532
+      }
+    ]
+  },
+  {
+    "sample": 3,
+    "time": 1793738036.4301007,
+    "checks": [
+      {
+        "base": "http://127.0.0.1:5000",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 23
+      },
+      {
+        "base": "https://references-refugees-ages-twisted.trycloudflare.com",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 428
+      }
+    ]
+  },
+  {
+    "sample": 4,
+    "time": 1793738046.8868716,
+    "checks": [
+      {
+        "base": "http://127.0.0.1:5000",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 60
+      },
+      {
+        "base": "https://references-refugees-ages-twisted.trycloudflare.com",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 323
+      }
+    ]
+  },
+  {
+    "sample": 5,
+    "time": 1793738057.2736428,
+    "checks": [
+      {
+        "base": "http://127.0.0.1:5000",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 49
+      },
+      {
+        "base": "https://references-refugees-ages-twisted.trycloudflare.com",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 316
+      }
+    ]
+  },
+  {
+    "sample": 6,
+    "time": 1793738067.6402926,
+    "checks": [
+      {
+        "base": "http://127.0.0.1:5000",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 16
+      },
+      {
+        "base": "https://references-refugees-ages-twisted.trycloudflare.com",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "ms": 523
+      }
+    ]
+  }
+]

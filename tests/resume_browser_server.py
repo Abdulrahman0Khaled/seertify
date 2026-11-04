@@ -32,6 +32,59 @@ USER = {"id": "resume-e2e-alice", "email": "alice@example.test", "name": "Alice 
 web_app.get_current_user = lambda: dict(USER)
 web_app.app.config.update(TESTING=True, MAX_CONTENT_LENGTH=6 * 1024 * 1024)
 
+if os.environ.get("RESUME_BROWSER_GEMINI_OFFLINE_REJECTION") == "true":
+    if os.environ.get("RESUME_BROWSER_LIVE_AI") == "true":
+        raise RuntimeError("Offline rejection and live acceptance modes are mutually exclusive")
+    import httpx
+    from ai_service import AIConfig, AIService
+    offline_attempts = 0
+    def reject_gemini(client, request, *args, **kwargs):
+        global offline_attempts
+        offline_attempts += 1
+        print("OFFLINE_GEMINI_REJECTION", offline_attempts, flush=True)
+        return httpx.Response(400, request=request, json={"error": {
+            "code": "invalid_request", "message": "Synthetic offline rejection"}})
+    # Double the actual SDK transport, never the Flask application endpoints.
+    # No real credentials are loaded; this transport never opens a connection.
+    httpx.Client.send = reject_gemini
+    os.environ["AI_ENABLED"] = "true"
+    offline_service = AIService(DATA / "offline-ai.sqlite3", config=AIConfig(
+        provider="gemini", api_key="offline-synthetic-key", model="gemini-3.8-flash", max_attempts=1))
+    web_app._ai_service = lambda user: offline_service
+
+if os.environ.get("RESUME_BROWSER_LIVE_AI") == "true":
+    # Explicit opt-in only: two synthetic acceptance calls, no production user
+    # data or identity changes. Credentials stay in this process's memory.
+    from dataclasses import replace
+    from ai_service import AIConfig, AIService
+    allowed = {"AI_PROVIDER", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "GEMINI_API_KEY", "GEMINI_MODEL", "AI_MAX_PROMPT_PRICE", "AI_MAX_COMPLETION_PRICE"}
+    config_file = ROOT / ".env"
+    if config_file.is_file():
+        for line in config_file.read_text(encoding="utf-8-sig").splitlines():
+            name, sep, value = line.partition("=")
+            if sep and name.strip() in allowed:
+                os.environ[name.strip()] = value.strip().strip('"\'')
+    config = AIConfig.from_env()
+    config = replace(config, daily_usd=min(config.daily_usd, .02), daily_calls=2,
+                     max_input_tokens=min(config.max_input_tokens, 24000), max_output_tokens=2000,
+                     max_attempts=1, reasoning_enabled=False)
+    os.environ["AI_ENABLED"] = "true"
+    evidence_dir = ROOT / ".runtime/ai-resume-studio-verification"
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    # Preserve real, synthetic-only transport rejection evidence. Never record
+    # headers, credentials or successful provider content here.
+    import httpx, json
+    from tests.gemini_synthetic_diagnostics import capture_rejection
+    original_send = httpx.Client.send
+    def diagnostic_send(client, req, *args, **kwargs):
+        response = original_send(client, req, *args, **kwargs)
+        capture_rejection(evidence_dir, req, response,
+            (os.environ.get("GEMINI_API_KEY"), os.environ.get("OPENROUTER_API_KEY")))
+        return response
+    httpx.Client.send = diagnostic_send
+    live_service = AIService(evidence_dir / "synthetic-live-ai.sqlite3", config=config)
+    web_app._ai_service = lambda user: live_service
+
 if os.environ.get("RESUME_BROWSER_MOCK_OCR") == "true":
     # Explicit offline provider fixture: no SDK/network path or real credential.
     import json

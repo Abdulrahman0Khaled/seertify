@@ -11,6 +11,17 @@ module.exports = {chooseCustomRoles};
 // Extracted-template fixtures must serve the same local assets as Flask.
 function applicationHandler(html, repo) {
  const fs=require('node:fs'),path=require('node:path');
+ // The production template now contains Jinja feature branches. Serving its
+ // raw source activates preview-only navigation and resets the test page when
+ // a user returns to Search. Render those branches just as Flask does, with
+ // test telemetry/storage isolated before importing the application.
+ if(html.includes('{%') || html.includes('{{')) {
+  const rendered=require('node:child_process').spawnSync('/usr/bin/python3',['-c',
+   'import sys, tests, web_app\nfrom flask import render_template_string\nwith web_app.app.test_request_context("/"):\n print(render_template_string(sys.stdin.read(), orbit_preview_page=""))'],
+   {cwd:repo,input:html,encoding:'utf8'});
+  if(rendered.status!==0)throw new Error(rendered.stderr || 'Could not render browser fixture');
+  html=rendered.stdout;
+ }
  return (req,res)=>{
   const pathname=new URL(req.url,'http://127.0.0.1').pathname;
   if(pathname.startsWith('/static/')){

@@ -1,0 +1,45 @@
+{
+  "status": "PASS_SCOPED",
+  "build": {
+    "build_id": "0d5de1152c86-a82796473dff92511cdf",
+    "git_revision": "0d5de1152c86b6d01a9a53f75384d93cd7822561",
+    "runtime_hash": "a82796473dff92511cdf",
+    "source_hash": "8334b36a4168a16d",
+    "started_at": "2026-11-03T20:31:59+00:00",
+    "working_tree_dirty_at_start": true
+  },
+  "python": {
+    "total": 1186,
+    "passed": 1183,
+    "skipped": 3,
+    "failed": 0,
+    "seconds": 110.753
+  },
+  "live_journeys": 14,
+  "live_studio_ai_checks": 3,
+  "browser_page_errors": 0,
+  "live_observed_5xx": 0,
+  "server_5xx_events_since_release": {},
+  "monitoring_checks": 35,
+  "monitoring_failed_checks": 0,
+  "cleanup": {
+    "temporary_account_deleted": true,
+    "synthetic_workspace_deleted": true,
+    "sessions_removed": 7,
+    "credentials_file_removed": true
+  },
+  "files": {
+    "web_app.py": "8334b36a4168a16d04ad36ced9c639acbb284f26695d5c7a42b4c32bff9c176f",
+    "ai_service.py": "43b57b723f3dafbb3c4e7e01382d714efec1a4b1dce99adf206c7e510db3e64a",
+    "observability.py": "58e4cc697316a768a11baa805df9706fc259d0c5eac72dfb97a31b7aa3e3f4d5",
+    "web_observability.py": "784757c62221d6a4d70fee275d92cfe840d48ca13a16936cdb6479cdd0de548b",
+    "system_watchdog.py": "ba5bb8e9bde4a89496f4ed6ea60502044bf0fb6a79c7921a62f3b3b980852a05",
+    "templates/resume_studio.html": "1da0dab0118a1b72d36410e21fe81cfbdc71fe2a09f5b5b9eeea08d2f4f176e8",
+    "templates/visual_resume_studio.html": "3e4c465c9c3beaecc2c9ea47d667d5656d2ea70213ed242e29e864b155bf686c",
+    "tests/browser_helpers.cjs": "41973554f0fef8e6bbfc51b47f12a0fb58d48dd7f6fab27f6ef783377df7d2da",
+    "tests/test_stability_release.py": "b32a1c50c6a848d967e4c6b068b7e72a557ac9820dd6fd8f0052f9b1d7d47c5a",
+    "tests/browser_stability_release.cjs": "c27331811836033cc4bfef3207cb11cbae9c436561a4345163aca491a32cf8cb",
+    "tests/test_gemini_interactions_contract.py": "cd0fc26883f9d259354feda65e93b6febf9193d589546b4458ef6aa6b134bab4",
+    "tests/test_observability.py": "aea27bc74794161469758824e57ef5f6f4fc57a6cc9caaa1b558a331784164bb"
+  }
+}

@@ -1,0 +1,446 @@
+{
+  "schema_version": "1.0",
+  "document_id": "09cbdca3ca574c32b7a8108d35000f7b",
+  "version_id": 20,
+  "language": "ar",
+  "pages": [
+    {
+      "id": "page-1",
+      "width": 794.0,
+      "height": 1123.0
+    },
+    {
+      "id": "page-a3b2e66968814ea2",
+      "width": 794.0,
+      "height": 1123.0
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-basics",
+      "title": "البيانات الشخصية",
+      "order": 0,
+      "visible": true
+    }
+  ],
+  "elements": [
+    {
+      "id": "field-basics-name",
+      "type": "heading",
+      "text": "ليلى اختبار",
+      "page_id": "page-1",
+      "section_id": "section-basics",
+      "field_path": "basics.name",
+      "source_reference_ids": [],
+      "reading_order": 0,
+      "style": {
+        "font_family": "Georgia",
+        "font_size": 36.0,
+        "font_weight": 700,
+        "color": "#172554",
+        "background": "transparent",
+        "align": "center",
+        "direction": "rtl",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#172554",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 64.0,
+        "y": 64.0,
+        "width": 666.0,
+        "height": 110.80000000000001,
+        "column": 0
+      },
+      "rich_text": {
+        "content": [
+          {
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "text": "ليلى اختبار",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "field-basics-label",
+      "type": "text",
+      "text": "مهندسة برمجيات",
+      "page_id": "page-1",
+      "section_id": "section-basics",
+      "field_path": "basics.label",
+      "source_reference_ids": [],
+      "reading_order": 1,
+      "style": {
+        "font_family": "Georgia",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#243342",
+        "background": "transparent",
+        "align": "center",
+        "direction": "rtl",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 64.0,
+        "y": 181.8,
+        "width": 666.0,
+        "height": 29.599999999999998,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "el-9980c45e-565",
+      "type": "text",
+      "text": "خبرة 🤖 في بناء واجهات Python آمنة Python",
+      "page_id": "page-1",
+      "section_id": "",
+      "field_path": "sections.0.items.0",
+      "source_reference_ids": [],
+      "reading_order": 2,
+      "style": {
+        "font_family": "Georgia",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#243342",
+        "background": "transparent",
+        "align": "start",
+        "direction": "rtl",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 64.0,
+        "y": 238.4,
+        "width": 666.0,
+        "height": 60.400000000000006,
+        "column": 0
+      },
+      "rich_text": {
+        "content": [
+          {
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "marks": [
+                  {
+                    "attrs": {
+                      "color": null,
+                      "fontFamily": "IBM Plex Sans Arabic",
+                      "fontSize": "18px"
+                    },
+                    "type": "textStyle"
+                  },
+                  {
+                    "type": "bold"
+                  }
+                ],
+                "text": "خبرة 🤖 في بناء واجهات Python آمنة Python",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "el-84c8e1d1-fdc",
+      "type": "line",
+      "text": "",
+      "page_id": "page-1",
+      "section_id": "",
+      "field_path": "",
+      "source_reference_ids": [],
+      "reading_order": 3,
+      "style": {
+        "font_family": "Georgia",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#243342",
+        "background": "transparent",
+        "align": "center",
+        "direction": "rtl",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 64.0,
+        "y": 305.8,
+        "width": 666.0,
+        "height": 4.0,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "el-e493f399d6f54e5f",
+      "type": "line",
+      "text": "",
+      "page_id": "page-1",
+      "section_id": "",
+      "field_path": "",
+      "source_reference_ids": [],
+      "reading_order": 4,
+      "style": {
+        "font_family": "Georgia",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#243342",
+        "background": "transparent",
+        "align": "start",
+        "direction": "rtl",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 64.0,
+        "y": 316.8,
+        "width": 666.0,
+        "height": 4.0,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    }
+  ],
+  "content": {
+    "schema_version": "1.0",
+    "language": "ar",
+    "career_level": "",
+    "basics": {
+      "name": "ليلى اختبار",
+      "label": "مهندسة برمجيات",
+      "email": "",
+      "phone": "",
+      "location": "",
+      "summary": "",
+      "url": "",
+      "profiles": []
+    },
+    "work": [],
+    "education": [],
+    "certificates": [],
+    "skills": [],
+    "projects": [],
+    "languages": [],
+    "sections": [
+      {
+        "id": "studio-additions",
+        "title": "",
+        "items": [
+          "خبرة 🤖 في بناء واجهات Python آمنة Python"
+        ]
+      }
+    ],
+    "section_order": [],
+    "evidence": [
+      {
+        "id": "ev-0002",
+        "field_path": "basics.label",
+        "source_type": "user",
+        "source_id": "",
+        "original_text": "مهندسة برمجيات",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T16:59:24Z"
+      },
+      {
+        "id": "ev-edit-a4a14a5e142f49cb",
+        "field_path": "basics.name",
+        "source_type": "user",
+        "source_id": "studio-user-edit",
+        "original_text": "ليلى اختبار",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T16:59:26Z"
+      },
+      {
+        "id": "ev-edit-362e6db108954647",
+        "field_path": "sections.0.id",
+        "source_type": "user",
+        "source_id": "studio-user-edit",
+        "original_text": "studio-additions",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T16:59:28Z"
+      },
+      {
+        "id": "ev-edit-cd02988a9d1b4949",
+        "field_path": "sections.0.items.0",
+        "source_type": "user",
+        "source_id": "studio-user-edit",
+        "original_text": "خبرة 🤖 في بناء واجهات Python آمنة Python",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-10-23T16:59:30Z"
+      }
+    ]
+  },
+  "styles": {
+    "composition": "linear",
+    "heading_font": "Georgia",
+    "heading_size": 19.0,
+    "name_size": 36.0,
+    "header_align": "center",
+    "heading_treatment": "rule",
+    "accent": "#172554",
+    "block_gap": 7.0,
+    "section_gap": 20.0
+  },
+  "layout": {
+    "mode": "ats",
+    "columns": [
+      1.0
+    ],
+    "gap": 28.0,
+    "padding": 64.0
+  },
+  "source_references": [],
+  "template_id": "template-d20f3b81fc86417a9d4be7d78f739f54",
+  "agent_operations": [
+    {
+      "template_id": "ats-classic",
+      "tool": "apply_template"
+    },
+    {
+      "tool": "set_page_size"
+    },
+    {
+      "element_id": "field-basics-name",
+      "tool": "replace_text"
+    },
+    {
+      "tool": "add_element"
+    },
+    {
+      "element_id": "el-9980c45e-565",
+      "tool": "replace_text"
+    },
+    {
+      "element_id": "el-9980c45e-565",
+      "tool": "replace_text"
+    },
+    {
+      "element_id": "el-9980c45e-565",
+      "tool": "replace_text"
+    },
+    {
+      "tool": "set_title"
+    },
+    {
+      "tool": "set_mode"
+    },
+    {
+      "element_id": "el-9980c45e-565",
+      "tool": "move_element"
+    },
+    {
+      "element_id": "el-9980c45e-565",
+      "tool": "resize_element"
+    },
+    {
+      "tool": "set_columns"
+    },
+    {
+      "tool": "add_page"
+    },
+    {
+      "element_id": "el-9980c45e-565",
+      "page_id": "page-a3b2e66968814ea2",
+      "tool": "move_element"
+    },
+    {
+      "tool": "add_element"
+    },
+    {
+      "element_id": "el-84c8e1d1-fdc",
+      "tool": "set_element_style"
+    },
+    {
+      "template_id": "executive",
+      "tool": "apply_template"
+    },
+    {
+      "tool": "restore_version"
+    },
+    {
+      "template_id": "template-d20f3b81fc86417a9d4be7d78f739f54",
+      "tool": "apply_template"
+    }
+  ],
+  "warnings": [
+    "The document is reconstructed as editable text; original typography is approximate.",
+    "Changing modes may reflow positions and page breaks; review the preview."
+  ]
+}

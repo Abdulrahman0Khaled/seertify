@@ -1,5 +1,6 @@
 """Report a degraded feature even when its deterministic fallback succeeds."""
 import re
+from urllib.parse import quote, urlencode
 from monitoring_catalog import feature_for
 from observability import exception_frames, get_monitor
 
@@ -7,6 +8,27 @@ from observability import exception_frames, get_monitor
 SOURCE_CODES = {401: "SOURCE_UNAUTHORIZED", 402: "SOURCE_USAGE_LIMIT", 403: "SOURCE_FORBIDDEN",
                 404: "SOURCE_NOT_FOUND", 408: "SOURCE_TIMEOUT", 429: "SOURCE_RATE_LIMITED",
                 503: "SOURCE_UNAVAILABLE", 504: "SOURCE_TIMEOUT"}
+
+
+def search_recovery(warnings, queries):
+    """Explicit user navigation when an external source refuses server access.
+
+    These links are not retrieved jobs and must never enter the result list.
+    Hosts and paths are fixed here, not taken from provider error messages.
+    """
+    query = next((str(q).strip()[:100] for q in queries or [] if str(q).strip()), "")
+    failed = {w.get("portal") for w in warnings if isinstance(w, dict)}
+    links = []
+    for portal, name in (("bayt", "Bayt"), ("jobbank", "Jobbank")):
+        if portal not in failed:
+            continue
+        if portal == "bayt":
+            slug = quote(re.sub(r"\s+", "-", query.lower()), safe="-")
+            url = "https://www.bayt.com/en/saudi-arabia/jobs/" + (slug + "-jobs/" if slug else "")
+        else:
+            url = "https://jobbank.dk/job/?" + urlencode({"key": query})
+        links.append({"portal": portal, "name": name, "url": url})
+    return links
 
 
 def degraded(operation, error=None, *, feature="", code="FEATURE_DEGRADED", impact="", action="", status=None):

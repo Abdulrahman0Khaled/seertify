@@ -1,0 +1,96 @@
+/* Editor chrome shares the platform language. Resume pages retain their own document styles. */
+.afaq-design .brand{color:var(--ink);font-family:AfaqPlex,system-ui,sans-serif;font-weight:600;font-size:27px;gap:11px;text-decoration:none}
+.afaq-design .brand small{color:var(--muted);font-size:8px;font-weight:400;letter-spacing:1.7px}
+.afaq-design :is(.studio-header,.topbar){background:var(--afaq-nav);border-bottom:1px solid var(--line);height:76px;box-sizing:border-box}
+.afaq-design :is(.studio-header,.topbar) button:not(.dark):not(.primary){color:var(--ink);border-color:var(--line)}
+.afaq-design :is(.studio-header,.topbar) input{color:var(--ink);background:transparent}
+.afaq-design .topbar>nav>a{display:none}
+.afaq-design .quiet-link{color:var(--muted)}
+.afaq-design :is(button,.button){border-radius:var(--afaq-control);border-color:var(--line);transition:background .2s,border-color .2s;box-sizing:border-box}
+.afaq-design :is(button,.button):hover{border-color:var(--line-strong);background:var(--subtle)}
+.afaq-design :is(button.primary,.button.dark,.send-button){background:var(--afaq-action);color:var(--afaq-action-ink);border:1px solid var(--afaq-action)}
+.afaq-design :is(button.primary,.button.dark,.send-button):hover{background:var(--afaq-action);color:var(--afaq-action-ink);filter:brightness(.97)}
+.afaq-design :is(.panel,.document-toolbar,fieldset){background:var(--afaq-panel);border-color:var(--line);border-radius:var(--afaq-radius)}
+.afaq-design :is(input,select,textarea):not([type=checkbox]):not([type=color]):not([type=range]){border-color:var(--line-strong);border-radius:var(--afaq-control);background:var(--afaq-surface);color:var(--ink)}
+.afaq-design :is(label,legend){color:var(--ink)}
+.afaq-design :is(.small,.muted,.document-heading span,.mode-caption,.canvas-heading,.canvas-bottom,.compose-footer){color:var(--muted)}
+.afaq-design :is(.badge,.tiny-badge,.selection-badge){color:var(--accent)!important;background:var(--subtle);border:1px solid var(--line);border-radius:7px}
+.afaq-design dialog{background:var(--afaq-surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--afaq-radius);box-shadow:0 20px 80px #03091b55}
+.afaq-design dialog::backdrop{background:#061026aa;backdrop-filter:blur(6px)}
+.afaq-design :is(.export-grid button,.version-row,.proposal-diff){border-color:var(--line);background:var(--afaq-raised);color:var(--ink)}
+.afaq-design :is(.export-grid b,.export-grid span,.version-row small){color:var(--muted)}
+.afaq-design .intro{padding:26px 28px;border:1px solid var(--line);border-radius:var(--afaq-radius);background:radial-gradient(ellipse at 0 0,var(--afaq-glow),transparent 65%),var(--afaq-surface);margin-bottom:24px}
+.afaq-design .intro h1{color:var(--ink);font-size:32px;line-height:1.6}
+.afaq-design .intro .eyebrow{color:var(--accent);font-size:11px}
+.afaq-design .studio-stamp{border-color:var(--line-strong);color:var(--accent);font-size:32px;width:94px;height:94px}
+.afaq-design .panel h2{color:var(--ink);font-size:18px;font-weight:600}
+.afaq-design .panel h3{color:var(--ink)}
+.afaq-design .topbar{padding-inline:30px}
+.afaq-design .topbar nav{gap:12px}
+.afaq-design .workspace-bar{background:var(--afaq-raised);border-color:var(--line)}
+.afaq-design .mode-switch{background:var(--subtle);border-color:var(--line);border-radius:11px}
+.afaq-design .mode-switch button{color:var(--muted)}
+.afaq-design .mode-switch .active{background:var(--afaq-surface);color:var(--accent);border-radius:8px;box-shadow:inset 0 0 0 1px var(--line)}
+.afaq-design .studio-shell{height:calc(100dvh - 187px)}
+.afaq-design :is(.library-sidebar,.agent-sidebar){background:var(--afaq-surface);border-color:var(--line)}
+.afaq-design :is(.side-tabs,.library-section,.agent-heading,.canvas-bottom){border-color:var(--line)}
+.afaq-design .side-tabs button{color:var(--muted);border-radius:0}
+.afaq-design .side-tabs .active{color:var(--accent)}
+.afaq-design .side-tabs .active::after{background:var(--accent)}
+.afaq-design .sidebar-title>span{color:var(--muted)}
+.afaq-design .import-button{background:var(--afaq-raised);color:var(--accent);border-color:var(--line-strong);border-radius:12px}
+.afaq-design .import-button small{color:var(--muted)}
+.afaq-design .text-button{color:var(--accent)}
+.afaq-design .template-card.active .template-thumb{border-color:var(--accent);box-shadow:0 0 0 2px var(--afaq-glow)}
+.afaq-design .template-card.active .template-thumb::after{background:var(--afaq-action);color:var(--afaq-action-ink)}
+.afaq-design .template-name{color:var(--ink)}
+.afaq-design .template-name small{color:var(--muted)}
+.afaq-design :is(.format-toolbar,.agent-compose,.element-properties){background:var(--afaq-surface);border-color:var(--line)}
+.afaq-design .canvas-area{background:transparent}
+.afaq-design .canvas-viewport{background-image:radial-gradient(var(--line) .7px,transparent .7px);background-size:18px 18px;scrollbar-color:var(--line-strong) transparent}
+.afaq-design .agent-compose{border-radius:16px;background:var(--afaq-raised)}
+.afaq-design .agent-compose textarea{background:transparent}
+.afaq-design :is(.agent-welcome h3,.agent-heading h2){color:var(--ink)}
+.afaq-design :is(.agent-welcome p,.agent-heading p,.sidebar-footer){color:var(--muted)}
+.afaq-design .agent-avatar{color:var(--accent);background:var(--subtle);border-color:var(--line)}
+.afaq-design .agent-welcome .welcome-star{color:var(--accent);background:none;display:inline-block;margin-bottom:18px}
+.afaq-design .suggestion-chips button{color:var(--muted);background:var(--afaq-raised);border-color:var(--line);border-radius:9px}
+.afaq-design .empty-state{color:var(--muted)}
+.afaq-design .empty-state h1{color:var(--ink);font-size:26px;font-weight:600;line-height:1.8}
+.afaq-design .empty-state p{color:var(--muted)}
+.afaq-design .empty-art{background:var(--afaq-surface);border-color:var(--line);box-shadow:8px 8px 0 var(--subtle);border-radius:8px}
+.afaq-design .empty-art span,.afaq-design .empty-art::after{color:var(--accent)}
+.afaq-design .empty-art i{background:var(--line-strong)}
+.afaq-design .proposal-panel{background:var(--afaq-raised);border-color:var(--line);border-radius:15px}
+.afaq-design .proposal-panel h3{color:var(--accent)}
+.afaq-design :is(.selection-menu,.element-list-item.active){background:var(--afaq-surface);color:var(--accent);border-color:var(--line)}
+.afaq-design .selection-menu button{color:var(--accent)}
+.afaq-design .toast{background:var(--afaq-action);color:var(--afaq-action-ink);border-radius:12px}
+.afaq-design :is(.canvas-bottom,.chat-message){background:var(--afaq-raised);color:var(--ink)}
+.afaq-design .chat-message.user{background:var(--subtle)}
+.afaq-design .chat-message.error{background:#9f33331a;color:var(--gap,#e1a9a9)}
+.afaq-design .agent-symbol{background:var(--subtle);color:var(--accent)}
+.afaq-design .agent-online{background:var(--accent)}
+.afaq-design .compose-footer>span,.afaq-design .agent-compose textarea::placeholder{color:var(--muted)}
+.afaq-design .format-toolbar .active{background:var(--subtle);color:var(--accent)}
+.afaq-design #status:not(:empty){background:var(--subtle);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+.afaq-design #status.error{background:#9f33331a;color:var(--gap,#cc8d8d);border-color:#9f333355}
+.afaq-design :is(.agent-welcome p,.suggestion-chips button,.import-button,.library-sidebar label,.library-sidebar select){font-size:12px}
+.afaq-design .agent-compose>textarea{font-size:13px;line-height:1.9}
+.afaq-design :is(.agent-heading p,.canvas-heading,.sidebar-title>span,.tiny-badge,.template-name small,.compose-footer>span,.mode-caption,.document-heading span){font-size:10px}
+/* Document content stays independent of the interface appearance and is white in either mode. */
+.afaq-design :is(.resume-page,.resume-paper){color:#1b3140;background:#fff;color-scheme:light;--ink:#1b3140;--muted:#647882;--accent:#186b62;--line:#dfe6e8;--surface:#fff;--soft:#edf6f2}
+@media(min-width:1600px){.afaq-design .studio-shell{height:calc(100dvh - 187px)}}
+@media(max-width:950px){.afaq-design .studio-shell{height:auto}.afaq-design :is(.canvas-area,.library-sidebar){height:calc(100dvh - 187px)}.afaq-design .header-actions{gap:7px}}
+@media(max-width:650px){.afaq-design .studio-header{height:70px;padding-inline:12px;gap:10px;flex-wrap:wrap;align-content:center}.afaq-design .brand{font-size:22px;gap:6px}.afaq-design .brand .afaq-emblem{width:30px!important;height:32px!important;border-radius:10px!important}.afaq-design .brand .afaq-emblem svg{width:23px;height:23px}.afaq-design .studio-header .brand>span:last-child{display:none}.afaq-design .header-actions{gap:4px}.afaq-design .header-actions .afaq-theme-toggle{width:32px;min-height:34px;padding:6px}.afaq-design .header-actions .button{padding:8px 10px}.afaq-design .document-heading input{width:132px;font-size:12px}.afaq-design .document-heading{min-width:0}.afaq-design .topbar{height:auto;min-height:76px;padding:12px 16px;flex-wrap:wrap}.afaq-design .topbar .brand small{font-size:7px;letter-spacing:.6px}.afaq-design .intro{padding:22px}.afaq-design .intro h1{font-size:25px}.afaq-design .studio-stamp{display:none}.afaq-design .studio-shell{height:auto;min-height:0}.afaq-design .library-sidebar{height:auto;min-height:0}.afaq-design .canvas-area{height:650px;min-height:0}.afaq-design .agent-sidebar{height:auto}.afaq-design .workspace-bar{padding-inline:8px;gap:6px}.afaq-design .mode-switch button{padding-inline:7px}.afaq-design .panel{padding:19px}.afaq-design :is(input,select,textarea):not([type=checkbox]):not([type=color]):not([type=range]){font-size:16px}.afaq-design .document-heading input{font-size:12px}}
+@media print{.afaq-page-navigation{display:none!important}}
+/* Keep native iOS form focus readable without an automatic page zoom. */
+@media(max-width:950px), (pointer:coarse){
+  .afaq-design :is(input,select,textarea):not([type=checkbox]):not([type=color]):not([type=range]){font-size:16px!important}
+}
+/* Older browsers retain a usable viewport when dynamic units are absent. */
+@supports not (height:100dvh){
+  .afaq-design .studio-shell{height:calc(100vh - 187px)}
+  @media(max-width:950px){.afaq-design .studio-shell{height:auto}.afaq-design :is(.canvas-area,.library-sidebar){height:calc(100vh - 187px)}}
+  @media(max-width:650px){.afaq-design .canvas-area{height:650px}.afaq-design .library-sidebar{height:auto}}
+}

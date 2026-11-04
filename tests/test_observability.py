@@ -115,6 +115,17 @@ class StorageTests(MonitorCase):
             second.provider_succeeded("scope")
             self.assertEqual(self.monitor.admit("scope"), 0)
 
+    def test_request_rejection_does_not_pause_unrelated_provider_work(self):
+        for status in (400, 413, 422):
+            self.monitor.provider_failed("scope", status)
+            self.assertEqual(self.monitor.admit("scope"), 0)
+            with self.monitor.connection() as con:
+                con.execute("INSERT OR REPLACE INTO circuits VALUES (?,?,?,?)",
+                            ("scope", 1, time.time() + 300, status))
+            self.assertEqual(self.monitor.admit("scope"), 0)
+        self.monitor.provider_failed("scope", 401)
+        self.assertGreater(self.monitor.admit("scope"), 0)
+
     def test_policy_covers_requested_codes_and_unknown_codes(self):
         for code in (400, 401, 403, 404, 408, 413, 429, 500, 503, 504, 402, 422, 599):
             self.assertTrue(policy(code)["action"])
@@ -225,6 +236,7 @@ class RecoveryTests(MonitorCase):
         self.assertEqual(raised.exception.code, "upstream_forbidden")
         self.assertNotIn("test-operational-secret", str(raised.exception))
         self.assertEqual(factory.call_args.kwargs["http_options"]["retry_options"]["attempts"], 1)
+        self.assertIsNone(client.interactions.sdk_configuration.retry_config)
         self.assertEqual(factory.call_args.kwargs["http_options"]["timeout"], 35000)
 
     def test_gemini_generated_sdk_headers_and_symbolic_code(self):

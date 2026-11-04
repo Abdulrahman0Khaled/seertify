@@ -30,6 +30,10 @@ class SourceFailure(RuntimeError):
 
 def cli_failure(stderr):
     """Extract only a numeric status; never propagate a CLI's private error text."""
+    # Jobbank's CLI reports its Cloudflare refusal without a numeric HTTP
+    # status. Preserve that diagnosis instead of disguising it as a 502.
+    if re.search(r"blocking automated requests with Cloudflare bot protection", str(stderr)[:16000], re.I):
+        return SourceFailure(403)
     status = None
     try:
         value = json.loads(stderr)

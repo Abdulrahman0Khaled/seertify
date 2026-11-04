@@ -1,0 +1,27 @@
+/* Opt-in, real provider acceptance via real Flask endpoints and Chromium.
+   The fixture caps calls at two and cost at $0.02; fictional input only. */
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {spawn}=require('node:child_process');
+const {chromium}=require(process.env.RESUME_PLAYWRIGHT_MODULE||'/tmp/ai-job-ui-browser/node_modules/playwright');
+if(process.env.RESUME_VERIFY_LIVE_AI!=='true')throw Error('Opt in with RESUME_VERIFY_LIVE_AI=true. This test uses the configured provider.');
+const root=path.resolve(__dirname,'..'),out=path.join(root,'.runtime/ai-resume-studio-verification');fs.mkdirSync(out,{recursive:true});
+const port=5137,base=`http://127.0.0.1:${port}`;
+const server=spawn(process.env.RESUME_BROWSER_PYTHON||path.join(root,'.runtime/resume-venv/bin/python'),['tests/resume_browser_server.py',String(port)],{cwd:root,env:{...process.env,PYTHONUNBUFFERED:'1',RESUME_BROWSER_LIVE_AI:'true'},stdio:['ignore','pipe','pipe']});let serverLog='',browser,page;server.stdout.on('data',c=>serverLog+=c);server.stderr.on('data',c=>serverLog+=c);
+const report={status:'running',synthetic_only:true,max_calls:2,max_usd:.02,checks:[],usage:[]};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function main(){
+ for(let i=0;i<150;i++){try{if((await fetch(base+'/api/studio/capabilities')).ok)break;}catch{}if(server.exitCode!==null)throw Error('Fixture could not start');await sleep(200);}
+ browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||'/home/ubuntu/.cache/ms-playwright/chromium-1243/chrome-linux-arm64/chrome',args:['--no-sandbox']});
+ page=await browser.newPage({viewport:{width:1600,height:1000}});page.setDefaultTimeout(45000);
+ await page.goto(base+'/resume-studio/visual?new=1',{waitUntil:'networkidle'});await page.locator('[data-builder-start="conversation"]').click();await page.locator('[data-builder-path="document.language"]').selectOption('en');
+ await page.locator('#builderUseProvider').check();await page.locator('#builderChatInput').fill('Name: Mira Synthetic; Title: Software Engineer; Email: mira@example.invalid; Summary: Built Python services with a team. I worked as Engineer at Synthetic Labs from 2021 to 2024.');
+ const extractionPromise=page.waitForResponse(r=>r.url().endsWith('/api/studio/builder/extract'),{timeout:120000});await page.locator('#builderSend').click();let response=await extractionPromise;const extracted=await response.json();report.usage.push(extracted.usage||{});if(!response.ok()){report.provider_error_code=extracted.provider_code||extracted.code;throw Error('Live wizard extraction failed');}
+ assert.equal(extracted.mode,'provider_literal_extraction');assert.ok(extracted.proposals.some(p=>p.path==='basics.name'));assert.ok(extracted.proposals.some(p=>p.path==='work'));await page.locator('#builderApplyAnswers').click();await page.locator('[data-builder-step="10"]').click();await page.locator('#builderFinish').click();await page.locator('#builderDialog').waitFor({state:'hidden'});await page.waitForFunction(()=>!!window.visualStudio.document);
+ let doc=await page.evaluate(()=>window.visualStudio.document);assert.equal(doc.content.basics.name,'Mira Synthetic');assert.equal(doc.content.work[0].name,'Synthetic Labs');report.checks.push('Real provider extracted multiple identity and employment fields; approved through guided UI');
+ const paragraph=doc.elements.find(e=>e.field_path==='basics.summary');assert.ok(paragraph);const before=paragraph.text;
+ await page.locator(`[data-element-id="${paragraph.id}"]`).hover();const agentPromise=page.waitForResponse(r=>r.url().endsWith('/agent'),{timeout:120000});await page.locator(`[data-element-id="${paragraph.id}"] [data-paragraph-action="rewrite"]`).click();response=await agentPromise;const proposal=await response.json();report.usage.push(proposal.usage||{});if(!response.ok()){report.provider_error_code=proposal.provider_code||proposal.code;throw Error('Live paragraph planning failed');}
+ assert.ok(proposal.proposal_id);assert.equal((await page.evaluate(()=>window.visualStudio.document)).content.basics.summary,before);await page.locator('#applyProposal').click();await page.waitForFunction(v=>window.visualStudio.document.version_id>v,doc.version_id);doc=await page.evaluate(()=>window.visualStudio.document);assert.notEqual(doc.content.basics.summary,before);assert.ok(!/\d/.test(doc.content.basics.summary));report.checks.push('Real provider paragraph edit passed evidence guards, remained a proposal until approval and synchronized canonical content');
+ await page.locator('#historyButton').click();await page.locator('[data-revert-change]').first().click();await page.locator('#historyDialog').waitFor({state:'hidden'});assert.equal((await page.evaluate(()=>window.visualStudio.document)).content.basics.summary,before);report.checks.push('Accepted live AI paragraph rewrite individually reverted through history UI');
+ const cost=report.usage.reduce((sum,u)=>sum+(u.usd||0),0);assert.ok(cost<=.02);report.reported_usd=cost;report.status='passed';await page.screenshot({path:path.join(out,'live-ai-approved-reverted.png')});
+}
+main().catch(e=>{report.status='failed';report.error=e.message;console.error(e.message);process.exitCode=1;}).finally(async()=>{fs.writeFileSync(path.join(out,'live-ai-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));if(browser)await browser.close();server.kill('SIGTERM');});

@@ -1,0 +1,154 @@
+{
+  "ok": true,
+  "extraction": {
+    "text": "Morgan Sample\nSoftware Engineer\nmorgan.synthetic@example.test\nExperience\nExample Labs 2021 - 2024\nBuilt Python services and APIs\nEducation\nExample University",
+    "language": "en",
+    "warnings": [
+      "Spoken languages were not confirmed. Add a Languages section or declare proficiency in your profile.",
+      "قسم الخبرات موجود لكن لم نقرأ منه أي وظيفة — صيغة السيرة غير معتادة. أعد رفعها بصيغة نصّية واضحة إن كانت النتيجة ناقصة.",
+      "Imported facts are unconfirmed; review them before using this resume.",
+      "This import rebuilds content from extracted text; original layout is not preserved.",
+      "Local OCR may misread names, dates and mixed Arabic text; review extracted facts."
+    ],
+    "quality": 0.093,
+    "status": "needs_review",
+    "method": "utf-8",
+    "pages": null,
+    "quality_assessment": {
+      "version": "1",
+      "status": "usable",
+      "pages": [
+        {
+          "page_number": 1,
+          "method": "utf-8",
+          "version": "1",
+          "status": "usable",
+          "needs_ocr": false,
+          "reasons": [],
+          "score": 1.0,
+          "metrics": {
+            "visible_characters": 139,
+            "letter_ratio": 0.914,
+            "single_character_token_ratio": 0.0,
+            "has_images": false
+          },
+          "limitations": [
+            "Heuristic text usability does not establish extraction completeness or factual truth."
+          ]
+        }
+      ],
+      "requires_user_review": true,
+      "completeness_verified": false
+    },
+    "visual_layout": {
+      "pages": [
+        {
+          "page_number": 1,
+          "width": 794,
+          "height": 529.33,
+          "lines": [
+            {
+              "text": "Morgan Sample",
+              "bbox": [
+                44.46,
+                46.58,
+                186.85,
+                23.82
+              ],
+              "font_size": 23.82,
+              "confidence": 0.955,
+              "method": "tesseract"
+            },
+            {
+              "text": "Software Engineer",
+              "bbox": [
+                43.41,
+                87.87,
+                164.09,
+                17.47
+              ],
+              "font_size": 17.47,
+              "confidence": 0.96,
+              "method": "tesseract"
+            },
+            {
+              "text": "morgan.synthetic@example.test",
+              "bbox": [
+                43.93,
+                124.92,
+                292.19,
+                17.47
+              ],
+              "font_size": 17.47,
+              "confidence": 0.89,
+              "method": "tesseract"
+            },
+            {
+              "text": "Experience",
+              "bbox": [
+                44.46,
+                173.62,
+                132.33,
+                23.82
+              ],
+              "font_size": 23.82,
+              "confidence": 0.96,
+              "method": "tesseract"
+            },
+            {
+              "text": "Example Labs 2021 - 2024",
+              "bbox": [
+                43.93,
+                214.91,
+                238.2,
+                17.47
+              ],
+              "font_size": 17.47,
+              "confidence": 0.944,
+              "method": "tesseract"
+            },
+            {
+              "text": "Built Python services and APIs",
+              "bbox": [
+                43.93,
+                251.96,
+                268.9,
+                17.47
+              ],
+              "font_size": 17.47,
+              "confidence": 0.898,
+              "method": "tesseract"
+            },
+            {
+              "text": "Education",
+              "bbox": [
+                44.46,
+                300.66,
+                116.98,
+                18.53
+              ],
+              "font_size": 18.53,
+              "confidence": 0.96,
+              "method": "tesseract"
+            },
+            {
+              "text": "Example University",
+              "bbox": [
+                43.93,
+                341.95,
+                172.56,
+                17.47
+              ],
+              "font_size": 17.47,
+              "confidence": 0.95,
+              "method": "tesseract"
+            }
+          ]
+        }
+      ],
+      "method": "tesseract",
+      "reconstruction": "professional"
+    },
+    "text_sha256": "c45f3808cda8f3d0e47f6a60ed60c92ff091e4ad1ed4c35a88431abbef947850"
+  }
+}

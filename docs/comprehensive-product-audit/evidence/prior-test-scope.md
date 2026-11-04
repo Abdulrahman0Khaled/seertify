@@ -1,0 +1,7 @@
+# مراجعة نطاق الفحص السابق
+
+tests/browser_horizon.cjs: fixture mobile_ui_server؛route.fulfill لـ/api/search و/api/admin/users؛فتح7تبويباتبـswitchTab؛ادعاءالحفظلهAPIحقيقيفيfixture،بينمانتائجالمصدرمصطنعة؛يكتبصورًاقديمةفلمتُشغلالنسخةالأصليةخلالهذاالتدقيق.
+
+tests/browser_accessibility.cjs: استخراجHTML_TEMPLATEبـAST؛خادمNode؛route.fulfillلكل/api؛BROWSER_REAL_STYLESاختياري؛فحوصfocusومفاتيحومظهرمفيدةولاليستمصادقة/بحث/إدارةحية. طبقةOrbitتغيرالأدواربعدهاعلىالواجهةالحقيقية.
+
+tests/browser_visual_resume_studio.cjs: خادمFlaskمعزولوهويّةمستبدلةوAIمعطل؛نتيجتهالجديدةتوقفعندPNGبعدخطواتناجحة،ولايصحإعادةنتيجة25/25التاريخيةلهذهالجولة.

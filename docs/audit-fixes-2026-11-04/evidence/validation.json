@@ -1,0 +1,24 @@
+{
+  "python": {
+    "cases": 1193,
+    "skipped": 3,
+    "status": "OK"
+  },
+  "browser": {
+    "groups": 3,
+    "status": "PASS"
+  },
+  "operational_e2e": {
+    "passed": 9,
+    "total": 9
+  },
+  "cleanup": {
+    "live_user_deleted": true,
+    "operational_user_deleted": true,
+    "workspaces_removed": true
+  },
+  "remaining_external_blockers": [
+    "Bayt automatic retrieval:403",
+    "Jobbank automatic retrieval:403"
+  ]
+}

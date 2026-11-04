@@ -1,0 +1,86 @@
+[
+  {
+    "full_name": "reactive-resume/reactive-resume",
+    "default_branch": "main",
+    "pushed_at": "2026-10-20T09:58:51Z",
+    "archived": false,
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "html_url": "https://github.com/reactive-resume/reactive-resume"
+  },
+  {
+    "full_name": "xitanggg/open-resume",
+    "default_branch": "main",
+    "pushed_at": "2024-10-29T07:41:51Z",
+    "archived": false,
+    "license": {
+      "key": "agpl-3.0",
+      "name": "GNU Affero General Public License v3.0",
+      "spdx_id": "AGPL-3.0",
+      "url": "https://api.github.com/licenses/agpl-3.0",
+      "node_id": "MDc6TGljZW5zZTE="
+    },
+    "html_url": "https://github.com/xitanggg/open-resume"
+  },
+  {
+    "full_name": "jsonresume/resume-schema",
+    "default_branch": "master",
+    "pushed_at": "2026-06-12T11:52:05Z",
+    "archived": true,
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "html_url": "https://github.com/jsonresume/resume-schema"
+  },
+  {
+    "full_name": "GrapesJS/grapesjs",
+    "default_branch": "dev",
+    "pushed_at": "2026-10-15T09:12:32Z",
+    "archived": false,
+    "license": {
+      "key": "other",
+      "name": "Other",
+      "spdx_id": "NOASSERTION",
+      "url": null,
+      "node_id": "MDc6TGljZW5zZTA="
+    },
+    "html_url": "https://github.com/GrapesJS/grapesjs"
+  },
+  {
+    "full_name": "resume-matcher/resume-matcher-templates",
+    "default_branch": "main",
+    "pushed_at": "2026-10-09T13:52:05Z",
+    "archived": false,
+    "license": {
+      "key": "apache-2.0",
+      "name": "Apache License 2.0",
+      "spdx_id": "Apache-2.0",
+      "url": "https://api.github.com/licenses/apache-2.0",
+      "node_id": "MDc6TGljZW5zZTI="
+    },
+    "html_url": "https://github.com/resume-matcher/resume-matcher-templates"
+  },
+  {
+    "full_name": "ueberdosis/tiptap",
+    "default_branch": "main",
+    "pushed_at": "2026-10-20T19:36:31Z",
+    "archived": false,
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "html_url": "https://github.com/ueberdosis/tiptap"
+  }
+]

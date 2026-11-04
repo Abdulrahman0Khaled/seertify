@@ -40,8 +40,6 @@
  function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
  function processingControls(){
   const remote=caps?.ingest?.external_ocr,enabled=remote?.enabled===true;
-  $('externalOcr').disabled=busy||!enabled;$('ocrMode').disabled=busy||!enabled||!$('externalOcr').checked;
-  if(!enabled)$('externalOcr').checked=false;
   $('ocrAvailability').textContent=enabled?text('مُعدّ عبر ','Configured through ')+remote.provider+' · '+remote.model+text('؛ الحد الأقصى للصفحات: ','; maximum pages: ')+remote.limits.max_pages:text('المعالجة الخارجية غير مجهزة. يلزم نموذج يدعم PDF في إعدادات مزود المنصة.','External processing is not configured. Set a PDF-capable model for the platform provider.');
  }
  function usageNote(usage){
@@ -49,7 +47,7 @@
   return usage.cost_known?text(' احتُسب الطلب ضمن ميزانيتك.',' This request counted toward your budget.'):text(' التكلفة الفعلية غير متاحة؛ بقي حجز الميزانية احتياطيًا.',' Actual cost is unavailable; the budget reservation was retained.');
  }
  async function api(path,method='GET',data,refresh=true,idempotencyKey=crypto.randomUUID()){
-  const controller=new AbortController(),timeout=data instanceof FormData&&data.get('run_ocr')==='true'?120000:45000,timer=setTimeout(()=>controller.abort(),timeout);
+  const controller=new AbortController(),timeout=data instanceof FormData?120000:45000,timer=setTimeout(()=>controller.abort(),timeout);
   let response;
   try{response=await fetch(path,{method,credentials:'same-origin',signal:controller.signal,
     ...(data===undefined?{}:data instanceof FormData?{headers:{'Idempotency-Key':idempotencyKey},body:data}:{headers:{'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify(data)})});}
@@ -63,7 +61,7 @@
   if(!response.ok){
    const messages={OCR_UNAVAILABLE:text('الملف يتضمن صفحات ممسوحة، ومعالجة OCR غير مجهزة حاليًا. استخدم نسخة نصية أو Word.','Scanned pages were detected. OCR is not configured; use a text PDF or Word file.'),REVISION_CONFLICT:text('تغيّرت السيرة في نافذة أخرى. افتحها مجددًا قبل الحفظ.','This resume changed in another window. Reopen it before saving.'),UNSUPPORTED_REWRITE:text('رُفض الاقتراح لأنه قد يغيّر الحقائق. راجع العبارة أو أضف دليلًا مؤكدًا.','The proposal may change facts and was rejected. Review the passage or add confirmed evidence.'),EVIDENCE_REQUIRED:text('راجع هذه العبارة وأكد صحتها أولًا.','Review and confirm this passage first.'),not_configured:text('خدمة AI غير مجهزة. يمكنك متابعة التحرير والتحليل المحلي.','AI is not configured. Local editing and analysis are available.'),PDF_CONVERTER_UNAVAILABLE:text('محوّل PDF غير مجهز حاليًا. يمكنك تنزيل Word.','PDF conversion is not configured. Download Word instead.')};
    Object.assign(messages,{
-    OCR_UNAVAILABLE:data instanceof FormData&&data.get('run_ocr')==='true'?text('تعذرت المعالجة الخارجية مؤقتًا. تحقق من المزود ثم أعد المحاولة.','External processing is temporarily unavailable. Check the provider before retrying.'):text('يحتاج الملف إلى OCR. اختر المعالجة الخارجية إذا كانت مجهزة، أو ارفع نسخة نصية.','This PDF needs OCR. Select configured external processing or upload a text version.'),
+    OCR_UNAVAILABLE:data instanceof FormData&&data.get('processing_mode')==='auto'?text('تعذرت المعالجة الخارجية مؤقتًا. تحقق من المزود ثم أعد المحاولة.','External processing is temporarily unavailable. Check the provider before retrying.'):text('يحتاج الملف إلى OCR. تأكد من إعداد المزود أو ارفع نسخة نصية.','This PDF needs OCR. Configure the provider or upload a text version.'),
     OCR_NOT_CONFIGURED:text('اضبط مزود AI ونموذجًا يدعم PDF أولًا.','Configure AI and a PDF-capable model first.'),
     OCR_MODEL_REQUIRED:text('المزود الحالي يحتاج نموذجًا يدعم PDF في إعداد OCR.','Set a PDF-capable OCR model for the current provider.'),
     OCR_DISABLED:text('المعالجة الخارجية معطلة في إعدادات المنصة.','External processing is disabled in platform settings.'),
@@ -228,21 +226,20 @@
   else return;
   renderFields();changed();
  });
- $('newResume').addEventListener('click',()=>run(async()=>{if(!allowDiscard())return;await open(await api('/api/resumes','POST',{title:text('السيرة الأساسية','Master Resume'),document:{language:locale,section_order:order}}));status(text('ابدأ بمعلوماتك الفعلية وأضف أقسامًا تناسب مسارك.','Start with your actual facts and add sections that fit your career.'));}));
- $('fromProfile').addEventListener('click',()=>run(async()=>{if(!allowDiscard())return;await open(await api('/api/resumes','POST',{from_profile:true,title:text('سيرة من ملفي الشخصي','Resume from my profile')}));status(text('نُسخت البيانات للمراجعة. لم يتغير ملفك الشخصي.','Profile facts copied for review.'));}));
+ $('newResume').addEventListener('click',()=>{if(allowDiscard())location.href='/resume-studio/visual?new=1';});
+ $('fromProfile').addEventListener('click',()=>{if(allowDiscard())location.href='/resume-studio/visual?new=1&start=profile';});
  $('resumeSelect').addEventListener('change',()=>run(async()=>{const id=$('resumeSelect').value;if(!id)return;if(!allowDiscard()){$('resumeSelect').value=current?.id||'';return;}await open(await api('/api/resumes/'+id));status('');}));
- $('externalOcr').addEventListener('change',processingControls);
  $('importFile').addEventListener('change',()=>run(async()=>{
   const file=$('importFile').files[0];if(!file)return;if(!allowDiscard())return;
   if(file.size>5*1024*1024)throw new Error(text('الحد الأقصى 5 ميغابايت.','Maximum file size is 5 MB.'));
-  const external=$('externalOcr').checked&&/\.pdf$/i.test(file.name);
-  status(external?text('جارٍ فحص PDF ومعالجة الصفحات المختارة عبر المزود…','Inspecting PDF and processing selected pages through the provider…'):text('جارٍ استخراج الملف ضمن حدود المعالجة…','Extracting the document within processing limits…'));
+  const external=/\.pdf$/i.test(file.name);
+  status(external?text('جارٍ فحص PDF؛ ستُعالج الصفحات التي تحتاج OCR تلقائيًا…','Inspecting the PDF; pages needing OCR will be processed automatically…'):text('جارٍ استخراج الملف ضمن حدود المعالجة…','Extracting the document within processing limits…'));
   const form=new FormData();form.append('file',file);form.append('mode','rebuild');
-  if(external){form.append('run_ocr','true');form.append('processing_mode',$('ocrMode').value);form.append('language_hint','auto');}
+  if(external){form.append('processing_mode','auto');form.append('language_hint','auto');}
   const result=await api('/api/resumes/import','POST',form);await open(result);
   $('importDetails').hidden=false;$('importText').textContent=(result.extraction.warnings||[]).join('\n')+'\n\n'+result.extraction.text;
   status(text('اكتمل الاستيراد. راجع الحقول المستخرجة قبل تأكيدها.','Import complete. Review extracted fields before confirming.')+usageNote(result.usage));
-  $('importFile').value='';$('externalOcr').checked=false;
+  $('importFile').value='';
  }));
  $('resumeTitle').addEventListener('input',()=>{dirty=true;updateDirty();});
  $('documentLanguage').addEventListener('change',()=>{beforeEdit();draft.language=$('documentLanguage').value;changed();});

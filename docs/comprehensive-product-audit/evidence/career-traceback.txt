@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/ai-job-search/docs/comprehensive-product-audit/scripts/diagnostics.py", line 14, in <module>
+    with web_app.app.test_request_context('/api/career-insights',method='POST',json={}):web_app.api_career_insights.__wrapped__(u)
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ai-job-search/web_app.py", line 2886, in api_career_insights
+    tracker_summary = _tracker_store(user).summary() if hasattr(_tracker_store(user), "summary") else {}
+                                                                ^^^^^^^^^^^^^^
+NameError: name '_tracker_store' is not defined. Did you mean: 'TrackerStore'?

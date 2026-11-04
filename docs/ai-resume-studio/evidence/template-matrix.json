@@ -1,0 +1,1042 @@
+[
+  {
+    "template": "ats-classic",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "executive",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "modern-columns",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "consulting",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "technology",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "engineering",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبراتSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليمSynthetic University\nBSc\nالمهاراتPython\nالمشاريعInternal platform\n.Built an internal data platform\nاللغاتالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "academic",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "research",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبراتSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليمSynthetic University\nBSc\nالمهاراتPython\nالمشاريعInternal platform\n.Built an internal data platform\nاللغاتالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "creative",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "editorial",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "luxury",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "traditional",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "contemporary",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "compact",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "balanced",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "arabic-professional",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "bilingual",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "portfolio",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "graduate",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\n.Built an internal data platform\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "leadership",
+    "language": "ar",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\n.Built Python services with a research team\nالخبراتSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليمSynthetic University\nBSc\nالمهاراتPython\nالمشاريعInternal platform\n.Built an internal data platform\nاللغاتالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "ليلى التجريبية\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nالخبرات\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nالتعليم\nSynthetic University\nBSc\nالمهارات\nPython\nالمشاريع\nInternal platform\nBuilt an internal data platform.\nاللغات\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "ats-classic",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "executive",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "modern-columns",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "consulting",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "technology",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "engineering",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience Synthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation Synthetic University\nBSc\nSkills Python\nProjects Internal platform\nBuilt an internal data platform.\nLanguages العربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "academic",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "research",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience Synthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation Synthetic University\nBSc\nSkills Python\nProjects Internal platform\nBuilt an internal data platform.\nLanguages العربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "creative",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "editorial",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "luxury",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "traditional",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "contemporary",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "compact",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "balanced",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "arabic-professional",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "bilingual",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "portfolio",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "graduate",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  },
+  {
+    "template": "leadership",
+    "language": "en",
+    "pages": 1,
+    "pdf_text_check": {
+      "status": "valid",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience Synthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation Synthetic University\nBSc\nSkills Python\nProjects Internal platform\nBuilt an internal data platform.\nLanguages العربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    },
+    "docx_text_check": {
+      "status": "valid_with_warnings",
+      "text_layer": true,
+      "checked_elements": 20,
+      "missing_element_ids": [],
+      "warnings": [
+        "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+      ],
+      "extracted_text": "Layla Synthetic\nAI Engineer\nlayla@example.invalid\nBuilt Python services with a research team.\nExperience\nSynthetic Labs\nEngineer\n2021\nBuilt Python services\nEducation\nSynthetic University\nBSc\nSkills\nPython\nProjects\nInternal platform\nBuilt an internal data platform.\nLanguages\nالعربية\nاللغة الأم",
+      "validation_scope": "Unicode token preservation against the current document; not real-world fact certification"
+    }
+  }
+]

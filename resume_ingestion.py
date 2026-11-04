@@ -336,6 +336,9 @@ def _ingest_pdf_hybrid(blob: bytes, filename: str, *, user_id: str, ocr_service,
     provider = _safe_identifier(response.get("provider", ""))
     model = _safe_identifier(response.get("model", ""))
     extraction = {"text": merged, "language": canonical["language"],
+                  "page_texts": [{"page_number": number, "text": text,
+                      "method": "external_ocr" if number in ocr_text else "native_text"}
+                      for number, text in page_texts],
                   "warnings": list(dict.fromkeys(combined_warnings)), "quality": result["extraction"].get("quality", 0),
                   "status": "needs_review", "method": "local_text+external_ocr",
                   "pages": preflight["page_count"], "ocr_pages": requested,

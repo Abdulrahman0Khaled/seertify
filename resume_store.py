@@ -17,6 +17,7 @@ from resume_model import validate_resume
 _SAFE_USER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 _ID = re.compile(r"^[a-f0-9]{32}$")
 _FORMATS = {"pdf", "docx", "txt", "json", "md", "html"}
+_SOURCE_FORMATS = _FORMATS | {"png", "jpg", "jpeg", "webp"}
 _MAX_BLOB = 5 * 1024 * 1024
 _MAX_USER_SOURCE_BYTES = 50 * 1024 * 1024
 _MAX_USER_EXPORT_BYTES = 50 * 1024 * 1024
@@ -324,6 +325,12 @@ class ResumeStore:
             self._row(con, resume_id)
             for table in ("resume_versions", "resume_sources", "resume_exports", "resume_suggestions"):
                 con.execute(f"DELETE FROM {table} WHERE user_id=? AND resume_id=?", (self.user_id, resume_id))
+            # Optional visual-studio tables share the same private database.
+            # Delete history and proposals with the owning resume, including
+            # when deletion originated in the original structured editor.
+            for table in ("visual_documents", "visual_versions", "visual_proposals"):
+                if con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(table,)).fetchone():
+                    con.execute(f"DELETE FROM {table} WHERE user_id=? AND resume_id=?",(self.user_id,resume_id))
             con.execute("DELETE FROM resumes WHERE user_id=? AND id=?", (self.user_id, resume_id))
         return True
 
@@ -359,7 +366,7 @@ class ResumeStore:
         if not isinstance(name, str) or not name.strip() or len(name) > 240 or "/" in name or "\\" in name:
             raise ResumeError("Invalid source name")
         format = str(format or "").lower().lstrip(".")
-        if format not in _FORMATS:
+        if format not in _SOURCE_FORMATS:
             raise ResumeError("Unsupported source format")
         sid, now = (source_id or id or sha256 or uuid.uuid4().hex), _now()
         if not isinstance(sid, str) or not re.fullmatch(r"(?:[a-f0-9]{32}|[a-f0-9]{64})", sid):

@@ -1,0 +1,36 @@
+[
+  {
+    "array_limits_in_provider_schema": true,
+    "status": "FAIL",
+    "code": "BUILDER_AI_UNAVAILABLE",
+    "provider_code": "upstream_bad_request",
+    "usage": {
+      "charged": true
+    }
+  },
+  {
+    "array_limits_in_provider_schema": false,
+    "status": "FAIL",
+    "code": "BUILDER_AI_UNAVAILABLE",
+    "provider_code": "circuit_open",
+    "usage": {
+      "charged": false
+    }
+  },
+  {
+    "array_limits_in_provider_schema": false,
+    "status": "PASS",
+    "mode": "provider_literal_extraction",
+    "paths": [
+      "basics.name",
+      "basics.label",
+      "basics.summary",
+      "work"
+    ],
+    "usage": {
+      "charged": true,
+      "tokens": 1361,
+      "usd": 0.0009285
+    }
+  }
+]

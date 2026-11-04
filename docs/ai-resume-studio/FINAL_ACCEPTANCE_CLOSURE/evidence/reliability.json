@@ -1,0 +1,114 @@
+{
+  "environment": {
+    "python": "3.12.3",
+    "machine": "aarch64",
+    "cpu_count": 1,
+    "platform": "Linux-6.17.0-1020-oracle-aarch64-with-glibc2.39"
+  },
+  "external_services": false,
+  "initial_large_document": {
+    "seconds": 0.03448811639100313,
+    "elements": 156,
+    "pages": 6
+  },
+  "large_docx_import": {
+    "seconds": 1.0822485112585127,
+    "bytes": 37969,
+    "extracted_characters": 3960,
+    "last_entry_retained": true,
+    "original_bytes_preserved": true,
+    "external_ocr": false
+  },
+  "120_versions": {
+    "median_seconds": 0.05911288782954216,
+    "p95_seconds": 0.09255622001364827,
+    "total_seconds": 7.874852244276553,
+    "versions_retained": 121,
+    "history_list_limit": 2000
+  },
+  "compare_oldest_to_latest": {
+    "seconds": 0.009914765134453773,
+    "changes": 313
+  },
+  "16_simultaneous_writes": {
+    "attempts": [
+      {
+        "status": 409,
+        "seconds": 0.1012704991735518
+      },
+      {
+        "status": 200,
+        "seconds": 0.09934521000832319
+      },
+      {
+        "status": 409,
+        "seconds": 0.13507541315630078
+      },
+      {
+        "status": 409,
+        "seconds": 0.1008663778193295
+      },
+      {
+        "status": 409,
+        "seconds": 0.11276127165183425
+      },
+      {
+        "status": 409,
+        "seconds": 0.10146389994770288
+      },
+      {
+        "status": 409,
+        "seconds": 0.16657071514055133
+      },
+      {
+        "status": 409,
+        "seconds": 0.16943224892020226
+      },
+      {
+        "status": 409,
+        "seconds": 0.06031431397423148
+      },
+      {
+        "status": 409,
+        "seconds": 0.037188209127634764
+      },
+      {
+        "status": 409,
+        "seconds": 0.03798245219513774
+      },
+      {
+        "status": 409,
+        "seconds": 0.05105135217308998
+      },
+      {
+        "status": 409,
+        "seconds": 0.055873972829431295
+      },
+      {
+        "status": 409,
+        "seconds": 0.054287885781377554
+      },
+      {
+        "status": 409,
+        "seconds": 0.04021842172369361
+      },
+      {
+        "status": 409,
+        "seconds": 0.03696240810677409
+      }
+    ],
+    "one_commit_15_conflicts": true
+  },
+  "export_during_write": {
+    "seconds": 1.800735607277602,
+    "bytes": 15534,
+    "pages": 6,
+    "snapshot_consistent": true
+  },
+  "8_repeated_agent_edits": {
+    "seconds": 0.6687829131260514,
+    "provider": "local exact presentation planner",
+    "facts_preserved": true
+  },
+  "status": "passed"
+}

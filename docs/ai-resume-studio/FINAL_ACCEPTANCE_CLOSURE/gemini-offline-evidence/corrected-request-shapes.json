@@ -1,0 +1,77 @@
+{
+  "provenance": "Offline reconstruction only; synthetic prompts and doubled HTTP responses. Proposed settings tested without any provider connection.",
+  "requests": [
+    {
+      "call": 1,
+      "url": "https://generativelanguage.googleapis.com/v1beta/interactions",
+      "body_keys": [
+        "background",
+        "generation_config",
+        "input",
+        "model",
+        "response_format",
+        "store",
+        "system_instruction"
+      ],
+      "generation_config": {
+        "max_output_tokens": 2000,
+        "thinking_level": "low"
+      },
+      "store": false,
+      "background": false,
+      "request_utf8_bytes": 6932,
+      "input_reservation_tokens": 6893,
+      "schema_sha256": "fd4a71dac17e0c93d5f24aefa6c191ae5422092eb205945b5457c8b4f481db5e",
+      "simulated_response": "SDK completed interaction with model_output text steps; HTTP transport doubled",
+      "validated_profile": true
+    },
+    {
+      "call": 2,
+      "url": "https://generativelanguage.googleapis.com/v1beta/interactions",
+      "body_keys": [
+        "background",
+        "generation_config",
+        "input",
+        "model",
+        "response_format",
+        "store",
+        "system_instruction"
+      ],
+      "generation_config": {
+        "max_output_tokens": 2000,
+        "thinking_level": "low"
+      },
+      "store": false,
+      "background": false,
+      "request_utf8_bytes": 17601,
+      "input_reservation_tokens": 17172,
+      "schema_sha256": "aa77c488330026c165ed3aea1bc70e36c9b3533e23308556b5cbd0860cbb6719",
+      "simulated_response": "SDK completed interaction with model_output text steps; HTTP transport doubled",
+      "validated_profile": true
+    },
+    {
+      "call": 3,
+      "url": "https://generativelanguage.googleapis.com/v1beta/interactions",
+      "body_keys": [
+        "background",
+        "generation_config",
+        "input",
+        "model",
+        "response_format",
+        "store",
+        "system_instruction"
+      ],
+      "generation_config": {
+        "max_output_tokens": 2000,
+        "thinking_level": "low"
+      },
+      "store": false,
+      "background": false,
+      "request_utf8_bytes": 17415,
+      "input_reservation_tokens": 16986,
+      "schema_sha256": "aa77c488330026c165ed3aea1bc70e36c9b3533e23308556b5cbd0860cbb6719",
+      "simulated_response": "SDK completed interaction with model_output text steps; HTTP transport doubled",
+      "validated_profile": true
+    }
+  ]
+}

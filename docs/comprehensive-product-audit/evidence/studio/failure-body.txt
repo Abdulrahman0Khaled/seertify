@@ -1,0 +1,395 @@
+انتقل إلى مساحة التصميم
+↗
+أفق
+RESUME STUDIO
+محفوظ · الإصدار 2
+العربية
+English
+＋ نسخة مخصصة
+✧ المساعد
+محرر البيانات
+مقارنة
+◷ الإصدارات
+تصدير
+↗
+▤ احترافي · ATS
+▧ تصميم حر
+محتوى منظم، وتدفق واضح للقارئ وأنظمة التوظيف
+↶
+↷
+−
+100%
+＋
+⛶
+التصميم
+العناصر
+الأصل
+مساحتك المهنية
+＋
+اختر سيرة…
+synthetic.png
+synthetic.docx
+synthetic.pdf
+نسخة اختبار آمنة
+↥
+استيراد سيرتك
+PDF، Word أو صورة
+✓ مراجعة المعلومات المهنية
+قالب يعبّر عنك
+
+ابدأ ببنية واضحة، ثم أضف لمستك.
+
+البحث في القوالب
+كل القوالب
+ATS · عمود واحد
+متعدد الأعمدة
+المفضلة
+المستخدمة مؤخرًا
+ATS
+Executive
+Corporate
+Technology
+Academic
+Creative
+Editorial
+Traditional
+Arabic
+Personal
+Minimal Professional
+ATS · عمود واحد · AR / EN
+معاينة
+☆
+Executive
+ATS · عمود واحد · AR / EN
+معاينة
+☆
+Modern Corporate
+أعمدة · AR / EN
+معاينة
+☆
+Consulting Brief
+ATS · عمود واحد · AR / EN
+معاينة
+☆
+Alex Example
+Software Engineer
+alex.synthetic@example.test
++1 202 555 0100
+Experience
+2021-01
+Software Engineer
+2024-06
+Developed Python services
+Reduced response time by 20 percent
+Python
+SQL
+Skills
+python
+sql
+Technology
+أعمدة · AR / EN
+معاينة
+☆
+Alex Example
+Software Engineer
+alex.synthetic@example.test
++1 202 555 0100
+Experience
+2021-01
+Software Engineer
+2024-06
+Developed Python services
+Reduced response time by 20 percent
+Python
+SQL
+Skills
+python
+sql
+Engineering Ledger
+أعمدة · AR / EN
+معاينة
+☆
+Alex Example
+Software Engineer
+alex.synthetic@example.test
++1 202 555 0100
+Experience
+2021-01
+Software Engineer
+2024-06
+Developed Python services
+Reduced response time by 20 percent
+Python
+SQL
+Skills
+python
+sql
+Academic Record
+ATS · عمود واحد · AR / EN
+معاينة
+☆
+Research Index
+أعمدة · AR / EN
+معاينة
+☆
+Alex Example
+Software Engineer
+alex.synthetic@example.test
++1 202 555 0100
+Experience
+2021-01
+Software Engineer
+2024-06
+Developed Python services
+Reduced response time by 20 percent
+Python
+SQL
+Skills
+python
+sql
+Creative Portfolio
+أعمدة · AR / EN
+معاينة
+☆
+Alex Example
+Software Engineer
+alex.synthetic@example.test
++1 202 555 0100
+Experience
+2021-01
+Software Engineer
+2024-06
+Developed Python services
+Reduced response time by 20 percent
+Python
+SQL
+Skills
+python
+sql
+Elegant Editorial
+ATS · عمود واحد · AR / EN
+معاينة
+☆
+Alex Example
+Software Engineer
+alex.synthetic@example.test
++1 202 555 0100
+Experience
+2021-01
+Software Engineer
+2024-06
+Developed Python services
+Reduced response time by 20 percent
+Python
+SQL
+Skills
+python
+sql
+Luxury Minimal
+ATS · عمود واحد · AR / EN
+معاينة
+☆
+Traditional
+ATS · عمود واحد · AR / EN
+معاينة
+☆
+Contemporary
+أعمدة · AR / EN
+معاينة
+☆
+Single Page Focus
+ATS · عمود واحد · AR / EN
+معاينة
+☆
+Balanced Columns
+أعمدة · AR / EN
+معاينة
+☆
+عربي احترافي
+ATS · عمود واحد · AR / EN
+معاينة
+☆
+Bilingual / ثنائي اللغة
+أعمدة · AR / EN
+معاينة
+☆
+Project Showcase
+أعمدة · AR / EN
+معاينة
+☆
+Graduate Story
+ATS · عمود واحد · AR / EN
+معاينة
+☆
+Leadership Dossier
+أعمدة · AR / EN
+معاينة
+☆
+قالب اختبار خاص
+عمود واحد · AR / EN
+معاينة
+☆
+＋ حفظ التصميم كقالب خاص
+＋ إنشاء سيرة بأسئلة موجّهة
+تخطيط الصفحة
+الأعمدة
+عمود واحد
+عمودان
+ثلاثة أعمدة
+إظهار الأدلة والمحاذاة
+محاذاة تلقائية إلى الشبكة
+＋ صفحة
+حذف الصفحة
+أضف إلى التصميم
+T
+عنوان
+¶
+نص
+―
+فاصل
+▰
+شكل
+▤
+قسم
+▧
+صورة
+الخطوط والألوان · تصميم سريع
+خط السيرة
+Arial
+IBM Plex Sans Arabic
+Georgia
+Times New Roman
+حجم النص
+لون العناوين
+استعادة تصميم القالب
+التباعد والهوامش
+هامش الصفحة (px)
+بين الفقرات (px)
+بين الأقسام (px)
+تباعد الأسطر
+الصفحات والكثافة
+مقاس الورق
+A4
+Letter
+محاولة الملاءمة في صفحة واحدة
+
+نقلل التباعد وحجم الخط ضمن حدود القراءة؛ لا نحذف المعلومات.
+
+Career Intelligence · توجيه مهني
+الوظيفة المستهدفة
+عرض الأدلة والفجوات
+
+التوصيات التعليمية ليست خبرات أو مهارات مثبتة.
+
+تسلسل العناوين والفواصل
+↗ العودة إلى منصة أفق
+Arial
+IBM Plex Arabic
+Georgia
+Times New Roman
+Sans serif
+10
+11
+12
+14
+16
+18
+20
+24
+28
+32
+40
+B
+I
+• ≡
+1.
+U
+A
+☷
+≡
+☰
+1.2
+1.5
+1.8
+2.0
+↗
+synthetic.docx
+1 صفحة · English
+صفحة 1
+
+Alex Example
+
+Software Engineer
+
+alex.synthetic@example.test
+
++1 202 555 0100
+
+Experience
+
+2021-01
+
+Software Engineer
+
+2024-06
+
+Developed Python services
+
+Reduced response time by 20 percent
+
+Python
+
+SQL
+
+Skills
+
+python
+
+sql
+
+التحرير المحلي لا يستهلك رصيد AI
+مساحة خاصة، وإصدارات مستقلة
+✧
+شريكك في الصياغة
+×
+
+يفهم المحتوى والتصميم
+
+عرض المساعد
+✧
+لنمنح خبرتك حضورًا أوضح.
+
+أستطيع تحسين صياغتك، مراجعة سيرتك، أو اقتراح تعديل في التصميم. ستراجع التغييرات قبل تطبيقها.
+
+✦ راجع سيرتي
+↗ حسّن الملخص المهني
+▧ اجعل التصميم أكثر رسمية
+＋ أضف قسم المشاريع
+اجعل التصميم أكثر رسمية
+معاينة التعديلات المقترحة جاهزة للمراجعة.
+رُفض الاقتراح. احتفظت السيرة بمحتواها الحالي.
+اجعل التصميم أكثر رسمية
+معاينة التعديلات المقترحة جاهزة للمراجعة.
+طُبقت التغييرات وحُفظ إصدار جديد. يمكنك التراجع عنها.
+طلبك للمساعد
+حقائقك أولًا، والقرار لك
+↑
+إضافة وظيفة مستهدفة
+من ملفك إلى مساحة قابلة للتحرير
+×
+
+synthetic.png
+
+استخراج النص من الصور متاح محليًا. لا يستهلك رصيد AI.
+
+طريقة إعادة البناء
+بنية احترافية مناسبة لـ ATS
+إعادة بناء احترافية
+الحفاظ على مواضع الأصل قدر الإمكان
+السماح بمعالجة OCR الخارجية عند الحاجة
+
+تُرسل صفحات المستند المصورة إلى مزود AI المضبوط في المنصة عند تفعيل هذا الخيار. قد تتضمن بيانات شخصية وتُحتسب ضمن الميزانية.
+
+إعادة البناء ليست ضمانًا لمطابقة الأصل. راجع النصوص والتواريخ ومواضع العناصر.
+
+استيراد وإعادة بناء

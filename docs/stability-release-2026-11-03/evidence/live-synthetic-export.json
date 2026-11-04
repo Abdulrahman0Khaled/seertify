@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "document_id": "e0ec66bf0fbb4df0a7bdb69d90f81cae",
+  "version_id": 3,
+  "language": "ar",
+  "pages": [
+    {
+      "id": "page-1",
+      "width": 794.0,
+      "height": 1123.0
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-basics",
+      "title": "البيانات الشخصية",
+      "order": 0,
+      "visible": true
+    }
+  ],
+  "elements": [
+    {
+      "id": "field-basics-name",
+      "type": "heading",
+      "text": "Synthetic Edited Candidate",
+      "page_id": "page-1",
+      "section_id": "section-basics",
+      "field_path": "basics.name",
+      "source_reference_ids": [],
+      "reading_order": 0,
+      "style": {
+        "font_family": "Arial",
+        "font_size": 28.0,
+        "font_weight": 700,
+        "color": "#183048",
+        "background": "transparent",
+        "align": "start",
+        "direction": "rtl",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#183048",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 48.0,
+        "y": 48.0,
+        "width": 698.0,
+        "height": 88.39999999999998,
+        "column": 0
+      },
+      "rich_text": {
+        "content": [
+          {
+            "attrs": {
+              "textAlign": null
+            },
+            "content": [
+              {
+                "text": "Synthetic Edited Candidate",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    },
+    {
+      "id": "field-basics-summary",
+      "type": "text",
+      "text": "Built Python APIs with a team.",
+      "page_id": "page-1",
+      "section_id": "section-basics",
+      "field_path": "basics.summary",
+      "source_reference_ids": [],
+      "reading_order": 1,
+      "style": {
+        "font_family": "Arial",
+        "font_size": 14.0,
+        "font_weight": 400,
+        "color": "#243342",
+        "background": "transparent",
+        "align": "start",
+        "direction": "rtl",
+        "line_height": 1.4,
+        "letter_spacing": 0.0,
+        "border_width": 0.0,
+        "border_color": "#cbd5e1",
+        "italic": false,
+        "underline": false,
+        "padding": 0.0,
+        "border_radius": 0.0,
+        "text_indent": 0.0
+      },
+      "layout": {
+        "x": 48.0,
+        "y": 143.39999999999998,
+        "width": 698.0,
+        "height": 29.599999999999998,
+        "column": 0
+      },
+      "rich_text": null,
+      "url": "",
+      "flow_fragments": [],
+      "page_break_before": false,
+      "visible": true
+    }
+  ],
+  "content": {
+    "schema_version": "1.0",
+    "language": "ar",
+    "career_level": "",
+    "basics": {
+      "name": "Synthetic Edited Candidate",
+      "label": "",
+      "email": "",
+      "phone": "",
+      "location": "",
+      "summary": "Built Python APIs with a team.",
+      "url": "",
+      "profiles": []
+    },
+    "work": [],
+    "education": [],
+    "certificates": [],
+    "skills": [],
+    "projects": [],
+    "languages": [],
+    "sections": [],
+    "section_order": [],
+    "evidence": [
+      {
+        "id": "ev-0002",
+        "field_path": "basics.summary",
+        "source_type": "user",
+        "source_id": "",
+        "original_text": "Built Python APIs with a team.",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-11-03T20:34:08Z"
+      },
+      {
+        "id": "ev-edit-242d1fab7f674075",
+        "field_path": "basics.name",
+        "source_type": "user",
+        "source_id": "studio-user-edit",
+        "original_text": "Synthetic Edited Candidate",
+        "status": "user_supplied",
+        "confidence": 0.5,
+        "location": "",
+        "updated_at": "2026-11-03T20:34:10Z"
+      }
+    ]
+  },
+  "styles": {
+    "composition": "linear",
+    "heading_font": "Arial",
+    "heading_size": 18.0,
+    "name_size": 28.0,
+    "header_align": "start",
+    "heading_treatment": "plain",
+    "accent": "#183048",
+    "block_gap": 7.0,
+    "section_gap": 15.0
+  },
+  "layout": {
+    "mode": "ats",
+    "columns": [
+      1.0
+    ],
+    "gap": 28.0,
+    "padding": 48.0
+  },
+  "source_references": [],
+  "template_id": "ats-classic",
+  "agent_operations": [
+    {
+      "template_id": "ats-classic",
+      "tool": "apply_template"
+    },
+    {
+      "tool": "set_page_size"
+    },
+    {
+      "element_id": "field-basics-name",
+      "tool": "replace_text"
+    }
+  ],
+  "warnings": [
+    "The document is reconstructed as editable text; original typography is approximate."
+  ]
+}

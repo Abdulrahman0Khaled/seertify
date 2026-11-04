@@ -142,9 +142,26 @@ def install(app, *, owner_email, login_required, storage_directory=None):
                 if isinstance(payload, dict):
                     payload = dict(payload)
                     if not owner():
-                        payload["error"] = public_message(request.headers.get("Accept-Language", "ar"), response.status_code)
-                        if "message" in payload:
-                            payload["message"] = payload["error"]
+                        safe_client_codes = {
+                            "INVALID_TRACKER", "INVALID_TRACKER_STATUS", "INVALID_IDEMPOTENCY_KEY",
+                            "IDEMPOTENCY_KEY_REUSED", "TRACKER_CHANGED", "TRACKER_NOT_FOUND",
+                            "UNSUPPORTED_FORMAT", "TYPE_MISMATCH", "OCR_PDF_REQUIRED",
+                            "REVISION_CONFLICT", "VERSION_CONFLICT", "DRAFT_CONFLICT",
+                            "INVALID_REQUEST", "CROSS_SITE_REQUEST", "OCR_CHOICE_REQUIRED",
+                            "INVALID_SEARCH_OPTIONS",
+                        }
+                        client_detail_is_safe = (400 <= response.status_code < 500 and
+                                                 str(payload.get("code", "")) in safe_client_codes)
+                        # Client validation and concurrency errors already contain
+                        # actionable, domain-safe copy. Mask only operational and
+                        # authentication failures; never expose internal diagnostics.
+                        if (response.status_code >= 500 or response.status_code in (401, 403, 429)
+                                or getattr(g, "monitor_exception", None)
+                                or (failed_result and response.status_code < 400)
+                                or (400 <= response.status_code < 500 and not client_detail_is_safe)):
+                            payload["error"] = public_message(request.headers.get("Accept-Language", "ar"), response.status_code)
+                            if "message" in payload:
+                                payload["message"] = payload["error"]
                         for key in ("details", "detail", "traceback", "exception", "stack"):
                             payload.pop(key, None)
                     payload["request_id"] = trace_id

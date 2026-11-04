@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local synchronous JSON-text adapter profile, projected from Google OpenAPI; not the complete API specification",
+  "type": "object",
+  "properties": {
+    "model": {
+      "title": "Model",
+      "type": "string",
+      "enum": [
+        "gemma-4-26b-a4b-it",
+        "gemma-4-31b-it",
+        "gemini-flash-latest",
+        "gemini-flash-lite-latest",
+        "gemini-pro-latest",
+        "gemini-2.5-flash",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemini-2.5-flash-image",
+        "gemini-3-flash-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3.1-flash-lite",
+        "gemini-3.1-flash-lite-image",
+        "gemini-3-pro-image",
+        "nano-banana-pro-preview",
+        "gemini-3.1-flash-image",
+        "gemini-nano-banana-2.1",
+        "gemini-3.1-flash-tts-preview",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.7-flash",
+        "gemini-3.8-flash",
+        "gemini-4-argon",
+        "gemini-3.8-flash-tts",
+        "gemini-3.8-flash-lite-tts",
+        "lyria-3-clip-preview",
+        "lyria-3-pro-preview",
+        "gemini-robotics-er-1.6-preview",
+        "gemini-robotics-er-2-preview",
+        "lyria-3.5",
+        "gemini-omni-1.1-flash",
+        "gemini-omni-flash-preview"
+      ]
+    },
+    "input": {
+      "type": "string"
+    },
+    "system_instruction": {
+      "type": "string"
+    },
+    "response_format": {
+      "type": "object",
+      "properties": {
+        "mime_type": {
+          "type": "string",
+          "enum": [
+            "application/json",
+            "text/plain"
+          ]
+        },
+        "schema": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "type": {
+          "const": "text"
+        }
+      },
+      "required": [
+        "type",
+        "mime_type",
+        "schema"
+      ],
+      "additionalProperties": false
+    },
+    "generation_config": {
+      "type": "object",
+      "properties": {
+        "max_output_tokens": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "temperature": {
+          "type": "number",
+          "deprecated": true,
+          "format": "float"
+        },
+        "thinking_level": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "minimal"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "store": {
+      "type": "boolean"
+    },
+    "background": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "model",
+    "input",
+    "system_instruction",
+    "response_format",
+    "generation_config"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "gemini-3.8-flash"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "generation_config": {
+            "properties": {
+              "thinking_level": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "max_output_tokens": {
+                "maximum": 65536
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

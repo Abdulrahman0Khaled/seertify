@@ -1,0 +1,530 @@
+{
+  "source": {
+    "name": "Mapping Audit",
+    "title": "Engineer",
+    "experience": "Worked at Example as Engineer from 2022 to 2026. Built Python APIs.",
+    "education": "Bachelor of Computer Science, Example University, 2021.",
+    "projects": "Built the Synthetic Portal in Python in 2024."
+  },
+  "save": {
+    "status": 200,
+    "body": {
+      "profile": {
+        "career_graph": {
+          "certifications": [],
+          "declared_only_count": 0,
+          "education_and_certifications": [],
+          "experience_entries": [],
+          "extraction_quality": "medium",
+          "latent_candidates": [
+            "python",
+            "javascript",
+            "typescript",
+            "react",
+            "sql",
+            "git"
+          ],
+          "portfolio_projects": [],
+          "primary_field": "software_engineering",
+          "projects": [],
+          "seniority_band": "entry",
+          "skill_matrix": [],
+          "total_skills": 0,
+          "verified_skills_count": 0,
+          "work_history": [],
+          "years_experience": 0
+        },
+        "education": "Bachelor of Computer Science, Example University, 2021.",
+        "email": "mapping@example.test",
+        "experience": "Worked at Example as Engineer from 2022 to 2026. Built Python APIs.",
+        "experience_years": 0,
+        "location": "Remote / Worldwide",
+        "name": "Mapping Audit",
+        "phone": "",
+        "profile_source": "manual_edit",
+        "projects": "Built the Synthetic Portal in Python in 2024.",
+        "skills": [],
+        "summary": "",
+        "title": "Engineer",
+        "user_edited_fields": [
+          "education",
+          "experience",
+          "name",
+          "projects",
+          "title"
+        ]
+      },
+      "success": true
+    }
+  },
+  "read": {
+    "status": 200,
+    "body": {
+      "career_graph": {
+        "certifications": [],
+        "declared_only_count": 0,
+        "education_and_certifications": [],
+        "experience_entries": [],
+        "extraction_quality": "medium",
+        "latent_candidates": [
+          "python",
+          "javascript",
+          "typescript",
+          "react",
+          "sql",
+          "git"
+        ],
+        "portfolio_projects": [],
+        "primary_field": "software_engineering",
+        "projects": [],
+        "seniority_band": "entry",
+        "skill_matrix": [],
+        "total_skills": 0,
+        "verified_skills_count": 0,
+        "work_history": [],
+        "years_experience": 0
+      },
+      "education": "Bachelor of Computer Science, Example University, 2021.",
+      "email": "mapping@example.test",
+      "experience": "Worked at Example as Engineer from 2022 to 2026. Built Python APIs.",
+      "experience_years": 0,
+      "location": "Remote / Worldwide",
+      "name": "Mapping Audit",
+      "phone": "",
+      "profile_source": "manual_edit",
+      "projects": "Built the Synthetic Portal in Python in 2024.",
+      "skills": [],
+      "summary": "",
+      "title": "Engineer",
+      "user_edited_fields": [
+        "education",
+        "experience",
+        "name",
+        "projects",
+        "title"
+      ]
+    }
+  },
+  "created": {
+    "status": 201,
+    "body": {
+      "created_at": "2026-11-03T19:05:04Z",
+      "document": {
+        "basics": {
+          "email": "mapping@example.test",
+          "label": "Engineer",
+          "location": "Remote / Worldwide",
+          "name": "Mapping Audit",
+          "phone": "",
+          "profiles": [],
+          "summary": "",
+          "url": ""
+        },
+        "career_level": "",
+        "certificates": [],
+        "education": [],
+        "evidence": [
+          {
+            "confidence": 0.5,
+            "field_path": "basics.name",
+            "id": "ev-0001",
+            "location": "",
+            "original_text": "Mapping Audit",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.label",
+            "id": "ev-0002",
+            "location": "",
+            "original_text": "Engineer",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.email",
+            "id": "ev-0003",
+            "location": "",
+            "original_text": "mapping@example.test",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.location",
+            "id": "ev-0004",
+            "location": "",
+            "original_text": "Remote / Worldwide",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.0.id",
+            "id": "ev-0005",
+            "location": "",
+            "original_text": "profile-experience",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.0.title",
+            "id": "ev-0006",
+            "location": "",
+            "original_text": "Experience (profile text)",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.0.items.0",
+            "id": "ev-0007",
+            "location": "",
+            "original_text": "Worked at Example as Engineer from 2022 to 2026. Built Python APIs.",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.1.id",
+            "id": "ev-0008",
+            "location": "",
+            "original_text": "profile-education",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.1.title",
+            "id": "ev-0009",
+            "location": "",
+            "original_text": "Education (profile text)",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.1.items.0",
+            "id": "ev-0010",
+            "location": "",
+            "original_text": "Bachelor of Computer Science, Example University, 2021.",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.2.id",
+            "id": "ev-0011",
+            "location": "",
+            "original_text": "profile-projects",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.2.title",
+            "id": "ev-0012",
+            "location": "",
+            "original_text": "Projects (profile text)",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.2.items.0",
+            "id": "ev-0013",
+            "location": "",
+            "original_text": "Built the Synthetic Portal in Python in 2024.",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          }
+        ],
+        "language": "en",
+        "languages": [],
+        "projects": [],
+        "schema_version": "1.0",
+        "section_order": [],
+        "sections": [
+          {
+            "id": "profile-experience",
+            "items": [
+              "Worked at Example as Engineer from 2022 to 2026. Built Python APIs."
+            ],
+            "title": "Experience (profile text)"
+          },
+          {
+            "id": "profile-education",
+            "items": [
+              "Bachelor of Computer Science, Example University, 2021."
+            ],
+            "title": "Education (profile text)"
+          },
+          {
+            "id": "profile-projects",
+            "items": [
+              "Built the Synthetic Portal in Python in 2024."
+            ],
+            "title": "Projects (profile text)"
+          }
+        ],
+        "skills": [],
+        "work": []
+      },
+      "fact_review": {
+        "factual_truth_verified": false,
+        "field_count": 1,
+        "fields": [
+          {
+            "category": "identity",
+            "evidence_current": true,
+            "factual_truth_verified": false,
+            "field_path": "basics.name",
+            "source_aligned": false,
+            "status": "human_review_required"
+          }
+        ],
+        "fields_returned": 1,
+        "issue_count": 0,
+        "issues": [],
+        "issues_returned": 0,
+        "requires_human_review": true,
+        "source_alignment_is_not_truth": true,
+        "truncation": {
+          "fields": false,
+          "issues": false
+        }
+      },
+      "id": "6d20a136ae254d1ebfdbe37e4794b457",
+      "job_target": {},
+      "parent_id": "",
+      "revision": 1,
+      "sources": [],
+      "title": "Mapping Verification",
+      "updated_at": "2026-11-03T19:05:04Z"
+    }
+  },
+  "builder": {
+    "status": 200,
+    "body": {
+      "document": {
+        "basics": {
+          "email": "mapping@example.test",
+          "label": "Engineer",
+          "location": "Remote / Worldwide",
+          "name": "Mapping Audit",
+          "phone": "",
+          "profiles": [],
+          "summary": "",
+          "url": ""
+        },
+        "career_level": "",
+        "certificates": [],
+        "education": [],
+        "evidence": [
+          {
+            "confidence": 0.5,
+            "field_path": "basics.name",
+            "id": "ev-0001",
+            "location": "",
+            "original_text": "Mapping Audit",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.label",
+            "id": "ev-0002",
+            "location": "",
+            "original_text": "Engineer",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.email",
+            "id": "ev-0003",
+            "location": "",
+            "original_text": "mapping@example.test",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.location",
+            "id": "ev-0004",
+            "location": "",
+            "original_text": "Remote / Worldwide",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.0.id",
+            "id": "ev-0005",
+            "location": "",
+            "original_text": "profile-experience",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.0.title",
+            "id": "ev-0006",
+            "location": "",
+            "original_text": "Experience (profile text)",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.0.items.0",
+            "id": "ev-0007",
+            "location": "",
+            "original_text": "Worked at Example as Engineer from 2022 to 2026. Built Python APIs.",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.1.id",
+            "id": "ev-0008",
+            "location": "",
+            "original_text": "profile-education",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.1.title",
+            "id": "ev-0009",
+            "location": "",
+            "original_text": "Education (profile text)",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.1.items.0",
+            "id": "ev-0010",
+            "location": "",
+            "original_text": "Bachelor of Computer Science, Example University, 2021.",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.2.id",
+            "id": "ev-0011",
+            "location": "",
+            "original_text": "profile-projects",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.2.title",
+            "id": "ev-0012",
+            "location": "",
+            "original_text": "Projects (profile text)",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "sections.2.items.0",
+            "id": "ev-0013",
+            "location": "",
+            "original_text": "Built the Synthetic Portal in Python in 2024.",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-11-03T19:05:04Z"
+          }
+        ],
+        "language": "en",
+        "languages": [],
+        "projects": [],
+        "schema_version": "1.0",
+        "section_order": [],
+        "sections": [
+          {
+            "id": "profile-experience",
+            "items": [
+              "Worked at Example as Engineer from 2022 to 2026. Built Python APIs."
+            ],
+            "title": "Experience (profile text)"
+          },
+          {
+            "id": "profile-education",
+            "items": [
+              "Bachelor of Computer Science, Example University, 2021."
+            ],
+            "title": "Education (profile text)"
+          },
+          {
+            "id": "profile-projects",
+            "items": [
+              "Built the Synthetic Portal in Python in 2024."
+            ],
+            "title": "Projects (profile text)"
+          }
+        ],
+        "skills": [],
+        "work": []
+      }
+    }
+  }
+}

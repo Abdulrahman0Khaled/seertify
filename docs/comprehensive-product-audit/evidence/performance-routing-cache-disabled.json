@@ -1,0 +1,5165 @@
+[
+  {
+    "scenario": "desktop-cold",
+    "iteration": 1,
+    "ready_ms": 5814,
+    "ttfb_ms": 1490.2999997138977,
+    "dcl_ms": 4002.0999999046326,
+    "load_ms": 4214.099999904633,
+    "fcp_ms": 3972,
+    "perf": {
+      "lcp": 3972,
+      "cls": 0.23269023011007428,
+      "shifts": [
+        {
+          "value": 0.2321298469599971,
+          "time": 4202.400000095367,
+          "sources": [
+            {
+              "tag": "SECTION",
+              "id": "content-search",
+              "cls": "tab-content block",
+              "previous": {
+                "x": 48,
+                "y": 295.796875,
+                "width": 1108,
+                "height": 704.203125,
+                "top": 295.796875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 794.96875,
+                "width": 1108,
+                "height": 205.03125,
+                "top": 794.96875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 48,
+                "y": 130,
+                "width": 1108.796875,
+                "height": 133.796875,
+                "top": 130,
+                "right": 1156.796875,
+                "bottom": 263.796875,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 135,
+                "width": 1108.6875,
+                "height": 320.984375,
+                "top": 135,
+                "right": 1156.6875,
+                "bottom": 455.984375,
+                "left": 48
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.0005603831500771606,
+          "time": 4372.800000190735,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "flex items-center space-x-3 space-x-reverse",
+              "previous": {
+                "x": 183.53125,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 346.84375,
+                "bottom": 56.390625,
+                "left": 183.53125
+              },
+              "current": {
+                "x": 321.40625,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 484.71875,
+                "bottom": 56.390625,
+                "left": 321.40625
+              }
+            }
+          ]
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 2360.9000000953674,
+          "duration": 77
+        },
+        {
+          "start": 2547.5999999046326,
+          "duration": 136
+        },
+        {
+          "start": 3808.9000000953674,
+          "duration": 104
+        },
+        {
+          "start": 3931.0999999046326,
+          "duration": 263
+        }
+      ],
+      "events": []
+    },
+    "resources": [
+      {
+        "url": "/static/redesign/fonts/plex-arabic-regular.woff2",
+        "ms": 277.5,
+        "transfer": 68232,
+        "decoded": 67932
+      },
+      {
+        "url": "/static/redesign/fonts/plex-arabic-semibold.woff2",
+        "ms": 426,
+        "transfer": 72500,
+        "decoded": 72200
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-solid-900.woff2",
+        "ms": 1291.4000000953674,
+        "transfer": 156796,
+        "decoded": 156496
+      },
+      {
+        "url": "/static/ui/utilities.css",
+        "ms": 1109.9000000953674,
+        "transfer": 6120,
+        "decoded": 32475
+      },
+      {
+        "url": "/static/ui/workspace-help.css",
+        "ms": 673.2000002861023,
+        "transfer": 774,
+        "decoded": 742
+      },
+      {
+        "url": "/static/ui/vendor/css/fontawesome.css",
+        "ms": 861.2000002861023,
+        "transfer": 22824,
+        "decoded": 102631
+      },
+      {
+        "url": "/static/ui/horizon-platform.css",
+        "ms": 1358.0999999046326,
+        "transfer": 6879,
+        "decoded": 30843
+      },
+      {
+        "url": "/static/ui/horizon-platform.js",
+        "ms": 806.2999997138977,
+        "transfer": 2784,
+        "decoded": 5333
+      },
+      {
+        "url": "/static/ui/recommendations.js",
+        "ms": 1230.3000001907349,
+        "transfer": 5531,
+        "decoded": 14135
+      },
+      {
+        "url": "/static/ui/recommendation-choices.js",
+        "ms": 907.6999998092651,
+        "transfer": 4424,
+        "decoded": 12570
+      },
+      {
+        "url": "/static/ui/workspace-help.js",
+        "ms": 968.5999999046326,
+        "transfer": 6445,
+        "decoded": 18171
+      },
+      {
+        "url": "/static/ui/owner-monitoring.js",
+        "ms": 1403.1000003814697,
+        "transfer": 3145,
+        "decoded": 8769
+      },
+      {
+        "url": "/static/ui/platform-diagnostics.js",
+        "ms": 1441.7000002861023,
+        "transfer": 970,
+        "decoded": 1240
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-regular-400.woff2",
+        "ms": 233.90000009536743,
+        "transfer": 25752,
+        "decoded": 25452
+      },
+      {
+        "url": "/api/auth/me",
+        "ms": 199.09999990463257,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 633.3000001907349,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/profile",
+        "ms": 596.0999999046326,
+        "transfer": 465,
+        "decoded": 165
+      },
+      {
+        "url": "/api/bookmarks",
+        "ms": 656.2999997138977,
+        "transfer": 317,
+        "decoded": 17
+      },
+      {
+        "url": "/api/preferences",
+        "ms": 806.0999999046326,
+        "transfer": 417,
+        "decoded": 117
+      },
+      {
+        "url": "/api/ai/status",
+        "ms": 725.5999999046326,
+        "transfer": 516,
+        "decoded": 216
+      },
+      {
+        "url": "/api/recommendations/choices",
+        "ms": 684.3999996185303,
+        "transfer": 313,
+        "decoded": 13
+      },
+      {
+        "url": "/static/favicon.svg",
+        "ms": 787.7999997138977,
+        "transfer": 602,
+        "decoded": 302
+      },
+      {
+        "url": "/api/cv",
+        "ms": 293,
+        "transfer": 356,
+        "decoded": 56
+      }
+    ],
+    "navigation": {
+      "name": "http://127.0.0.1:46203/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 4214.099999904633,
+      "navigationId": 6090,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "gzip",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 1.1999998092651367,
+      "domainLookupStart": 1.1999998092651367,
+      "domainLookupEnd": 1.1999998092651367,
+      "connectStart": 1.1999998092651367,
+      "secureConnectionStart": 0,
+      "connectEnd": 1.1999998092651367,
+      "requestStart": 256.80000019073486,
+      "responseStart": 1747.0999999046326,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 1747.0999999046326,
+      "responseEnd": 1814.8000001907349,
+      "transferSize": 92596,
+      "encodedBodySize": 92296,
+      "decodedBodySize": 418582,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 3915.4000000953674,
+      "domContentLoadedEventStart": 3931.4000000953674,
+      "domContentLoadedEventEnd": 4002.0999999046326,
+      "domComplete": 4213.699999809265,
+      "loadEventStart": 4214,
+      "loadEventEnd": 4214.099999904633,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "interactionEvents": [
+      {
+        "name": "pointerdown",
+        "duration": 152,
+        "interactionId": 4350
+      },
+      {
+        "name": "pointerup",
+        "duration": 152,
+        "interactionId": 4350
+      },
+      {
+        "name": "click",
+        "duration": 152,
+        "interactionId": 4350
+      }
+    ],
+    "cdp": [
+      {
+        "name": "Timestamp",
+        "value": 3475004.835588
+      },
+      {
+        "name": "AudioHandlers",
+        "value": 0
+      },
+      {
+        "name": "AudioWorkletProcessors",
+        "value": 0
+      },
+      {
+        "name": "Documents",
+        "value": 6
+      },
+      {
+        "name": "Frames",
+        "value": 5
+      },
+      {
+        "name": "JSEventListeners",
+        "value": 278
+      },
+      {
+        "name": "LayoutObjects",
+        "value": 538
+      },
+      {
+        "name": "MediaKeySessions",
+        "value": 0
+      },
+      {
+        "name": "MediaKeys",
+        "value": 0
+      },
+      {
+        "name": "Nodes",
+        "value": 4659
+      },
+      {
+        "name": "Resources",
+        "value": 32
+      },
+      {
+        "name": "ContextLifecycleStateObservers",
+        "value": 46
+      },
+      {
+        "name": "V8PerContextDatas",
+        "value": 5
+      },
+      {
+        "name": "WorkerGlobalScopes",
+        "value": 0
+      },
+      {
+        "name": "UACSSResources",
+        "value": 0
+      },
+      {
+        "name": "RTCPeerConnections",
+        "value": 0
+      },
+      {
+        "name": "ResourceFetchers",
+        "value": 6
+      },
+      {
+        "name": "AdSubframes",
+        "value": 0
+      },
+      {
+        "name": "DetachedScriptStates",
+        "value": 2
+      },
+      {
+        "name": "ArrayBufferContents",
+        "value": 0
+      },
+      {
+        "name": "LayoutCount",
+        "value": 14
+      },
+      {
+        "name": "RecalcStyleCount",
+        "value": 34
+      },
+      {
+        "name": "LayoutDuration",
+        "value": 0.167399
+      },
+      {
+        "name": "RecalcStyleDuration",
+        "value": 0.193118
+      },
+      {
+        "name": "DevToolsCommandDuration",
+        "value": 0.08084
+      },
+      {
+        "name": "ScriptDuration",
+        "value": 0.198159
+      },
+      {
+        "name": "V8CompileDuration",
+        "value": 0.036634
+      },
+      {
+        "name": "TaskDuration",
+        "value": 1.867552
+      },
+      {
+        "name": "TaskOtherDuration",
+        "value": 1.191402
+      },
+      {
+        "name": "ThreadTime",
+        "value": 0.376313
+      },
+      {
+        "name": "ProcessTime",
+        "value": 0.66
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 3504324
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 5644288
+      },
+      {
+        "name": "FirstMeaningfulPaint",
+        "value": 3475002.227937
+      },
+      {
+        "name": "DomContentLoaded",
+        "value": 3475002.187818
+      },
+      {
+        "name": "NavigationStart",
+        "value": 3474998.256475
+      }
+    ]
+  },
+  {
+    "scenario": "desktop-cold",
+    "iteration": 2,
+    "ready_ms": 5420,
+    "ttfb_ms": 320.2000002861023,
+    "dcl_ms": 2636.5999999046326,
+    "load_ms": 2889.4000000953674,
+    "fcp_ms": 2640,
+    "perf": {
+      "lcp": 2640,
+      "cls": 0.3900804630985967,
+      "shifts": [
+        {
+          "value": 0.2321298469599971,
+          "time": 2857.800000190735,
+          "sources": [
+            {
+              "tag": "SECTION",
+              "id": "content-search",
+              "cls": "tab-content block",
+              "previous": {
+                "x": 48,
+                "y": 295.796875,
+                "width": 1108,
+                "height": 704.203125,
+                "top": 295.796875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 794.96875,
+                "width": 1108,
+                "height": 205.03125,
+                "top": 794.96875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 48,
+                "y": 130,
+                "width": 1108.796875,
+                "height": 133.796875,
+                "top": 130,
+                "right": 1156.796875,
+                "bottom": 263.796875,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 135,
+                "width": 1108.6875,
+                "height": 320.984375,
+                "top": 135,
+                "right": 1156.6875,
+                "bottom": 455.984375,
+                "left": 48
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.0005603831500771606,
+          "time": 3362,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "flex items-center space-x-3 space-x-reverse",
+              "previous": {
+                "x": 183.53125,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 346.84375,
+                "bottom": 56.390625,
+                "left": 183.53125
+              },
+              "current": {
+                "x": 321.40625,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 484.71875,
+                "bottom": 56.390625,
+                "left": 321.40625
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.1573902329885224,
+          "time": 4766.900000095367,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 48,
+                "y": 135,
+                "width": 1108.6875,
+                "height": 320.984375,
+                "top": 135,
+                "right": 1156.6875,
+                "bottom": 455.984375,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 130,
+                "width": 1109.234375,
+                "height": 185.796875,
+                "top": 130,
+                "right": 1157.234375,
+                "bottom": 315.796875,
+                "left": 48
+              }
+            },
+            {
+              "tag": "FOOTER",
+              "id": "",
+              "cls": "horizon-footer",
+              "previous": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "current": {
+                "x": 48,
+                "y": 816.1875,
+                "width": 1108.984375,
+                "height": 42.796875,
+                "top": 816.1875,
+                "right": 1156.984375,
+                "bottom": 858.984375,
+                "left": 48
+              }
+            },
+            {
+              "previous": {
+                "x": 1270.203125,
+                "y": 337.578125,
+                "width": 100.796875,
+                "height": 38.390625,
+                "top": 337.578125,
+                "right": 1371,
+                "bottom": 375.96875,
+                "left": 1270.203125
+              },
+              "current": {
+                "x": 1285.203125,
+                "y": 337.578125,
+                "width": 85.796875,
+                "height": 38.390625,
+                "top": 337.578125,
+                "right": 1371,
+                "bottom": 375.96875,
+                "left": 1285.203125
+              }
+            },
+            {
+              "tag": "SPAN",
+              "id": "trackerBadge",
+              "cls": "text-xs px-2 py-0.5 rounded-full ml-1",
+              "previous": {
+                "x": 1229,
+                "y": 344.765625,
+                "width": 23.203125,
+                "height": 24.390625,
+                "top": 344.765625,
+                "right": 1252.203125,
+                "bottom": 369.15625,
+                "left": 1229
+              },
+              "current": {
+                "x": 1244,
+                "y": 344.765625,
+                "width": 23.203125,
+                "height": 24.390625,
+                "top": 344.765625,
+                "right": 1267.203125,
+                "bottom": 369.15625,
+                "left": 1244
+              }
+            }
+          ]
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 1832.9000000953674,
+          "duration": 112
+        },
+        {
+          "start": 2577.300000190735,
+          "duration": 277
+        },
+        {
+          "start": 3242.5,
+          "duration": 79
+        },
+        {
+          "start": 4715,
+          "duration": 56
+        }
+      ],
+      "events": []
+    },
+    "resources": [
+      {
+        "url": "/static/redesign/fonts/plex-arabic-regular.woff2",
+        "ms": 490,
+        "transfer": 68232,
+        "decoded": 67932
+      },
+      {
+        "url": "/static/redesign/fonts/plex-arabic-semibold.woff2",
+        "ms": 683.0999999046326,
+        "transfer": 72500,
+        "decoded": 72200
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-solid-900.woff2",
+        "ms": 1539.2999997138977,
+        "transfer": 156796,
+        "decoded": 156496
+      },
+      {
+        "url": "/static/ui/utilities.css",
+        "ms": 895.5,
+        "transfer": 6120,
+        "decoded": 32475
+      },
+      {
+        "url": "/static/ui/workspace-help.css",
+        "ms": 1113.7000002861023,
+        "transfer": 774,
+        "decoded": 742
+      },
+      {
+        "url": "/static/ui/vendor/css/fontawesome.css",
+        "ms": 1295.5999999046326,
+        "transfer": 22824,
+        "decoded": 102631
+      },
+      {
+        "url": "/static/ui/horizon-platform.css",
+        "ms": 1680.7000002861023,
+        "transfer": 6879,
+        "decoded": 30843
+      },
+      {
+        "url": "/static/ui/horizon-platform.js",
+        "ms": 1774.5,
+        "transfer": 2784,
+        "decoded": 5333
+      },
+      {
+        "url": "/static/ui/recommendations.js",
+        "ms": 2071.5,
+        "transfer": 5531,
+        "decoded": 14135
+      },
+      {
+        "url": "/static/ui/recommendation-choices.js",
+        "ms": 1887.3999996185303,
+        "transfer": 4424,
+        "decoded": 12570
+      },
+      {
+        "url": "/static/ui/workspace-help.js",
+        "ms": 1959.3000001907349,
+        "transfer": 6445,
+        "decoded": 18171
+      },
+      {
+        "url": "/static/ui/owner-monitoring.js",
+        "ms": 2009.5,
+        "transfer": 3145,
+        "decoded": 8769
+      },
+      {
+        "url": "/static/ui/platform-diagnostics.js",
+        "ms": 1834.2999997138977,
+        "transfer": 970,
+        "decoded": 1240
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-regular-400.woff2",
+        "ms": 309.09999990463257,
+        "transfer": 25752,
+        "decoded": 25452
+      },
+      {
+        "url": "/api/auth/me",
+        "ms": 549.0999999046326,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/static/favicon.svg",
+        "ms": 253.19999980926514,
+        "transfer": 602,
+        "decoded": 302
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 1250.1999998092651,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/profile",
+        "ms": 1165.7000002861023,
+        "transfer": 465,
+        "decoded": 165
+      },
+      {
+        "url": "/api/bookmarks",
+        "ms": 1128,
+        "transfer": 317,
+        "decoded": 17
+      },
+      {
+        "url": "/api/preferences",
+        "ms": 975.3000001907349,
+        "transfer": 417,
+        "decoded": 117
+      },
+      {
+        "url": "/api/ai/status",
+        "ms": 1053.2999997138977,
+        "transfer": 516,
+        "decoded": 216
+      },
+      {
+        "url": "/api/recommendations/choices",
+        "ms": 1323.1999998092651,
+        "transfer": 313,
+        "decoded": 13
+      },
+      {
+        "url": "/api/cv",
+        "ms": 204.19999980926514,
+        "transfer": 356,
+        "decoded": 56
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 173.5,
+        "transfer": 489,
+        "decoded": 189
+      }
+    ],
+    "navigation": {
+      "name": "http://127.0.0.1:46203/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 2889.4000000953674,
+      "navigationId": 1841,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "gzip",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 5.400000095367432,
+      "domainLookupStart": 31.200000286102295,
+      "domainLookupEnd": 31.200000286102295,
+      "connectStart": 31.200000286102295,
+      "secureConnectionStart": 0,
+      "connectEnd": 31.40000009536743,
+      "requestStart": 32.59999990463257,
+      "responseStart": 352.80000019073486,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 352.80000019073486,
+      "responseEnd": 375.40000009536743,
+      "transferSize": 92596,
+      "encodedBodySize": 92296,
+      "decodedBodySize": 418582,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 415.09999990463257,
+      "unloadEventEnd": 415.09999990463257,
+      "domInteractive": 2215.4000000953674,
+      "domContentLoadedEventStart": 2577.5,
+      "domContentLoadedEventEnd": 2636.5999999046326,
+      "domComplete": 2889.2000002861023,
+      "loadEventStart": 2889.4000000953674,
+      "loadEventEnd": 2889.4000000953674,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "interactionEvents": [
+      {
+        "name": "pointerdown",
+        "duration": 64,
+        "interactionId": 4647
+      },
+      {
+        "name": "pointerup",
+        "duration": 64,
+        "interactionId": 4647
+      },
+      {
+        "name": "click",
+        "duration": 64,
+        "interactionId": 4647
+      }
+    ],
+    "cdp": [
+      {
+        "name": "Timestamp",
+        "value": 3475011.091688
+      },
+      {
+        "name": "AudioHandlers",
+        "value": 0
+      },
+      {
+        "name": "AudioWorkletProcessors",
+        "value": 0
+      },
+      {
+        "name": "Documents",
+        "value": 10
+      },
+      {
+        "name": "Frames",
+        "value": 9
+      },
+      {
+        "name": "JSEventListeners",
+        "value": 556
+      },
+      {
+        "name": "LayoutObjects",
+        "value": 1171
+      },
+      {
+        "name": "MediaKeySessions",
+        "value": 0
+      },
+      {
+        "name": "MediaKeys",
+        "value": 0
+      },
+      {
+        "name": "Nodes",
+        "value": 9361
+      },
+      {
+        "name": "Resources",
+        "value": 65
+      },
+      {
+        "name": "ContextLifecycleStateObservers",
+        "value": 84
+      },
+      {
+        "name": "V8PerContextDatas",
+        "value": 7
+      },
+      {
+        "name": "WorkerGlobalScopes",
+        "value": 0
+      },
+      {
+        "name": "UACSSResources",
+        "value": 0
+      },
+      {
+        "name": "RTCPeerConnections",
+        "value": 0
+      },
+      {
+        "name": "ResourceFetchers",
+        "value": 10
+      },
+      {
+        "name": "AdSubframes",
+        "value": 0
+      },
+      {
+        "name": "DetachedScriptStates",
+        "value": 4
+      },
+      {
+        "name": "ArrayBufferContents",
+        "value": 0
+      },
+      {
+        "name": "LayoutCount",
+        "value": 16
+      },
+      {
+        "name": "RecalcStyleCount",
+        "value": 33
+      },
+      {
+        "name": "LayoutDuration",
+        "value": 0.144607
+      },
+      {
+        "name": "RecalcStyleDuration",
+        "value": 0.235757
+      },
+      {
+        "name": "DevToolsCommandDuration",
+        "value": 0.085968
+      },
+      {
+        "name": "ScriptDuration",
+        "value": 0.137442
+      },
+      {
+        "name": "V8CompileDuration",
+        "value": 0.000129
+      },
+      {
+        "name": "TaskDuration",
+        "value": 1.695029
+      },
+      {
+        "name": "TaskOtherDuration",
+        "value": 1.091126
+      },
+      {
+        "name": "ThreadTime",
+        "value": 0.303951
+      },
+      {
+        "name": "ProcessTime",
+        "value": 1.21
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 5644280
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 6569984
+      },
+      {
+        "name": "FirstMeaningfulPaint",
+        "value": 3475007.522768
+      },
+      {
+        "name": "DomContentLoaded",
+        "value": 3475007.462527
+      },
+      {
+        "name": "NavigationStart",
+        "value": 3475004.885069
+      }
+    ]
+  },
+  {
+    "scenario": "desktop-cold",
+    "iteration": 3,
+    "ready_ms": 3132,
+    "ttfb_ms": 127.69999980926514,
+    "dcl_ms": 828.5999999046326,
+    "load_ms": 1004.6999998092651,
+    "fcp_ms": 940,
+    "perf": {
+      "lcp": 940,
+      "cls": 0.3900804630985967,
+      "shifts": [
+        {
+          "value": 0.2321298469599971,
+          "time": 977.0999999046326,
+          "sources": [
+            {
+              "tag": "SECTION",
+              "id": "content-search",
+              "cls": "tab-content block",
+              "previous": {
+                "x": 48,
+                "y": 295.796875,
+                "width": 1108,
+                "height": 704.203125,
+                "top": 295.796875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 794.96875,
+                "width": 1108,
+                "height": 205.03125,
+                "top": 794.96875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 48,
+                "y": 130,
+                "width": 1108.796875,
+                "height": 133.796875,
+                "top": 130,
+                "right": 1156.796875,
+                "bottom": 263.796875,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 135,
+                "width": 1108.6875,
+                "height": 320.984375,
+                "top": 135,
+                "right": 1156.6875,
+                "bottom": 455.984375,
+                "left": 48
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.0005603831500771606,
+          "time": 1143.1999998092651,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "flex items-center space-x-3 space-x-reverse",
+              "previous": {
+                "x": 183.53125,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 346.84375,
+                "bottom": 56.390625,
+                "left": 183.53125
+              },
+              "current": {
+                "x": 321.40625,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 484.71875,
+                "bottom": 56.390625,
+                "left": 321.40625
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.1573902329885224,
+          "time": 2460,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 48,
+                "y": 135,
+                "width": 1108.6875,
+                "height": 320.984375,
+                "top": 135,
+                "right": 1156.6875,
+                "bottom": 455.984375,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 130,
+                "width": 1109.234375,
+                "height": 185.796875,
+                "top": 130,
+                "right": 1157.234375,
+                "bottom": 315.796875,
+                "left": 48
+              }
+            },
+            {
+              "tag": "FOOTER",
+              "id": "",
+              "cls": "horizon-footer",
+              "previous": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "current": {
+                "x": 48,
+                "y": 816.1875,
+                "width": 1108.984375,
+                "height": 42.796875,
+                "top": 816.1875,
+                "right": 1156.984375,
+                "bottom": 858.984375,
+                "left": 48
+              }
+            },
+            {
+              "previous": {
+                "x": 1270.203125,
+                "y": 337.578125,
+                "width": 100.796875,
+                "height": 38.390625,
+                "top": 337.578125,
+                "right": 1371,
+                "bottom": 375.96875,
+                "left": 1270.203125
+              },
+              "current": {
+                "x": 1285.203125,
+                "y": 337.578125,
+                "width": 85.796875,
+                "height": 38.390625,
+                "top": 337.578125,
+                "right": 1371,
+                "bottom": 375.96875,
+                "left": 1285.203125
+              }
+            },
+            {
+              "tag": "SPAN",
+              "id": "trackerBadge",
+              "cls": "text-xs px-2 py-0.5 rounded-full ml-1",
+              "previous": {
+                "x": 1229,
+                "y": 344.765625,
+                "width": 23.203125,
+                "height": 24.390625,
+                "top": 344.765625,
+                "right": 1252.203125,
+                "bottom": 369.15625,
+                "left": 1229
+              },
+              "current": {
+                "x": 1244,
+                "y": 344.765625,
+                "width": 23.203125,
+                "height": 24.390625,
+                "top": 344.765625,
+                "right": 1267.203125,
+                "bottom": 369.15625,
+                "left": 1244
+              }
+            }
+          ]
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 760.1999998092651,
+          "duration": 204
+        },
+        {
+          "start": 1295.1999998092651,
+          "duration": 64
+        }
+      ],
+      "events": []
+    },
+    "resources": [
+      {
+        "url": "/static/redesign/fonts/plex-arabic-regular.woff2",
+        "ms": 213,
+        "transfer": 68232,
+        "decoded": 67932
+      },
+      {
+        "url": "/static/redesign/fonts/plex-arabic-semibold.woff2",
+        "ms": 485.59999990463257,
+        "transfer": 72500,
+        "decoded": 72200
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-solid-900.woff2",
+        "ms": 133.59999990463257,
+        "transfer": 156796,
+        "decoded": 156496
+      },
+      {
+        "url": "/static/ui/utilities.css",
+        "ms": 286.59999990463257,
+        "transfer": 6120,
+        "decoded": 32475
+      },
+      {
+        "url": "/static/ui/workspace-help.css",
+        "ms": 175,
+        "transfer": 774,
+        "decoded": 742
+      },
+      {
+        "url": "/static/ui/vendor/css/fontawesome.css",
+        "ms": 309.90000009536743,
+        "transfer": 22824,
+        "decoded": 102631
+      },
+      {
+        "url": "/static/ui/horizon-platform.css",
+        "ms": 456.80000019073486,
+        "transfer": 6879,
+        "decoded": 30843
+      },
+      {
+        "url": "/static/ui/horizon-platform.js",
+        "ms": 245.90000009536743,
+        "transfer": 2784,
+        "decoded": 5333
+      },
+      {
+        "url": "/static/ui/recommendations.js",
+        "ms": 404.3999996185303,
+        "transfer": 5531,
+        "decoded": 14135
+      },
+      {
+        "url": "/static/ui/recommendation-choices.js",
+        "ms": 433.2999997138977,
+        "transfer": 4424,
+        "decoded": 12570
+      },
+      {
+        "url": "/static/ui/workspace-help.js",
+        "ms": 350.59999990463257,
+        "transfer": 6445,
+        "decoded": 18171
+      },
+      {
+        "url": "/static/ui/owner-monitoring.js",
+        "ms": 379.5,
+        "transfer": 3145,
+        "decoded": 8769
+      },
+      {
+        "url": "/static/ui/platform-diagnostics.js",
+        "ms": 507.80000019073486,
+        "transfer": 970,
+        "decoded": 1240
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-regular-400.woff2",
+        "ms": 109,
+        "transfer": 25752,
+        "decoded": 25452
+      },
+      {
+        "url": "/api/auth/me",
+        "ms": 249.69999980926514,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/static/favicon.svg",
+        "ms": 233.90000009536743,
+        "transfer": 602,
+        "decoded": 302
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 1114.9000000953674,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/profile",
+        "ms": 798.7999997138977,
+        "transfer": 465,
+        "decoded": 165
+      },
+      {
+        "url": "/api/bookmarks",
+        "ms": 927.5,
+        "transfer": 317,
+        "decoded": 17
+      },
+      {
+        "url": "/api/preferences",
+        "ms": 1145.5,
+        "transfer": 417,
+        "decoded": 117
+      },
+      {
+        "url": "/api/ai/status",
+        "ms": 1080.2999997138977,
+        "transfer": 516,
+        "decoded": 216
+      },
+      {
+        "url": "/api/recommendations/choices",
+        "ms": 1229.9000000953674,
+        "transfer": 313,
+        "decoded": 13
+      },
+      {
+        "url": "/api/cv",
+        "ms": 480.7999997138977,
+        "transfer": 356,
+        "decoded": 56
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 148.19999980926514,
+        "transfer": 489,
+        "decoded": 189
+      }
+    ],
+    "navigation": {
+      "name": "http://127.0.0.1:46203/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 1004.6999998092651,
+      "navigationId": 5160,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "gzip",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 15.399999618530273,
+      "domainLookupStart": 15.399999618530273,
+      "domainLookupEnd": 15.399999618530273,
+      "connectStart": 15.399999618530273,
+      "secureConnectionStart": 0,
+      "connectEnd": 15.399999618530273,
+      "requestStart": 31.59999990463257,
+      "responseStart": 159.2999997138977,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 159.2999997138977,
+      "responseEnd": 168.69999980926514,
+      "transferSize": 92596,
+      "encodedBodySize": 92296,
+      "decodedBodySize": 418582,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 183.7999997138977,
+      "unloadEventEnd": 183.7999997138977,
+      "domInteractive": 686.5999999046326,
+      "domContentLoadedEventStart": 760.5,
+      "domContentLoadedEventEnd": 828.5999999046326,
+      "domComplete": 1004.3999996185303,
+      "loadEventStart": 1004.5999999046326,
+      "loadEventEnd": 1004.6999998092651,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "high"
+      }
+    },
+    "interactionEvents": [
+      {
+        "name": "pointerdown",
+        "duration": 40,
+        "interactionId": 8616
+      },
+      {
+        "name": "pointerup",
+        "duration": 40,
+        "interactionId": 8616
+      },
+      {
+        "name": "click",
+        "duration": 40,
+        "interactionId": 8616
+      }
+    ],
+    "cdp": [
+      {
+        "name": "Timestamp",
+        "value": 3475014.943701
+      },
+      {
+        "name": "AudioHandlers",
+        "value": 0
+      },
+      {
+        "name": "AudioWorkletProcessors",
+        "value": 0
+      },
+      {
+        "name": "Documents",
+        "value": 14
+      },
+      {
+        "name": "Frames",
+        "value": 13
+      },
+      {
+        "name": "JSEventListeners",
+        "value": 834
+      },
+      {
+        "name": "LayoutObjects",
+        "value": 1794
+      },
+      {
+        "name": "MediaKeySessions",
+        "value": 0
+      },
+      {
+        "name": "MediaKeys",
+        "value": 0
+      },
+      {
+        "name": "Nodes",
+        "value": 14049
+      },
+      {
+        "name": "Resources",
+        "value": 98
+      },
+      {
+        "name": "ContextLifecycleStateObservers",
+        "value": 122
+      },
+      {
+        "name": "V8PerContextDatas",
+        "value": 9
+      },
+      {
+        "name": "WorkerGlobalScopes",
+        "value": 0
+      },
+      {
+        "name": "UACSSResources",
+        "value": 0
+      },
+      {
+        "name": "RTCPeerConnections",
+        "value": 0
+      },
+      {
+        "name": "ResourceFetchers",
+        "value": 14
+      },
+      {
+        "name": "AdSubframes",
+        "value": 0
+      },
+      {
+        "name": "DetachedScriptStates",
+        "value": 6
+      },
+      {
+        "name": "ArrayBufferContents",
+        "value": 0
+      },
+      {
+        "name": "LayoutCount",
+        "value": 16
+      },
+      {
+        "name": "RecalcStyleCount",
+        "value": 35
+      },
+      {
+        "name": "LayoutDuration",
+        "value": 0.064494
+      },
+      {
+        "name": "RecalcStyleDuration",
+        "value": 0.104453
+      },
+      {
+        "name": "DevToolsCommandDuration",
+        "value": 0.039534
+      },
+      {
+        "name": "ScriptDuration",
+        "value": 0.089165
+      },
+      {
+        "name": "V8CompileDuration",
+        "value": 0.000137
+      },
+      {
+        "name": "TaskDuration",
+        "value": 0.944963
+      },
+      {
+        "name": "TaskOtherDuration",
+        "value": 0.64718
+      },
+      {
+        "name": "ThreadTime",
+        "value": 0.259411
+      },
+      {
+        "name": "ProcessTime",
+        "value": 1.66
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 7076244
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 9068544
+      },
+      {
+        "name": "FirstMeaningfulPaint",
+        "value": 3475012.063977
+      },
+      {
+        "name": "DomContentLoaded",
+        "value": 3475011.887309
+      },
+      {
+        "name": "NavigationStart",
+        "value": 3475011.126772
+      }
+    ]
+  },
+  {
+    "scenario": "desktop-warm",
+    "iteration": 1,
+    "ready_ms": 2746,
+    "ttfb_ms": 214.5,
+    "dcl_ms": 973.4000000953674,
+    "load_ms": 1134.4000000953674,
+    "fcp_ms": 1060,
+    "perf": {
+      "lcp": 1060,
+      "cls": 0.23269023011007428,
+      "shifts": [
+        {
+          "value": 0.2321298469599971,
+          "time": 1114.1999998092651,
+          "sources": [
+            {
+              "tag": "SECTION",
+              "id": "content-search",
+              "cls": "tab-content block",
+              "previous": {
+                "x": 48,
+                "y": 295.796875,
+                "width": 1108,
+                "height": 704.203125,
+                "top": 295.796875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 794.96875,
+                "width": 1108,
+                "height": 205.03125,
+                "top": 794.96875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 48,
+                "y": 130,
+                "width": 1108.796875,
+                "height": 133.796875,
+                "top": 130,
+                "right": 1156.796875,
+                "bottom": 263.796875,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 135,
+                "width": 1108.6875,
+                "height": 320.984375,
+                "top": 135,
+                "right": 1156.6875,
+                "bottom": 455.984375,
+                "left": 48
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.0005603831500771606,
+          "time": 1527.1999998092651,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "flex items-center space-x-3 space-x-reverse",
+              "previous": {
+                "x": 183.53125,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 346.84375,
+                "bottom": 56.390625,
+                "left": 183.53125
+              },
+              "current": {
+                "x": 321.40625,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 484.71875,
+                "bottom": 56.390625,
+                "left": 321.40625
+              }
+            }
+          ]
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 909,
+          "duration": 196
+        },
+        {
+          "start": 1394.9000000953674,
+          "duration": 107
+        }
+      ],
+      "events": []
+    },
+    "resources": [
+      {
+        "url": "/static/redesign/fonts/plex-arabic-regular.woff2",
+        "ms": 283.2999997138977,
+        "transfer": 68232,
+        "decoded": 67932
+      },
+      {
+        "url": "/static/redesign/fonts/plex-arabic-semibold.woff2",
+        "ms": 173.7000002861023,
+        "transfer": 72500,
+        "decoded": 72200
+      },
+      {
+        "url": "/static/ui/workspace-help.css",
+        "ms": 139.89999961853027,
+        "transfer": 774,
+        "decoded": 742
+      },
+      {
+        "url": "/static/ui/utilities.css",
+        "ms": 251.89999961853027,
+        "transfer": 6120,
+        "decoded": 32475
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-solid-900.woff2",
+        "ms": 360.59999990463257,
+        "transfer": 156796,
+        "decoded": 156496
+      },
+      {
+        "url": "/static/ui/vendor/css/fontawesome.css",
+        "ms": 215.5,
+        "transfer": 22824,
+        "decoded": 102631
+      },
+      {
+        "url": "/static/ui/horizon-platform.css",
+        "ms": 439.2999997138977,
+        "transfer": 6879,
+        "decoded": 30843
+      },
+      {
+        "url": "/static/ui/horizon-platform.js",
+        "ms": 387.90000009536743,
+        "transfer": 2784,
+        "decoded": 5333
+      },
+      {
+        "url": "/static/ui/recommendations.js",
+        "ms": 543.6999998092651,
+        "transfer": 5531,
+        "decoded": 14135
+      },
+      {
+        "url": "/static/ui/recommendation-choices.js",
+        "ms": 324.09999990463257,
+        "transfer": 4424,
+        "decoded": 12570
+      },
+      {
+        "url": "/static/ui/workspace-help.js",
+        "ms": 476,
+        "transfer": 6445,
+        "decoded": 18171
+      },
+      {
+        "url": "/static/ui/platform-diagnostics.js",
+        "ms": 416,
+        "transfer": 970,
+        "decoded": 1240
+      },
+      {
+        "url": "/static/ui/owner-monitoring.js",
+        "ms": 512.3999996185303,
+        "transfer": 3145,
+        "decoded": 8769
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-regular-400.woff2",
+        "ms": 163.89999961853027,
+        "transfer": 25752,
+        "decoded": 25452
+      },
+      {
+        "url": "/api/auth/me",
+        "ms": 397.7999997138977,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/static/favicon.svg",
+        "ms": 325.09999990463257,
+        "transfer": 602,
+        "decoded": 302
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 710.5999999046326,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/profile",
+        "ms": 594.5999999046326,
+        "transfer": 465,
+        "decoded": 165
+      },
+      {
+        "url": "/api/bookmarks",
+        "ms": 616.4000000953674,
+        "transfer": 317,
+        "decoded": 17
+      },
+      {
+        "url": "/api/preferences",
+        "ms": 535.2000002861023,
+        "transfer": 417,
+        "decoded": 117
+      },
+      {
+        "url": "/api/ai/status",
+        "ms": 533.9000000953674,
+        "transfer": 516,
+        "decoded": 216
+      },
+      {
+        "url": "/api/recommendations/choices",
+        "ms": 622.4000000953674,
+        "transfer": 313,
+        "decoded": 13
+      },
+      {
+        "url": "/api/cv",
+        "ms": 131.7999997138977,
+        "transfer": 356,
+        "decoded": 56
+      }
+    ],
+    "navigation": {
+      "name": "http://127.0.0.1:46203/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 1134.4000000953674,
+      "navigationId": 2853,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "gzip",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 7.299999713897705,
+      "domainLookupStart": 7.299999713897705,
+      "domainLookupEnd": 7.299999713897705,
+      "connectStart": 7.299999713897705,
+      "secureConnectionStart": 0,
+      "connectEnd": 7.299999713897705,
+      "requestStart": 26.59999990463257,
+      "responseStart": 241.09999990463257,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 241.09999990463257,
+      "responseEnd": 268.7999997138977,
+      "transferSize": 92596,
+      "encodedBodySize": 92296,
+      "decodedBodySize": 418582,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 302.90000009536743,
+      "unloadEventEnd": 302.90000009536743,
+      "domInteractive": 908.2999997138977,
+      "domContentLoadedEventStart": 909.1999998092651,
+      "domContentLoadedEventEnd": 973.4000000953674,
+      "domComplete": 1134.0999999046326,
+      "loadEventStart": 1134.4000000953674,
+      "loadEventEnd": 1134.4000000953674,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "high"
+      }
+    },
+    "interactionEvents": [
+      {
+        "name": "pointerdown",
+        "duration": 88,
+        "interactionId": 237
+      },
+      {
+        "name": "pointerup",
+        "duration": 88,
+        "interactionId": 237
+      },
+      {
+        "name": "click",
+        "duration": 88,
+        "interactionId": 237
+      }
+    ],
+    "cdp": [
+      {
+        "name": "Timestamp",
+        "value": 3475022.417101
+      },
+      {
+        "name": "AudioHandlers",
+        "value": 0
+      },
+      {
+        "name": "AudioWorkletProcessors",
+        "value": 0
+      },
+      {
+        "name": "Documents",
+        "value": 10
+      },
+      {
+        "name": "Frames",
+        "value": 9
+      },
+      {
+        "name": "JSEventListeners",
+        "value": 530
+      },
+      {
+        "name": "LayoutObjects",
+        "value": 1002
+      },
+      {
+        "name": "MediaKeySessions",
+        "value": 0
+      },
+      {
+        "name": "MediaKeys",
+        "value": 0
+      },
+      {
+        "name": "Nodes",
+        "value": 9318
+      },
+      {
+        "name": "Resources",
+        "value": 63
+      },
+      {
+        "name": "ContextLifecycleStateObservers",
+        "value": 82
+      },
+      {
+        "name": "V8PerContextDatas",
+        "value": 7
+      },
+      {
+        "name": "WorkerGlobalScopes",
+        "value": 0
+      },
+      {
+        "name": "UACSSResources",
+        "value": 0
+      },
+      {
+        "name": "RTCPeerConnections",
+        "value": 0
+      },
+      {
+        "name": "ResourceFetchers",
+        "value": 10
+      },
+      {
+        "name": "AdSubframes",
+        "value": 0
+      },
+      {
+        "name": "DetachedScriptStates",
+        "value": 4
+      },
+      {
+        "name": "ArrayBufferContents",
+        "value": 0
+      },
+      {
+        "name": "LayoutCount",
+        "value": 15
+      },
+      {
+        "name": "RecalcStyleCount",
+        "value": 34
+      },
+      {
+        "name": "LayoutDuration",
+        "value": 0.07814
+      },
+      {
+        "name": "RecalcStyleDuration",
+        "value": 0.139286
+      },
+      {
+        "name": "DevToolsCommandDuration",
+        "value": 0.046307
+      },
+      {
+        "name": "ScriptDuration",
+        "value": 0.083963
+      },
+      {
+        "name": "V8CompileDuration",
+        "value": 0.000121
+      },
+      {
+        "name": "TaskDuration",
+        "value": 1.149098
+      },
+      {
+        "name": "TaskOtherDuration",
+        "value": 0.801281
+      },
+      {
+        "name": "ThreadTime",
+        "value": 0.25428
+      },
+      {
+        "name": "ProcessTime",
+        "value": 0.86
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 4094116
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 5644288
+      },
+      {
+        "name": "FirstMeaningfulPaint",
+        "value": 3475020.042185
+      },
+      {
+        "name": "DomContentLoaded",
+        "value": 3475019.892506
+      },
+      {
+        "name": "NavigationStart",
+        "value": 3475018.983462
+      }
+    ]
+  },
+  {
+    "scenario": "desktop-warm",
+    "iteration": 2,
+    "ready_ms": 2295,
+    "ttfb_ms": 145.19999980926514,
+    "dcl_ms": 826.8999996185303,
+    "load_ms": 940.1999998092651,
+    "fcp_ms": 816,
+    "perf": {
+      "lcp": 816,
+      "cls": 0.3900804630985967,
+      "shifts": [
+        {
+          "value": 0.2321298469599971,
+          "time": 917.8999996185303,
+          "sources": [
+            {
+              "tag": "SECTION",
+              "id": "content-search",
+              "cls": "tab-content block",
+              "previous": {
+                "x": 48,
+                "y": 295.796875,
+                "width": 1108,
+                "height": 704.203125,
+                "top": 295.796875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 794.96875,
+                "width": 1108,
+                "height": 205.03125,
+                "top": 794.96875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 48,
+                "y": 130,
+                "width": 1108.796875,
+                "height": 133.796875,
+                "top": 130,
+                "right": 1156.796875,
+                "bottom": 263.796875,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 135,
+                "width": 1108.6875,
+                "height": 320.984375,
+                "top": 135,
+                "right": 1156.6875,
+                "bottom": 455.984375,
+                "left": 48
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.0005603831500771606,
+          "time": 1092.3999996185303,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "flex items-center space-x-3 space-x-reverse",
+              "previous": {
+                "x": 183.53125,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 346.84375,
+                "bottom": 56.390625,
+                "left": 183.53125
+              },
+              "current": {
+                "x": 321.40625,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 484.71875,
+                "bottom": 56.390625,
+                "left": 321.40625
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.1573902329885224,
+          "time": 1638.2999997138977,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 48,
+                "y": 135,
+                "width": 1108.6875,
+                "height": 320.984375,
+                "top": 135,
+                "right": 1156.6875,
+                "bottom": 455.984375,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 130,
+                "width": 1109.234375,
+                "height": 185.796875,
+                "top": 130,
+                "right": 1157.234375,
+                "bottom": 315.796875,
+                "left": 48
+              }
+            },
+            {
+              "tag": "FOOTER",
+              "id": "",
+              "cls": "horizon-footer",
+              "previous": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "current": {
+                "x": 48,
+                "y": 816.1875,
+                "width": 1108.984375,
+                "height": 42.796875,
+                "top": 816.1875,
+                "right": 1156.984375,
+                "bottom": 858.984375,
+                "left": 48
+              }
+            },
+            {
+              "previous": {
+                "x": 1270.203125,
+                "y": 337.578125,
+                "width": 100.796875,
+                "height": 38.390625,
+                "top": 337.578125,
+                "right": 1371,
+                "bottom": 375.96875,
+                "left": 1270.203125
+              },
+              "current": {
+                "x": 1285.203125,
+                "y": 337.578125,
+                "width": 85.796875,
+                "height": 38.390625,
+                "top": 337.578125,
+                "right": 1371,
+                "bottom": 375.96875,
+                "left": 1285.203125
+              }
+            },
+            {
+              "tag": "SPAN",
+              "id": "trackerBadge",
+              "cls": "text-xs px-2 py-0.5 rounded-full ml-1",
+              "previous": {
+                "x": 1229,
+                "y": 344.765625,
+                "width": 23.203125,
+                "height": 24.390625,
+                "top": 344.765625,
+                "right": 1252.203125,
+                "bottom": 369.15625,
+                "left": 1229
+              },
+              "current": {
+                "x": 1244,
+                "y": 344.765625,
+                "width": 23.203125,
+                "height": 24.390625,
+                "top": 344.765625,
+                "right": 1267.203125,
+                "bottom": 369.15625,
+                "left": 1244
+              }
+            }
+          ]
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 788,
+          "duration": 122
+        }
+      ],
+      "events": []
+    },
+    "resources": [
+      {
+        "url": "/static/redesign/fonts/plex-arabic-regular.woff2",
+        "ms": 98.59999990463257,
+        "transfer": 68232,
+        "decoded": 67932
+      },
+      {
+        "url": "/static/redesign/fonts/plex-arabic-semibold.woff2",
+        "ms": 189.39999961853027,
+        "transfer": 72500,
+        "decoded": 72200
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-solid-900.woff2",
+        "ms": 213.89999961853027,
+        "transfer": 156796,
+        "decoded": 156496
+      },
+      {
+        "url": "/static/ui/utilities.css",
+        "ms": 283.09999990463257,
+        "transfer": 6120,
+        "decoded": 32475
+      },
+      {
+        "url": "/static/ui/vendor/css/fontawesome.css",
+        "ms": 141.90000009536743,
+        "transfer": 22824,
+        "decoded": 102631
+      },
+      {
+        "url": "/static/ui/workspace-help.css",
+        "ms": 308.90000009536743,
+        "transfer": 774,
+        "decoded": 742
+      },
+      {
+        "url": "/static/ui/horizon-platform.css",
+        "ms": 247.80000019073486,
+        "transfer": 6879,
+        "decoded": 30843
+      },
+      {
+        "url": "/static/ui/horizon-platform.js",
+        "ms": 352.40000009536743,
+        "transfer": 2784,
+        "decoded": 5333
+      },
+      {
+        "url": "/static/ui/recommendations.js",
+        "ms": 384.69999980926514,
+        "transfer": 5531,
+        "decoded": 14135
+      },
+      {
+        "url": "/static/ui/recommendation-choices.js",
+        "ms": 424.2999997138977,
+        "transfer": 4424,
+        "decoded": 12570
+      },
+      {
+        "url": "/static/ui/workspace-help.js",
+        "ms": 471.59999990463257,
+        "transfer": 6445,
+        "decoded": 18171
+      },
+      {
+        "url": "/static/ui/owner-monitoring.js",
+        "ms": 533.2999997138977,
+        "transfer": 3145,
+        "decoded": 8769
+      },
+      {
+        "url": "/static/ui/platform-diagnostics.js",
+        "ms": 565.7999997138977,
+        "transfer": 970,
+        "decoded": 1240
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-regular-400.woff2",
+        "ms": 212.89999961853027,
+        "transfer": 25752,
+        "decoded": 25452
+      },
+      {
+        "url": "/api/auth/me",
+        "ms": 229.5,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/static/favicon.svg",
+        "ms": 138.90000009536743,
+        "transfer": 602,
+        "decoded": 302
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 342.2999997138977,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/profile",
+        "ms": 456.80000019073486,
+        "transfer": 465,
+        "decoded": 165
+      },
+      {
+        "url": "/api/bookmarks",
+        "ms": 367.69999980926514,
+        "transfer": 317,
+        "decoded": 17
+      },
+      {
+        "url": "/api/preferences",
+        "ms": 388.59999990463257,
+        "transfer": 417,
+        "decoded": 117
+      },
+      {
+        "url": "/api/ai/status",
+        "ms": 406,
+        "transfer": 516,
+        "decoded": 216
+      },
+      {
+        "url": "/api/recommendations/choices",
+        "ms": 436.90000009536743,
+        "transfer": 313,
+        "decoded": 13
+      },
+      {
+        "url": "/api/cv",
+        "ms": 59,
+        "transfer": 356,
+        "decoded": 56
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 112.40000009536743,
+        "transfer": 489,
+        "decoded": 189
+      }
+    ],
+    "navigation": {
+      "name": "http://127.0.0.1:46203/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 940.1999998092651,
+      "navigationId": 7232,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "gzip",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 1.299999713897705,
+      "domainLookupStart": 1.299999713897705,
+      "domainLookupEnd": 1.299999713897705,
+      "connectStart": 1.299999713897705,
+      "secureConnectionStart": 0,
+      "connectEnd": 1.299999713897705,
+      "requestStart": 13.199999809265137,
+      "responseStart": 158.39999961853027,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 158.39999961853027,
+      "responseEnd": 166,
+      "transferSize": 92596,
+      "encodedBodySize": 92296,
+      "decodedBodySize": 418582,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 178.69999980926514,
+      "unloadEventEnd": 178.69999980926514,
+      "domInteractive": 540,
+      "domContentLoadedEventStart": 788.2999997138977,
+      "domContentLoadedEventEnd": 826.8999996185303,
+      "domComplete": 939.8999996185303,
+      "loadEventStart": 940.1999998092651,
+      "loadEventEnd": 940.1999998092651,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "interactionEvents": [
+      {
+        "name": "pointerdown",
+        "duration": 32,
+        "interactionId": 1293
+      },
+      {
+        "name": "pointerup",
+        "duration": 32,
+        "interactionId": 1293
+      },
+      {
+        "name": "click",
+        "duration": 32,
+        "interactionId": 1293
+      }
+    ],
+    "cdp": [
+      {
+        "name": "Timestamp",
+        "value": 3475025.396248
+      },
+      {
+        "name": "AudioHandlers",
+        "value": 0
+      },
+      {
+        "name": "AudioWorkletProcessors",
+        "value": 0
+      },
+      {
+        "name": "Documents",
+        "value": 14
+      },
+      {
+        "name": "Frames",
+        "value": 13
+      },
+      {
+        "name": "JSEventListeners",
+        "value": 808
+      },
+      {
+        "name": "LayoutObjects",
+        "value": 1625
+      },
+      {
+        "name": "MediaKeySessions",
+        "value": 0
+      },
+      {
+        "name": "MediaKeys",
+        "value": 0
+      },
+      {
+        "name": "Nodes",
+        "value": 14006
+      },
+      {
+        "name": "Resources",
+        "value": 96
+      },
+      {
+        "name": "ContextLifecycleStateObservers",
+        "value": 120
+      },
+      {
+        "name": "V8PerContextDatas",
+        "value": 9
+      },
+      {
+        "name": "WorkerGlobalScopes",
+        "value": 0
+      },
+      {
+        "name": "UACSSResources",
+        "value": 0
+      },
+      {
+        "name": "RTCPeerConnections",
+        "value": 0
+      },
+      {
+        "name": "ResourceFetchers",
+        "value": 14
+      },
+      {
+        "name": "AdSubframes",
+        "value": 0
+      },
+      {
+        "name": "DetachedScriptStates",
+        "value": 6
+      },
+      {
+        "name": "ArrayBufferContents",
+        "value": 0
+      },
+      {
+        "name": "LayoutCount",
+        "value": 16
+      },
+      {
+        "name": "RecalcStyleCount",
+        "value": 34
+      },
+      {
+        "name": "LayoutDuration",
+        "value": 0.083007
+      },
+      {
+        "name": "RecalcStyleDuration",
+        "value": 0.118081
+      },
+      {
+        "name": "DevToolsCommandDuration",
+        "value": 0.061713
+      },
+      {
+        "name": "ScriptDuration",
+        "value": 0.04985
+      },
+      {
+        "name": "V8CompileDuration",
+        "value": 0.000161
+      },
+      {
+        "name": "TaskDuration",
+        "value": 0.82906
+      },
+      {
+        "name": "TaskOtherDuration",
+        "value": 0.516248
+      },
+      {
+        "name": "ThreadTime",
+        "value": 0.253385
+      },
+      {
+        "name": "ProcessTime",
+        "value": 1.29
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 6818304
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 8929280
+      },
+      {
+        "name": "FirstMeaningfulPaint",
+        "value": 3475023.239392
+      },
+      {
+        "name": "DomContentLoaded",
+        "value": 3475023.212592
+      },
+      {
+        "name": "NavigationStart",
+        "value": 3475022.424333
+      }
+    ]
+  },
+  {
+    "scenario": "desktop-warm",
+    "iteration": 3,
+    "ready_ms": 2749,
+    "ttfb_ms": 135.2999997138977,
+    "dcl_ms": 903,
+    "load_ms": 994,
+    "fcp_ms": 896,
+    "perf": {
+      "lcp": 896,
+      "cls": 0.3900804630985967,
+      "shifts": [
+        {
+          "value": 0.2321298469599971,
+          "time": 981.2000002861023,
+          "sources": [
+            {
+              "tag": "SECTION",
+              "id": "content-search",
+              "cls": "tab-content block",
+              "previous": {
+                "x": 48,
+                "y": 295.796875,
+                "width": 1108,
+                "height": 704.203125,
+                "top": 295.796875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 794.96875,
+                "width": 1108,
+                "height": 205.03125,
+                "top": 794.96875,
+                "right": 1156,
+                "bottom": 1000,
+                "left": 48
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 48,
+                "y": 130,
+                "width": 1108.796875,
+                "height": 133.796875,
+                "top": 130,
+                "right": 1156.796875,
+                "bottom": 263.796875,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 135,
+                "width": 1108.6875,
+                "height": 320.984375,
+                "top": 135,
+                "right": 1156.6875,
+                "bottom": 455.984375,
+                "left": 48
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.0005603831500771606,
+          "time": 1146.2000002861023,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "flex items-center space-x-3 space-x-reverse",
+              "previous": {
+                "x": 183.53125,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 346.84375,
+                "bottom": 56.390625,
+                "left": 183.53125
+              },
+              "current": {
+                "x": 321.40625,
+                "y": 27.59375,
+                "width": 163.3125,
+                "height": 28.796875,
+                "top": 27.59375,
+                "right": 484.71875,
+                "bottom": 56.390625,
+                "left": 321.40625
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.1573902329885224,
+          "time": 1759.5,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 48,
+                "y": 135,
+                "width": 1108.6875,
+                "height": 320.984375,
+                "top": 135,
+                "right": 1156.6875,
+                "bottom": 455.984375,
+                "left": 48
+              },
+              "current": {
+                "x": 48,
+                "y": 130,
+                "width": 1109.234375,
+                "height": 185.796875,
+                "top": 130,
+                "right": 1157.234375,
+                "bottom": 315.796875,
+                "left": 48
+              }
+            },
+            {
+              "tag": "FOOTER",
+              "id": "",
+              "cls": "horizon-footer",
+              "previous": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "current": {
+                "x": 48,
+                "y": 816.1875,
+                "width": 1108.984375,
+                "height": 42.796875,
+                "top": 816.1875,
+                "right": 1156.984375,
+                "bottom": 858.984375,
+                "left": 48
+              }
+            },
+            {
+              "previous": {
+                "x": 1270.203125,
+                "y": 337.578125,
+                "width": 100.796875,
+                "height": 38.390625,
+                "top": 337.578125,
+                "right": 1371,
+                "bottom": 375.96875,
+                "left": 1270.203125
+              },
+              "current": {
+                "x": 1285.203125,
+                "y": 337.578125,
+                "width": 85.796875,
+                "height": 38.390625,
+                "top": 337.578125,
+                "right": 1371,
+                "bottom": 375.96875,
+                "left": 1285.203125
+              }
+            },
+            {
+              "tag": "SPAN",
+              "id": "trackerBadge",
+              "cls": "text-xs px-2 py-0.5 rounded-full ml-1",
+              "previous": {
+                "x": 1229,
+                "y": 344.765625,
+                "width": 23.203125,
+                "height": 24.390625,
+                "top": 344.765625,
+                "right": 1252.203125,
+                "bottom": 369.15625,
+                "left": 1229
+              },
+              "current": {
+                "x": 1244,
+                "y": 344.765625,
+                "width": 23.203125,
+                "height": 24.390625,
+                "top": 344.765625,
+                "right": 1267.203125,
+                "bottom": 369.15625,
+                "left": 1244
+              }
+            }
+          ]
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 861.8000001907349,
+          "duration": 114
+        },
+        {
+          "start": 1653.2000002861023,
+          "duration": 122
+        }
+      ],
+      "events": []
+    },
+    "resources": [
+      {
+        "url": "/static/redesign/fonts/plex-arabic-regular.woff2",
+        "ms": 109,
+        "transfer": 68232,
+        "decoded": 67932
+      },
+      {
+        "url": "/static/redesign/fonts/plex-arabic-semibold.woff2",
+        "ms": 299.40000009536743,
+        "transfer": 72500,
+        "decoded": 72200
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-solid-900.woff2",
+        "ms": 191.7999997138977,
+        "transfer": 156796,
+        "decoded": 156496
+      },
+      {
+        "url": "/static/ui/utilities.css",
+        "ms": 149.40000009536743,
+        "transfer": 6120,
+        "decoded": 32475
+      },
+      {
+        "url": "/static/ui/workspace-help.css",
+        "ms": 231.19999980926514,
+        "transfer": 774,
+        "decoded": 742
+      },
+      {
+        "url": "/static/ui/vendor/css/fontawesome.css",
+        "ms": 255.30000019073486,
+        "transfer": 22824,
+        "decoded": 102631
+      },
+      {
+        "url": "/static/ui/horizon-platform.css",
+        "ms": 328.40000009536743,
+        "transfer": 6879,
+        "decoded": 30843
+      },
+      {
+        "url": "/static/ui/horizon-platform.js",
+        "ms": 370,
+        "transfer": 2784,
+        "decoded": 5333
+      },
+      {
+        "url": "/static/ui/recommendations.js",
+        "ms": 398.8999996185303,
+        "transfer": 5531,
+        "decoded": 14135
+      },
+      {
+        "url": "/static/ui/recommendation-choices.js",
+        "ms": 436.19999980926514,
+        "transfer": 4424,
+        "decoded": 12570
+      },
+      {
+        "url": "/static/ui/workspace-help.js",
+        "ms": 536.7999997138977,
+        "transfer": 6445,
+        "decoded": 18171
+      },
+      {
+        "url": "/static/ui/owner-monitoring.js",
+        "ms": 577.7999997138977,
+        "transfer": 3145,
+        "decoded": 8769
+      },
+      {
+        "url": "/static/ui/platform-diagnostics.js",
+        "ms": 617.5999999046326,
+        "transfer": 970,
+        "decoded": 1240
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-regular-400.woff2",
+        "ms": 261.59999990463257,
+        "transfer": 25752,
+        "decoded": 25452
+      },
+      {
+        "url": "/api/auth/me",
+        "ms": 205.40000009536743,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/static/favicon.svg",
+        "ms": 137.5,
+        "transfer": 602,
+        "decoded": 302
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 404.5,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/profile",
+        "ms": 345.2999997138977,
+        "transfer": 465,
+        "decoded": 165
+      },
+      {
+        "url": "/api/bookmarks",
+        "ms": 474.09999990463257,
+        "transfer": 317,
+        "decoded": 17
+      },
+      {
+        "url": "/api/preferences",
+        "ms": 310.5,
+        "transfer": 417,
+        "decoded": 117
+      },
+      {
+        "url": "/api/ai/status",
+        "ms": 369.5,
+        "transfer": 516,
+        "decoded": 216
+      },
+      {
+        "url": "/api/recommendations/choices",
+        "ms": 447.40000009536743,
+        "transfer": 313,
+        "decoded": 13
+      },
+      {
+        "url": "/api/cv",
+        "ms": 139.2999997138977,
+        "transfer": 356,
+        "decoded": 56
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 415.5,
+        "transfer": 489,
+        "decoded": 189
+      }
+    ],
+    "navigation": {
+      "name": "http://127.0.0.1:46203/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 994,
+      "navigationId": 1065,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "gzip",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 1.0999999046325684,
+      "domainLookupStart": 1.0999999046325684,
+      "domainLookupEnd": 1.0999999046325684,
+      "connectStart": 1.0999999046325684,
+      "secureConnectionStart": 0,
+      "connectEnd": 1.0999999046325684,
+      "requestStart": 16.200000286102295,
+      "responseStart": 151.5,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 151.5,
+      "responseEnd": 165.5,
+      "transferSize": 92596,
+      "encodedBodySize": 92296,
+      "decodedBodySize": 418582,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 185.40000009536743,
+      "unloadEventEnd": 185.40000009536743,
+      "domInteractive": 583.2000002861023,
+      "domContentLoadedEventStart": 863,
+      "domContentLoadedEventEnd": 903,
+      "domComplete": 994,
+      "loadEventStart": 994,
+      "loadEventEnd": 994,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "high"
+      }
+    },
+    "interactionEvents": [
+      {
+        "name": "pointerdown",
+        "duration": 80,
+        "interactionId": 1042
+      },
+      {
+        "name": "pointerup",
+        "duration": 80,
+        "interactionId": 1042
+      },
+      {
+        "name": "click",
+        "duration": 80,
+        "interactionId": 1042
+      }
+    ],
+    "cdp": [
+      {
+        "name": "Timestamp",
+        "value": 3475029.076493
+      },
+      {
+        "name": "AudioHandlers",
+        "value": 0
+      },
+      {
+        "name": "AudioWorkletProcessors",
+        "value": 0
+      },
+      {
+        "name": "Documents",
+        "value": 18
+      },
+      {
+        "name": "Frames",
+        "value": 17
+      },
+      {
+        "name": "JSEventListeners",
+        "value": 1086
+      },
+      {
+        "name": "LayoutObjects",
+        "value": 2238
+      },
+      {
+        "name": "MediaKeySessions",
+        "value": 0
+      },
+      {
+        "name": "MediaKeys",
+        "value": 0
+      },
+      {
+        "name": "Nodes",
+        "value": 18680
+      },
+      {
+        "name": "Resources",
+        "value": 129
+      },
+      {
+        "name": "ContextLifecycleStateObservers",
+        "value": 158
+      },
+      {
+        "name": "V8PerContextDatas",
+        "value": 11
+      },
+      {
+        "name": "WorkerGlobalScopes",
+        "value": 0
+      },
+      {
+        "name": "UACSSResources",
+        "value": 0
+      },
+      {
+        "name": "RTCPeerConnections",
+        "value": 0
+      },
+      {
+        "name": "ResourceFetchers",
+        "value": 18
+      },
+      {
+        "name": "AdSubframes",
+        "value": 0
+      },
+      {
+        "name": "DetachedScriptStates",
+        "value": 8
+      },
+      {
+        "name": "ArrayBufferContents",
+        "value": 0
+      },
+      {
+        "name": "LayoutCount",
+        "value": 15
+      },
+      {
+        "name": "RecalcStyleCount",
+        "value": 29
+      },
+      {
+        "name": "LayoutDuration",
+        "value": 0.100765
+      },
+      {
+        "name": "RecalcStyleDuration",
+        "value": 0.162658
+      },
+      {
+        "name": "DevToolsCommandDuration",
+        "value": 0.172637
+      },
+      {
+        "name": "ScriptDuration",
+        "value": 0.057329
+      },
+      {
+        "name": "V8CompileDuration",
+        "value": 0.000167
+      },
+      {
+        "name": "TaskDuration",
+        "value": 1.093819
+      },
+      {
+        "name": "TaskOtherDuration",
+        "value": 0.600263
+      },
+      {
+        "name": "ThreadTime",
+        "value": 0.241815
+      },
+      {
+        "name": "ProcessTime",
+        "value": 1.68
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 7759804
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 9330688
+      },
+      {
+        "name": "FirstMeaningfulPaint",
+        "value": 3475026.29782
+      },
+      {
+        "name": "DomContentLoaded",
+        "value": 3475026.267069
+      },
+      {
+        "name": "NavigationStart",
+        "value": 3475025.40407
+      }
+    ]
+  },
+  {
+    "scenario": "mobile-simulated",
+    "iteration": 1,
+    "ready_ms": 5192,
+    "ttfb_ms": 746.3000001907349,
+    "dcl_ms": 3072.0999999046326,
+    "load_ms": 3518.7999997138977,
+    "fcp_ms": 2560,
+    "perf": {
+      "lcp": 2560,
+      "cls": 0.31085864109288097,
+      "shifts": [
+        {
+          "value": 0.0025214980657356167,
+          "time": 2657.0999999046326,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "previous": {
+                "x": 87.390625,
+                "y": 362.59375,
+                "width": 215.21875,
+                "height": 118.796875,
+                "top": 362.59375,
+                "right": 302.609375,
+                "bottom": 481.390625,
+                "left": 87.390625
+              },
+              "current": {
+                "x": 94.484375,
+                "y": 362.59375,
+                "width": 201.046875,
+                "height": 118.796875,
+                "top": 362.59375,
+                "right": 295.53125,
+                "bottom": 481.390625,
+                "left": 94.484375
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "locationDropdownContainer",
+              "cls": "relative",
+              "previous": {
+                "x": 54,
+                "y": 801.1875,
+                "width": 282,
+                "height": 42.8125,
+                "top": 801.1875,
+                "right": 336,
+                "bottom": 844,
+                "left": 54
+              },
+              "current": {
+                "x": 54,
+                "y": 787.1875,
+                "width": 282,
+                "height": 56.8125,
+                "top": 787.1875,
+                "right": 336,
+                "bottom": 844,
+                "left": 54
+              }
+            },
+            {
+              "previous": {
+                "x": 263.671875,
+                "y": 214,
+                "width": 73.328125,
+                "height": 32,
+                "top": 214,
+                "right": 337,
+                "bottom": 246,
+                "left": 263.671875
+              },
+              "current": {
+                "x": 263.671875,
+                "y": 214,
+                "width": 73.328125,
+                "height": 32,
+                "top": 214,
+                "right": 337,
+                "bottom": 246,
+                "left": 263.671875
+              }
+            },
+            {
+              "tag": "SPAN",
+              "id": "",
+              "cls": "",
+              "previous": {
+                "x": 144.34375,
+                "y": 161,
+                "width": 65.3125,
+                "height": 17,
+                "top": 161,
+                "right": 209.65625,
+                "bottom": 178,
+                "left": 144.34375
+              },
+              "current": {
+                "x": 148.109375,
+                "y": 161,
+                "width": 57.796875,
+                "height": 17,
+                "top": 161,
+                "right": 205.90625,
+                "bottom": 178,
+                "left": 148.109375
+              }
+            },
+            {
+              "tag": "SPAN",
+              "id": "",
+              "cls": "",
+              "previous": {
+                "x": 23.59375,
+                "y": 161,
+                "width": 60.15625,
+                "height": 17,
+                "top": 161,
+                "right": 83.75,
+                "bottom": 178,
+                "left": 23.59375
+              },
+              "current": {
+                "x": 27.75,
+                "y": 161,
+                "width": 52,
+                "height": 17,
+                "top": 161,
+                "right": 79.75,
+                "bottom": 178,
+                "left": 27.75
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.304373747619965,
+          "time": 3439.3999996185303,
+          "sources": [
+            {
+              "tag": "SECTION",
+              "id": "content-search",
+              "cls": "tab-content block",
+              "previous": {
+                "x": 18,
+                "y": 443,
+                "width": 354,
+                "height": 401,
+                "top": 443,
+                "right": 372,
+                "bottom": 844,
+                "left": 18
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 18,
+                "y": 293,
+                "width": 354.578125,
+                "height": 120,
+                "top": 293,
+                "right": 372.578125,
+                "bottom": 413,
+                "left": 18
+              },
+              "current": {
+                "x": 18,
+                "y": 298,
+                "width": 354,
+                "height": 240.5,
+                "top": 298,
+                "right": 372,
+                "bottom": 538.5,
+                "left": 18
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.003963395407180362,
+          "time": 3816,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "flex items-center space-x-3 space-x-reverse",
+              "previous": {
+                "x": 14,
+                "y": 14.59375,
+                "width": 108.28125,
+                "height": 46.796875,
+                "top": 14.59375,
+                "right": 122.28125,
+                "bottom": 61.390625,
+                "left": 14
+              },
+              "current": {
+                "x": 14,
+                "y": 13,
+                "width": 212.15625,
+                "height": 50,
+                "top": 13,
+                "right": 226.15625,
+                "bottom": 63,
+                "left": 14
+              }
+            }
+          ]
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 1381.2999997138977,
+          "duration": 87
+        },
+        {
+          "start": 1963.0999999046326,
+          "duration": 70
+        },
+        {
+          "start": 2484.0999999046326,
+          "duration": 87
+        },
+        {
+          "start": 3001.3999996185303,
+          "duration": 355
+        },
+        {
+          "start": 3518.5,
+          "duration": 68
+        },
+        {
+          "start": 3687.7999997138977,
+          "duration": 91
+        },
+        {
+          "start": 3837,
+          "duration": 54
+        }
+      ],
+      "events": []
+    },
+    "resources": [
+      {
+        "url": "/static/redesign/fonts/plex-arabic-regular.woff2",
+        "ms": 1547.9000000953674,
+        "transfer": 68232,
+        "decoded": 67932
+      },
+      {
+        "url": "/static/redesign/fonts/plex-arabic-semibold.woff2",
+        "ms": 1672.0999999046326,
+        "transfer": 72500,
+        "decoded": 72200
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-solid-900.woff2",
+        "ms": 2245.199999809265,
+        "transfer": 156796,
+        "decoded": 156496
+      },
+      {
+        "url": "/static/ui/utilities.css",
+        "ms": 449.5,
+        "transfer": 6120,
+        "decoded": 32475
+      },
+      {
+        "url": "/static/ui/workspace-help.css",
+        "ms": 299.90000009536743,
+        "transfer": 774,
+        "decoded": 742
+      },
+      {
+        "url": "/static/ui/vendor/css/fontawesome.css",
+        "ms": 923.9000000953674,
+        "transfer": 22824,
+        "decoded": 102631
+      },
+      {
+        "url": "/static/ui/horizon-platform.css",
+        "ms": 593.9000000953674,
+        "transfer": 6879,
+        "decoded": 30843
+      },
+      {
+        "url": "/static/ui/horizon-platform.js",
+        "ms": 662.7999997138977,
+        "transfer": 2784,
+        "decoded": 5333
+      },
+      {
+        "url": "/static/ui/recommendations.js",
+        "ms": 843.5999999046326,
+        "transfer": 5531,
+        "decoded": 14135
+      },
+      {
+        "url": "/static/ui/recommendation-choices.js",
+        "ms": 930.2000002861023,
+        "transfer": 4424,
+        "decoded": 12570
+      },
+      {
+        "url": "/static/ui/workspace-help.js",
+        "ms": 1107.5999999046326,
+        "transfer": 6445,
+        "decoded": 18171
+      },
+      {
+        "url": "/static/ui/owner-monitoring.js",
+        "ms": 1135.8000001907349,
+        "transfer": 3145,
+        "decoded": 8769
+      },
+      {
+        "url": "/static/ui/platform-diagnostics.js",
+        "ms": 1076.5999999046326,
+        "transfer": 970,
+        "decoded": 1240
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-regular-400.woff2",
+        "ms": 744.4000000953674,
+        "transfer": 25752,
+        "decoded": 25452
+      },
+      {
+        "url": "/api/auth/me",
+        "ms": 130.59999990463257,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/static/favicon.svg",
+        "ms": 120.90000009536743,
+        "transfer": 602,
+        "decoded": 302
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 512,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/profile",
+        "ms": 582.5999999046326,
+        "transfer": 465,
+        "decoded": 165
+      },
+      {
+        "url": "/api/bookmarks",
+        "ms": 546.3000001907349,
+        "transfer": 317,
+        "decoded": 17
+      },
+      {
+        "url": "/api/preferences",
+        "ms": 643.0999999046326,
+        "transfer": 417,
+        "decoded": 117
+      },
+      {
+        "url": "/api/ai/status",
+        "ms": 589.3000001907349,
+        "transfer": 516,
+        "decoded": 216
+      },
+      {
+        "url": "/api/recommendations/choices",
+        "ms": 604.5,
+        "transfer": 313,
+        "decoded": 13
+      },
+      {
+        "url": "/api/cv",
+        "ms": 113.19999980926514,
+        "transfer": 356,
+        "decoded": 56
+      }
+    ],
+    "navigation": {
+      "name": "http://127.0.0.1:46203/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 3518.7999997138977,
+      "navigationId": 3611,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "gzip",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 3.3999996185302734,
+      "domainLookupStart": 3.3999996185302734,
+      "domainLookupEnd": 3.3999996185302734,
+      "connectStart": 3.3999996185302734,
+      "secureConnectionStart": 0,
+      "connectEnd": 3.3999996185302734,
+      "requestStart": 49.69999980926514,
+      "responseStart": 796,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 796,
+      "responseEnd": 1351.5,
+      "transferSize": 92596,
+      "encodedBodySize": 92296,
+      "decodedBodySize": 418582,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 2993.699999809265,
+      "domContentLoadedEventStart": 3002.2999997138977,
+      "domContentLoadedEventEnd": 3072.0999999046326,
+      "domComplete": 3518.5,
+      "loadEventStart": 3518.7999997138977,
+      "loadEventEnd": 3518.7999997138977,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "interactionEvents": [
+      {
+        "name": "pointerdown",
+        "duration": 336,
+        "interactionId": 5497
+      },
+      {
+        "name": "pointerup",
+        "duration": 320,
+        "interactionId": 5497
+      },
+      {
+        "name": "click",
+        "duration": 320,
+        "interactionId": 5497
+      }
+    ],
+    "cdp": [
+      {
+        "name": "Timestamp",
+        "value": 3475037.572519
+      },
+      {
+        "name": "AudioHandlers",
+        "value": 0
+      },
+      {
+        "name": "AudioWorkletProcessors",
+        "value": 0
+      },
+      {
+        "name": "Documents",
+        "value": 6
+      },
+      {
+        "name": "Frames",
+        "value": 5
+      },
+      {
+        "name": "JSEventListeners",
+        "value": 276
+      },
+      {
+        "name": "LayoutObjects",
+        "value": 502
+      },
+      {
+        "name": "MediaKeySessions",
+        "value": 0
+      },
+      {
+        "name": "MediaKeys",
+        "value": 0
+      },
+      {
+        "name": "Nodes",
+        "value": 4568
+      },
+      {
+        "name": "Resources",
+        "value": 32
+      },
+      {
+        "name": "ContextLifecycleStateObservers",
+        "value": 45
+      },
+      {
+        "name": "V8PerContextDatas",
+        "value": 5
+      },
+      {
+        "name": "WorkerGlobalScopes",
+        "value": 0
+      },
+      {
+        "name": "UACSSResources",
+        "value": 0
+      },
+      {
+        "name": "RTCPeerConnections",
+        "value": 0
+      },
+      {
+        "name": "ResourceFetchers",
+        "value": 6
+      },
+      {
+        "name": "AdSubframes",
+        "value": 0
+      },
+      {
+        "name": "DetachedScriptStates",
+        "value": 2
+      },
+      {
+        "name": "ArrayBufferContents",
+        "value": 0
+      },
+      {
+        "name": "LayoutCount",
+        "value": 16
+      },
+      {
+        "name": "RecalcStyleCount",
+        "value": 26
+      },
+      {
+        "name": "LayoutDuration",
+        "value": 0.624589
+      },
+      {
+        "name": "RecalcStyleDuration",
+        "value": 0.387683
+      },
+      {
+        "name": "DevToolsCommandDuration",
+        "value": 0.513627
+      },
+      {
+        "name": "ScriptDuration",
+        "value": 0.210595
+      },
+      {
+        "name": "V8CompileDuration",
+        "value": 0.073526
+      },
+      {
+        "name": "TaskDuration",
+        "value": 3.770662
+      },
+      {
+        "name": "TaskOtherDuration",
+        "value": 1.960642
+      },
+      {
+        "name": "ThreadTime",
+        "value": 2.706676
+      },
+      {
+        "name": "ProcessTime",
+        "value": 3.3
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 3346184
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 5906432
+      },
+      {
+        "name": "FirstMeaningfulPaint",
+        "value": 3475033.446355
+      },
+      {
+        "name": "DomContentLoaded",
+        "value": 3475033.890111
+      },
+      {
+        "name": "NavigationStart",
+        "value": 3475030.887848
+      }
+    ]
+  },
+  {
+    "scenario": "mobile-simulated",
+    "iteration": 2,
+    "ready_ms": 4705,
+    "ttfb_ms": 284.59999990463257,
+    "dcl_ms": 2502.7000002861023,
+    "load_ms": 2941.5,
+    "fcp_ms": 2160,
+    "perf": {
+      "lcp": 2160,
+      "cls": 0.33811333691283474,
+      "shifts": [
+        {
+          "value": 0.0025245756972077133,
+          "time": 2363.5999999046326,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "previous": {
+                "x": 87.390625,
+                "y": 362.59375,
+                "width": 215.21875,
+                "height": 118.796875,
+                "top": 362.59375,
+                "right": 302.609375,
+                "bottom": 481.390625,
+                "left": 87.390625
+              },
+              "current": {
+                "x": 94.484375,
+                "y": 362.59375,
+                "width": 201.046875,
+                "height": 118.796875,
+                "top": 362.59375,
+                "right": 295.53125,
+                "bottom": 481.390625,
+                "left": 94.484375
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "locationDropdownContainer",
+              "cls": "relative",
+              "previous": {
+                "x": 54,
+                "y": 801.1875,
+                "width": 282,
+                "height": 42.8125,
+                "top": 801.1875,
+                "right": 336,
+                "bottom": 844,
+                "left": 54
+              },
+              "current": {
+                "x": 54,
+                "y": 787.1875,
+                "width": 283.15625,
+                "height": 56.8125,
+                "top": 787.1875,
+                "right": 337.15625,
+                "bottom": 844,
+                "left": 54
+              }
+            },
+            {
+              "previous": {
+                "x": 263.671875,
+                "y": 214,
+                "width": 73.328125,
+                "height": 32,
+                "top": 214,
+                "right": 337,
+                "bottom": 246,
+                "left": 263.671875
+              },
+              "current": {
+                "x": 263.671875,
+                "y": 214,
+                "width": 73.328125,
+                "height": 32,
+                "top": 214,
+                "right": 337,
+                "bottom": 246,
+                "left": 263.671875
+              }
+            },
+            {
+              "tag": "SPAN",
+              "id": "",
+              "cls": "",
+              "previous": {
+                "x": 144.34375,
+                "y": 161,
+                "width": 65.3125,
+                "height": 17,
+                "top": 161,
+                "right": 209.65625,
+                "bottom": 178,
+                "left": 144.34375
+              },
+              "current": {
+                "x": 148.109375,
+                "y": 161,
+                "width": 57.796875,
+                "height": 17,
+                "top": 161,
+                "right": 205.90625,
+                "bottom": 178,
+                "left": 148.109375
+              }
+            },
+            {
+              "tag": "SPAN",
+              "id": "",
+              "cls": "",
+              "previous": {
+                "x": 23.59375,
+                "y": 161,
+                "width": 60.15625,
+                "height": 17,
+                "top": 161,
+                "right": 83.75,
+                "bottom": 178,
+                "left": 23.59375
+              },
+              "current": {
+                "x": 27.75,
+                "y": 161,
+                "width": 52,
+                "height": 17,
+                "top": 161,
+                "right": 79.75,
+                "bottom": 178,
+                "left": 27.75
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.304373747619965,
+          "time": 2917.4000000953674,
+          "sources": [
+            {
+              "tag": "SECTION",
+              "id": "content-search",
+              "cls": "tab-content block",
+              "previous": {
+                "x": 18,
+                "y": 443,
+                "width": 354,
+                "height": 401,
+                "top": 443,
+                "right": 372,
+                "bottom": 844,
+                "left": 18
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 18,
+                "y": 293,
+                "width": 354.578125,
+                "height": 120,
+                "top": 293,
+                "right": 372.578125,
+                "bottom": 413,
+                "left": 18
+              },
+              "current": {
+                "x": 18,
+                "y": 298,
+                "width": 354,
+                "height": 240.5,
+                "top": 298,
+                "right": 372,
+                "bottom": 538.5,
+                "left": 18
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.003963395407180362,
+          "time": 3143.5,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "flex items-center space-x-3 space-x-reverse",
+              "previous": {
+                "x": 14,
+                "y": 14.59375,
+                "width": 108.28125,
+                "height": 46.796875,
+                "top": 14.59375,
+                "right": 122.28125,
+                "bottom": 61.390625,
+                "left": 14
+              },
+              "current": {
+                "x": 14,
+                "y": 13,
+                "width": 212.15625,
+                "height": 50,
+                "top": 13,
+                "right": 226.15625,
+                "bottom": 63,
+                "left": 14
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.02725161818848164,
+          "time": 4073.0999999046326,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 18,
+                "y": 298,
+                "width": 354,
+                "height": 240.5,
+                "top": 298,
+                "right": 372,
+                "bottom": 538.5,
+                "left": 18
+              },
+              "current": {
+                "x": 18,
+                "y": 293,
+                "width": 354.984375,
+                "height": 161.046875,
+                "top": 293,
+                "right": 372.984375,
+                "bottom": 454.046875,
+                "left": 18
+              }
+            },
+            {
+              "previous": {
+                "x": 266.34375,
+                "y": 93,
+                "width": 74.65625,
+                "height": 32,
+                "top": 93,
+                "right": 341,
+                "bottom": 125,
+                "left": 266.34375
+              },
+              "current": {
+                "x": 277.34375,
+                "y": 93,
+                "width": 63.65625,
+                "height": 32,
+                "top": 93,
+                "right": 341,
+                "bottom": 125,
+                "left": 277.34375
+              }
+            }
+          ]
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 1585.9000000953674,
+          "duration": 105
+        },
+        {
+          "start": 2456.800000190735,
+          "duration": 357
+        },
+        {
+          "start": 3934.4000000953674,
+          "duration": 146
+        }
+      ],
+      "events": []
+    },
+    "resources": [
+      {
+        "url": "/static/redesign/fonts/plex-arabic-regular.woff2",
+        "ms": 1636.5,
+        "transfer": 68232,
+        "decoded": 67932
+      },
+      {
+        "url": "/static/redesign/fonts/plex-arabic-semibold.woff2",
+        "ms": 1650.6999998092651,
+        "transfer": 72500,
+        "decoded": 72200
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-solid-900.woff2",
+        "ms": 2240.0999999046326,
+        "transfer": 156796,
+        "decoded": 156496
+      },
+      {
+        "url": "/static/ui/utilities.css",
+        "ms": 438,
+        "transfer": 6120,
+        "decoded": 32475
+      },
+      {
+        "url": "/static/ui/workspace-help.css",
+        "ms": 322.19999980926514,
+        "transfer": 774,
+        "decoded": 742
+      },
+      {
+        "url": "/static/ui/vendor/css/fontawesome.css",
+        "ms": 1040.0999999046326,
+        "transfer": 22824,
+        "decoded": 102631
+      },
+      {
+        "url": "/static/ui/horizon-platform.css",
+        "ms": 737.1000003814697,
+        "transfer": 6879,
+        "decoded": 30843
+      },
+      {
+        "url": "/static/ui/horizon-platform.js",
+        "ms": 694.4000000953674,
+        "transfer": 2784,
+        "decoded": 5333
+      },
+      {
+        "url": "/static/ui/recommendations.js",
+        "ms": 972.3000001907349,
+        "transfer": 5531,
+        "decoded": 14135
+      },
+      {
+        "url": "/static/ui/recommendation-choices.js",
+        "ms": 1012,
+        "transfer": 4424,
+        "decoded": 12570
+      },
+      {
+        "url": "/static/ui/workspace-help.js",
+        "ms": 1255.2000002861023,
+        "transfer": 6445,
+        "decoded": 18171
+      },
+      {
+        "url": "/static/ui/owner-monitoring.js",
+        "ms": 1235.6999998092651,
+        "transfer": 3145,
+        "decoded": 8769
+      },
+      {
+        "url": "/static/ui/platform-diagnostics.js",
+        "ms": 1192.8000001907349,
+        "transfer": 970,
+        "decoded": 1240
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-regular-400.woff2",
+        "ms": 526.5999999046326,
+        "transfer": 25752,
+        "decoded": 25452
+      },
+      {
+        "url": "/api/auth/me",
+        "ms": 134.80000019073486,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 606.2999997138977,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/profile",
+        "ms": 545.6999998092651,
+        "transfer": 465,
+        "decoded": 165
+      },
+      {
+        "url": "/api/bookmarks",
+        "ms": 501.19999980926514,
+        "transfer": 317,
+        "decoded": 17
+      },
+      {
+        "url": "/api/preferences",
+        "ms": 575.5999999046326,
+        "transfer": 417,
+        "decoded": 117
+      },
+      {
+        "url": "/api/ai/status",
+        "ms": 648.5999999046326,
+        "transfer": 516,
+        "decoded": 216
+      },
+      {
+        "url": "/api/recommendations/choices",
+        "ms": 680.3000001907349,
+        "transfer": 313,
+        "decoded": 13
+      },
+      {
+        "url": "/static/favicon.svg",
+        "ms": 730.6999998092651,
+        "transfer": 602,
+        "decoded": 302
+      },
+      {
+        "url": "/api/cv",
+        "ms": 180.2999997138977,
+        "transfer": 356,
+        "decoded": 56
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 131.2000002861023,
+        "transfer": 489,
+        "decoded": 189
+      }
+    ],
+    "navigation": {
+      "name": "http://127.0.0.1:46203/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 2941.5,
+      "navigationId": 7405,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "gzip",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 1.5999999046325684,
+      "domainLookupStart": 17.09999990463257,
+      "domainLookupEnd": 17.09999990463257,
+      "connectStart": 17.09999990463257,
+      "secureConnectionStart": 0,
+      "connectEnd": 18.200000286102295,
+      "requestStart": 18.90000009536743,
+      "responseStart": 303.5,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 303.5,
+      "responseEnd": 1008.5999999046326,
+      "transferSize": 92596,
+      "encodedBodySize": 92296,
+      "decodedBodySize": 418582,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 410.7000002861023,
+      "unloadEventEnd": 410.7000002861023,
+      "domInteractive": 2446.0999999046326,
+      "domContentLoadedEventStart": 2457,
+      "domContentLoadedEventEnd": 2502.7000002861023,
+      "domComplete": 2941.5,
+      "loadEventStart": 2941.5,
+      "loadEventEnd": 2941.5,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "interactionEvents": [
+      {
+        "name": "pointerdown",
+        "duration": 144,
+        "interactionId": 1922
+      },
+      {
+        "name": "pointerup",
+        "duration": 144,
+        "interactionId": 1922
+      },
+      {
+        "name": "click",
+        "duration": 144,
+        "interactionId": 1922
+      }
+    ],
+    "cdp": [
+      {
+        "name": "Timestamp",
+        "value": 3475043.575941
+      },
+      {
+        "name": "AudioHandlers",
+        "value": 0
+      },
+      {
+        "name": "AudioWorkletProcessors",
+        "value": 0
+      },
+      {
+        "name": "Documents",
+        "value": 10
+      },
+      {
+        "name": "Frames",
+        "value": 9
+      },
+      {
+        "name": "JSEventListeners",
+        "value": 552
+      },
+      {
+        "name": "LayoutObjects",
+        "value": 1090
+      },
+      {
+        "name": "MediaKeySessions",
+        "value": 0
+      },
+      {
+        "name": "MediaKeys",
+        "value": 0
+      },
+      {
+        "name": "Nodes",
+        "value": 9173
+      },
+      {
+        "name": "Resources",
+        "value": 65
+      },
+      {
+        "name": "ContextLifecycleStateObservers",
+        "value": 82
+      },
+      {
+        "name": "V8PerContextDatas",
+        "value": 7
+      },
+      {
+        "name": "WorkerGlobalScopes",
+        "value": 0
+      },
+      {
+        "name": "UACSSResources",
+        "value": 0
+      },
+      {
+        "name": "RTCPeerConnections",
+        "value": 0
+      },
+      {
+        "name": "ResourceFetchers",
+        "value": 10
+      },
+      {
+        "name": "AdSubframes",
+        "value": 0
+      },
+      {
+        "name": "DetachedScriptStates",
+        "value": 4
+      },
+      {
+        "name": "ArrayBufferContents",
+        "value": 0
+      },
+      {
+        "name": "LayoutCount",
+        "value": 16
+      },
+      {
+        "name": "RecalcStyleCount",
+        "value": 27
+      },
+      {
+        "name": "LayoutDuration",
+        "value": 0.303599
+      },
+      {
+        "name": "RecalcStyleDuration",
+        "value": 0.619973
+      },
+      {
+        "name": "DevToolsCommandDuration",
+        "value": 0.408179
+      },
+      {
+        "name": "ScriptDuration",
+        "value": 0.113443
+      },
+      {
+        "name": "V8CompileDuration",
+        "value": 0.000155
+      },
+      {
+        "name": "TaskDuration",
+        "value": 3.142909
+      },
+      {
+        "name": "TaskOtherDuration",
+        "value": 1.69756
+      },
+      {
+        "name": "ThreadTime",
+        "value": 2.776471
+      },
+      {
+        "name": "ProcessTime",
+        "value": 6.57
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 5330808
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 6832128
+      },
+      {
+        "name": "FirstMeaningfulPaint",
+        "value": 3475039.751192
+      },
+      {
+        "name": "DomContentLoaded",
+        "value": 3475040.052088
+      },
+      {
+        "name": "NavigationStart",
+        "value": 3475037.595054
+      }
+    ]
+  },
+  {
+    "scenario": "mobile-simulated",
+    "iteration": 3,
+    "ready_ms": 4949,
+    "ttfb_ms": 283.5,
+    "dcl_ms": 1964.5,
+    "load_ms": 2951.9000000953674,
+    "fcp_ms": 1828,
+    "perf": {
+      "lcp": 1828,
+      "cls": 0.34483474501454303,
+      "shifts": [
+        {
+          "value": 0.313619731418881,
+          "time": 2926.300000190735,
+          "sources": [
+            {
+              "tag": "SECTION",
+              "id": "content-search",
+              "cls": "tab-content block",
+              "previous": {
+                "x": 18,
+                "y": 443,
+                "width": 354,
+                "height": 401,
+                "top": 443,
+                "right": 372,
+                "bottom": 844,
+                "left": 18
+              },
+              "current": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 18,
+                "y": 293,
+                "width": 354,
+                "height": 120,
+                "top": 293,
+                "right": 372,
+                "bottom": 413,
+                "left": 18
+              },
+              "current": {
+                "x": 18,
+                "y": 298,
+                "width": 354,
+                "height": 240.5,
+                "top": 298,
+                "right": 372,
+                "bottom": 538.5,
+                "left": 18
+              }
+            },
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "previous": {
+                "x": 87.390625,
+                "y": 362.59375,
+                "width": 215.21875,
+                "height": 118.796875,
+                "top": 362.59375,
+                "right": 302.609375,
+                "bottom": 481.390625,
+                "left": 87.390625
+              },
+              "current": {
+                "x": 94.484375,
+                "y": 362.59375,
+                "width": 201.046875,
+                "height": 118.796875,
+                "top": 362.59375,
+                "right": 295.53125,
+                "bottom": 481.390625,
+                "left": 94.484375
+              }
+            },
+            {
+              "previous": {
+                "x": 263.671875,
+                "y": 214,
+                "width": 73.328125,
+                "height": 32,
+                "top": 214,
+                "right": 337,
+                "bottom": 246,
+                "left": 263.671875
+              },
+              "current": {
+                "x": 263.671875,
+                "y": 214,
+                "width": 73.328125,
+                "height": 32,
+                "top": 214,
+                "right": 337,
+                "bottom": 246,
+                "left": 263.671875
+              }
+            },
+            {
+              "tag": "SPAN",
+              "id": "",
+              "cls": "",
+              "previous": {
+                "x": 144.34375,
+                "y": 161,
+                "width": 65.3125,
+                "height": 17,
+                "top": 161,
+                "right": 209.65625,
+                "bottom": 178,
+                "left": 144.34375
+              },
+              "current": {
+                "x": 148.109375,
+                "y": 161,
+                "width": 57.796875,
+                "height": 17,
+                "top": 161,
+                "right": 205.90625,
+                "bottom": 178,
+                "left": 148.109375
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.003963395407180362,
+          "time": 3225,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "flex items-center space-x-3 space-x-reverse",
+              "previous": {
+                "x": 14,
+                "y": 14.59375,
+                "width": 108.28125,
+                "height": 46.796875,
+                "top": 14.59375,
+                "right": 122.28125,
+                "bottom": 61.390625,
+                "left": 14
+              },
+              "current": {
+                "x": 14,
+                "y": 13,
+                "width": 212.15625,
+                "height": 50,
+                "top": 13,
+                "right": 226.15625,
+                "bottom": 63,
+                "left": 14
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.02725161818848164,
+          "time": 4309.300000190735,
+          "sources": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "horizon-heading-copy",
+              "previous": {
+                "x": 18,
+                "y": 298,
+                "width": 354,
+                "height": 240.5,
+                "top": 298,
+                "right": 372,
+                "bottom": 538.5,
+                "left": 18
+              },
+              "current": {
+                "x": 18,
+                "y": 293,
+                "width": 354.984375,
+                "height": 161.046875,
+                "top": 293,
+                "right": 372.984375,
+                "bottom": 454.046875,
+                "left": 18
+              }
+            },
+            {
+              "previous": {
+                "x": 266.34375,
+                "y": 93,
+                "width": 74.65625,
+                "height": 32,
+                "top": 93,
+                "right": 341,
+                "bottom": 125,
+                "left": 266.34375
+              },
+              "current": {
+                "x": 277.34375,
+                "y": 93,
+                "width": 63.65625,
+                "height": 32,
+                "top": 93,
+                "right": 341,
+                "bottom": 125,
+                "left": 277.34375
+              }
+            }
+          ]
+        }
+      ],
+      "longTasks": [
+        {
+          "start": 836,
+          "duration": 220
+        },
+        {
+          "start": 1594.5999999046326,
+          "duration": 53
+        },
+        {
+          "start": 1921.5999999046326,
+          "duration": 719
+        },
+        {
+          "start": 2810.9000000953674,
+          "duration": 54
+        },
+        {
+          "start": 2951.800000190735,
+          "duration": 73
+        },
+        {
+          "start": 3131.2000002861023,
+          "duration": 55
+        },
+        {
+          "start": 4090.800000190735,
+          "duration": 76
+        },
+        {
+          "start": 4170.400000095367,
+          "duration": 144
+        }
+      ],
+      "events": []
+    },
+    "resources": [
+      {
+        "url": "/static/redesign/fonts/plex-arabic-regular.woff2",
+        "ms": 1603.9000000953674,
+        "transfer": 68232,
+        "decoded": 67932
+      },
+      {
+        "url": "/static/redesign/fonts/plex-arabic-semibold.woff2",
+        "ms": 1736,
+        "transfer": 72500,
+        "decoded": 72200
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-solid-900.woff2",
+        "ms": 2203.699999809265,
+        "transfer": 156796,
+        "decoded": 156496
+      },
+      {
+        "url": "/static/ui/utilities.css",
+        "ms": 444.69999980926514,
+        "transfer": 6120,
+        "decoded": 32475
+      },
+      {
+        "url": "/static/ui/workspace-help.css",
+        "ms": 371.5,
+        "transfer": 774,
+        "decoded": 742
+      },
+      {
+        "url": "/static/ui/vendor/css/fontawesome.css",
+        "ms": 1027.3000001907349,
+        "transfer": 22824,
+        "decoded": 102631
+      },
+      {
+        "url": "/static/ui/horizon-platform.css",
+        "ms": 685,
+        "transfer": 6879,
+        "decoded": 30843
+      },
+      {
+        "url": "/static/ui/horizon-platform.js",
+        "ms": 669.2999997138977,
+        "transfer": 2784,
+        "decoded": 5333
+      },
+      {
+        "url": "/static/ui/recommendations.js",
+        "ms": 943.8000001907349,
+        "transfer": 5531,
+        "decoded": 14135
+      },
+      {
+        "url": "/static/ui/recommendation-choices.js",
+        "ms": 957.7000002861023,
+        "transfer": 4424,
+        "decoded": 12570
+      },
+      {
+        "url": "/static/ui/workspace-help.js",
+        "ms": 1228.9000000953674,
+        "transfer": 6445,
+        "decoded": 18171
+      },
+      {
+        "url": "/static/ui/owner-monitoring.js",
+        "ms": 1181.9000000953674,
+        "transfer": 3145,
+        "decoded": 8769
+      },
+      {
+        "url": "/static/ui/platform-diagnostics.js",
+        "ms": 1170,
+        "transfer": 970,
+        "decoded": 1240
+      },
+      {
+        "url": "/static/ui/vendor/webfonts/fa-regular-400.woff2",
+        "ms": 622.1999998092651,
+        "transfer": 25752,
+        "decoded": 25452
+      },
+      {
+        "url": "/api/auth/me",
+        "ms": 274.40000009536743,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/static/favicon.svg",
+        "ms": 135.19999980926514,
+        "transfer": 602,
+        "decoded": 302
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 629.7000002861023,
+        "transfer": 489,
+        "decoded": 189
+      },
+      {
+        "url": "/api/profile",
+        "ms": 362.40000009536743,
+        "transfer": 465,
+        "decoded": 165
+      },
+      {
+        "url": "/api/bookmarks",
+        "ms": 737.5999999046326,
+        "transfer": 317,
+        "decoded": 17
+      },
+      {
+        "url": "/api/preferences",
+        "ms": 673.3000001907349,
+        "transfer": 417,
+        "decoded": 117
+      },
+      {
+        "url": "/api/ai/status",
+        "ms": 800.9000000953674,
+        "transfer": 516,
+        "decoded": 216
+      },
+      {
+        "url": "/api/recommendations/choices",
+        "ms": 758.5999999046326,
+        "transfer": 313,
+        "decoded": 13
+      },
+      {
+        "url": "/api/cv",
+        "ms": 458,
+        "transfer": 356,
+        "decoded": 56
+      },
+      {
+        "url": "/api/tracker",
+        "ms": 156.7000002861023,
+        "transfer": 489,
+        "decoded": 189
+      }
+    ],
+    "navigation": {
+      "name": "http://127.0.0.1:46203/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 2951.9000000953674,
+      "navigationId": 5080,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "gzip",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 1.200000286102295,
+      "domainLookupStart": 1.200000286102295,
+      "domainLookupEnd": 1.200000286102295,
+      "connectStart": 1.200000286102295,
+      "secureConnectionStart": 0,
+      "connectEnd": 1.200000286102295,
+      "requestStart": 14.300000190734863,
+      "responseStart": 297.80000019073486,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 297.80000019073486,
+      "responseEnd": 885.3000001907349,
+      "transferSize": 92596,
+      "encodedBodySize": 92296,
+      "decodedBodySize": 418582,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 439.09999990463257,
+      "unloadEventEnd": 439.09999990463257,
+      "domInteractive": 1912.7000002861023,
+      "domContentLoadedEventStart": 1922.7000002861023,
+      "domContentLoadedEventEnd": 1964.5,
+      "domComplete": 2951.800000190735,
+      "loadEventStart": 2951.9000000953674,
+      "loadEventEnd": 2951.9000000953674,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "high"
+      }
+    },
+    "interactionEvents": [
+      {
+        "name": "pointerdown",
+        "duration": 168,
+        "interactionId": 6094
+      },
+      {
+        "name": "pointerup",
+        "duration": 168,
+        "interactionId": 6094
+      },
+      {
+        "name": "click",
+        "duration": 168,
+        "interactionId": 6094
+      }
+    ],
+    "cdp": [
+      {
+        "name": "Timestamp",
+        "value": 3475050.108492
+      },
+      {
+        "name": "AudioHandlers",
+        "value": 0
+      },
+      {
+        "name": "AudioWorkletProcessors",
+        "value": 0
+      },
+      {
+        "name": "Documents",
+        "value": 14
+      },
+      {
+        "name": "Frames",
+        "value": 13
+      },
+      {
+        "name": "JSEventListeners",
+        "value": 828
+      },
+      {
+        "name": "LayoutObjects",
+        "value": 1678
+      },
+      {
+        "name": "MediaKeySessions",
+        "value": 0
+      },
+      {
+        "name": "MediaKeys",
+        "value": 0
+      },
+      {
+        "name": "Nodes",
+        "value": 13776
+      },
+      {
+        "name": "Resources",
+        "value": 98
+      },
+      {
+        "name": "ContextLifecycleStateObservers",
+        "value": 119
+      },
+      {
+        "name": "V8PerContextDatas",
+        "value": 9
+      },
+      {
+        "name": "WorkerGlobalScopes",
+        "value": 0
+      },
+      {
+        "name": "UACSSResources",
+        "value": 0
+      },
+      {
+        "name": "RTCPeerConnections",
+        "value": 0
+      },
+      {
+        "name": "ResourceFetchers",
+        "value": 14
+      },
+      {
+        "name": "AdSubframes",
+        "value": 0
+      },
+      {
+        "name": "DetachedScriptStates",
+        "value": 6
+      },
+      {
+        "name": "ArrayBufferContents",
+        "value": 0
+      },
+      {
+        "name": "LayoutCount",
+        "value": 16
+      },
+      {
+        "name": "RecalcStyleCount",
+        "value": 25
+      },
+      {
+        "name": "LayoutDuration",
+        "value": 0.627569
+      },
+      {
+        "name": "RecalcStyleDuration",
+        "value": 0.397079
+      },
+      {
+        "name": "DevToolsCommandDuration",
+        "value": 0.609671
+      },
+      {
+        "name": "ScriptDuration",
+        "value": 0.10828
+      },
+      {
+        "name": "V8CompileDuration",
+        "value": 0.009245
+      },
+      {
+        "name": "TaskDuration",
+        "value": 3.676471
+      },
+      {
+        "name": "TaskOtherDuration",
+        "value": 1.924627
+      },
+      {
+        "name": "ThreadTime",
+        "value": 2.424124
+      },
+      {
+        "name": "ProcessTime",
+        "value": 9.51
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 7244296
+      },
+      {
+        "name": "JSHeapTotalSize",
+        "value": 8544256
+      },
+      {
+        "name": "FirstMeaningfulPaint",
+        "value": 3475045.431555
+      },
+      {
+        "name": "DomContentLoaded",
+        "value": 3475045.529821
+      },
+      {
+        "name": "NavigationStart",
+        "value": 3475043.607055
+      }
+    ]
+  }
+]

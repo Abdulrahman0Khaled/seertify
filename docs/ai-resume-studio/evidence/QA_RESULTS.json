@@ -1,0 +1,62 @@
+{
+  "status": "INCOMPLETE — EXACT REMAINING BLOCKERS",
+  "live_ai": "BLOCKED — two real HTTP 400 rejections; call cap exhausted",
+  "python": {
+    "run": 1157,
+    "passed": 1154,
+    "skipped": 3,
+    "seconds": 111.097
+  },
+  "guided_browser_checks": 16,
+  "closure_browser": "passed",
+  "closure_browser_checks": 9,
+  "webkit": {
+    "status": "passed",
+    "scope": "Arabic guided draft edit/save on WebKit, 1024x768"
+  },
+  "document_cases": 12,
+  "writer_uno_cases": 6,
+  "stages": [
+    {
+      "stage": "documents",
+      "exit": 0,
+      "seconds": 18.624
+    },
+    {
+      "stage": "writer",
+      "exit": 0,
+      "seconds": 2.646
+    },
+    {
+      "stage": "reliability",
+      "exit": 0,
+      "seconds": 12.454
+    },
+    {
+      "stage": "python",
+      "exit": 0,
+      "seconds": 114.475
+    },
+    {
+      "stage": "visual",
+      "exit": 0,
+      "seconds": 84.074
+    },
+    {
+      "stage": "guided",
+      "exit": 0,
+      "seconds": 85.254
+    }
+  ],
+  "legacy_library_browser": "passed — closure-final-v2-browser_resume_studio.cjs.log",
+  "production_authentication": "NOT VERIFIED",
+  "microsoft_word": "NOT VERIFIED",
+  "deployed": false,
+  "independent_auditor_requested": false,
+  "final_font_visual_browser": {
+    "stage": "visual_editor_after_font_alignment",
+    "exit": 0,
+    "seconds": 85.478
+  },
+  "unicode_fragment_text_preserved": true
+}

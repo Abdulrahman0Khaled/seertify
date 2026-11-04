@@ -1,0 +1,20 @@
+{
+  "live_account": [
+    {
+      "user_id": "1af7f15c-aadc-4a3e-8131-e7d9dbd444f8",
+      "day": "2026-11-03",
+      "tokens": 20182,
+      "nanousd": 13112000,
+      "calls": 5
+    }
+  ],
+  "schema_probe": [
+    {
+      "user_id": "synthetic-schema-probe",
+      "day": "2026-11-03",
+      "tokens": 10310,
+      "nanousd": 7403000,
+      "calls": 2
+    }
+  ]
+}

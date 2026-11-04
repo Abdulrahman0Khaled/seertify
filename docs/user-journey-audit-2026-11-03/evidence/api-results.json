@@ -1,0 +1,4927 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/search",
+    "status": 200,
+    "ms": 234.86,
+    "body": {
+      "ai": {
+        "cached": false,
+        "code": "LOCAL",
+        "enabled": false,
+        "error": null,
+        "usage": {},
+        "used": false
+      },
+      "cv_tailored": false,
+      "meta": {
+        "company_filter": null,
+        "locations_used": [],
+        "page": 1,
+        "portals_searched": [
+          "freehire"
+        ],
+        "queries_used": [
+          "Engineer"
+        ],
+        "query_source": "explicit",
+        "returned": 2,
+        "source_cache_hits": 0,
+        "source_calls": 1,
+        "total": 2,
+        "warnings": []
+      },
+      "personalized": false,
+      "portal": "freehire",
+      "results": [
+        {
+          "badge_color": "orange",
+          "bookmark_id": "c775e90ed36218fc9cbedb0d6edde94a",
+          "bookmarked": false,
+          "company": "Example Latest",
+          "company_logo": "",
+          "date": "2026-10-23",
+          "deadline": null,
+          "description": "Java architecture. Requires 15 years experience.",
+          "fit_band": "Weak Fit",
+          "fit_band_ar": "توافق ضعيف",
+          "fit_score": 34,
+          "id": "latest",
+          "location": "Jeddah",
+          "matched_queries": [
+            ""
+          ],
+          "matched_skills": [],
+          "portal": "freehire",
+          "preference_boost": 0,
+          "rank_boost": -6,
+          "rank_score": 28,
+          "skills": [
+            "Java"
+          ],
+          "title": "Java Architect",
+          "url": "https://example.test/jobs/latest",
+          "work_mode": null
+        },
+        {
+          "badge_color": "blue",
+          "bookmark_id": "e2dea168349ed42cc01fed535e01936d",
+          "bookmarked": false,
+          "company": "Example Current",
+          "company_logo": "",
+          "date": "2026-10-22",
+          "deadline": null,
+          "description": "Python SQL APIs. Requires 3 years experience.",
+          "fit_band": "Good Fit",
+          "fit_band_ar": "توافق جيد",
+          "fit_score": 72,
+          "id": "current",
+          "location": "Riyadh",
+          "matched_queries": [
+            ""
+          ],
+          "matched_skills": [
+            "python",
+            "sql"
+          ],
+          "portal": "freehire",
+          "preference_boost": 0,
+          "rank_boost": 8,
+          "rank_score": 80,
+          "skills": [
+            "Python",
+            "SQL"
+          ],
+          "title": "Python Engineer",
+          "url": "https://example.test/jobs/current",
+          "work_mode": null
+        }
+      ],
+      "sort": "newest"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/search",
+    "status": 200,
+    "ms": 66.34,
+    "body": {
+      "ai": {
+        "cached": false,
+        "code": "LOCAL",
+        "enabled": false,
+        "error": null,
+        "usage": {},
+        "used": false
+      },
+      "cv_tailored": false,
+      "meta": {
+        "company_filter": null,
+        "locations_used": [
+          "Riyadh"
+        ],
+        "page": 1,
+        "portals_searched": [
+          "freehire"
+        ],
+        "queries_used": [
+          "Engineer"
+        ],
+        "query_source": "explicit",
+        "returned": 1,
+        "source_cache_hits": 0,
+        "source_calls": 1,
+        "total": 1,
+        "warnings": []
+      },
+      "personalized": false,
+      "portal": "freehire",
+      "results": [
+        {
+          "badge_color": "blue",
+          "bookmark_id": "e2dea168349ed42cc01fed535e01936d",
+          "bookmarked": false,
+          "company": "Example Current",
+          "company_logo": "",
+          "date": "2026-10-22",
+          "deadline": null,
+          "description": "Python SQL APIs. Requires 3 years experience.",
+          "fit_band": "Good Fit",
+          "fit_band_ar": "توافق جيد",
+          "fit_score": 72,
+          "id": "current",
+          "location": "Riyadh",
+          "matched_queries": [
+            ""
+          ],
+          "matched_skills": [
+            "python",
+            "sql"
+          ],
+          "portal": "freehire",
+          "preference_boost": 0,
+          "rank_boost": 14,
+          "rank_score": 86,
+          "skills": [
+            "Python",
+            "SQL"
+          ],
+          "title": "Python Engineer",
+          "url": "https://example.test/jobs/current",
+          "work_mode": null
+        }
+      ],
+      "sort": "newest"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/search",
+    "status": 200,
+    "ms": 44.49,
+    "body": {
+      "ai": {
+        "cached": false,
+        "code": "LOCAL",
+        "enabled": false,
+        "error": null,
+        "usage": {},
+        "used": false
+      },
+      "cv_tailored": false,
+      "meta": {
+        "company_filter": null,
+        "locations_used": [
+          "Riyadh"
+        ],
+        "page": 1,
+        "portals_searched": [
+          "freehire"
+        ],
+        "queries_used": [
+          "NoSuchAuditRole"
+        ],
+        "query_source": "explicit",
+        "returned": 0,
+        "source_cache_hits": 0,
+        "source_calls": 1,
+        "total": 0,
+        "warnings": []
+      },
+      "personalized": false,
+      "portal": "freehire",
+      "results": [],
+      "sort": "newest"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/search",
+    "status": 400,
+    "ms": 50.51,
+    "body": {
+      "error": "لم نتمكن من قبول بعض البيانات. يرجى مراجعة ما أدخلته، وإذا احتجت مساعدة تواصل مع مدير المنصة وشاركه الرقم المرجعي.",
+      "incident_id": "34ca7d6a75c34f48a14062cf92bcb267",
+      "request_id": "1a1a0dd863a14e22b00a12ab0d283f80",
+      "results": []
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/bookmarks",
+    "status": 200,
+    "ms": 46.72,
+    "body": {
+      "bookmark": {
+        "bookmark_id": "83c29a24149d455c9fc091715723dcd8",
+        "company": "Example",
+        "company_logo": "",
+        "id": "83c29a24149d455c9fc091715723dcd8",
+        "job_id": "saved",
+        "portal": "freehire",
+        "saved_at": 1793732579.5464284,
+        "title": "Audit Saved",
+        "url": "https://example.test/jobs/saved"
+      },
+      "success": true
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/bookmarks",
+    "status": 200,
+    "ms": 43.3,
+    "body": {
+      "bookmark": {
+        "bookmark_id": "83c29a24149d455c9fc091715723dcd8",
+        "company": "Example",
+        "company_logo": "",
+        "id": "83c29a24149d455c9fc091715723dcd8",
+        "job_id": "saved",
+        "portal": "freehire",
+        "saved_at": 1793732579.5464284,
+        "title": "Audit Saved",
+        "url": "https://example.test/jobs/saved"
+      },
+      "success": true
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/bookmarks",
+    "status": 200,
+    "ms": 37.29,
+    "body": {
+      "bookmarks": [
+        {
+          "bookmark_id": "83c29a24149d455c9fc091715723dcd8",
+          "company": "Example",
+          "company_logo": "",
+          "id": "83c29a24149d455c9fc091715723dcd8",
+          "job_id": "saved",
+          "portal": "freehire",
+          "saved_at": 1793732579.5464284,
+          "title": "Audit Saved",
+          "url": "https://example.test/jobs/saved"
+        }
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/bookmarks",
+    "status": 200,
+    "ms": 56.15,
+    "body": {
+      "bookmarks": []
+    }
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/bookmarks/83c29a24149d455c9fc091715723dcd8",
+    "status": 200,
+    "ms": 47.34,
+    "body": {
+      "success": true
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/bookmarks",
+    "status": 200,
+    "ms": 40.86,
+    "body": {
+      "bookmarks": []
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 50.25,
+    "body": {
+      "application": {
+        "channel": "portal",
+        "company": "Audit Example",
+        "contact_person": "",
+        "cover_letter_file": "",
+        "cv_file": "",
+        "date": "2026-11-03",
+        "deadline": "",
+        "fit_rating": "Good Fit",
+        "notes": "one, two\nثلاثة",
+        "role": "Audit Engineer",
+        "role_type": "full_time",
+        "sector": "Technology",
+        "source": "",
+        "status": "drafted"
+      },
+      "success": true
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 39.94,
+    "body": {
+      "applications": [
+        {
+          "_id": 0,
+          "channel": "portal",
+          "company": "Audit Example",
+          "contact_person": "",
+          "cover_letter_file": "",
+          "cv_file": "",
+          "date": "2026-11-03",
+          "deadline": "",
+          "fit_rating": "Good Fit",
+          "notes": "one, two\nثلاثة",
+          "role": "Audit Engineer",
+          "role_type": "full_time",
+          "sector": "Technology",
+          "source": "",
+          "status": "drafted"
+        }
+      ],
+      "revision": "7617918ba7da22fe07073404d09067d925757347f53a33370f3028208ad7d96f",
+      "stats": {
+        "applied": 0,
+        "drafted": 1,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 1,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "PUT",
+    "path": "/api/tracker/0",
+    "status": 200,
+    "ms": 42.94,
+    "body": {
+      "application": {
+        "channel": "portal",
+        "company": "Audit Example",
+        "contact_person": "",
+        "cover_letter_file": "",
+        "cv_file": "",
+        "date": "2026-11-03",
+        "deadline": "",
+        "fit_rating": "Good Fit",
+        "notes": "one, two\nثلاثة",
+        "role": "Audit Engineer",
+        "role_type": "full_time",
+        "sector": "Technology",
+        "source": "",
+        "status": "interview"
+      },
+      "success": true
+    }
+  },
+  {
+    "method": "PUT",
+    "path": "/api/tracker/0",
+    "status": 409,
+    "ms": 59.61,
+    "body": {
+      "code": "TRACKER_CHANGED",
+      "error": "The tracker changed. Reload it before editing this application.",
+      "incident_id": "edb50f0d66bd4dfdbdeae9b70cc8cefd",
+      "request_id": "40ec9959b48e415999b0e15f30c5f617"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 39.16,
+    "body": {
+      "applications": [
+        {
+          "_id": 0,
+          "channel": "portal",
+          "company": "Audit Example",
+          "contact_person": "",
+          "cover_letter_file": "",
+          "cv_file": "",
+          "date": "2026-11-03",
+          "deadline": "",
+          "fit_rating": "Good Fit",
+          "notes": "one, two\nثلاثة",
+          "role": "Audit Engineer",
+          "role_type": "full_time",
+          "sector": "Technology",
+          "source": "",
+          "status": "interview"
+        }
+      ],
+      "revision": "d019757fbd21691432d164c8a0814b0e398d4cd520634a4eecd0f9d6cb64cc02",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 1,
+        "offer": 0,
+        "rejected": 0,
+        "total": 1,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 44.35,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/tracker/0",
+    "status": 200,
+    "ms": 65.71,
+    "body": {
+      "deleted": {
+        "channel": "portal",
+        "company": "Audit Example",
+        "contact_person": "",
+        "cover_letter_file": "",
+        "cv_file": "",
+        "date": "2026-11-03",
+        "deadline": "",
+        "fit_rating": "Good Fit",
+        "notes": "one, two\nثلاثة",
+        "role": "Audit Engineer",
+        "role_type": "full_time",
+        "sector": "Technology",
+        "source": "",
+        "status": "interview"
+      },
+      "success": true
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 87.16,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/tracker",
+    "status": 400,
+    "ms": 75.19,
+    "body": {
+      "code": "INVALID_TRACKER_STATUS",
+      "error": "Choose a supported application status.",
+      "incident_id": "22e78241531b4cb5998b504e5e03027f",
+      "request_id": "0d0d5a8960f74bffbd5d3dbf7c50a006"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/tracker",
+    "status": 400,
+    "ms": 51.81,
+    "body": {
+      "code": "INVALID_TRACKER_STATUS",
+      "error": "Choose a supported application status.",
+      "incident_id": "22e78241531b4cb5998b504e5e03027f",
+      "request_id": "d4bcc0b1a3bc4862b62a298af828a8ff"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 39.76,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary?company=Microsoft",
+    "status": 200,
+    "ms": 87.84,
+    "body": {
+      "matches": [
+        {
+          "categories": {
+            "all_employees": {
+              "count": 550,
+              "index": 128.5
+            },
+            "software_engineering": {
+              "count": 320,
+              "index": 134.0
+            }
+          },
+          "city": "Lyngby",
+          "company": "Microsoft"
+        }
+      ],
+      "metadata": {
+        "baseline_description": "Index 100 = Market median benchmark for tech and engineering",
+        "index_baseline": 100,
+        "index_label": "Index",
+        "source": "Benchmark Market Statistics 2026"
+      },
+      "source_verifiable": false
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary?company=NoSuchAuditCompany",
+    "status": 200,
+    "ms": 85.36,
+    "body": {
+      "matches": []
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/career/hub",
+    "status": 200,
+    "ms": 152.31,
+    "body": {
+      "career_graph_summary": {
+        "education_count": 0,
+        "portfolio_projects_count": 0,
+        "quantified_outcomes_count": 0,
+        "verified_skills_count": 2,
+        "work_history_count": 0
+      },
+      "drafts": [],
+      "gaps": {
+        "breakdown_by_category": {
+          "G1": 0,
+          "G2": 2,
+          "G3": 0,
+          "G4": 6,
+          "G5": 1,
+          "G6": 0,
+          "G7": 0
+        },
+        "category_counts": {
+          "G1": 0,
+          "G2": 2,
+          "G3": 0,
+          "G4": 6,
+          "G5": 1,
+          "G6": 0,
+          "G7": 0
+        },
+        "data_source": "live_market_corpus",
+        "gaps": [
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-65a857af280f",
+              "ev-12d1cada9123",
+              "ev-568eb5a1c0e5"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "python",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-79007a798cb6"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "sql",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+            "category": "G5",
+            "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+            "category_name_en": "Learnable Skill / Tool Gap",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "apis",
+            "priority_score": 96.0,
+            "readiness_delta_if_fixed": 8,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "docker",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "git",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "javascript",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "react",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "rest-api",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "typescript",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          }
+        ],
+        "mandatory_statutory_gaps": [],
+        "sample_size": 1,
+        "strengths": [],
+        "target_role": "Python Engineer",
+        "top_priorities": [
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-65a857af280f",
+              "ev-12d1cada9123",
+              "ev-568eb5a1c0e5"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "python",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-79007a798cb6"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "sql",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+            "category": "G5",
+            "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+            "category_name_en": "Learnable Skill / Tool Gap",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "apis",
+            "priority_score": 96.0,
+            "readiness_delta_if_fixed": 8,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "docker",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "git",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "javascript",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "react",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "rest-api",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          }
+        ],
+        "top_priority_gaps": [
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-65a857af280f",
+              "ev-12d1cada9123",
+              "ev-568eb5a1c0e5"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "python",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-79007a798cb6"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "sql",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+            "category": "G5",
+            "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+            "category_name_en": "Learnable Skill / Tool Gap",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "apis",
+            "priority_score": 96.0,
+            "readiness_delta_if_fixed": 8,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "docker",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "git",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "javascript",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "react",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "rest-api",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          }
+        ]
+      },
+      "pathways": {
+        "adjacent_pivot": {
+          "active_jobs_count": 20,
+          "estimated_salary_sar": 13799,
+          "fit_tier": "gap_bridging_required",
+          "pathway_name_ar": "مسار التحول الأفقي المجاور (أعلى عائد مهاري)",
+          "pathway_name_en": "Adjacent Pivot Role",
+          "pathway_type": "adjacent_pivot",
+          "readiness_score": 13,
+          "strategic_rationale_ar": "نقل كفاءاتك الحالية إلى عائلة علوم البيانات والذكاء الاصطناعي وتحليل الأعمال مع زيادة متوقعة في الراتب والطلب.",
+          "target_role": "data analyst",
+          "time_to_readiness_ar": "2 إلى 6 أسابيع",
+          "top_3_gaps": [
+            "python",
+            "sql",
+            "data-modeling"
+          ]
+        },
+        "bridge_role": {
+          "active_jobs_count": 3,
+          "estimated_salary_sar": 14400,
+          "fit_tier": "gap_bridging_required",
+          "pathway_name_ar": "المسار الجسري للتحول الكبير (محطة وسيطة آمنة)",
+          "pathway_name_en": "Strategic Bridge Role",
+          "pathway_type": "bridge_role",
+          "readiness_score": 0,
+          "strategic_rationale_ar": "دور وسيط يجمع بين خلفيتك السابقة ومتطلبات القطاع الجديد دون المخاطرة برفض مباشر.",
+          "target_role": "Business Solutions Consultant",
+          "time_to_readiness_ar": "1 إلى 3 أشهر",
+          "top_3_gaps": []
+        },
+        "current_fit": {
+          "active_jobs_count": 8,
+          "estimated_salary_sar": 12000,
+          "fit_tier": "gap_bridging_required",
+          "pathway_name_ar": "مسار التطابق المباشر (جاهز للتقديم الفوري)",
+          "pathway_name_en": "Current-Fit Role (Ready Now)",
+          "pathway_type": "current_fit",
+          "readiness_score": 10,
+          "strategic_rationale_ar": "استثمار نقاط القوة الموثقة لديك والتقديم الفوري على الوظائف الشاغرة بأعلى احتمالية قبول.",
+          "target_role": "Python Engineer",
+          "time_to_readiness_ar": "جاهز الآن (0 أسبوع)",
+          "top_3_gaps": [
+            "python",
+            "sql",
+            "apis"
+          ]
+        },
+        "pathways_list": [
+          {
+            "active_jobs_count": 8,
+            "estimated_salary_sar": 12000,
+            "fit_tier": "gap_bridging_required",
+            "pathway_name_ar": "مسار التطابق المباشر (جاهز للتقديم الفوري)",
+            "pathway_name_en": "Current-Fit Role (Ready Now)",
+            "pathway_type": "current_fit",
+            "readiness_score": 10,
+            "strategic_rationale_ar": "استثمار نقاط القوة الموثقة لديك والتقديم الفوري على الوظائف الشاغرة بأعلى احتمالية قبول.",
+            "target_role": "Python Engineer",
+            "time_to_readiness_ar": "جاهز الآن (0 أسبوع)",
+            "top_3_gaps": [
+              "python",
+              "sql",
+              "apis"
+            ]
+          },
+          {
+            "active_jobs_count": 20,
+            "estimated_salary_sar": 13799,
+            "fit_tier": "gap_bridging_required",
+            "pathway_name_ar": "مسار التحول الأفقي المجاور (أعلى عائد مهاري)",
+            "pathway_name_en": "Adjacent Pivot Role",
+            "pathway_type": "adjacent_pivot",
+            "readiness_score": 13,
+            "strategic_rationale_ar": "نقل كفاءاتك الحالية إلى عائلة علوم البيانات والذكاء الاصطناعي وتحليل الأعمال مع زيادة متوقعة في الراتب والطلب.",
+            "target_role": "data analyst",
+            "time_to_readiness_ar": "2 إلى 6 أسابيع",
+            "top_3_gaps": [
+              "python",
+              "sql",
+              "data-modeling"
+            ]
+          },
+          {
+            "active_jobs_count": 4,
+            "estimated_salary_sar": 16800,
+            "fit_tier": "gap_bridging_required",
+            "pathway_name_ar": "مسار الترقية العمودية (المستوى القيادي الأعلى)",
+            "pathway_name_en": "Vertical Progression",
+            "pathway_type": "vertical_upgrade",
+            "readiness_score": 10,
+            "strategic_rationale_ar": "الارتقاء إلى مسؤوليات القيادة والتخطيط الإشرافي وسد فجوة الكفاءات الاستراتيجية.",
+            "target_role": "Senior Python Engineer",
+            "time_to_readiness_ar": "3 إلى 6 أشهر",
+            "top_3_gaps": [
+              "python",
+              "sql",
+              "apis"
+            ]
+          },
+          {
+            "active_jobs_count": 3,
+            "estimated_salary_sar": 14400,
+            "fit_tier": "gap_bridging_required",
+            "pathway_name_ar": "المسار الجسري للتحول الكبير (محطة وسيطة آمنة)",
+            "pathway_name_en": "Strategic Bridge Role",
+            "pathway_type": "bridge_role",
+            "readiness_score": 0,
+            "strategic_rationale_ar": "دور وسيط يجمع بين خلفيتك السابقة ومتطلبات القطاع الجديد دون المخاطرة برفض مباشر.",
+            "target_role": "Business Solutions Consultant",
+            "time_to_readiness_ar": "1 إلى 3 أشهر",
+            "top_3_gaps": []
+          }
+        ],
+        "vertical_progression": {
+          "active_jobs_count": 4,
+          "estimated_salary_sar": 16800,
+          "fit_tier": "gap_bridging_required",
+          "pathway_name_ar": "مسار الترقية العمودية (المستوى القيادي الأعلى)",
+          "pathway_name_en": "Vertical Progression",
+          "pathway_type": "vertical_upgrade",
+          "readiness_score": 10,
+          "strategic_rationale_ar": "الارتقاء إلى مسؤوليات القيادة والتخطيط الإشرافي وسد فجوة الكفاءات الاستراتيجية.",
+          "target_role": "Senior Python Engineer",
+          "time_to_readiness_ar": "3 إلى 6 أشهر",
+          "top_3_gaps": [
+            "python",
+            "sql",
+            "apis"
+          ]
+        }
+      },
+      "readiness": {
+        "deep_gaps_count": 0,
+        "fit_band": "gap_bridging_required",
+        "fit_tier": "gap_bridging_required",
+        "fit_tier_ar": "يتطلب سد فجوات جوهرية أو ترخيصاً مهنياً",
+        "gap_analysis": {
+          "breakdown_by_category": {
+            "G1": 0,
+            "G2": 2,
+            "G3": 0,
+            "G4": 6,
+            "G5": 1,
+            "G6": 0,
+            "G7": 0
+          },
+          "category_counts": {
+            "G1": 0,
+            "G2": 2,
+            "G3": 0,
+            "G4": 6,
+            "G5": 1,
+            "G6": 0,
+            "G7": 0
+          },
+          "data_source": "live_market_corpus",
+          "gaps": [
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-65a857af280f",
+                "ev-12d1cada9123",
+                "ev-568eb5a1c0e5"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "python",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-79007a798cb6"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "sql",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+              "category": "G5",
+              "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+              "category_name_en": "Learnable Skill / Tool Gap",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "apis",
+              "priority_score": 96.0,
+              "readiness_delta_if_fixed": 8,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "docker",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "git",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "javascript",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "react",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "rest-api",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "typescript",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            }
+          ],
+          "mandatory_statutory_gaps": [],
+          "sample_size": 1,
+          "strengths": [],
+          "target_role": "Python Engineer",
+          "top_priorities": [
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-65a857af280f",
+                "ev-12d1cada9123",
+                "ev-568eb5a1c0e5"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "python",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-79007a798cb6"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "sql",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+              "category": "G5",
+              "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+              "category_name_en": "Learnable Skill / Tool Gap",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "apis",
+              "priority_score": 96.0,
+              "readiness_delta_if_fixed": 8,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "docker",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "git",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "javascript",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "react",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "rest-api",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            }
+          ],
+          "top_priority_gaps": [
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-65a857af280f",
+                "ev-12d1cada9123",
+                "ev-568eb5a1c0e5"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "python",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-79007a798cb6"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "sql",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+              "category": "G5",
+              "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+              "category_name_en": "Learnable Skill / Tool Gap",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "apis",
+              "priority_score": 96.0,
+              "readiness_delta_if_fixed": 8,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "docker",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "git",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "javascript",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "react",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "rest-api",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            }
+          ]
+        },
+        "gate_blockers": [],
+        "gate_gaps_count": 0,
+        "gates_passed": true,
+        "learning_gaps_count": 1,
+        "mandatory_gate_passed": true,
+        "quick_cv_wins_count": 8,
+        "readiness_judgment": "gap_bridging_required",
+        "readiness_judgment_ar": "يتطلب سد فجوات جوهرية أو ترخيصاً مهنياً",
+        "readiness_score": 10,
+        "strengths_count": 0,
+        "target_role": "Python Engineer"
+      },
+      "recommendations": {
+        "certifications": [
+          {
+            "candidate_eligible": true,
+            "certification": "PMI-ACP",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 1,
+            "prep_weeks_estimate": 8,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "ممارس معتمد للنهج الرشيق من معهد إدارة المشاريع",
+            "title_en": "PMI Agile Certified Practitioner"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "Scrum Master",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 0,
+            "prep_weeks_estimate": 4,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "مدير سكروم معتمد (CSM / PSM)",
+            "title_en": "Certified ScrumMaster / Professional Scrum Master"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "AWS Solutions Architect",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 1,
+            "prep_weeks_estimate": 10,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "مهندس حلول سحابية معتمد من أمازون (AWS SAA)",
+            "title_en": "AWS Certified Solutions Architect"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "AWS Developer",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 1,
+            "prep_weeks_estimate": 8,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "مطور معتمد من أمازون ويب سيرفيسز",
+            "title_en": "AWS Certified Developer Associate"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "Azure Solutions Architect (AZ-305)",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 2,
+            "prep_weeks_estimate": 12,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "خبير حلول مايكروسوفت أزور المعمارية",
+            "title_en": "Microsoft Certified: Azure Solutions Architect Expert"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "GCP Cloud Engineer",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 1,
+            "prep_weeks_estimate": 8,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "مهندس سحابي معتمد من جوجل كلاود",
+            "title_en": "Google Cloud Certified Associate Cloud Engineer"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "GCP Cloud Architect",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 2,
+            "prep_weeks_estimate": 12,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "خبير حلول معمارية معتمد من جوجل كلاود",
+            "title_en": "Google Cloud Certified Professional Cloud Architect"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "CKA",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 1,
+            "prep_weeks_estimate": 8,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "مسؤول كوبرنيتس معتمد",
+            "title_en": "Certified Kubernetes Administrator"
+          }
+        ],
+        "high_roi_gates": [],
+        "observed_sample": {
+          "company_count": 1,
+          "days": 90,
+          "denominator": 1,
+          "first_seen": "2026-11-03T19:02:59.294126+00:00",
+          "generated_at": "2026-11-03T19:03:00.624516+00:00",
+          "jobs": 1,
+          "last_seen": "2026-11-03T19:02:59.393293+00:00",
+          "limitations": [
+            "This is a sample of retrieved public postings, not a representative census or a claim about most jobs in the market.",
+            "Each deduplicated posting counts once per skill/certification; percentages use all matching postings as the denominator.",
+            "Required/preferred labels are text heuristics and may be uncertain; review the quoted posting wording.",
+            "Not evidenced means not recorded in the selected CV; it does not prove a lack of capability.",
+            "Listings may have changed or closed since retrieval; this report does not verify live availability."
+          ],
+          "locations": [],
+          "matched_positions": [
+            "Python Engineer"
+          ],
+          "policy": {
+            "meaning": "Evidence strength within the observed sample, not market representativeness or acceptance probability.",
+            "min_companies": 2,
+            "min_sample_jobs": 5,
+            "min_supporting_jobs": 3
+          },
+          "portals": [
+            {
+              "jobs": 1,
+              "portal": "freehire"
+            }
+          ],
+          "positions": [
+            "Python Engineer"
+          ],
+          "retrieval_coverage": {
+            "capped": false,
+            "matching_jobs": 1,
+            "stored_in_window": 2,
+            "truncated_descriptions": 0,
+            "unknown_publication_dates": 0,
+            "with_description": 1
+          },
+          "scope": "retrieved_public_postings",
+          "title_count": 1
+        },
+        "proof_projects": [
+          {
+            "decision": "project_preferred",
+            "deliverable": "Production-grade proof project demonstrating practical mastery of apis.",
+            "estimated_hours": 20,
+            "project_name_ar": "مشروع تطبيقي لإثبات كفاءة apis في بيئة واقعية",
+            "rationale_ar": "الطلب على مهارة apis مرتفع جداً (100.0%) والشهادات غير مشروطة — مشروع المحفظة هو الطريقة الأقوى للإثبات.",
+            "recommended_tech_stack": [
+              "apis"
+            ],
+            "skill": "apis",
+            "support": {
+              "company_count": 1,
+              "complete_descriptions": 1,
+              "eligible_for_cv_targeting": false,
+              "examples": [
+                {
+                  "classification": "unspecified",
+                  "company": "Example Current",
+                  "description_truncated": false,
+                  "first_seen": "2026-11-03T19:02:59.294126+00:00",
+                  "has_description": true,
+                  "job_id": "market-46386e57608db955f199d098",
+                  "last_seen": "2026-11-03T19:02:59.393293+00:00",
+                  "portals": [
+                    "freehire"
+                  ],
+                  "posted_at": "2026-10-22T00:00:00+00:00",
+                  "snippet": "Python SQL APIs",
+                  "title": "Python Engineer",
+                  "url": "https://example.test/jobs/current"
+                }
+              ],
+              "first_observed": "2026-11-03T19:02:59.294126+00:00",
+              "known_publication_dates": 1,
+              "last_observed": "2026-11-03T19:02:59.393293+00:00",
+              "level": "limited",
+              "negated_jobs": 0,
+              "observed_or_published_last_30_days": 1,
+              "percent": 100.0,
+              "policy_version": "observed-support-v1",
+              "portals": [
+                {
+                  "jobs": 1,
+                  "portal": "freehire"
+                }
+              ],
+              "preferred_jobs": 0,
+              "reasons": [
+                "Fewer than three independent postings support this requirement.",
+                "The matching sample contains fewer than five postings.",
+                "Evidence does not span two named employers."
+              ],
+              "required_jobs": 0,
+              "sample_jobs": 1,
+              "source": "observed_postings",
+              "supporting_jobs": 1,
+              "title_count": 1,
+              "titles": [
+                {
+                  "jobs": 1,
+                  "title": "Python Engineer"
+                }
+              ],
+              "unspecified_jobs": 1
+            }
+          },
+          {
+            "decision": "project_preferred",
+            "deliverable": "Production-grade proof project demonstrating practical mastery of javascript.",
+            "estimated_hours": 20,
+            "project_name_ar": "مشروع تطبيقي لإثبات كفاءة javascript في بيئة واقعية",
+            "rationale_ar": "الطلب على مهارة javascript مرتفع جداً (60.0%) والشهادات غير مشروطة — مشروع المحفظة هو الطريقة الأقوى للإثبات.",
+            "recommended_tech_stack": [
+              "javascript"
+            ],
+            "skill": "javascript",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            }
+          },
+          {
+            "decision": "project_preferred",
+            "deliverable": "Production-grade proof project demonstrating practical mastery of typescript.",
+            "estimated_hours": 20,
+            "project_name_ar": "مشروع تطبيقي لإثبات كفاءة typescript في بيئة واقعية",
+            "rationale_ar": "الطلب على مهارة typescript مرتفع جداً (60.0%) والشهادات غير مشروطة — مشروع المحفظة هو الطريقة الأقوى للإثبات.",
+            "recommended_tech_stack": [
+              "typescript"
+            ],
+            "skill": "typescript",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            }
+          },
+          {
+            "decision": "project_preferred",
+            "deliverable": "Production-grade proof project demonstrating practical mastery of react.",
+            "estimated_hours": 20,
+            "project_name_ar": "مشروع تطبيقي لإثبات كفاءة react في بيئة واقعية",
+            "rationale_ar": "الطلب على مهارة react مرتفع جداً (60.0%) والشهادات غير مشروطة — مشروع المحفظة هو الطريقة الأقوى للإثبات.",
+            "recommended_tech_stack": [
+              "react"
+            ],
+            "skill": "react",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            }
+          }
+        ],
+        "sample_size": 1,
+        "target_role": "Python Engineer"
+      },
+      "roadmap": {
+        "created_at": "2026-11-03T19:03:00.682213+00:00",
+        "current_readiness": 10,
+        "id": "rdmp-2c97479ddd19",
+        "milestones": [
+          {
+            "category": "quick_cv_win",
+            "closes_gap": "G2:python",
+            "description_ar": "أجب عن سؤال الاستجواب التفاعلي لربط مهارة python بنقطة إنجاز مقاسة.",
+            "description_en": "Answer the elicitation prompt to link python to a concrete quantified achievement.",
+            "horizon": 1,
+            "id": "m-972f282f",
+            "project_brief": "",
+            "readiness_impact": 6,
+            "roadmap_id": "rdmp-2c97479ddd19",
+            "status": "todo",
+            "title_ar": "إثبات مهارة python في السيرة الذاتية",
+            "title_en": "Evidencing python in CV experience bullets"
+          },
+          {
+            "category": "quick_cv_win",
+            "closes_gap": "G2:sql",
+            "description_ar": "أجب عن سؤال الاستجواب التفاعلي لربط مهارة sql بنقطة إنجاز مقاسة.",
+            "description_en": "Answer the elicitation prompt to link sql to a concrete quantified achievement.",
+            "horizon": 1,
+            "id": "m-9c171dda",
+            "project_brief": "",
+            "readiness_impact": 6,
+            "roadmap_id": "rdmp-2c97479ddd19",
+            "status": "todo",
+            "title_ar": "إثبات مهارة sql في السيرة الذاتية",
+            "title_en": "Evidencing sql in CV experience bullets"
+          },
+          {
+            "category": "quick_cv_win",
+            "closes_gap": "G4:docker",
+            "description_ar": "مهارة شائعة في هذا الدور؛ أكد ممارستك لها مع ذكر السياق الوظيفي.",
+            "description_en": "Highly demanded in this role; confirm your practice with role context.",
+            "horizon": 1,
+            "id": "m-c105647c",
+            "project_brief": "",
+            "readiness_impact": 5,
+            "roadmap_id": "rdmp-2c97479ddd19",
+            "status": "todo",
+            "title_ar": "تأكيد وإدراج مهارة docker",
+            "title_en": "Confirming & listing latent skill docker"
+          },
+          {
+            "category": "quick_cv_win",
+            "closes_gap": "G4:git",
+            "description_ar": "مهارة شائعة في هذا الدور؛ أكد ممارستك لها مع ذكر السياق الوظيفي.",
+            "description_en": "Highly demanded in this role; confirm your practice with role context.",
+            "horizon": 1,
+            "id": "m-a8d3a9b8",
+            "project_brief": "",
+            "readiness_impact": 5,
+            "roadmap_id": "rdmp-2c97479ddd19",
+            "status": "todo",
+            "title_ar": "تأكيد وإدراج مهارة git",
+            "title_en": "Confirming & listing latent skill git"
+          },
+          {
+            "category": "skill_and_project",
+            "closes_gap": "G5:apis",
+            "description_ar": "تنفيذ مشروع عملي متكامل وإضافته لمحفظة أعمالك وقسم المشاريع في السيرة.",
+            "description_en": "Build and document an end-to-end proof project demonstrating apis.",
+            "horizon": 2,
+            "id": "m-0cfed38d",
+            "project_brief": "{\"skill\": \"apis\", \"project_name_ar\": \"\\u0645\\u0634\\u0631\\u0648\\u0639 \\u062a\\u0637\\u0628\\u064a\\u0642\\u064a \\u0644\\u0625\\u062b\\u0628\\u0627\\u062a \\u0643\\u0641\\u0627\\u0621\\u0629 apis \\u0641\\u064a \\u0628\\u064a\\u0626\\u0629 \\u0648\\u0627\\u0642\\u0639\\u064a\\u0629\", \"deliverable\": \"Production-grade proof project demonstrating practical mastery of apis.\", \"estimated_hours\": 20, \"decision\": \"project_preferred\", \"recommended_tech_stack\": [\"apis\"], \"rationale_ar\": \"\\u0627\\u0644\\u0637\\u0644\\u0628 \\u0639\\u0644\\u0649 \\u0645\\u0647\\u0627\\u0631\\u0629 apis \\u0645\\u0631\\u062a\\u0641\\u0639 \\u062c\\u062f\\u0627\\u064b (100.0%) \\u0648\\u0627\\u0644\\u0634\\u0647\\u0627\\u062f\\u0627\\u062a \\u063a\\u064a\\u0631 \\u0645\\u0634\\u0631\\u0648\\u0637\\u0629 \\u2014 \\u0645\\u0634\\u0631\\u0648\\u0639 \\u0627\\u0644\\u0645\\u062d\\u0641\\u0638\\u0629 \\u0647\\u0648 \\u0627\\u0644\\u0637\\u0631\\u064a\\u0642\\u0629 \\u0627\\u0644\\u0623\\u0642\\u0648\\u0649 \\u0644\\u0644\\u0625\\u062b\\u0628\\u0627\\u062a.\", \"support\": {\"source\": \"observed_postings\", \"level\": \"limited\", \"supporting_jobs\": 1, \"sample_jobs\": 1, \"percent\": 100.0, \"company_count\": 1, \"title_count\": 1, \"titles\": [{\"title\": \"Python Engineer\", \"jobs\": 1}], \"portals\": [{\"portal\": \"freehire\", \"jobs\": 1}], \"required_jobs\": 0, \"preferred_jobs\": 0, \"unspecified_jobs\": 1, \"negated_jobs\": 0, \"known_publication_dates\": 1, \"complete_descriptions\": 1, \"observed_or_published_last_30_days\": 1, \"first_observed\": \"2026-11-03T19:02:59.294126+00:00\", \"last_observed\": \"2026-11-03T19:02:59.393293+00:00\", \"examples\": [{\"job_id\": \"market-46386e57608db955f199d098\", \"title\": \"Python Engineer\", \"company\": \"Example Current\", \"url\": \"https://example.test/jobs/current\", \"snippet\": \"Python SQL APIs\", \"classification\": \"unspecified\", \"portals\": [\"freehire\"], \"first_seen\": \"2026-11-03T19:02:59.294126+00:00\", \"last_seen\": \"2026-11-03T19:02:59.393293+00:00\", \"posted_at\": \"2026-10-22T00:00:00+00:00\", \"has_description\": true, \"description_truncated\": false}], \"eligible_for_cv_targeting\": false, \"reasons\": [\"Fewer than three independent postings support this requirement.\", \"The matching sample contains fewer than five postings.\", \"Evidence does not span two named employers.\"], \"policy_version\": \"observed-support-v1\"}}",
+            "readiness_impact": 8,
+            "roadmap_id": "rdmp-2c97479ddd19",
+            "status": "todo",
+            "title_ar": "مشروع تطبيقي لإثبات كفاءة apis في بيئة واقعية",
+            "title_en": "Capstone proof project for apis"
+          }
+        ],
+        "status": "active",
+        "target_readiness": 40,
+        "target_role": "Python Engineer",
+        "user": "audit-alice"
+      },
+      "saturation": {
+        "course_count": 0,
+        "degrees_count": 0,
+        "diagnostics": [],
+        "is_saturated": false,
+        "project_count": 0,
+        "quantified_roles_count": 0,
+        "severity": "normal"
+      },
+      "success": true,
+      "target_role": "Python Engineer",
+      "tracker_diagnostics": {
+        "has_data": false,
+        "message_ar": "لا توجد وظائف مسجلة في متابع الطلبات بعد. أضف الوظائف التي تقدمت إليها لتفعيل تشخيص القبول والرفض.",
+        "total_applications": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/career/roadmap",
+    "status": 200,
+    "ms": 44.89,
+    "body": {
+      "roadmap": {
+        "created_at": "2026-11-03T19:03:00.682213+00:00",
+        "current_readiness": 10,
+        "id": "rdmp-2c97479ddd19",
+        "milestones": [
+          {
+            "category": "quick_cv_win",
+            "closes_gap": "G2:python",
+            "completed_at": "",
+            "description_ar": "أجب عن سؤال الاستجواب التفاعلي لربط مهارة python بنقطة إنجاز مقاسة.",
+            "description_en": "Answer the elicitation prompt to link python to a concrete quantified achievement.",
+            "horizon": 1,
+            "id": "m-972f282f",
+            "project_brief": "",
+            "readiness_impact": 6,
+            "roadmap_id": "rdmp-2c97479ddd19",
+            "status": "todo",
+            "title_ar": "إثبات مهارة python في السيرة الذاتية",
+            "title_en": "Evidencing python in CV experience bullets"
+          },
+          {
+            "category": "quick_cv_win",
+            "closes_gap": "G2:sql",
+            "completed_at": "",
+            "description_ar": "أجب عن سؤال الاستجواب التفاعلي لربط مهارة sql بنقطة إنجاز مقاسة.",
+            "description_en": "Answer the elicitation prompt to link sql to a concrete quantified achievement.",
+            "horizon": 1,
+            "id": "m-9c171dda",
+            "project_brief": "",
+            "readiness_impact": 6,
+            "roadmap_id": "rdmp-2c97479ddd19",
+            "status": "todo",
+            "title_ar": "إثبات مهارة sql في السيرة الذاتية",
+            "title_en": "Evidencing sql in CV experience bullets"
+          },
+          {
+            "category": "quick_cv_win",
+            "closes_gap": "G4:docker",
+            "completed_at": "",
+            "description_ar": "مهارة شائعة في هذا الدور؛ أكد ممارستك لها مع ذكر السياق الوظيفي.",
+            "description_en": "Highly demanded in this role; confirm your practice with role context.",
+            "horizon": 1,
+            "id": "m-c105647c",
+            "project_brief": "",
+            "readiness_impact": 5,
+            "roadmap_id": "rdmp-2c97479ddd19",
+            "status": "todo",
+            "title_ar": "تأكيد وإدراج مهارة docker",
+            "title_en": "Confirming & listing latent skill docker"
+          },
+          {
+            "category": "quick_cv_win",
+            "closes_gap": "G4:git",
+            "completed_at": "",
+            "description_ar": "مهارة شائعة في هذا الدور؛ أكد ممارستك لها مع ذكر السياق الوظيفي.",
+            "description_en": "Highly demanded in this role; confirm your practice with role context.",
+            "horizon": 1,
+            "id": "m-a8d3a9b8",
+            "project_brief": "",
+            "readiness_impact": 5,
+            "roadmap_id": "rdmp-2c97479ddd19",
+            "status": "todo",
+            "title_ar": "تأكيد وإدراج مهارة git",
+            "title_en": "Confirming & listing latent skill git"
+          },
+          {
+            "category": "skill_and_project",
+            "closes_gap": "G5:apis",
+            "completed_at": "",
+            "description_ar": "تنفيذ مشروع عملي متكامل وإضافته لمحفظة أعمالك وقسم المشاريع في السيرة.",
+            "description_en": "Build and document an end-to-end proof project demonstrating apis.",
+            "horizon": 2,
+            "id": "m-0cfed38d",
+            "project_brief": "{\"skill\": \"apis\", \"project_name_ar\": \"\\u0645\\u0634\\u0631\\u0648\\u0639 \\u062a\\u0637\\u0628\\u064a\\u0642\\u064a \\u0644\\u0625\\u062b\\u0628\\u0627\\u062a \\u0643\\u0641\\u0627\\u0621\\u0629 apis \\u0641\\u064a \\u0628\\u064a\\u0626\\u0629 \\u0648\\u0627\\u0642\\u0639\\u064a\\u0629\", \"deliverable\": \"Production-grade proof project demonstrating practical mastery of apis.\", \"estimated_hours\": 20, \"decision\": \"project_preferred\", \"recommended_tech_stack\": [\"apis\"], \"rationale_ar\": \"\\u0627\\u0644\\u0637\\u0644\\u0628 \\u0639\\u0644\\u0649 \\u0645\\u0647\\u0627\\u0631\\u0629 apis \\u0645\\u0631\\u062a\\u0641\\u0639 \\u062c\\u062f\\u0627\\u064b (100.0%) \\u0648\\u0627\\u0644\\u0634\\u0647\\u0627\\u062f\\u0627\\u062a \\u063a\\u064a\\u0631 \\u0645\\u0634\\u0631\\u0648\\u0637\\u0629 \\u2014 \\u0645\\u0634\\u0631\\u0648\\u0639 \\u0627\\u0644\\u0645\\u062d\\u0641\\u0638\\u0629 \\u0647\\u0648 \\u0627\\u0644\\u0637\\u0631\\u064a\\u0642\\u0629 \\u0627\\u0644\\u0623\\u0642\\u0648\\u0649 \\u0644\\u0644\\u0625\\u062b\\u0628\\u0627\\u062a.\", \"support\": {\"source\": \"observed_postings\", \"level\": \"limited\", \"supporting_jobs\": 1, \"sample_jobs\": 1, \"percent\": 100.0, \"company_count\": 1, \"title_count\": 1, \"titles\": [{\"title\": \"Python Engineer\", \"jobs\": 1}], \"portals\": [{\"portal\": \"freehire\", \"jobs\": 1}], \"required_jobs\": 0, \"preferred_jobs\": 0, \"unspecified_jobs\": 1, \"negated_jobs\": 0, \"known_publication_dates\": 1, \"complete_descriptions\": 1, \"observed_or_published_last_30_days\": 1, \"first_observed\": \"2026-11-03T19:02:59.294126+00:00\", \"last_observed\": \"2026-11-03T19:02:59.393293+00:00\", \"examples\": [{\"job_id\": \"market-46386e57608db955f199d098\", \"title\": \"Python Engineer\", \"company\": \"Example Current\", \"url\": \"https://example.test/jobs/current\", \"snippet\": \"Python SQL APIs\", \"classification\": \"unspecified\", \"portals\": [\"freehire\"], \"first_seen\": \"2026-11-03T19:02:59.294126+00:00\", \"last_seen\": \"2026-11-03T19:02:59.393293+00:00\", \"posted_at\": \"2026-10-22T00:00:00+00:00\", \"has_description\": true, \"description_truncated\": false}], \"eligible_for_cv_targeting\": false, \"reasons\": [\"Fewer than three independent postings support this requirement.\", \"The matching sample contains fewer than five postings.\", \"Evidence does not span two named employers.\"], \"policy_version\": \"observed-support-v1\"}}",
+            "readiness_impact": 8,
+            "roadmap_id": "rdmp-2c97479ddd19",
+            "status": "todo",
+            "title_ar": "مشروع تطبيقي لإثبات كفاءة apis في بيئة واقعية",
+            "title_en": "Capstone proof project for apis"
+          }
+        ],
+        "status": "active",
+        "target_readiness": 40,
+        "target_role": "Python Engineer",
+        "updated_at": "2026-11-03T19:03:00.682213+00:00",
+        "user": "audit-alice"
+      },
+      "success": true
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/cvs",
+    "status": 200,
+    "ms": 38.32,
+    "body": {
+      "active_cv_id": null,
+      "cvs": []
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/studio/capabilities",
+    "status": 200,
+    "ms": 45.87,
+    "body": {
+      "model_planning": "existing_ai_service_structured_output",
+      "modes": [
+        "ats",
+        "free"
+      ],
+      "proposals_require_acceptance": true,
+      "schema_version": "1.0",
+      "selection": "stable_element_id_and_character_range",
+      "storage": "private_revisioned_sqlite",
+      "tools": [
+        "add_element",
+        "add_page",
+        "add_section",
+        "apply_template",
+        "create_template",
+        "delete_element",
+        "delete_page",
+        "delete_section",
+        "fit_pages",
+        "insert_text",
+        "move_element",
+        "reorder_elements",
+        "reorder_sections",
+        "replace_text",
+        "reset_element_style",
+        "resize_element",
+        "set_columns",
+        "set_document_theme",
+        "set_element_style",
+        "set_element_visibility",
+        "set_layout",
+        "set_mode",
+        "set_page_break",
+        "set_page_size",
+        "set_section_visibility"
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/users",
+    "status": 403,
+    "ms": 46.76,
+    "body": {
+      "code": "FORBIDDEN",
+      "error": "هذه الخطوة غير متاحة لحسابك حالياً. تواصل مع مدير المنصة لمساعدتك وشاركه الرقم المرجعي.",
+      "incident_id": "f8e812a7307740b0b1e3c70c0b57cc56",
+      "request_id": "872452c8f2124740b03a4d6eca19d7d4"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/ai/provider",
+    "status": 403,
+    "ms": 47.11,
+    "body": {
+      "code": "FORBIDDEN",
+      "error": "هذه الخطوة غير متاحة لحسابك حالياً. تواصل مع مدير المنصة لمساعدتك وشاركه الرقم المرجعي.",
+      "incident_id": "ae64a3b288984e2d9b69775cd58bd975",
+      "request_id": "6021064536864baea30784b7f0a9ec27"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/profile",
+    "status": 401,
+    "ms": 54.56,
+    "body": {
+      "code": "UNAUTHORIZED",
+      "error": "تعذّر تأكيد تسجيل دخولك. يرجى تسجيل الدخول مجدداً، وإذا استمرت المشكلة تواصل مع مدير المنصة وشاركه الرقم المرجعي.",
+      "incident_id": "ae37f656958349eeb39d62e999cbc538",
+      "request_id": "5c0f1455dead43b9af5fc2ada71c2c4e"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/bookmarks",
+    "status": 401,
+    "ms": 47.02,
+    "body": {
+      "code": "UNAUTHORIZED",
+      "error": "تعذّر تأكيد تسجيل دخولك. يرجى تسجيل الدخول مجدداً، وإذا استمرت المشكلة تواصل مع مدير المنصة وشاركه الرقم المرجعي.",
+      "incident_id": "4bdf2a25805241419ad2e0962ae63ebf",
+      "request_id": "eab9e86cee34470e984682e94e3a448e"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 401,
+    "ms": 44.9,
+    "body": {
+      "code": "UNAUTHORIZED",
+      "error": "تعذّر تأكيد تسجيل دخولك. يرجى تسجيل الدخول مجدداً، وإذا استمرت المشكلة تواصل مع مدير المنصة وشاركه الرقم المرجعي.",
+      "incident_id": "1e6fa24aae6d4abc8cd3a13da2121a26",
+      "request_id": "78392f6fb5c14e79b8a82fd37b2da6ca"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/users",
+    "status": 401,
+    "ms": 45.83,
+    "body": {
+      "code": "UNAUTHORIZED",
+      "error": "تعذّر تأكيد تسجيل دخولك. يرجى تسجيل الدخول مجدداً، وإذا استمرت المشكلة تواصل مع مدير المنصة وشاركه الرقم المرجعي.",
+      "incident_id": "c0696f921b0843b7b42a5f7286524b4a",
+      "request_id": "3ec7e0ab855148bda5a06ee7ffbc8386"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/studio/documents",
+    "status": 404,
+    "ms": 56.35,
+    "body": {
+      "code": "HTTP_404",
+      "error": "تعذّر العثور على العنصر المطلوب. يمكنك العودة والمحاولة مجدداً، أو التواصل مع مدير المنصة ومشاركة الرقم المرجعي.",
+      "incident_id": "0743975e40b04ec5a3ff45f40ecac217",
+      "request_id": "fda8f8a8df174aaeb5c892f4ca86b517"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/evaluate",
+    "status": 200,
+    "ms": 66.51,
+    "body": {
+      "ai": {
+        "cached": false,
+        "code": "LOCAL",
+        "enabled": false,
+        "error": null,
+        "usage": {},
+        "used": false
+      },
+      "badge_color": "orange",
+      "behavior_score": null,
+      "career_score": 40,
+      "confidence": "low",
+      "eligibility_gate": "UNKNOWN",
+      "exp_score": null,
+      "fit_band": "Weak Fit",
+      "fit_band_ar": "توافق ضعيف",
+      "gaps": [
+        "متطلبات أساسية غير متوفرة في ملفك: auditing"
+      ],
+      "gate_warnings": [],
+      "language_gate": "UNKNOWN",
+      "limitations": [
+        "Local ordering uses skill/title overlap and seniority heuristics, including defaults for missing evidence; it is not a hiring probability.",
+        "Behavioral and company culture fit cannot be established by local keyword matching.",
+        "An unknown dimension means evidence is missing, not that the candidate lacks the capability."
+      ],
+      "location_gate": "UNKNOWN",
+      "location_score": null,
+      "matched_employer": null,
+      "matched_sector": null,
+      "matched_skills": [],
+      "method": "local_estimate",
+      "missing_preferred": [],
+      "missing_required": [
+        "auditing"
+      ],
+      "missing_skills": [
+        "auditing"
+      ],
+      "recommendations": [
+        "ركز في خطاب التقديم على مهاراتك في: المهارات التخصصية",
+        "قدم أمثلة محددة بصيغة STAR (الموقف، المهمة، الإجراء، النتيجة) لمشاريعك السابقة",
+        "إذا كانت هناك متطلبات غير مألوفة، اذكر قدرتك على التعلم السريع مع أمثلة لأدوات تعلمتها مؤخراً"
+      ],
+      "score": 34,
+      "score_kind": "heuristic_ranking",
+      "score_source": "local_estimate",
+      "strengths": [],
+      "tech_score": 0,
+      "unknown_dimensions": [
+        "behavioral",
+        "experience"
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/career-insights",
+    "status": 200,
+    "ms": 71.38,
+    "body": {
+      "ai": {
+        "cached": false,
+        "code": "not_configured",
+        "enabled": false,
+        "error": "عذراً، تعذّر إكمال طلبك حالياً. يُرجى المحاولة بعد قليل، وإذا استمرت المشكلة تواصل مع مدير المنصة وشاركه الرقم المرجعي لمساعدتك.",
+        "usage": {
+          "charged": false
+        },
+        "used": false
+      },
+      "cached": false,
+      "code": "not_configured",
+      "data": null,
+      "error": "عذراً، تعذّر إكمال طلبك حالياً. يُرجى المحاولة بعد قليل، وإذا استمرت المشكلة تواصل مع مدير المنصة وشاركه الرقم المرجعي لمساعدتك.",
+      "gap_analysis": {
+        "breakdown_by_category": {
+          "G1": 0,
+          "G2": 2,
+          "G3": 0,
+          "G4": 6,
+          "G5": 1,
+          "G6": 0,
+          "G7": 0
+        },
+        "category_counts": {
+          "G1": 0,
+          "G2": 2,
+          "G3": 0,
+          "G4": 6,
+          "G5": 1,
+          "G6": 0,
+          "G7": 0
+        },
+        "data_source": "live_market_corpus",
+        "gaps": [
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-65a857af280f",
+              "ev-12d1cada9123",
+              "ev-568eb5a1c0e5"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "python",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-79007a798cb6"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "sql",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+            "category": "G5",
+            "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+            "category_name_en": "Learnable Skill / Tool Gap",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "apis",
+            "priority_score": 96.0,
+            "readiness_delta_if_fixed": 8,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "docker",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "git",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "javascript",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "react",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "rest-api",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "typescript",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          }
+        ],
+        "mandatory_statutory_gaps": [],
+        "sample_size": 1,
+        "strengths": [],
+        "target_role": "Python Engineer",
+        "top_priorities": [
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-65a857af280f",
+              "ev-12d1cada9123",
+              "ev-568eb5a1c0e5"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "python",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-79007a798cb6"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "sql",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+            "category": "G5",
+            "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+            "category_name_en": "Learnable Skill / Tool Gap",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "apis",
+            "priority_score": 96.0,
+            "readiness_delta_if_fixed": 8,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "docker",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "git",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "javascript",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "react",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "rest-api",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          }
+        ],
+        "top_priority_gaps": [
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-65a857af280f",
+              "ev-12d1cada9123",
+              "ev-568eb5a1c0e5"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "python",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+            "category": "G2",
+            "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+            "category_name_en": "Declared Skill Lacking Evidence",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [
+              "ev-79007a798cb6"
+            ],
+            "evidence_tier": "declared_only",
+            "modality": "required",
+            "name": "sql",
+            "priority_score": 100.0,
+            "readiness_delta_if_fixed": 6,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+            "category": "G5",
+            "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+            "category_name_en": "Learnable Skill / Tool Gap",
+            "demand_percent": 100.0,
+            "demand_share": 1.0,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "apis",
+            "priority_score": 96.0,
+            "readiness_delta_if_fixed": 8,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "docker",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "git",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "javascript",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "react",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          },
+          {
+            "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+            "category": "G4",
+            "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+            "category_name_en": "Latent / Unlisted Likely Skill",
+            "demand_percent": 60.0,
+            "demand_share": 0.6,
+            "evidence_ids": [],
+            "evidence_tier": null,
+            "modality": "required",
+            "name": "rest-api",
+            "priority_score": 82.0,
+            "readiness_delta_if_fixed": 5,
+            "sample_size": 1,
+            "type": "skill"
+          }
+        ]
+      },
+      "incident_id": "8883617936d3411ca2ebe129ad8cfbf4",
+      "ok": false,
+      "recommendations": {
+        "certifications": [
+          {
+            "candidate_eligible": true,
+            "certification": "PMI-ACP",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 1,
+            "prep_weeks_estimate": 8,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "ممارس معتمد للنهج الرشيق من معهد إدارة المشاريع",
+            "title_en": "PMI Agile Certified Practitioner"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "Scrum Master",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 0,
+            "prep_weeks_estimate": 4,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "مدير سكروم معتمد (CSM / PSM)",
+            "title_en": "Certified ScrumMaster / Professional Scrum Master"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "AWS Solutions Architect",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 1,
+            "prep_weeks_estimate": 10,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "مهندس حلول سحابية معتمد من أمازون (AWS SAA)",
+            "title_en": "AWS Certified Solutions Architect"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "AWS Developer",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 1,
+            "prep_weeks_estimate": 8,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "مطور معتمد من أمازون ويب سيرفيسز",
+            "title_en": "AWS Certified Developer Associate"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "Azure Solutions Architect (AZ-305)",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 2,
+            "prep_weeks_estimate": 12,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "خبير حلول مايكروسوفت أزور المعمارية",
+            "title_en": "Microsoft Certified: Azure Solutions Architect Expert"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "GCP Cloud Engineer",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 1,
+            "prep_weeks_estimate": 8,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "مهندس سحابي معتمد من جوجل كلاود",
+            "title_en": "Google Cloud Certified Associate Cloud Engineer"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "GCP Cloud Architect",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 2,
+            "prep_weeks_estimate": 12,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "خبير حلول معمارية معتمد من جوجل كلاود",
+            "title_en": "Google Cloud Certified Professional Cloud Architect"
+          },
+          {
+            "candidate_eligible": true,
+            "certification": "CKA",
+            "decision": "skip_low_value",
+            "is_license_gate": false,
+            "market_demand_percent": 0.0,
+            "min_years_exp": 1,
+            "prep_weeks_estimate": 8,
+            "rationale_ar": "طلب السوق عليها في هذا الدور منخفض (< 5%)؛ لا يُنصح باستثمار الوقت والمال فيها حالياً.",
+            "status": "low_market_demand",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            },
+            "title_ar": "مسؤول كوبرنيتس معتمد",
+            "title_en": "Certified Kubernetes Administrator"
+          }
+        ],
+        "high_roi_gates": [],
+        "observed_sample": {
+          "company_count": 1,
+          "days": 90,
+          "denominator": 1,
+          "first_seen": "2026-11-03T19:02:59.294126+00:00",
+          "generated_at": "2026-11-03T19:03:01.297732+00:00",
+          "jobs": 1,
+          "last_seen": "2026-11-03T19:02:59.393293+00:00",
+          "limitations": [
+            "This is a sample of retrieved public postings, not a representative census or a claim about most jobs in the market.",
+            "Each deduplicated posting counts once per skill/certification; percentages use all matching postings as the denominator.",
+            "Required/preferred labels are text heuristics and may be uncertain; review the quoted posting wording.",
+            "Not evidenced means not recorded in the selected CV; it does not prove a lack of capability.",
+            "Listings may have changed or closed since retrieval; this report does not verify live availability."
+          ],
+          "locations": [],
+          "matched_positions": [
+            "Python Engineer"
+          ],
+          "policy": {
+            "meaning": "Evidence strength within the observed sample, not market representativeness or acceptance probability.",
+            "min_companies": 2,
+            "min_sample_jobs": 5,
+            "min_supporting_jobs": 3
+          },
+          "portals": [
+            {
+              "jobs": 1,
+              "portal": "freehire"
+            }
+          ],
+          "positions": [
+            "Python Engineer"
+          ],
+          "retrieval_coverage": {
+            "capped": false,
+            "matching_jobs": 1,
+            "stored_in_window": 2,
+            "truncated_descriptions": 0,
+            "unknown_publication_dates": 0,
+            "with_description": 1
+          },
+          "scope": "retrieved_public_postings",
+          "title_count": 1
+        },
+        "proof_projects": [
+          {
+            "decision": "project_preferred",
+            "deliverable": "Production-grade proof project demonstrating practical mastery of apis.",
+            "estimated_hours": 20,
+            "project_name_ar": "مشروع تطبيقي لإثبات كفاءة apis في بيئة واقعية",
+            "rationale_ar": "الطلب على مهارة apis مرتفع جداً (100.0%) والشهادات غير مشروطة — مشروع المحفظة هو الطريقة الأقوى للإثبات.",
+            "recommended_tech_stack": [
+              "apis"
+            ],
+            "skill": "apis",
+            "support": {
+              "company_count": 1,
+              "complete_descriptions": 1,
+              "eligible_for_cv_targeting": false,
+              "examples": [
+                {
+                  "classification": "unspecified",
+                  "company": "Example Current",
+                  "description_truncated": false,
+                  "first_seen": "2026-11-03T19:02:59.294126+00:00",
+                  "has_description": true,
+                  "job_id": "market-46386e57608db955f199d098",
+                  "last_seen": "2026-11-03T19:02:59.393293+00:00",
+                  "portals": [
+                    "freehire"
+                  ],
+                  "posted_at": "2026-10-22T00:00:00+00:00",
+                  "snippet": "Python SQL APIs",
+                  "title": "Python Engineer",
+                  "url": "https://example.test/jobs/current"
+                }
+              ],
+              "first_observed": "2026-11-03T19:02:59.294126+00:00",
+              "known_publication_dates": 1,
+              "last_observed": "2026-11-03T19:02:59.393293+00:00",
+              "level": "limited",
+              "negated_jobs": 0,
+              "observed_or_published_last_30_days": 1,
+              "percent": 100.0,
+              "policy_version": "observed-support-v1",
+              "portals": [
+                {
+                  "jobs": 1,
+                  "portal": "freehire"
+                }
+              ],
+              "preferred_jobs": 0,
+              "reasons": [
+                "Fewer than three independent postings support this requirement.",
+                "The matching sample contains fewer than five postings.",
+                "Evidence does not span two named employers."
+              ],
+              "required_jobs": 0,
+              "sample_jobs": 1,
+              "source": "observed_postings",
+              "supporting_jobs": 1,
+              "title_count": 1,
+              "titles": [
+                {
+                  "jobs": 1,
+                  "title": "Python Engineer"
+                }
+              ],
+              "unspecified_jobs": 1
+            }
+          },
+          {
+            "decision": "project_preferred",
+            "deliverable": "Production-grade proof project demonstrating practical mastery of javascript.",
+            "estimated_hours": 20,
+            "project_name_ar": "مشروع تطبيقي لإثبات كفاءة javascript في بيئة واقعية",
+            "rationale_ar": "الطلب على مهارة javascript مرتفع جداً (60.0%) والشهادات غير مشروطة — مشروع المحفظة هو الطريقة الأقوى للإثبات.",
+            "recommended_tech_stack": [
+              "javascript"
+            ],
+            "skill": "javascript",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            }
+          },
+          {
+            "decision": "project_preferred",
+            "deliverable": "Production-grade proof project demonstrating practical mastery of typescript.",
+            "estimated_hours": 20,
+            "project_name_ar": "مشروع تطبيقي لإثبات كفاءة typescript في بيئة واقعية",
+            "rationale_ar": "الطلب على مهارة typescript مرتفع جداً (60.0%) والشهادات غير مشروطة — مشروع المحفظة هو الطريقة الأقوى للإثبات.",
+            "recommended_tech_stack": [
+              "typescript"
+            ],
+            "skill": "typescript",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            }
+          },
+          {
+            "decision": "project_preferred",
+            "deliverable": "Production-grade proof project demonstrating practical mastery of react.",
+            "estimated_hours": 20,
+            "project_name_ar": "مشروع تطبيقي لإثبات كفاءة react في بيئة واقعية",
+            "rationale_ar": "الطلب على مهارة react مرتفع جداً (60.0%) والشهادات غير مشروطة — مشروع المحفظة هو الطريقة الأقوى للإثبات.",
+            "recommended_tech_stack": [
+              "react"
+            ],
+            "skill": "react",
+            "support": {
+              "company_count": 0,
+              "eligible_for_cv_targeting": false,
+              "examples": [],
+              "level": "unobserved",
+              "percent": null,
+              "policy_version": "observed-support-v1",
+              "portals": [],
+              "reasons": [
+                "No observed posting evidence is attached; this is a role reference."
+              ],
+              "sample_jobs": 0,
+              "source": "catalog_reference",
+              "supporting_jobs": 0,
+              "title_count": 0,
+              "titles": []
+            }
+          }
+        ],
+        "sample_size": 1,
+        "target_role": "Python Engineer"
+      },
+      "request_id": "8910c8f9862347098b1db85b5a70e267",
+      "retry_after_seconds": null,
+      "role_readiness": {
+        "deep_gaps_count": 0,
+        "fit_band": "gap_bridging_required",
+        "fit_tier": "gap_bridging_required",
+        "fit_tier_ar": "يتطلب سد فجوات جوهرية أو ترخيصاً مهنياً",
+        "gap_analysis": {
+          "breakdown_by_category": {
+            "G1": 0,
+            "G2": 2,
+            "G3": 0,
+            "G4": 6,
+            "G5": 1,
+            "G6": 0,
+            "G7": 0
+          },
+          "category_counts": {
+            "G1": 0,
+            "G2": 2,
+            "G3": 0,
+            "G4": 6,
+            "G5": 1,
+            "G6": 0,
+            "G7": 0
+          },
+          "data_source": "live_market_corpus",
+          "gaps": [
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-65a857af280f",
+                "ev-12d1cada9123",
+                "ev-568eb5a1c0e5"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "python",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-79007a798cb6"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "sql",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+              "category": "G5",
+              "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+              "category_name_en": "Learnable Skill / Tool Gap",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "apis",
+              "priority_score": 96.0,
+              "readiness_delta_if_fixed": 8,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "docker",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "git",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "javascript",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "react",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "rest-api",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "typescript",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            }
+          ],
+          "mandatory_statutory_gaps": [],
+          "sample_size": 1,
+          "strengths": [],
+          "target_role": "Python Engineer",
+          "top_priorities": [
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-65a857af280f",
+                "ev-12d1cada9123",
+                "ev-568eb5a1c0e5"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "python",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-79007a798cb6"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "sql",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+              "category": "G5",
+              "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+              "category_name_en": "Learnable Skill / Tool Gap",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "apis",
+              "priority_score": 96.0,
+              "readiness_delta_if_fixed": 8,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "docker",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "git",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "javascript",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "react",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "rest-api",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            }
+          ],
+          "top_priority_gaps": [
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-65a857af280f",
+                "ev-12d1cada9123",
+                "ev-568eb5a1c0e5"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "python",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تعديل سيرة فوري: استجواب تفاعلي لربطها بمشروع أو وظيفة سابقة.",
+              "category": "G2",
+              "category_name_ar": "مهارة معلنة تفتقر لدليل في الخبرات",
+              "category_name_en": "Declared Skill Lacking Evidence",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [
+                "ev-79007a798cb6"
+              ],
+              "evidence_tier": "declared_only",
+              "modality": "required",
+              "name": "sql",
+              "priority_score": 100.0,
+              "readiness_delta_if_fixed": 6,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "خطة تعلم سريعة (2–6 أسابيع) مع مشروع تطبيقي في محفظة الأعمال.",
+              "category": "G5",
+              "category_name_ar": "فجوة مهارية قابلة للتعلم السريع",
+              "category_name_en": "Learnable Skill / Tool Gap",
+              "demand_percent": 100.0,
+              "demand_share": 1.0,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "apis",
+              "priority_score": 96.0,
+              "readiness_delta_if_fixed": 8,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "docker",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "git",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "javascript",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "react",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            },
+            {
+              "action_ar": "تحقق بضغطة زر: إضافة المهارة مع مثال عملي مختصر.",
+              "category": "G4",
+              "category_name_ar": "مهارة كامنة مرجحة غير مذكورة",
+              "category_name_en": "Latent / Unlisted Likely Skill",
+              "demand_percent": 60.0,
+              "demand_share": 0.6,
+              "evidence_ids": [],
+              "evidence_tier": null,
+              "modality": "required",
+              "name": "rest-api",
+              "priority_score": 82.0,
+              "readiness_delta_if_fixed": 5,
+              "sample_size": 1,
+              "type": "skill"
+            }
+          ]
+        },
+        "gate_blockers": [],
+        "gate_gaps_count": 0,
+        "gates_passed": true,
+        "learning_gaps_count": 1,
+        "mandatory_gate_passed": true,
+        "quick_cv_wins_count": 8,
+        "readiness_judgment": "gap_bridging_required",
+        "readiness_judgment_ar": "يتطلب سد فجوات جوهرية أو ترخيصاً مهنياً",
+        "readiness_score": 10,
+        "strengths_count": 0,
+        "target_role": "Python Engineer"
+      },
+      "target_role": "Python Engineer",
+      "tracker_summary": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      },
+      "usage": {
+        "charged": false
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/generate-cover-letter",
+    "status": 200,
+    "ms": 59.46,
+    "body": {
+      "ai": {
+        "cached": false,
+        "code": "not_configured",
+        "enabled": false,
+        "error": "We couldn't complete your request right now. Please try again shortly. If the issue continues, contact the platform administrator and share the reference number.",
+        "usage": {
+          "charged": false
+        },
+        "used": false
+      },
+      "cautions": [
+        "Starter draft: complete the bracketed example with real evidence before sending."
+      ],
+      "cover_letter": "Dear Hiring Team at Example,\n\nI am applying for the Audit Saved position. My current professional focus is Python Engineer.\n\n[Add a real example of your work, its outcome, and how it relates to this role.]\n\nI would welcome a conversation about the role and my experience.\n\nSincerely,\nAudit alice\nalice@example.test",
+      "evaluation": {
+        "ai": {
+          "cached": false,
+          "code": "LOCAL",
+          "enabled": false,
+          "error": null,
+          "usage": {},
+          "used": false
+        },
+        "badge_color": "orange",
+        "behavior_score": null,
+        "career_score": 40,
+        "confidence": "low",
+        "eligibility_gate": "UNKNOWN",
+        "exp_score": null,
+        "fit_band": "Weak Fit",
+        "fit_band_ar": "توافق ضعيف",
+        "gaps": [
+          "متطلبات أساسية غير متوفرة في ملفك: auditing"
+        ],
+        "gate_warnings": [],
+        "language_gate": "UNKNOWN",
+        "limitations": [
+          "Local ordering uses skill/title overlap and seniority heuristics, including defaults for missing evidence; it is not a hiring probability.",
+          "Behavioral and company culture fit cannot be established by local keyword matching.",
+          "An unknown dimension means evidence is missing, not that the candidate lacks the capability."
+        ],
+        "location_gate": "UNKNOWN",
+        "location_score": null,
+        "matched_employer": null,
+        "matched_sector": null,
+        "matched_skills": [],
+        "method": "local_estimate",
+        "missing_preferred": [],
+        "missing_required": [
+          "auditing"
+        ],
+        "missing_skills": [
+          "auditing"
+        ],
+        "recommendations": [
+          "ركز في خطاب التقديم على مهاراتك في: المهارات التخصصية",
+          "قدم أمثلة محددة بصيغة STAR (الموقف، المهمة، الإجراء، النتيجة) لمشاريعك السابقة",
+          "إذا كانت هناك متطلبات غير مألوفة، اذكر قدرتك على التعلم السريع مع أمثلة لأدوات تعلمتها مؤخراً"
+        ],
+        "score": 34,
+        "score_kind": "heuristic_ranking",
+        "score_source": "local_estimate",
+        "strengths": [],
+        "tech_score": 0,
+        "unknown_dimensions": [
+          "behavioral",
+          "experience"
+        ]
+      },
+      "subject": "Audit Saved — Example"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/cv/review",
+    "status": 200,
+    "ms": 57.79,
+    "body": {
+      "ai": {
+        "cached": false,
+        "code": "not_configured",
+        "enabled": false,
+        "error": "عذراً، تعذّر إكمال طلبك حالياً. يُرجى المحاولة بعد قليل، وإذا استمرت المشكلة تواصل مع مدير المنصة وشاركه الرقم المرجعي لمساعدتك.",
+        "usage": {
+          "charged": false
+        },
+        "used": false
+      },
+      "cached": false,
+      "code": "not_configured",
+      "data": null,
+      "error": "عذراً، تعذّر إكمال طلبك حالياً. يُرجى المحاولة بعد قليل، وإذا استمرت المشكلة تواصل مع مدير المنصة وشاركه الرقم المرجعي لمساعدتك.",
+      "incident_id": "805a433ecea64caab909ec20c9ccc335",
+      "ok": false,
+      "request_id": "f63d1c089518483385ab036cc6c9daf8",
+      "retry_after_seconds": null,
+      "usage": {
+        "charged": false
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/search/refine",
+    "status": 200,
+    "ms": 57.13,
+    "body": {
+      "ai": {
+        "cached": false,
+        "code": "not_configured",
+        "enabled": false,
+        "error": "عذراً، تعذّر إكمال طلبك حالياً. يُرجى المحاولة بعد قليل، وإذا استمرت المشكلة تواصل مع مدير المنصة وشاركه الرقم المرجعي لمساعدتك.",
+        "usage": {
+          "charged": false
+        },
+        "used": false
+      },
+      "cached": false,
+      "code": "not_configured",
+      "data": null,
+      "error": "عذراً، تعذّر إكمال طلبك حالياً. يُرجى المحاولة بعد قليل، وإذا استمرت المشكلة تواصل مع مدير المنصة وشاركه الرقم المرجعي لمساعدتك.",
+      "incident_id": "51585736b61847a19a7a9e946ad34b25",
+      "ok": false,
+      "request_id": "c5a80b1361b04eef907c1a7fd2cb920a",
+      "retry_after_seconds": null,
+      "usage": {
+        "charged": false
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/profile",
+    "status": 200,
+    "ms": 42.26,
+    "body": {
+      "profile": {
+        "career_graph": {
+          "certifications": [],
+          "declared_only_count": 2,
+          "education_and_certifications": [],
+          "experience_entries": [],
+          "extraction_quality": "medium",
+          "latent_candidates": [
+            "javascript",
+            "typescript",
+            "react",
+            "git",
+            "rest-api",
+            "docker"
+          ],
+          "portfolio_projects": [],
+          "primary_field": "software_engineering",
+          "projects": [],
+          "seniority_band": "mid",
+          "skill_matrix": [
+            {
+              "evidence_ids": [
+                "ev-65a857af280f",
+                "ev-12d1cada9123",
+                "ev-568eb5a1c0e5"
+              ],
+              "evidence_tier": "declared_only",
+              "proficiency_weight": 0.45,
+              "recency": 0.5,
+              "roles_used": [],
+              "skill": "python",
+              "weak_articulation": false
+            },
+            {
+              "evidence_ids": [
+                "ev-79007a798cb6"
+              ],
+              "evidence_tier": "declared_only",
+              "proficiency_weight": 0.45,
+              "recency": 0.5,
+              "roles_used": [],
+              "skill": "sql",
+              "weak_articulation": false
+            }
+          ],
+          "total_skills": 2,
+          "verified_skills_count": 0,
+          "work_history": [],
+          "years_experience": 4
+        },
+        "email": "alice@example.test",
+        "experience": "Software Engineer at Example 2022-2026.",
+        "experience_years": 4,
+        "languages": [
+          "English"
+        ],
+        "name": "Audit Cross Origin",
+        "profile_source": "manual_edit",
+        "skills": [
+          "python",
+          "sql"
+        ],
+        "summary": "Built Python APIs.",
+        "title": "Python Engineer",
+        "user_edited_fields": [
+          "name"
+        ]
+      },
+      "success": true
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/studio/documents",
+    "status": 404,
+    "ms": 48.14,
+    "body": {
+      "code": "HTTP_404",
+      "error": "تعذّر العثور على العنصر المطلوب. يمكنك العودة والمحاولة مجدداً، أو التواصل مع مدير المنصة ومشاركة الرقم المرجعي.",
+      "incident_id": "0743975e40b04ec5a3ff45f40ecac217",
+      "request_id": "6deae25f97314c8785e389c8251cf738"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 134.97,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 151.22,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 170.51,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 186.17,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 123.79,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 123.1,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 168.38,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 230.34,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 141.33,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 143.58,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 150.73,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 143.54,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 183.42,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 135.7,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 134.21,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 156.04,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 154.32,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 157.4,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 143.15,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 177.12,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 220.22,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 260.65,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 236.28,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 148.72,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 150.48,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 160.11,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 172.19,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 186.5,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 121.07,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 157.32,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 142.21,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 136.04,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 202.23,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 151.34,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 194.56,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 146.92,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 152.62,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 116.56,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 122.55,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/tracker",
+    "status": 200,
+    "ms": 101.24,
+    "body": {
+      "applications": [],
+      "revision": "32ee9ac376c8778d449745b6e2f091170ec077b551dfe4a83feebae2f9c02f48",
+      "stats": {
+        "applied": 0,
+        "drafted": 0,
+        "hired": 0,
+        "interview": 0,
+        "offer": 0,
+        "rejected": 0,
+        "total": 0,
+        "unknown": 0
+      }
+    }
+  }
+]

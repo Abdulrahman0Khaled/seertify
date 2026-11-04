@@ -1,0 +1,6 @@
+{
+  "endpoint": "http://127.0.0.1:5000/",
+  "sha256": "8e71a9e2af6e76f00346e7b75d059f5e7cb4d14083697e32f7dce80984ddfeb6",
+  "bytes": 418582,
+  "note": "Single unauthenticated GET; no load or production mutations. Not proof of running Python module identity."
+}

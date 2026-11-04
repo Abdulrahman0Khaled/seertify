@@ -1,7 +1,7 @@
 # جرد الوظائف ومخاطر التعطل
 
-هذا الجرد مولّد من المسارات الفعلية في `web_app.py` و`web_observability.py` و`resume_routes.py`، ومن سجل المخاطر في `monitoring_catalog.py`.
-يشمل 86 تعريف مسار/طريقة ضمن 20 عائلة وظيفية، إضافة إلى مراقبة الخدمات والموارد والمهام المجدولة الموضحة في [تصميم التشغيل](SYSTEM_RELIABILITY_AR.md).
+هذا الجرد مولّد من مسارات المنصة والسير الذاتية والمحرر البصري، ومن سجل المخاطر في `monitoring_catalog.py`.
+يشمل 105 تعريف مسار/طريقة ضمن 20 عائلة وظيفية، إضافة إلى مراقبة الخدمات والموارد والمهام المجدولة الموضحة في [تصميم التشغيل](SYSTEM_RELIABILITY_AR.md).
 
 ## الوظائف والمخاطر والتحكم
 
@@ -34,92 +34,111 @@
 
 | المسار | الطرق | الوظيفة | نقطة التنفيذ |
 |---|---|---|---|
-| `/` | GET | واجهة المنصة والأصول الثابتة | `web_app.py:4118` |
-| `/api/activity` | POST | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1402` |
-| `/api/admin/ai/provider` | GET | إعداد مزود الذكاء الاصطناعي وحالته | `web_app.py:714` |
-| `/api/admin/ai/provider` | POST | إعداد مزود الذكاء الاصطناعي وحالته | `web_app.py:735` |
-| `/api/admin/observability/delivery/retry` | POST | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:216` |
-| `/api/admin/observability/events` | GET | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:237` |
-| `/api/admin/observability/health` | GET | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:192` |
-| `/api/admin/observability/incidents` | GET | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:227` |
-| `/api/admin/observability/incidents/<incident_id>` | PATCH | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:249` |
-| `/api/admin/users` | GET | إدارة حسابات المستخدمين | `web_app.py:760` |
-| `/api/admin/users` | POST | إدارة حسابات المستخدمين | `web_app.py:794` |
-| `/api/admin/users/<user_id>` | DELETE | إدارة حسابات المستخدمين | `web_app.py:859` |
-| `/api/ai/status` | GET | إعداد مزود الذكاء الاصطناعي وحالته | `web_app.py:1447` |
-| `/api/auth/login` | POST | الدخول وتجديد الجلسة والخروج | `web_app.py:609` |
-| `/api/auth/logout` | POST | الدخول وتجديد الجلسة والخروج | `web_app.py:676` |
-| `/api/auth/me` | GET | الدخول وتجديد الجلسة والخروج | `web_app.py:660` |
-| `/api/auth/refresh` | POST | الدخول وتجديد الجلسة والخروج | `web_app.py:652` |
-| `/api/bookmarks` | GET, POST | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1380` |
-| `/api/bookmarks/<bookmark_id>` | DELETE | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1395` |
-| `/api/career-insights` | POST | تحليل السوق والتوصيات | `web_app.py:2837` |
-| `/api/career/advisor/chat` | POST | المستشار المهني ومحادثاته | `web_app.py:3831` |
-| `/api/career/diagnostics` | GET | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3961` |
-| `/api/career/hub` | GET | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3709` |
-| `/api/career/reframe-experience` | POST | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3799` |
-| `/api/career/roadmap` | GET | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3488` |
-| `/api/career/roadmap/generate` | POST | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3508` |
-| `/api/career/roadmap/milestone` | POST, PATCH | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3530` |
-| `/api/career/roadmap/milestones/<milestone_id>/status` | POST, PATCH | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3530` |
-| `/api/career/simulate-role` | POST | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3782` |
-| `/api/client-error` | POST | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:204` |
-| `/api/cv` | DELETE | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1186` |
-| `/api/cv` | GET | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1097` |
-| `/api/cv` | POST | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1112` |
-| `/api/cv/assess` | POST | تقييم السيرة ومراجعتها واستكمال أدلتها | `web_app.py:2939` |
-| `/api/cv/drafts` | GET, POST | توليد وتعديل ومقارنة وتصدير المسودات | `web_app.py:3194` |
-| `/api/cv/drafts/<draft_id>` | GET, PUT, DELETE | توليد وتعديل ومقارنة وتصدير المسودات | `web_app.py:3285` |
-| `/api/cv/drafts/<draft_id>/diff` | GET | توليد وتعديل ومقارنة وتصدير المسودات | `web_app.py:3328` |
-| `/api/cv/drafts/<draft_id>/download` | GET | توليد وتعديل ومقارنة وتصدير المسودات | `web_app.py:3307` |
-| `/api/cv/drafts/from-recommendations` | POST | توليد وتعديل ومقارنة وتصدير المسودات | `web_app.py:3125` |
-| `/api/cv/elicit-answer` | POST | تقييم السيرة ومراجعتها واستكمال أدلتها | `web_app.py:3391` |
-| `/api/cv/elicit-questions` | GET, POST | تقييم السيرة ومراجعتها واستكمال أدلتها | `web_app.py:3343` |
-| `/api/cv/review` | POST | تقييم السيرة ومراجعتها واستكمال أدلتها | `web_app.py:2920` |
-| `/api/cvs` | GET | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1106` |
-| `/api/cvs/<cv_id>` | PATCH, DELETE | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1221` |
-| `/api/cvs/<cv_id>/activate` | POST | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1212` |
-| `/api/cvs/<cv_id>/download` | GET | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1233` |
-| `/api/evaluate` | POST | مطابقة الوظائف ومقارنتها | `web_app.py:2752` |
-| `/api/generate-cover-letter` | POST | خطاب التقديم وتحضير المقابلة | `web_app.py:2788` |
-| `/api/interview` | POST | خطاب التقديم وتحضير المقابلة | `web_app.py:2822` |
-| `/api/jobs/cloud` | POST | تمثيل مهارات الفرص | `web_app.py:2738` |
-| `/api/jobs/compare` | POST | مطابقة الوظائف ومقارنتها | `web_app.py:3981` |
-| `/api/jobs/detail` | POST | تفاصيل فرصة العمل | `web_app.py:1415` |
-| `/api/market/insights` | POST | تحليل السوق والتوصيات | `web_app.py:2990` |
-| `/api/preferences` | GET, POST | الملف الشخصي والتفضيلات | `web_app.py:1360` |
-| `/api/profile` | GET, POST | الملف الشخصي والتفضيلات | `web_app.py:1023` |
-| `/api/recommendations/choices` | GET, POST | تحليل السوق والتوصيات | `web_app.py:3077` |
-| `/api/recommendations/choices/<choice_id>` | DELETE | تحليل السوق والتوصيات | `web_app.py:3112` |
-| `/api/resumes` | GET, POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:133` |
-| `/api/resumes/<resume_id>` | GET, PATCH, DELETE | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:169` |
-| `/api/resumes/<resume_id>/analyze` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:225` |
-| `/api/resumes/<resume_id>/career-context` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:234` |
-| `/api/resumes/<resume_id>/download` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:380` |
-| `/api/resumes/<resume_id>/link-application` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:253` |
-| `/api/resumes/<resume_id>/render` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:361` |
-| `/api/resumes/<resume_id>/restore` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:188` |
-| `/api/resumes/<resume_id>/sources/<source_id>` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:197` |
-| `/api/resumes/<resume_id>/suggest` | GET, POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:295` |
-| `/api/resumes/<resume_id>/suggestions/<suggestion_id>` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:343` |
-| `/api/resumes/<resume_id>/tailor` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:279` |
-| `/api/resumes/<resume_id>/validate` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:391` |
-| `/api/resumes/<resume_id>/verify` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:205` |
-| `/api/resumes/<resume_id>/versions` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:182` |
-| `/api/resumes/capabilities` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:89` |
-| `/api/resumes/import` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:151` |
-| `/api/resumes/jobs` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:96` |
-| `/api/salary` | GET | مرجع الرواتب | `web_app.py:4082` |
-| `/api/search` | POST | سحب الفرص والبحث عبر البوابات | `web_app.py:2378` |
-| `/api/search/refine` | POST | سحب الفرص والبحث عبر البوابات | `web_app.py:4048` |
-| `/api/tracker` | GET | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1459` |
-| `/api/tracker` | POST | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1499` |
-| `/api/tracker/<int:index>` | DELETE | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1545` |
-| `/api/tracker/<int:index>` | PUT | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1535` |
-| `/favicon.ico` | GET | واجهة المنصة والأصول الثابتة | `web_app.py:4110` |
-| `/health/live` | GET | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:170` |
-| `/health/ready` | GET | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:174` |
-| `/resume-studio` | GET | واجهة المنصة والأصول الثابتة | `resume_routes.py:78` |
+| `/` | GET | واجهة المنصة والأصول الثابتة | `web_app.py:4152` |
+| `/api/activity` | POST | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1435` |
+| `/api/admin/ai/provider` | GET | إعداد مزود الذكاء الاصطناعي وحالته | `web_app.py:747` |
+| `/api/admin/ai/provider` | POST | إعداد مزود الذكاء الاصطناعي وحالته | `web_app.py:768` |
+| `/api/admin/observability/delivery/retry` | POST | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:227` |
+| `/api/admin/observability/events` | GET | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:248` |
+| `/api/admin/observability/health` | GET | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:203` |
+| `/api/admin/observability/incidents` | GET | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:238` |
+| `/api/admin/observability/incidents/<incident_id>` | PATCH | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:260` |
+| `/api/admin/users` | GET | إدارة حسابات المستخدمين | `web_app.py:793` |
+| `/api/admin/users` | POST | إدارة حسابات المستخدمين | `web_app.py:827` |
+| `/api/admin/users/<user_id>` | DELETE | إدارة حسابات المستخدمين | `web_app.py:892` |
+| `/api/ai/status` | GET | إعداد مزود الذكاء الاصطناعي وحالته | `web_app.py:1480` |
+| `/api/auth/login` | POST | الدخول وتجديد الجلسة والخروج | `web_app.py:642` |
+| `/api/auth/logout` | POST | الدخول وتجديد الجلسة والخروج | `web_app.py:709` |
+| `/api/auth/me` | GET | الدخول وتجديد الجلسة والخروج | `web_app.py:693` |
+| `/api/auth/refresh` | POST | الدخول وتجديد الجلسة والخروج | `web_app.py:685` |
+| `/api/bookmarks` | GET, POST | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1413` |
+| `/api/bookmarks/<bookmark_id>` | DELETE | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1428` |
+| `/api/career-insights` | POST | تحليل السوق والتوصيات | `web_app.py:2870` |
+| `/api/career/advisor/chat` | POST | المستشار المهني ومحادثاته | `web_app.py:3864` |
+| `/api/career/diagnostics` | GET | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3994` |
+| `/api/career/hub` | GET | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3742` |
+| `/api/career/reframe-experience` | POST | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3832` |
+| `/api/career/roadmap` | GET | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3521` |
+| `/api/career/roadmap/generate` | POST | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3541` |
+| `/api/career/roadmap/milestone` | POST, PATCH | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3563` |
+| `/api/career/roadmap/milestones/<milestone_id>/status` | POST, PATCH | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3563` |
+| `/api/career/simulate-role` | POST | الخطة المهنية والمحاكاة والمراحل والتشخيص | `web_app.py:3815` |
+| `/api/client-error` | POST | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:215` |
+| `/api/cv` | DELETE | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1219` |
+| `/api/cv` | GET | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1130` |
+| `/api/cv` | POST | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1145` |
+| `/api/cv/assess` | POST | تقييم السيرة ومراجعتها واستكمال أدلتها | `web_app.py:2972` |
+| `/api/cv/drafts` | GET, POST | توليد وتعديل ومقارنة وتصدير المسودات | `web_app.py:3227` |
+| `/api/cv/drafts/<draft_id>` | GET, PUT, DELETE | توليد وتعديل ومقارنة وتصدير المسودات | `web_app.py:3318` |
+| `/api/cv/drafts/<draft_id>/diff` | GET | توليد وتعديل ومقارنة وتصدير المسودات | `web_app.py:3361` |
+| `/api/cv/drafts/<draft_id>/download` | GET | توليد وتعديل ومقارنة وتصدير المسودات | `web_app.py:3340` |
+| `/api/cv/drafts/from-recommendations` | POST | توليد وتعديل ومقارنة وتصدير المسودات | `web_app.py:3158` |
+| `/api/cv/elicit-answer` | POST | تقييم السيرة ومراجعتها واستكمال أدلتها | `web_app.py:3424` |
+| `/api/cv/elicit-questions` | GET, POST | تقييم السيرة ومراجعتها واستكمال أدلتها | `web_app.py:3376` |
+| `/api/cv/review` | POST | تقييم السيرة ومراجعتها واستكمال أدلتها | `web_app.py:2953` |
+| `/api/cvs` | GET | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1139` |
+| `/api/cvs/<cv_id>` | PATCH, DELETE | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1254` |
+| `/api/cvs/<cv_id>/activate` | POST | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1245` |
+| `/api/cvs/<cv_id>/download` | GET | رفع وإدارة واختيار السيرة الأصلية | `web_app.py:1266` |
+| `/api/evaluate` | POST | مطابقة الوظائف ومقارنتها | `web_app.py:2785` |
+| `/api/generate-cover-letter` | POST | خطاب التقديم وتحضير المقابلة | `web_app.py:2821` |
+| `/api/interview` | POST | خطاب التقديم وتحضير المقابلة | `web_app.py:2855` |
+| `/api/jobs/cloud` | POST | تمثيل مهارات الفرص | `web_app.py:2771` |
+| `/api/jobs/compare` | POST | مطابقة الوظائف ومقارنتها | `web_app.py:4014` |
+| `/api/jobs/detail` | POST | تفاصيل فرصة العمل | `web_app.py:1448` |
+| `/api/market/insights` | POST | تحليل السوق والتوصيات | `web_app.py:3023` |
+| `/api/preferences` | GET, POST | الملف الشخصي والتفضيلات | `web_app.py:1393` |
+| `/api/profile` | GET, POST | الملف الشخصي والتفضيلات | `web_app.py:1056` |
+| `/api/recommendations/choices` | GET, POST | تحليل السوق والتوصيات | `web_app.py:3110` |
+| `/api/recommendations/choices/<choice_id>` | DELETE | تحليل السوق والتوصيات | `web_app.py:3145` |
+| `/api/resumes` | GET, POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:147` |
+| `/api/resumes/<resume_id>` | GET, PATCH, DELETE | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:213` |
+| `/api/resumes/<resume_id>/analyze` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:287` |
+| `/api/resumes/<resume_id>/career-context` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:297` |
+| `/api/resumes/<resume_id>/download` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:445` |
+| `/api/resumes/<resume_id>/link-application` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:316` |
+| `/api/resumes/<resume_id>/render` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:424` |
+| `/api/resumes/<resume_id>/restore` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:243` |
+| `/api/resumes/<resume_id>/sources/<source_id>` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:252` |
+| `/api/resumes/<resume_id>/suggest` | GET, POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:358` |
+| `/api/resumes/<resume_id>/suggestions/<suggestion_id>` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:406` |
+| `/api/resumes/<resume_id>/tailor` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:342` |
+| `/api/resumes/<resume_id>/validate` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:456` |
+| `/api/resumes/<resume_id>/verify` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:260` |
+| `/api/resumes/<resume_id>/versions` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:237` |
+| `/api/resumes/capabilities` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:95` |
+| `/api/resumes/import` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:165` |
+| `/api/resumes/jobs` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `resume_routes.py:110` |
+| `/api/salary` | GET | مرجع الرواتب | `web_app.py:4115` |
+| `/api/search` | POST | سحب الفرص والبحث عبر البوابات | `web_app.py:2411` |
+| `/api/search/refine` | POST | سحب الفرص والبحث عبر البوابات | `web_app.py:4081` |
+| `/api/studio/capabilities` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:76` |
+| `/api/studio/import` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_io_routes.py:64` |
+| `/api/studio/io-capabilities` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_io_routes.py:53` |
+| `/api/studio/resumes/<resume_id>` | GET, PATCH | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:84` |
+| `/api/studio/resumes/<resume_id>/agent` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:187` |
+| `/api/studio/resumes/<resume_id>/export` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_io_routes.py:92` |
+| `/api/studio/resumes/<resume_id>/inspect` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:167` |
+| `/api/studio/resumes/<resume_id>/preview` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:94` |
+| `/api/studio/resumes/<resume_id>/proposals/<proposal_id>/apply` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:115` |
+| `/api/studio/resumes/<resume_id>/proposals/<proposal_id>/reject` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:121` |
+| `/api/studio/resumes/<resume_id>/restore` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:133` |
+| `/api/studio/resumes/<resume_id>/sync` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:150` |
+| `/api/studio/resumes/<resume_id>/title` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:101` |
+| `/api/studio/resumes/<resume_id>/undo` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:140` |
+| `/api/studio/resumes/<resume_id>/verify` | POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:108` |
+| `/api/studio/resumes/<resume_id>/versions` | GET | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:127` |
+| `/api/studio/templates` | GET, POST | استوديو السيرة والحقائق والإصدارات والتصدير | `studio_routes.py:156` |
+| `/api/tracker` | GET | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1492` |
+| `/api/tracker` | POST | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1532` |
+| `/api/tracker/<int:index>` | DELETE | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1578` |
+| `/api/tracker/<int:index>` | PUT | متابعة التقديم والمحفوظات والنشاط | `web_app.py:1568` |
+| `/favicon.ico` | GET | واجهة المنصة والأصول الثابتة | `web_app.py:4143` |
+| `/health/live` | GET | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:181` |
+| `/health/ready` | GET | الصحة والسجلات وإرسال التنبيهات | `web_observability.py:185` |
+| `/preview/<page>` | GET | واجهة المنصة والأصول الثابتة | `web_app.py:4152` |
+| `/resume-studio` | GET | واجهة المنصة والأصول الثابتة | `resume_routes.py:84` |
+| `/resume-studio/visual` | GET | واجهة المنصة والأصول الثابتة | `studio_routes.py:68` |
 
 إعادة التوليد: `python3 tools/generate_monitoring_inventory.py`.
 تتحقق الاختبارات أيضاً من تصنيف كل مسارات Flask المثبتة فعلياً، بما فيها الأصول الثابتة.

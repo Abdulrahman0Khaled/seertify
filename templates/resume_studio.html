@@ -1,17 +1,24 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+{% set orbit_design = request.args.get('design') == 'orbit' %}
+<html lang="ar" dir="rtl"{% if orbit_design %} class="afaq-design"{% endif %}>
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Resume Intelligence Studio · أفق</title>
-  <link rel="icon" href="/static/favicon.svg">
-  <link rel="stylesheet" href="/static/ui/resume-studio.css">
-  <script src="/static/ui/resume-studio.js" defer></script>
+  <link rel="icon" href="/static/favicon.svg?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/ui/resume-studio.css?v={{ asset_version }}">
+  <script src="/static/ui/resume-studio.js?v={{ asset_version }}" defer></script>
+  {% if orbit_design %}
+  <meta name="afaq-view" content="resume-studio">
+  <link rel="stylesheet" href="/static/ui/afaq-design.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/ui/afaq-studios.css?v={{ asset_version }}">
+  <script src="/static/ui/afaq-design.js?v={{ asset_version }}" defer></script>
+  {% endif %}
 </head>
 <body>
   <a class="skip" href="#editor" data-ar="انتقل إلى المحرر" data-en="Skip to editor">انتقل إلى المحرر</a>
   <header class="topbar">
     <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">↗</span><span>أفق <small>RESUME INTELLIGENCE STUDIO</small></span></a>
-    <nav aria-label="Navigation"><a href="/" data-ar="العودة إلى مساحتي" data-en="Back to workspace">العودة إلى مساحتي</a><button id="toggleLocale" type="button">English</button></nav>
+    <nav aria-label="Navigation"><a href="/resume-studio/visual">المحرر البصري · Visual editor</a><a href="/" data-ar="العودة إلى مساحتي" data-en="Back to workspace">العودة إلى مساحتي</a><button id="toggleLocale" type="button">English</button></nav>
   </header>
   <main>
     <div class="intro"><div><p class="eyebrow" data-ar="مسارك، بصياغة أوضح" data-en="YOUR EXPERIENCE, CLEARLY EXPRESSED">مسارك، بصياغة أوضح</p><h1 data-ar="خبراتك تستحق أن تُقرأ جيدًا." data-en="Give your experience a clearer voice.">خبراتك تستحق أن تُقرأ جيدًا.</h1><p data-ar="ابنِ سيرتك من معلوماتك، راجع مصادرها، وأنشئ نسخة لكل فرصة." data-en="Build from your facts, review their sources, and keep a version for each opportunity.">ابنِ سيرتك من معلوماتك، راجع مصادرها، وأنشئ نسخة لكل فرصة.</p></div><span class="studio-stamp" aria-hidden="true">CV<span>STUDIO</span></span></div>
@@ -21,12 +28,7 @@
       <div class="section-heading"><div><h2 id="libraryHeading" data-ar="مكتبة سيرك" data-en="Your resume library">مكتبة سيرك</h2><p data-ar="الأصل محفوظ. كل نسخة لها سجل مستقل." data-en="Original sources are retained. Every resume has its own history.">الأصل محفوظ. كل نسخة لها سجل مستقل.</p></div><div class="actions"><button id="newResume" class="primary" type="button" data-ar="＋ سيرة جديدة" data-en="＋ New resume">＋ سيرة جديدة</button><button id="fromProfile" type="button" data-ar="من ملفي الشخصي" data-en="From my profile">من ملفي الشخصي</button><label class="button" for="importFile" data-ar="استيراد ملف" data-en="Import file">استيراد ملف</label><input id="importFile" type="file" accept=".pdf,.docx,.txt,.json" hidden></div></div>
       <label for="resumeSelect" data-ar="السيرة الحالية" data-en="Current resume">السيرة الحالية</label><select id="resumeSelect"><option value="">—</option></select>
       <p class="small" data-ar="PDF وWord وTXT وJSON. تُعاد بناء الملفات المستوردة، وتحتاج الحقول المستخرجة مراجعتك." data-en="PDF, Word, TXT and supported JSON. Imports are rebuilt; extracted fields need your review.">PDF وWord وTXT وJSON. تُعاد بناء الملفات المستوردة، وتحتاج الحقول المستخرجة مراجعتك.</p>
-      <details id="externalProcessing"><summary data-ar="معالجة PDF الممسوح أو صعب القراءة" data-en="Scanned or difficult PDF processing">معالجة PDF الممسوح أو صعب القراءة</summary>
-        <label class="check"><input id="externalOcr" type="checkbox" disabled aria-describedby="ocrPrivacy ocrAvailability"><span data-ar="استخدام النموذج الخارجي لملف PDF الذي سأرفعه" data-en="Use the external model for my next PDF upload">استخدام النموذج الخارجي لملف PDF الذي سأرفعه</span></label>
-        <p id="ocrPrivacy" class="small" data-ar="تُرسل الصفحات المختارة، وقد تتضمن بيانات تواصلك، إلى مزود AI المضبوط في المنصة وتُحتسب ضمن ميزانيتك. تحتاج النتيجة مراجعتك. يُلغى الاختيار بعد الاستيراد." data-en="Selected pages, which may include contact details, go to the platform's configured AI provider and count toward your budget. Review the result. This choice resets after import.">تُرسل الصفحات المختارة، وقد تتضمن بيانات تواصلك، إلى مزود AI المضبوط في المنصة وتُحتسب ضمن ميزانيتك. تحتاج النتيجة مراجعتك. يُلغى الاختيار بعد الاستيراد.</p>
-        <label for="ocrMode" data-ar="الصفحات المرسلة" data-en="Pages to process">الصفحات المرسلة</label><select id="ocrMode" disabled><option value="auto" data-ar="تلقائي: الصفحات قليلة النص فقط" data-en="Automatic: pages with sparse text only">تلقائي: الصفحات قليلة النص فقط</option><option value="external" data-ar="كل الصفحات: إعادة قراءة كاملة" data-en="All pages: a full reread">كل الصفحات: إعادة قراءة كاملة</option></select>
-        <p id="ocrAvailability" class="small" role="status"></p>
-      </details>
+      <div id="externalProcessing"><p id="ocrPrivacy" class="small" data-ar="يفحص النظام الملف تلقائيًا، وقد يرسل الصفحات التي تحتاج OCR إلى مزود AI المضبوط في المنصة. قد تتضمن بيانات شخصية وتُحتسب المعالجة ضمن الميزانية." data-en="The system checks the file automatically and may send pages needing OCR, including personal data, to the configured AI provider. Processing may count toward your budget.">يفحص النظام الملف تلقائيًا، وقد يرسل الصفحات التي تحتاج OCR إلى مزود AI المضبوط في المنصة. قد تتضمن بيانات شخصية وتُحتسب المعالجة ضمن الميزانية.</p><p id="ocrAvailability" class="small"></p></div>
     </section>
     <section id="workspace" hidden>
       <div class="document-toolbar panel"><label for="resumeTitle" data-ar="اسم النسخة" data-en="Version name">اسم النسخة</label><input id="resumeTitle" maxlength="240"><label for="documentLanguage" data-ar="لغة المستند" data-en="Document language">لغة المستند</label><select id="documentLanguage"><option value="ar">العربية</option><option value="en">English</option></select><label for="careerLevel" data-ar="المستوى المهني" data-en="Career level">المستوى المهني</label><select id="careerLevel"><option value="">—</option><option value="graduate">Graduate · خريج</option><option value="specialist">Specialist · متخصص</option><option value="manager">Manager · مدير</option><option value="executive">Executive · تنفيذي</option><option value="consultant">Consultant · مستشار</option><option value="freelance">Freelance · مستقل</option></select><span id="revisionBadge" class="badge"></span><button id="saveResume" class="primary" type="button" data-ar="حفظ التعديلات" data-en="Save changes">حفظ التعديلات</button><button id="undoEdit" type="button" data-ar="تراجع" data-en="Undo">تراجع</button><button id="redoEdit" type="button" data-ar="إعادة" data-en="Redo">إعادة</button></div>

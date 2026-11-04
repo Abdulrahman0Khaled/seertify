@@ -1,0 +1,288 @@
+{
+  "source": {
+    "name": "Mapping Audit",
+    "title": "Engineer",
+    "experience": "Worked at Example as Engineer from 2022 to 2026. Built Python APIs.",
+    "education": "Bachelor of Computer Science, Example University, 2021.",
+    "projects": "Built the Synthetic Portal in Python in 2024."
+  },
+  "save": {
+    "status": 200,
+    "body": {
+      "profile": {
+        "career_graph": {
+          "certifications": [],
+          "declared_only_count": 0,
+          "education_and_certifications": [],
+          "experience_entries": [],
+          "extraction_quality": "medium",
+          "latent_candidates": [
+            "python",
+            "javascript",
+            "typescript",
+            "react",
+            "sql",
+            "git"
+          ],
+          "portfolio_projects": [],
+          "primary_field": "software_engineering",
+          "projects": [],
+          "seniority_band": "entry",
+          "skill_matrix": [],
+          "total_skills": 0,
+          "verified_skills_count": 0,
+          "work_history": [],
+          "years_experience": 0
+        },
+        "education": "Bachelor of Computer Science, Example University, 2021.",
+        "email": "mapping@example.test",
+        "experience": "Worked at Example as Engineer from 2022 to 2026. Built Python APIs.",
+        "experience_years": 0,
+        "location": "Remote / Worldwide",
+        "name": "Mapping Audit",
+        "phone": "",
+        "profile_source": "manual_edit",
+        "projects": "Built the Synthetic Portal in Python in 2024.",
+        "skills": [],
+        "summary": "",
+        "title": "Engineer",
+        "user_edited_fields": [
+          "education",
+          "experience",
+          "name",
+          "projects",
+          "title"
+        ]
+      },
+      "success": true
+    }
+  },
+  "read": {
+    "status": 200,
+    "body": {
+      "career_graph": {
+        "certifications": [],
+        "declared_only_count": 0,
+        "education_and_certifications": [],
+        "experience_entries": [],
+        "extraction_quality": "medium",
+        "latent_candidates": [
+          "python",
+          "javascript",
+          "typescript",
+          "react",
+          "sql",
+          "git"
+        ],
+        "portfolio_projects": [],
+        "primary_field": "software_engineering",
+        "projects": [],
+        "seniority_band": "entry",
+        "skill_matrix": [],
+        "total_skills": 0,
+        "verified_skills_count": 0,
+        "work_history": [],
+        "years_experience": 0
+      },
+      "education": "Bachelor of Computer Science, Example University, 2021.",
+      "email": "mapping@example.test",
+      "experience": "Worked at Example as Engineer from 2022 to 2026. Built Python APIs.",
+      "experience_years": 0,
+      "location": "Remote / Worldwide",
+      "name": "Mapping Audit",
+      "phone": "",
+      "profile_source": "manual_edit",
+      "projects": "Built the Synthetic Portal in Python in 2024.",
+      "skills": [],
+      "summary": "",
+      "title": "Engineer",
+      "user_edited_fields": [
+        "education",
+        "experience",
+        "name",
+        "projects",
+        "title"
+      ]
+    }
+  },
+  "created": {
+    "status": 201,
+    "body": {
+      "created_at": "2026-10-23T17:06:50Z",
+      "document": {
+        "basics": {
+          "email": "mapping@example.test",
+          "label": "Engineer",
+          "location": "Remote / Worldwide",
+          "name": "Mapping Audit",
+          "phone": "",
+          "profiles": [],
+          "summary": "",
+          "url": ""
+        },
+        "career_level": "",
+        "certificates": [],
+        "education": [],
+        "evidence": [
+          {
+            "confidence": 0.5,
+            "field_path": "basics.name",
+            "id": "ev-0001",
+            "location": "",
+            "original_text": "Mapping Audit",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-10-23T17:06:50Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.label",
+            "id": "ev-0002",
+            "location": "",
+            "original_text": "Engineer",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-10-23T17:06:50Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.email",
+            "id": "ev-0003",
+            "location": "",
+            "original_text": "mapping@example.test",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-10-23T17:06:50Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.location",
+            "id": "ev-0004",
+            "location": "",
+            "original_text": "Remote / Worldwide",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-10-23T17:06:50Z"
+          }
+        ],
+        "language": "en",
+        "languages": [],
+        "projects": [],
+        "schema_version": "1.0",
+        "section_order": [],
+        "sections": [],
+        "skills": [],
+        "work": []
+      },
+      "fact_review": {
+        "factual_truth_verified": false,
+        "field_count": 1,
+        "fields": [
+          {
+            "category": "identity",
+            "evidence_current": true,
+            "factual_truth_verified": false,
+            "field_path": "basics.name",
+            "source_aligned": false,
+            "status": "human_review_required"
+          }
+        ],
+        "fields_returned": 1,
+        "issue_count": 0,
+        "issues": [],
+        "issues_returned": 0,
+        "requires_human_review": true,
+        "source_alignment_is_not_truth": true,
+        "truncation": {
+          "fields": false,
+          "issues": false
+        }
+      },
+      "id": "b33dc349ba8647c0aad0e5b217375960",
+      "job_target": {},
+      "parent_id": "",
+      "revision": 1,
+      "sources": [],
+      "title": "Mapping Verification",
+      "updated_at": "2026-10-23T17:06:50Z"
+    }
+  },
+  "builder": {
+    "status": 200,
+    "body": {
+      "document": {
+        "basics": {
+          "email": "mapping@example.test",
+          "label": "Engineer",
+          "location": "Remote / Worldwide",
+          "name": "Mapping Audit",
+          "phone": "",
+          "profiles": [],
+          "summary": "",
+          "url": ""
+        },
+        "career_level": "",
+        "certificates": [],
+        "education": [],
+        "evidence": [
+          {
+            "confidence": 0.5,
+            "field_path": "basics.name",
+            "id": "ev-0001",
+            "location": "",
+            "original_text": "Mapping Audit",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-10-23T17:06:50Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.label",
+            "id": "ev-0002",
+            "location": "",
+            "original_text": "Engineer",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-10-23T17:06:50Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.email",
+            "id": "ev-0003",
+            "location": "",
+            "original_text": "mapping@example.test",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-10-23T17:06:50Z"
+          },
+          {
+            "confidence": 0.5,
+            "field_path": "basics.location",
+            "id": "ev-0004",
+            "location": "",
+            "original_text": "Remote / Worldwide",
+            "source_id": "",
+            "source_type": "profile",
+            "status": "user_supplied",
+            "updated_at": "2026-10-23T17:06:50Z"
+          }
+        ],
+        "language": "en",
+        "languages": [],
+        "projects": [],
+        "schema_version": "1.0",
+        "section_order": [],
+        "sections": [],
+        "skills": [],
+        "work": []
+      }
+    }
+  }
+}

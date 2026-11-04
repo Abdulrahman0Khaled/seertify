@@ -1,0 +1,592 @@
+--- before/web_app.py
++++ after/web_app.py
+@@ -99,7 +99,19 @@
+     except (OSError, subprocess.SubprocessError):
+         revision, dirty = "unknown", None
+     source_hash = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16]
+-    return {"build_id": os.environ.get("APP_BUILD_ID") or f"{revision[:12]}-{source_hash}",
++    # Tie server code, templates and shipped UI assets to the same release.
++    # Dependencies and user data must never enter this public fingerprint.
++    sources = list(ROOT.glob("*.py")) + list((ROOT / "templates").glob("*.html"))
++    sources += [p for p in (ROOT / "static").rglob("*")
++                if p.suffix in {".js", ".css"} and
++                not {"node_modules", "vendor", "src"}.intersection(p.relative_to(ROOT).parts)]
++    digest = hashlib.sha256()
++    for path in sorted(sources):
++        digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
++        digest.update(path.read_bytes())
++    runtime_hash = digest.hexdigest()[:20]
++    return {"build_id": os.environ.get("APP_BUILD_ID") or f"{revision[:12]}-{runtime_hash}",
++            "source_hash": source_hash, "runtime_hash": runtime_hash,
+             "git_revision": revision, "working_tree_dirty_at_start": dirty, "started_at": APP_STARTED_AT}
+ 
+ BUILD_IDENTITY = _build_identity()
+@@ -169,6 +181,10 @@
+         return secret_path.read_text(encoding="ascii").strip()
+ 
+ app = Flask(__name__)
++
++@app.context_processor
++def _release_asset_version():
++    return {"asset_version": BUILD_IDENTITY["runtime_hash"]}
+ 
+ @app.get("/health/version")
+ def health_version():
+@@ -2483,7 +2499,7 @@
+ def api_search(user):
+     payload = request.get_json(silent=True)
+     if not isinstance(payload, dict):
+-        return jsonify({"error": "Search options must be an object", "results": []}), 400
++        return jsonify({"error": "Search options must be an object", "code": "INVALID_SEARCH_OPTIONS", "results": []}), 400
+     try:
+         portal = str(payload.get("portal") or "all").strip().lower()
+         # ── أوضاع السعودية: نفس المصدر بتركيز سعودي إلزامي ──────────────
+@@ -2534,7 +2550,7 @@
+             locations = ["Saudi Arabia"]
+         explicit_queries, explicit_locations = list(queries), list(locations)
+     except (ValueError, TypeError) as exc:
+-        return jsonify({"error": str(exc), "results": []}), 400
++        return jsonify({"error": str(exc), "code": "INVALID_SEARCH_OPTIONS", "results": []}), 400
+ 
+     profile = load_profile(user)
+     cv = load_cv_data(user)
+@@ -4258,16 +4274,16 @@
+ HTML_TEMPLATE = r"""<!DOCTYPE html>
+ <html lang="ar" dir="rtl"{% if orbit_preview_page %} class="afaq-design"{% endif %}>
+ <head>
+-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
++  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{ asset_version }}">
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+   <title>أفق | AI Job Search</title>
+-  <link rel="preload" href="/static/redesign/fonts/plex-arabic-regular.woff2" as="font" type="font/woff2" crossorigin>
+-  <link rel="preload" href="/static/redesign/fonts/plex-arabic-semibold.woff2" as="font" type="font/woff2" crossorigin>
+-  <link rel="preload" href="/static/ui/vendor/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+-  <link rel="stylesheet" href="/static/ui/utilities.css?v=horizon3">
+-  <link rel="stylesheet" href="/static/ui/workspace-help.css?v=clarity2">
+-  <link rel="stylesheet" href="/static/ui/vendor/css/fontawesome.css">
++  <link rel="preload" href="/static/redesign/fonts/plex-arabic-regular.woff2?v={{ asset_version }}" as="font" type="font/woff2" crossorigin>
++  <link rel="preload" href="/static/redesign/fonts/plex-arabic-semibold.woff2?v={{ asset_version }}" as="font" type="font/woff2" crossorigin>
++  <link rel="preload" href="/static/ui/vendor/webfonts/fa-solid-900.woff2?v={{ asset_version }}" as="font" type="font/woff2" crossorigin>
++  <link rel="stylesheet" href="/static/ui/utilities.css?v={{ asset_version }}">
++  <link rel="stylesheet" href="/static/ui/workspace-help.css?v={{ asset_version }}">
++  <link rel="stylesheet" href="/static/ui/vendor/css/fontawesome.css?v={{ asset_version }}">
+   <style>
+     i[class*="fa-"] { display: inline-block; width: 1em; height: 1em; text-align: center; line-height: 1; vertical-align: -0.125em; }
+     .workspace-heading, .horizon-heading-copy { min-height: 120px; }
+@@ -4375,19 +4391,19 @@
+       #locationOptionsList { max-height: 35dvh; overscroll-behavior: contain; }
+     }
+   </style>
+-  <link rel="stylesheet" href="/static/ui/horizon-platform.css?v=horizon5">
+-  <script src="/static/ui/horizon-platform.js?v=horizon3" defer></script>
+-  <script src="/static/ui/recommendations.js?v=2" defer></script>
+-  <script src="/static/ui/recommendation-choices.js?v=2" defer></script>
+-  <script src="/static/ui/workspace-help.js?v=clarity2" defer></script>
+-  <script src="/static/ui/owner-monitoring.js?v=4" defer></script>
+-  <script src="/static/ui/platform-diagnostics.js?v=2" defer></script>
++  <link rel="stylesheet" href="/static/ui/horizon-platform.css?v={{ asset_version }}">
++  <script src="/static/ui/horizon-platform.js?v={{ asset_version }}" defer></script>
++  <script src="/static/ui/recommendations.js?v={{ asset_version }}" defer></script>
++  <script src="/static/ui/recommendation-choices.js?v={{ asset_version }}" defer></script>
++  <script src="/static/ui/workspace-help.js?v={{ asset_version }}" defer></script>
++  <script src="/static/ui/owner-monitoring.js?v={{ asset_version }}" defer></script>
++  <script src="/static/ui/platform-diagnostics.js?v={{ asset_version }}" defer></script>
+   {% if orbit_preview_page %}
+   <meta name="orbit-preview-page" content="{{ orbit_preview_page }}">
+-  <link rel="stylesheet" href="/static/ui/afaq-design.css?v=7">
+-  <link rel="stylesheet" href="/static/ui/orbit-refinements.css?v=7">
+-  <script src="/static/ui/afaq-design.js?v=7" defer></script>
+-  <script src="/static/ui/orbit-pages.js?v=8" defer></script>
++  <link rel="stylesheet" href="/static/ui/afaq-design.css?v={{ asset_version }}">
++  <link rel="stylesheet" href="/static/ui/orbit-refinements.css?v={{ asset_version }}">
++  <script src="/static/ui/afaq-design.js?v={{ asset_version }}" defer></script>
++  <script src="/static/ui/orbit-pages.js?v={{ asset_version }}" defer></script>
+   {% endif %}
+ </head>
+ <body data-workspace-tab="{{ orbit_preview_page or 'search' }}" class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+@@ -6260,11 +6276,19 @@
+     async function apiFetch(url, options = {}, retry = true) {
+       let response;
+       const controller = new AbortController();
+-      const timer = setTimeout(() => controller.abort(), 15000);
++      const path = new URL(url, location.origin).pathname;
++      // Search providers, document processing and AI legitimately exceed the
++      // short session/read timeout. Do not abandon their response after 15s.
++      const longOperation = /^\/api\/(?:search(?:\/|$)|evaluate$|generate-cover-letter$|interview$|career-insights$|jobs\/compare$|cv(?:s|\/|$)|market\/|studio\/|resumes(?:\/|$))/.test(path);
++      const timeoutMs = longOperation ? 180000 : path.startsWith('/api/career/') ? 60000 : 15000;
++      const timer = setTimeout(() => controller.abort(), timeoutMs);
+       try {
+         response = await nativeFetch(url, {signal: options.signal || controller.signal, ...options, credentials:'same-origin'});
+       } catch (error) {
+         window.PlatformDiagnostics?.report('CLIENT_NETWORK_ERROR', {type: error.name});
++        if (error.name === 'AbortError' && controller.signal.aborted) {
++          throw new Error(isArabic ? 'انتهت مهلة العملية. حاول مجدداً بعد قليل؛ لا تعِد إرسال الطلب أثناء تنفيذه.' : 'The operation timed out. Try again shortly; avoid resubmitting while it is running.');
++        }
+         throw error;
+       } finally {
+         clearTimeout(timer);
+@@ -6289,6 +6313,9 @@
+     async function initializeUser() {
+       document.getElementById('workspaceLoading').classList.remove('hidden');
+       try {
++        profileDirtyFields.clear(); profileLoadGeneration++; profileSaving = false;
++        document.getElementById('profileForm').reset();
++        document.querySelector('#profileForm button[type=submit]').disabled = false;
+         ['detailModal', 'addTrackerModal', 'createUserModal', 'renameCVModal'].forEach(id => hideDialog(id, false));
+         resetAIWorkflows(); window.HorizonUI?.reset?.(); window.OwnerMonitoring?.reset?.();
+         setUploadFeedback(''); document.getElementById('cvUploadSuccessActions').classList.add('hidden');
+@@ -6467,10 +6494,10 @@
+     }
+     function switchTab(tabId, persist = true) {
+       if (!document.getElementById(`content-${tabId}`) || (tabId === 'admin' && !currentUser?.is_admin)) tabId = 'search';
+-      document.querySelectorAll('.tab-btn[id^="tab-"]').forEach(btn => { btn.classList.remove('bg-brand-50','dark:bg-slate-700','text-brand-600','dark:text-brand-300'); btn.classList.add('text-slate-600','dark:text-slate-400'); btn.setAttribute('aria-selected','false'); btn.tabIndex = -1; });
++      document.querySelectorAll('.tab-btn[id^="tab-"]').forEach(btn => { btn.classList.remove('active','bg-brand-50','dark:bg-slate-700','text-brand-600','dark:text-brand-300'); btn.classList.add('text-slate-600','dark:text-slate-400'); btn.setAttribute('aria-selected','false'); btn.tabIndex = -1; });
+       document.querySelectorAll('.tab-content').forEach(section => section.classList.add('hidden'));
+       const btn = document.getElementById(`tab-${tabId}`);
+-      btn.classList.add('bg-brand-50','dark:bg-slate-700','text-brand-600','dark:text-brand-300'); btn.classList.remove('text-slate-600','dark:text-slate-400'); btn.setAttribute('aria-selected','true'); btn.tabIndex = 0;
++      btn.classList.add('active','bg-brand-50','dark:bg-slate-700','text-brand-600','dark:text-brand-300'); btn.classList.remove('text-slate-600','dark:text-slate-400'); btn.setAttribute('aria-selected','true'); btn.tabIndex = 0;
+       document.getElementById(`content-${tabId}`).classList.remove('hidden'); activeTab = tabId;
+       renderWorkspaceHeading();
+       window.OrbitPages?.sync(tabId, persist);
+@@ -9074,34 +9101,40 @@
+       }
+     }
+ 
++    const profileDirtyFields = new Set();
++    let profileLoadGeneration = 0, profileSaving = false;
+     async function loadProfile() {
+       if (!currentUser) return;
++      const userId = currentUser.id, generation = ++profileLoadGeneration;
+       try {
+         const res = await apiFetch('/api/profile', { headers: getAuthHeaders() });
+         const p = await res.json();
+-        document.getElementById('profName').value = p.name || (currentUser ? currentUser.name : '') || '';
+-        document.getElementById('profTitle').value = p.title || '';
++        if (currentUser?.id !== userId || generation !== profileLoadGeneration) return;
++        const setField = (id, value) => { if (!profileDirtyFields.has(id)) document.getElementById(id).value = value; };
++        setField('profName', p.name || currentUser.name || '');
++        setField('profTitle', p.title || '');
+         addCompanySuggestions(p.companies);
+-        document.getElementById('profTargetRoles').value = (p.target_roles || []).join(', ');
+-        document.getElementById('profDesiredLocations').value = (p.desired_locations || []).join('\n');
+-        document.getElementById('profLanguages').value = (p.languages || []).join('\n');
+-        document.getElementById('profEmail').value = (currentUser ? currentUser.email : '') || '';
+-        document.getElementById('profPhone').value = p.phone || '';
+-        document.getElementById('profExp').value = p.experience_years !== undefined && p.experience_years !== null ? p.experience_years : '';
+-        document.getElementById('profSkills').value = (p.skills || []).join(', ');
+-        document.getElementById('profSummary').value = p.summary || '';
+-        document.getElementById('profExperience').value = p.experience || '';
+-        document.getElementById('profProjects').value = p.projects || '';
+-        document.getElementById('profAchievements').value = p.achievements || '';
+-        document.getElementById('profCertifications').value = (p.certifications || []).join('\n');
++        setField('profTargetRoles', (p.target_roles || []).join(', '));
++        setField('profDesiredLocations', (p.desired_locations || []).join('\n'));
++        setField('profLanguages', (p.languages || []).join('\n'));
++        setField('profEmail', currentUser.email || '');
++        setField('profPhone', p.phone || '');
++        setField('profExp', p.experience_years !== undefined && p.experience_years !== null ? p.experience_years : '');
++        setField('profSkills', (p.skills || []).join(', '));
++        setField('profSummary', p.summary || '');
++        setField('profExperience', p.experience || '');
++        setField('profProjects', p.projects || '');
++        setField('profAchievements', p.achievements || '');
++        setField('profCertifications', (p.certifications || []).join('\n'));
+         await loadCVStatus();
+       } catch (e) {
+-        showToast('تعذر تحميل الملف الشخصي: ' + e.message, 'error');
++        if (currentUser?.id === userId && generation === profileLoadGeneration) showToast('تعذر تحميل الملف الشخصي: ' + e.message, 'error');
+       }
+     }
+ 
+     async function saveProfile(e) {
+       e.preventDefault();
++      if (profileSaving) return;
+       const targetRoles = parseRoles(document.getElementById('profTargetRoles').value);
+       if (targetRoles.length > 4) { showToast(isArabic ? 'اختر حتى 4 مسميات مستهدفة.' : 'Choose up to 4 target roles.', 'error'); return; }
+       const p = {
+@@ -9120,6 +9153,10 @@
+         certifications: document.getElementById('profCertifications').value.split('\n').map(value => value.trim()).filter(Boolean)
+       };
+ 
++      const userId = currentUser?.id;
++      const submitted = [...document.querySelectorAll('#profileForm input[id], #profileForm textarea[id]')].map(field => [field.id, field.value]);
++      const button = document.querySelector('#profileForm button[type=submit]');
++      profileSaving = true; button.disabled = true;
+       try {
+         const res = await apiFetch('/api/profile', {
+           method: 'POST',
+@@ -9127,12 +9164,17 @@
+           body: JSON.stringify(p)
+         });
+         const d = await res.json();
++        if (currentUser?.id !== userId) return;
+         if (d.success) {
+-          showToast('تم حفظ الملف الشخصي في مساحة حسابك بنجاح!', 'success');
++          profileLoadGeneration++;
++          for (const [id, value] of submitted) if (document.getElementById(id).value === value) profileDirtyFields.delete(id);
++          showToast(profileDirtyFields.size ? 'تم حفظ القيم المرسلة. توجد تعديلات جديدة لم تُحفظ بعد.' : 'تم حفظ الملف الشخصي في مساحة حسابك بنجاح!', 'success');
+           loadPreferences();
+         }
+       } catch (err) {
+-        showToast('تعذر حفظ الملف الشخصي: ' + err.message, 'error');
++        if (currentUser?.id === userId) showToast('تعذر حفظ الملف الشخصي: ' + err.message, 'error');
++      } finally {
++        if (currentUser?.id === userId) { profileSaving = false; button.disabled = false; }
+       }
+     }
+ 
+@@ -9384,6 +9426,7 @@
+     }
+     window.addEventListener('DOMContentLoaded', () => {
+       initializeAccessibility();
++      document.getElementById('profileForm').addEventListener('input', event => { if (event.target.id) profileDirtyFields.add(event.target.id); });
+       appearanceStorage.removeItem('ai_job_search_token');
+       const dark = (appearanceStorage.getItem('ai_job_search_theme') || (window.AfaqDesign ? 'dark' : 'light')) === 'dark';
+       document.documentElement.classList.toggle('dark', dark);
+--- before/ai_service.py
++++ after/ai_service.py
+@@ -31,7 +31,7 @@
+ ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
+ DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
+ GEMINI_DEFAULT_MODEL = "gemini-3.8-flash"
+-PROMPT_VERSION = "job-assistant-7"
++PROMPT_VERSION = "job-assistant-8"
+ SAFE_USER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
+ EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
+ PHONE = re.compile(r"(?<!\w)(?:\+?\d[\s().-]*){8,15}(?!\w)")
+@@ -49,6 +49,27 @@
+         self.retry_seconds = retry_seconds
+         self.incident_id = None
+         self.provider_diagnostic = None
++
++
++def _gemini_response_schema(value):
++    """Keep large array bounds out of Gemini's compiled output grammar.
++
++    Nested maxItems in the builder schema are rejected by the live provider.
++    Describe the bound to the model instead; _run still validates the result
++    against the original, unchanged schema before caching or returning it.
++    """
++    if isinstance(value, list):
++        return [_gemini_response_schema(item) for item in value]
++    if not isinstance(value, dict):
++        return value
++    kind = value.get("type")
++    array = kind == "array" or isinstance(kind, list) and "array" in kind
++    result = {key: _gemini_response_schema(item) for key, item in value.items()
++              if not (array and key == "maxItems")}
++    if array and "maxItems" in value:
++        result["description"] = (result.get("description", "") +
++                                 f" Return at most {value['maxItems']} items.").strip()
++    return result
+ 
+ 
+ def _gemini_error_diagnostic(response):
+@@ -1071,7 +1092,7 @@
+                     model=config.model,
+                     input=user_content,
+                     system_instruction=system_prompt,
+-                    response_format={"type": "text", "mime_type": "application/json", "schema": schema},
++                    response_format={"type": "text", "mime_type": "application/json", "schema": _gemini_response_schema(schema)},
+                     generation_config=generation_config,
+                     store=False,
+                     background=False,
+--- before/observability.py
++++ after/observability.py
+@@ -433,6 +433,11 @@
+             with self.connection() as con:
+                 con.execute("BEGIN IMMEDIATE")
+                 row = con.execute("SELECT * FROM circuits WHERE scope=?", (scope,)).fetchone()
++                # A rejected payload does not mean the shared provider is down.
++                # Release pauses written by older versions for these statuses.
++                if row and row["last_status"] in (400, 413, 422):
++                    con.execute("DELETE FROM circuits WHERE scope=?", (scope,))
++                    return 0
+                 if row and row["open_until"] > now:
+                     return math.ceil(row["open_until"] - now)
+                 if row and row["open_until"]:
+@@ -443,12 +448,14 @@
+             return 0
+ 
+     def provider_failed(self, scope, status, wait=None):
++        if status in (400, 413, 422):
++            return
+         try:
+             with self.connection() as con:
+                 con.execute("BEGIN IMMEDIATE")
+                 row = con.execute("SELECT failures FROM circuits WHERE scope=?", (scope,)).fetchone()
+                 failures = (row[0] if row else 0) + 1
+-                if status in (400, 401, 402, 403, 404, 413):
++                if status in (401, 402, 403, 404):
+                     cooldown = 300
+                 elif status == 429:
+                     cooldown = max(1, wait if wait is not None else 30)
+--- before/web_observability.py
++++ after/web_observability.py
+@@ -148,6 +148,7 @@
+                             "UNSUPPORTED_FORMAT", "TYPE_MISMATCH", "OCR_PDF_REQUIRED",
+                             "REVISION_CONFLICT", "VERSION_CONFLICT", "DRAFT_CONFLICT",
+                             "INVALID_REQUEST", "CROSS_SITE_REQUEST", "OCR_CHOICE_REQUIRED",
++                            "INVALID_SEARCH_OPTIONS",
+                         }
+                         client_detail_is_safe = (400 <= response.status_code < 500 and
+                                                  str(payload.get("code", "")) in safe_client_codes)
+--- before/system_watchdog.py
++++ after/system_watchdog.py
+@@ -81,19 +81,28 @@
+         return False, {"reason": "unavailable", "duration_ms": round((time.monotonic() - started) * 1000)}
+ 
+ 
+-def database_probe(path):
++def database_probe(path, *, budget_seconds=10):
+     path = Path(path)
+     if not path.is_file():
+         return False, {"reason": "missing"}
+     started = time.monotonic()
+     try:
+         with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=1) as con:
+-            con.set_progress_handler(lambda: int(time.monotonic() - started > 2), 10000)
++            con.set_progress_handler(lambda: int(time.monotonic() - started > budget_seconds), 10000)
+             rows = con.execute("PRAGMA quick_check(1)").fetchmany(2)
+             ok = rows == [("ok",)]
+         return ok, {"result": "ok" if ok else "integrity_failure"}
+-    except (OSError, sqlite3.Error):
+-        return False, {"reason": "read_or_integrity_failure"}
++    except sqlite3.Error as error:
++        code = getattr(error, "sqlite_errorcode", None)
++        if code == sqlite3.SQLITE_INTERRUPT:
++            reason = "integrity_check_timeout"
++        elif code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
++            reason = "database_busy"
++        else:
++            reason = "database_read_failure"
++        return False, {"reason": reason}
++    except OSError:
++        return False, {"reason": "database_read_failure"}
+ 
+ 
+ def resource_snapshot(path):
+@@ -341,8 +350,10 @@
+             for name, path in (("archive", Path(os.environ.get("JOB_ARCHIVE_DB", ROOT / "job_archive.sqlite3"))), ("market", Path(os.environ.get("MARKET_DB", ROOT / ".runtime/market_corpus.sqlite3"))),
+                                ("career", Path(os.environ.get("CAREER_INTELLIGENCE_DB", ROOT / ".runtime/career_intelligence.sqlite3"))), ("events", self.monitor.path)):
+                 ok, detail = database_probe(path)
+-                self.check("database:" + name, ok, data=detail, severity="critical", impact="بيانات المكوّن: " + name,
+-                    action="فحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً.")
++                delayed = detail.get("reason") in {"integrity_check_timeout", "database_busy"}
++                self.check("database:" + name, ok, data=detail, severity="warning" if delayed else "critical", impact="بيانات المكوّن: " + name,
++                    action=("لم يكتمل فحص SQLite ضمن المهلة أو بسبب قفل؛ راجع الحمل وأعد الفحص. هذه النتيجة لا تثبت تلف البيانات."
++                            if delayed else "فحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً."))
+             public_url = os.environ.get("WATCHDOG_PUBLIC_URL", "").strip().rstrip("/")
+             if not public_url:
+                 try:
+--- before/templates/resume_studio.html
++++ after/templates/resume_studio.html
+@@ -4,14 +4,14 @@
+ <head>
+   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+   <title>Resume Intelligence Studio · أفق</title>
+-  <link rel="icon" href="/static/favicon.svg">
+-  <link rel="stylesheet" href="/static/ui/resume-studio.css">
+-  <script src="/static/ui/resume-studio.js" defer></script>
++  <link rel="icon" href="/static/favicon.svg?v={{ asset_version }}">
++  <link rel="stylesheet" href="/static/ui/resume-studio.css?v={{ asset_version }}">
++  <script src="/static/ui/resume-studio.js?v={{ asset_version }}" defer></script>
+   {% if orbit_design %}
+   <meta name="afaq-view" content="resume-studio">
+-  <link rel="stylesheet" href="/static/ui/afaq-design.css?v=7">
+-  <link rel="stylesheet" href="/static/ui/afaq-studios.css?v=7">
+-  <script src="/static/ui/afaq-design.js?v=7" defer></script>
++  <link rel="stylesheet" href="/static/ui/afaq-design.css?v={{ asset_version }}">
++  <link rel="stylesheet" href="/static/ui/afaq-studios.css?v={{ asset_version }}">
++  <script src="/static/ui/afaq-design.js?v={{ asset_version }}" defer></script>
+   {% endif %}
+ </head>
+ <body>
+--- before/templates/visual_resume_studio.html
++++ after/templates/visual_resume_studio.html
+@@ -5,15 +5,15 @@
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="color-scheme" content="light">
+ <title>استوديو السيرة البصري · أفق</title>
+-<link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/visual-studio/studio.css">
+-<script type="module" src="/static/visual-studio/studio.js"></script>
++<link rel="icon" href="/static/favicon.svg?v={{ asset_version }}"><link rel="stylesheet" href="/static/visual-studio/studio.css?v={{ asset_version }}">
++<script type="module" src="/static/visual-studio/studio.js?v={{ asset_version }}"></script>
+ {% if orbit_design %}
+ <meta name="afaq-view" content="visual-studio">
+-<link rel="stylesheet" href="/static/ui/afaq-design.css?v=7">
+-<link rel="stylesheet" href="/static/ui/afaq-studios.css?v=7">
+-<script src="/static/ui/afaq-design.js?v=7" defer></script>
++<link rel="stylesheet" href="/static/ui/afaq-design.css?v={{ asset_version }}">
++<link rel="stylesheet" href="/static/ui/afaq-studios.css?v={{ asset_version }}">
++<script src="/static/ui/afaq-design.js?v={{ asset_version }}" defer></script>
+ {% endif %}
+-<link rel="stylesheet" href="/static/visual-studio/studio-next.css">
++<link rel="stylesheet" href="/static/visual-studio/studio-next.css?v={{ asset_version }}">
+ </head>
+ <body data-studio-scope="{{ studio_scope }}">
+ <a class="skip-link" href="#canvasViewport">انتقل إلى مساحة التصميم</a>
+--- before/tests/browser_helpers.cjs
++++ after/tests/browser_helpers.cjs
+@@ -11,6 +11,17 @@
+ // Extracted-template fixtures must serve the same local assets as Flask.
+ function applicationHandler(html, repo) {
+  const fs=require('node:fs'),path=require('node:path');
++ // The production template now contains Jinja feature branches. Serving its
++ // raw source activates preview-only navigation and resets the test page when
++ // a user returns to Search. Render those branches just as Flask does, with
++ // test telemetry/storage isolated before importing the application.
++ if(html.includes('{%') || html.includes('{{')) {
++  const rendered=require('node:child_process').spawnSync('/usr/bin/python3',['-c',
++   'import sys, tests, web_app\nfrom flask import render_template_string\nwith web_app.app.test_request_context("/"):\n print(render_template_string(sys.stdin.read(), orbit_preview_page=""))'],
++   {cwd:repo,input:html,encoding:'utf8'});
++  if(rendered.status!==0)throw new Error(rendered.stderr || 'Could not render browser fixture');
++  html=rendered.stdout;
++ }
+  return (req,res)=>{
+   const pathname=new URL(req.url,'http://127.0.0.1').pathname;
+   if(pathname.startsWith('/static/')){
+--- before/tests/test_stability_release.py
++++ after/tests/test_stability_release.py
+@@ -0,0 +1,68 @@
++"""Release consistency and diagnostic regressions established in the live audit."""
++import tests
++import hashlib
++import re
++import sqlite3
++import tempfile
++import unittest
++from pathlib import Path
++from unittest.mock import patch
++
++import web_app
++from system_watchdog import database_probe
++
++
++class StabilityReleaseTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.user = {"id": "release-test", "email": "release@example.test", "name": "Release Test"}
++        for patcher in (patch.object(web_app, "USER_SPACES", Path(self.tmp.name)),
++                        patch.object(web_app, "get_current_user", return_value=self.user)):
++            patcher.start()
++            self.addCleanup(patcher.stop)
++        self.client = web_app.app.test_client()
++
++    def test_all_three_html_entries_use_the_running_asset_release(self):
++        version = self.client.get('/health/version').json
++        self.assertEqual(version['source_hash'], hashlib.sha256(Path(web_app.__file__).read_bytes()).hexdigest()[:16])
++        self.assertEqual(len(version['runtime_hash']), 20)
++        for route in ('/', '/resume-studio', '/resume-studio/visual'):
++            response = self.client.get(route)
++            self.assertEqual(response.status_code, 200)
++            html = response.get_data(as_text=True)
++            assets = re.findall(r'(?:src|href)=["\'](/static/[^"\']+)', html)
++            self.assertGreaterEqual(len(assets), 3)
++            for asset in assets:
++                self.assertIn('v=' + version['runtime_hash'], asset, (route, asset))
++                fetched = self.client.get(asset)
++                self.assertEqual(fetched.status_code, 200, asset)
++                fetched.close()
++
++    def test_invalid_search_options_tell_the_user_which_option_to_fix(self):
++        for payload, detail in (({'portal': 'unknown'}, 'Unknown job portal'),
++                                ({'limit': 99}, 'Invalid result limit'),
++                                ({'sort': 'random'}, 'Invalid result order')):
++            response = self.client.post('/api/search', json=payload)
++            self.assertEqual(response.status_code, 400)
++            self.assertEqual(response.json['code'], 'INVALID_SEARCH_OPTIONS')
++            self.assertIn(detail, response.json['error'])
++            self.assertNotIn('traceback', response.json)
++
++    def test_database_timeout_is_distinct_from_corruption(self):
++        path = Path(self.tmp.name) / 'sample.sqlite3'
++        with sqlite3.connect(path) as con:
++            con.execute('CREATE TABLE sample (value TEXT)')
++            con.executemany('INSERT INTO sample VALUES (?)', [('preserved',)] * 10000)
++        self.assertEqual(database_probe(path), (True, {'result': 'ok'}))
++        healthy_bytes = path.read_bytes()
++        ok, detail = database_probe(path, budget_seconds=-1)
++        self.assertFalse(ok)
++        self.assertEqual(detail['reason'], 'integrity_check_timeout')
++        self.assertEqual(path.read_bytes(), healthy_bytes)
++        path.write_bytes(b'not a sqlite database')
++        self.assertEqual(database_probe(path)[1]['reason'], 'database_read_failure')
++
++
++if __name__ == '__main__':
++    unittest.main()
+--- before/tests/browser_stability_release.cjs
++++ after/tests/browser_stability_release.cjs
+@@ -0,0 +1,4 @@
++// Real disposable Flask host; delayed transport validates the user's AI click.
++const {chromium}=require('/tmp/ai-job-ui-browser/node_modules/playwright');
++const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process'),readline=require('node:readline');
++(async()=>{const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/stability-release-2026-11-03/evidence');fs.mkdirSync(out,{recursive:true});const server=spawn('/usr/bin/python3',['tests/fixtures/mobile_ui_server.py'],{cwd:root,stdio:['ignore','pipe','pipe']});let log='',browser;server.stderr.on('data',d=>log+=d);try{const fixture=await new Promise((resolve,reject)=>{readline.createInterface({input:server.stdout}).once('line',l=>resolve(JSON.parse(l)));server.once('exit',c=>reject(Error(`${c}: ${log.slice(-1000)}`)))});browser=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(fixture.url,{waitUntil:'networkidle'});await page.waitForFunction(()=>document.querySelector('#headerUserName').textContent);for(const tab of ['evaluator','bookmarks','tracker','salary','career','profile','search']){await page.locator('#tab-'+tab).click();const active=await page.locator('#mainTabs .tab-btn.active').evaluateAll(es=>es.map(e=>e.id));assert.deepEqual(active,['tab-'+tab]);assert.equal(await page.locator('#tab-'+tab).getAttribute('aria-selected'),'true');}await page.route('**/api/profile',async route=>{if(route.request().method()==='GET'){await new Promise(r=>setTimeout(r,700));return route.fulfill({json:{name:'Older Server Name',title:'Engineer',skills:[],languages:[]}})}return route.continue()});const read=page.waitForRequest(r=>r.url().endsWith('/api/profile')&&r.method()==='GET');await page.locator('#tab-profile').click();await read;await page.locator('#profName').fill('Unsaved Fresh Name');await page.waitForTimeout(900);assert.equal(await page.locator('#profName').inputValue(),'Unsaved Fresh Name');await page.locator('#tab-search').click();await page.locator('#tab-profile').click();await page.waitForTimeout(900);assert.equal(await page.locator('#profName').inputValue(),'Unsaved Fresh Name');await page.route('**/api/profile',route=>route.request().method()==='POST'?route.fulfill({status:503,json:{error:'Synthetic save failure'}}):route.fallback());await page.locator('#profileForm button[type=submit]').click();await page.waitForTimeout(300);assert.equal(await page.locator('#profName').inputValue(),'Unsaved Fresh Name');assert((await page.locator('#toast').innerText()).includes('Synthetic save failure'));await page.screenshot({path:path.join(out,'profile-unsaved-edit-protected.png')});await page.unroute('**/api/profile');await page.locator('#tab-evaluator').click();await page.locator('#evalJobTitle').fill('Release Engineer');await page.locator('#evalJobDesc').fill('Build reliable Python APIs.');await page.route('**/api/evaluate',async route=>{await new Promise(r=>setTimeout(r,16000));await route.fulfill({contentType:'application/json',body:JSON.stringify({score:65,fit_band:'Good Fit',fit_band_ar:'توافق جيد',tech_score:70,exp_score:60,career_score:65,strengths:['Python'],gaps:[],ai:{used:false},score_source:'local_estimate'})})});const started=Date.now();await page.locator('#evalBtn').click();await page.locator('#evalResultCard').waitFor({state:'visible',timeout:25000});assert.equal(await page.locator('#evalScoreNumber').innerText(),'65%');assert.ok(Date.now()-started>=16000);await page.screenshot({path:path.join(out,'delayed-evaluation-desktop.png')});for(const route of ['/resume-studio','/resume-studio/visual']){await page.goto(fixture.url+route,{waitUntil:'networkidle'});if(route.endsWith('/visual'))await page.waitForFunction(()=>!!window.visualStudio);await page.screenshot({path:path.join(out,route.endsWith('/visual')?'visual-studio.png':'resume-studio.png')});}assert.deepEqual(errors,[]);const version=await(await page.request.get(fixture.url+'/health/version')).json();fs.writeFileSync(path.join(out,'browser-regressions.json'),JSON.stringify({status:'passed',version,checks:['single active tab in seven sections','late profile reads and failed save retain unsaved edits','16 second evaluation reaches result','both studio pages initialize without JavaScript errors'],errors},null,2));console.log('Stability browser regressions passed.')}finally{if(browser)await browser.close();server.kill('SIGTERM')}})().catch(e=>{console.error(e);process.exitCode=1});
+--- before/tests/test_gemini_interactions_contract.py
++++ after/tests/test_gemini_interactions_contract.py
+@@ -15,7 +15,7 @@
+ import httpx
+ from jsonschema import Draft202012Validator, ValidationError
+ 
+-from ai_service import AIConfig, AIError, AIService
++from ai_service import AIConfig, AIError, AIService, SCHEMAS, _gemini_response_schema
+ 
+ FIXTURES = Path(__file__).parent / "fixtures/gemini"
+ SCHEMA = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"], "additionalProperties": False}
+@@ -93,6 +93,33 @@
+         Draft202012Validator(json.loads((FIXTURES / "json-text-request-profile.json").read_text())).validate(req["body"])
+         self.assertEqual(data, {"answer": "literal"})
+         self.assertEqual(usage["completion_tokens"], 7)
++
++    def test_nested_array_bounds_do_not_expand_the_provider_grammar(self):
++        schema = {"type": "object", "properties": {"rows": {
++            "type": "array", "maxItems": 20, "description": "Candidate records.",
++            "items": {"type": "array", "maxItems": 30,
++                      "items": {"type": "string", "maxLength": 4000}}}}}
++        before = copy.deepcopy(schema)
++        self.service._call_gemini(self.config, "system", "synthetic input", schema, 100)
++        wire = self.requests[0]["body"]["response_format"]["schema"]
++        self.assertEqual(schema, before)
++        self.assertEqual(wire, _gemini_response_schema(schema))
++        self.assertNotIn("maxItems", wire["properties"]["rows"])
++        self.assertNotIn("maxItems", wire["properties"]["rows"]["items"])
++        self.assertIn("at most 20", wire["properties"]["rows"]["description"])
++        self.assertEqual(wire["properties"]["rows"]["items"]["items"]["maxLength"], 4000)
++
++    def test_over_bound_output_is_rejected_locally_after_provider_projection(self):
++        before = copy.deepcopy(SCHEMAS["search_plan"])
++        self.response = interaction({"positions": ["Engineer " + str(i) for i in range(5)],
++                                     "keywords": [], "rationale": "Synthetic request."})
++        result = self.service._run("search_plan", "schema-bound-test", {}, {}, "en")
++        self.assertFalse(result["ok"])
++        self.assertEqual(result["code"], "invalid_response")
++        self.assertEqual(len(self.requests), 1)
++        wire = self.requests[0]["body"]["response_format"]["schema"]
++        self.assertNotIn("maxItems", wire["properties"]["positions"])
++        self.assertEqual(SCHEMAS["search_plan"], before)
+ 
+     def test_rejects_non_completed_even_if_text_is_valid(self):
+         for status in ("incomplete", "failed", "cancelled", "in_progress", "requires_action", "queued", None):
+--- before/tests/test_observability.py
++++ after/tests/test_observability.py
+@@ -114,6 +114,17 @@
+             self.assertGreater(self.monitor.admit("scope"), 0)
+             second.provider_succeeded("scope")
+             self.assertEqual(self.monitor.admit("scope"), 0)
++
++    def test_request_rejection_does_not_pause_unrelated_provider_work(self):
++        for status in (400, 413, 422):
++            self.monitor.provider_failed("scope", status)
++            self.assertEqual(self.monitor.admit("scope"), 0)
++            with self.monitor.connection() as con:
++                con.execute("INSERT OR REPLACE INTO circuits VALUES (?,?,?,?)",
++                            ("scope", 1, time.time() + 300, status))
++            self.assertEqual(self.monitor.admit("scope"), 0)
++        self.monitor.provider_failed("scope", 401)
++        self.assertGreater(self.monitor.admit("scope"), 0)
+ 
+     def test_policy_covers_requested_codes_and_unknown_codes(self):
+         for code in (400, 401, 403, 404, 408, 413, 429, 500, 503, 504, 402, 422, 599):

@@ -1,0 +1,11 @@
+{
+  "finished_utc": "2026-10-23T17:18:59.106520+00:00",
+  "user_timezone": "UTC+03:00",
+  "audited_files_unchanged": true,
+  "service_state": "ExecMainStartTimestamp=Tue 2026-10-20 20:26:27 UTC\nActiveState=active\nSubState=running\n",
+  "report_count": 12,
+  "overall_audit_status": "INCOMPLETE",
+  "no_production_code_edits": true,
+  "paid_ai_calls": 0,
+  "note": "Prototype scripts, raw evidence and reports only. No restart, deployment or production load."
+}

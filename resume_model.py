@@ -51,6 +51,7 @@ class Work(StrictModel):
     highlights: list[Text2000] = Field(default_factory=list, max_length=40)
     technologies: list[Text120] = Field(default_factory=list, max_length=60)
     employment_type: str = Field(default="", max_length=80)
+    location: str = Field(default="", max_length=200)
     results: list[Text2000] = Field(default_factory=list, max_length=40)
 
 
@@ -70,6 +71,7 @@ class Certificate(StrictModel):
     expiryDate: str = Field(default="", max_length=40)
     url: str = Field(default="", max_length=500)
     identifier: str = Field(default="", max_length=200)
+    kind: str = Field(default="", max_length=80)
 
 
 class Skill(StrictModel):
@@ -96,6 +98,9 @@ class Language(StrictModel):
 
 
 class CustomSection(StrictModel):
+    # Free-form profile text is source material and must remain byte-for-byte
+    # meaningful, including intentional leading/trailing whitespace.
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
     id: str = Field(default="", max_length=100)
     title: str = Field(default="", max_length=200)
     items: list[Text4000] = Field(default_factory=list, max_length=40)
@@ -190,6 +195,15 @@ def from_profile(profile) -> dict:
     if not isinstance(profile, dict):
         raise ValueError("Profile must be an object")
     doc = ResumeDocument()
+    # Free-form profile fields are source material, not failed structured data.
+    # Keep them verbatim in reviewable custom sections; never invent employers,
+    # dates, degrees or project names to make them fit a structured schema.
+    def preserve_freeform(key, title):
+        value = profile.get(key)
+        if isinstance(value, str) and value.strip():
+            text = value
+            items = [text[i:i + 4000] for i in range(0, len(text), 4000)]
+            doc.sections.append(CustomSection(id=f"profile-{key}", title=title, items=items))
     basics_map = {"name": "name", "label": "title", "email": "email", "phone": "phone",
                   "location": "location", "summary": "summary", "url": "url"}
     for target, source in basics_map.items():
@@ -200,7 +214,8 @@ def from_profile(profile) -> dict:
     if isinstance(profile.get("languages"), list):
         doc.languages = [Language(language=item) if isinstance(item, str) else Language.model_validate(item)
                          for item in profile["languages"] if isinstance(item, str) or isinstance(item, dict)]
-    exp = profile.get("experience_entries") or profile.get("work_history") or profile.get("experience")
+    exp = next((profile.get(key) for key in ("experience_entries", "work_history", "experience")
+                if isinstance(profile.get(key), list)), None)
     if isinstance(exp, list):
         doc.work = [Work(id=str(item.get("id", "")), name=str(item.get("company", item.get("name", "")) or ""),
                          position=str(item.get("title", item.get("role", "")) or ""),
@@ -210,6 +225,8 @@ def from_profile(profile) -> dict:
                          highlights=[str(x) for x in item.get("bullets", item.get("highlights", [])) if isinstance(x, str)],
                          technologies=[str(x) for x in item.get("tools_and_skills", []) if isinstance(x, str)])
                     for item in exp if isinstance(item, dict)]
+    for key in ("experience_entries", "work_history", "experience"):
+        preserve_freeform(key, "Experience (profile text)")
     edu = profile.get("education")
     if isinstance(edu, list):
         doc.education = [Education(institution=str(x.get("institution", x.get("school", "")) or ""),
@@ -219,13 +236,16 @@ def from_profile(profile) -> dict:
                                    endDate=str(x.get("endDate", x.get("end", "")) or ""),
                                    details=[str(y) for y in x.get("details", []) if isinstance(y, str)])
                        for x in edu if isinstance(x, dict)]
+    elif isinstance(edu, str):
+        preserve_freeform("education", "Education (profile text)")
     certs = profile.get("structured_certifications") or profile.get("certifications")
     if isinstance(certs, list):
         doc.certificates = [Certificate(name=str(x.get("name", "") or ""), issuer=str(x.get("issuer", "") or ""),
                                         date=str(x.get("year", x.get("date", "")) or ""),
                                         identifier=str(x.get("identifier", "") or "")) if isinstance(x, dict)
                             else Certificate(name=x) for x in certs if isinstance(x, (dict, str))]
-    projects = profile.get("structured_projects") or profile.get("projects")
+    projects = next((profile.get(key) for key in ("structured_projects", "projects")
+                     if isinstance(profile.get(key), list)), None)
     if isinstance(projects, list):
         doc.projects = [Project(name=str(x.get("name", "") or ""), description=str(x.get("description", "") or ""),
                                 role=str(x.get("role", "") or ""),
@@ -234,6 +254,8 @@ def from_profile(profile) -> dict:
                                 startDate=str(x.get("start", x.get("startDate", "")) or ""),
                                 endDate=str(x.get("end", x.get("endDate", "")) or ""))
                          for x in projects if isinstance(x, dict)]
+    for key in ("structured_projects", "projects"):
+        preserve_freeform(key, "Projects (profile text)")
     doc.evidence = [Evidence.model_validate(item) for item in make_evidence(doc.model_dump(mode="json"), "user_supplied", "profile")]
     return validate_resume(doc)
 
@@ -248,6 +270,11 @@ def from_parsed(parsed, raw="", source_id="") -> dict:
                           ("url", "url")):
         if _real_text(parsed.get(source)):
             setattr(doc.basics, field, parsed[source])
+    profiles = parsed.get("profiles", [])
+    if isinstance(profiles, list):
+        doc.basics.profiles = [ProfileLink(network=p["network"], url=p["url"]) for p in profiles
+                               if isinstance(p, dict) and isinstance(p.get("network"), str)
+                               and isinstance(p.get("url"), str)][:20]
     skills = parsed.get("skills", [])
     if isinstance(skills, list):
         doc.skills = [Skill(name=s) for s in skills if isinstance(s, str)]

@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "application": "LibreOffice Writer UNO",
+  "microsoft_word": "NOT TESTED",
+  "before_text": "Synthetic Audit\nPython Engineer\ndocuments@example.test\nRemote / Worldwide\nBuilt Python services.\nSkills\npython\nsql",
+  "marker_persisted": true,
+  "elapsed_ms": 976.9545081071556
+}

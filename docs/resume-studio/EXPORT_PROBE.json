@@ -1,0 +1,374 @@
+{
+  "probe": "synthetic_visual_resume_smoke",
+  "python": "3.12.3",
+  "versions": {
+    "weasyprint": "70.0",
+    "pypdfium2": "5.14.0",
+    "python-docx": "1.2.0",
+    "pypdf": "6.20.1",
+    "pdfplumber": "0.11.9",
+    "Pillow": "10.2.0",
+    "pytesseract": "0.3.13"
+  },
+  "tesseract_languages": [
+    "ara",
+    "eng",
+    "osd"
+  ],
+  "fixture_policy": "fictional synthetic content; no network, provider, or real candidate data",
+  "cases": {
+    "english_pdf_roundtrip": {
+      "input_format": "pdf",
+      "input_bytes": 8396,
+      "import": {
+        "status": "ok",
+        "method": "pypdf",
+        "source_sha256": "2e3e8dd6124ab07d9a497d8496e3c83560b6353703ec32814e1bf5ddc14cd348",
+        "source_blob_preserved": true,
+        "extracted_chars": 260,
+        "visual_layout_pages": 1,
+        "visual_layout_methods": [
+          "native_pypdf_text+pdfplumber_geometry"
+        ],
+        "local_ocr_used": false,
+        "synthetic_ocr_name_recognized": null,
+        "warnings": [
+          "Spoken languages were not confirmed. Add a Languages section or declare proficiency in your profile.",
+          "Imported facts are unconfirmed; review them before using this resume.",
+          "This import rebuilds content from extracted text; original layout is not preserved."
+        ]
+      },
+      "reconstruction": {
+        "status": "ok",
+        "pages": 1,
+        "elements": 18,
+        "source_references": 18,
+        "mode": "ats"
+      },
+      "exports": {
+        "pdf": {
+          "status": "valid",
+          "bytes": 8391,
+          "signature_ok": true,
+          "checked_elements": 18,
+          "text_layer": true,
+          "warnings": [],
+          "pages": 1,
+          "pdf_text_has_synthetic_name": true,
+          "extracted_text_sha256": "c6e066892c48cab8d62c050c74985f649fb42cd35cb692c703dbaca16b52e6d2"
+        },
+        "docx": {
+          "status": "valid_with_warnings",
+          "bytes": 36919,
+          "signature_ok": true,
+          "checked_elements": 18,
+          "text_layer": true,
+          "warnings": [
+            "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+          ]
+        },
+        "html": {
+          "status": "valid",
+          "bytes": 300116,
+          "signature_ok": true,
+          "checked_elements": 18,
+          "text_layer": true,
+          "warnings": [],
+          "contains_synthetic_name": true,
+          "payload_sha256": "4cc4def757d88482384eb7fe62a47b5985a5bc87558e117f9ff462abec90d675"
+        },
+        "json": {
+          "status": "valid",
+          "bytes": 32789,
+          "signature_ok": true,
+          "checked_elements": 18,
+          "text_layer": true,
+          "warnings": [],
+          "contains_synthetic_name": true,
+          "payload_sha256": "0c139bcd6ea39cb410e553a22395a507d23e490756d3fa6d56eada0ebf371624"
+        },
+        "png": {
+          "status": "valid_with_warnings",
+          "bytes": 47838,
+          "signature_ok": true,
+          "checked_elements": null,
+          "text_layer": false,
+          "warnings": [
+            "PNG is a visual preview without editable text or ATS text layer."
+          ],
+          "dimensions": [
+            894,
+            1264
+          ],
+          "image_mode": "RGB"
+        }
+      }
+    },
+    "bilingual_docx_roundtrip": {
+      "input_format": "docx",
+      "input_bytes": 37033,
+      "import": {
+        "status": "ok",
+        "method": "python-docx",
+        "source_sha256": "34a514a2d853db575a230c138a919efbe56aaf17235ec20c753cb405f68b073e",
+        "source_blob_preserved": true,
+        "extracted_chars": 240,
+        "visual_layout_pages": 0,
+        "visual_layout_methods": [],
+        "local_ocr_used": false,
+        "synthetic_ocr_name_recognized": null,
+        "warnings": [
+          "Spoken languages were not confirmed. Add a Languages section or declare proficiency in your profile.",
+          "Imported facts are unconfirmed; review them before using this resume.",
+          "DOCX extraction reads body paragraphs and tables; headers, footnotes, comments, and embedded objects are not included.",
+          "This import rebuilds content from extracted text; original layout is not preserved."
+        ]
+      },
+      "reconstruction": {
+        "status": "ok",
+        "pages": 1,
+        "elements": 16,
+        "source_references": 0,
+        "mode": "ats"
+      },
+      "exports": {
+        "pdf": {
+          "status": "valid_with_warnings",
+          "bytes": 11453,
+          "signature_ok": true,
+          "checked_elements": 16,
+          "text_layer": true,
+          "warnings": [
+            "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+          ],
+          "pages": 1,
+          "pdf_text_has_synthetic_name": true,
+          "extracted_text_sha256": "91362c07590a4bab110b1f78ad555ff66ffb6729d5b819ca04b4f35338e5612f"
+        },
+        "docx": {
+          "status": "valid_with_warnings",
+          "bytes": 36976,
+          "signature_ok": true,
+          "checked_elements": 16,
+          "text_layer": true,
+          "warnings": [
+            "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+          ]
+        },
+        "html": {
+          "status": "valid",
+          "bytes": 299400,
+          "signature_ok": true,
+          "checked_elements": 16,
+          "text_layer": true,
+          "warnings": [],
+          "contains_synthetic_name": true,
+          "payload_sha256": "92d49dbb01f8ce996c1d7e1f490614c34ed1247d6c1f2b20410b3c8c25f2b231"
+        },
+        "json": {
+          "status": "valid",
+          "bytes": 21945,
+          "signature_ok": true,
+          "checked_elements": 16,
+          "text_layer": true,
+          "warnings": [],
+          "contains_synthetic_name": true,
+          "payload_sha256": "7dfc77b07c5d113ec0ec11f21228696f1f6d258ebdaa2a1d3b3faaeb632c79ee"
+        },
+        "png": {
+          "status": "valid_with_warnings",
+          "bytes": 37235,
+          "signature_ok": true,
+          "checked_elements": null,
+          "text_layer": false,
+          "warnings": [
+            "PNG is a visual preview without editable text or ATS text layer."
+          ],
+          "dimensions": [
+            894,
+            1264
+          ],
+          "image_mode": "RGB"
+        }
+      }
+    },
+    "synthetic_png_ocr": {
+      "input_format": "png",
+      "input_bytes": 51187,
+      "import": {
+        "status": "ok",
+        "method": "utf-8",
+        "source_sha256": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+        "source_blob_preserved": true,
+        "extracted_chars": 157,
+        "visual_layout_pages": 1,
+        "visual_layout_methods": [
+          "tesseract"
+        ],
+        "local_ocr_used": true,
+        "synthetic_ocr_name_recognized": true,
+        "warnings": [
+          "Spoken languages were not confirmed. Add a Languages section or declare proficiency in your profile.",
+          "قسم الخبرات موجود لكن لم نقرأ منه أي وظيفة — صيغة السيرة غير معتادة. أعد رفعها بصيغة نصّية واضحة إن كانت النتيجة ناقصة.",
+          "Imported facts are unconfirmed; review them before using this resume.",
+          "This import rebuilds content from extracted text; original layout is not preserved.",
+          "Local OCR may misread names, dates and mixed Arabic text; review extracted facts."
+        ]
+      },
+      "reconstruction": {
+        "status": "ok",
+        "pages": 1,
+        "elements": 8,
+        "source_references": 8,
+        "mode": "ats"
+      },
+      "exports": {
+        "pdf": {
+          "status": "valid",
+          "bytes": 5516,
+          "signature_ok": true,
+          "checked_elements": 8,
+          "text_layer": true,
+          "warnings": [],
+          "pages": 1,
+          "pdf_text_has_synthetic_name": true,
+          "extracted_text_sha256": "c45f3808cda8f3d0e47f6a60ed60c92ff091e4ad1ed4c35a88431abbef947850"
+        },
+        "docx": {
+          "status": "valid_with_warnings",
+          "bytes": 36818,
+          "signature_ok": true,
+          "checked_elements": 8,
+          "text_layer": true,
+          "warnings": [
+            "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+          ]
+        },
+        "html": {
+          "status": "valid",
+          "bytes": 296425,
+          "signature_ok": true,
+          "checked_elements": 8,
+          "text_layer": true,
+          "warnings": [],
+          "contains_synthetic_name": true,
+          "payload_sha256": "174a1d7037e8c9e238b522522cf5d29b2c996985337f933407e73a8305375854"
+        },
+        "json": {
+          "status": "valid",
+          "bytes": 16324,
+          "signature_ok": true,
+          "checked_elements": 8,
+          "text_layer": true,
+          "warnings": [],
+          "contains_synthetic_name": true,
+          "payload_sha256": "1fa8fe5bc4eb61154e5b1258d02163766f76f06b5cc5d5e62d36e9025c8dff6e"
+        },
+        "png": {
+          "status": "valid_with_warnings",
+          "bytes": 32180,
+          "signature_ok": true,
+          "checked_elements": null,
+          "text_layer": false,
+          "warnings": [
+            "PNG is a visual preview without editable text or ATS text layer."
+          ],
+          "dimensions": [
+            894,
+            1264
+          ],
+          "image_mode": "RGB"
+        }
+      }
+    },
+    "scanned_pdf_ocr": {
+      "input_format": "pdf",
+      "input_bytes": 58203,
+      "import": {
+        "status": "ok",
+        "method": "utf-8",
+        "source_sha256": "fd8726d6548e742118c555149360a63997180ef3272b70ab90a57ce248311489",
+        "source_blob_preserved": true,
+        "extracted_chars": 157,
+        "visual_layout_pages": 1,
+        "visual_layout_methods": [
+          "tesseract"
+        ],
+        "local_ocr_used": true,
+        "synthetic_ocr_name_recognized": true,
+        "warnings": [
+          "Spoken languages were not confirmed. Add a Languages section or declare proficiency in your profile.",
+          "قسم الخبرات موجود لكن لم نقرأ منه أي وظيفة — صيغة السيرة غير معتادة. أعد رفعها بصيغة نصّية واضحة إن كانت النتيجة ناقصة.",
+          "Imported facts are unconfirmed; review them before using this resume.",
+          "This import rebuilds content from extracted text; original layout is not preserved.",
+          "Local OCR may misread names, dates and mixed Arabic text; review extracted facts."
+        ]
+      },
+      "reconstruction": {
+        "status": "ok",
+        "pages": 1,
+        "elements": 8,
+        "source_references": 8,
+        "mode": "ats"
+      },
+      "exports": {
+        "pdf": {
+          "status": "valid",
+          "bytes": 5516,
+          "signature_ok": true,
+          "checked_elements": 8,
+          "text_layer": true,
+          "warnings": [],
+          "pages": 1,
+          "pdf_text_has_synthetic_name": true,
+          "extracted_text_sha256": "c45f3808cda8f3d0e47f6a60ed60c92ff091e4ad1ed4c35a88431abbef947850"
+        },
+        "docx": {
+          "status": "valid_with_warnings",
+          "bytes": 36818,
+          "signature_ok": true,
+          "checked_elements": 8,
+          "text_layer": true,
+          "warnings": [
+            "Word uses editable reading-order paragraphs with inline marks; free positions, text boxes and columns may differ from PDF."
+          ]
+        },
+        "html": {
+          "status": "valid",
+          "bytes": 296425,
+          "signature_ok": true,
+          "checked_elements": 8,
+          "text_layer": true,
+          "warnings": [],
+          "contains_synthetic_name": true,
+          "payload_sha256": "cd5ca4892e4a901a5c845207868678e1ebd8f7c9e3e68772496bc98faa655034"
+        },
+        "json": {
+          "status": "valid",
+          "bytes": 16331,
+          "signature_ok": true,
+          "checked_elements": 8,
+          "text_layer": true,
+          "warnings": [],
+          "contains_synthetic_name": true,
+          "payload_sha256": "a44bb13a1cbc0b75d258c0b988cbaf4fae1d27d00414577a9ddd960d368d849f"
+        },
+        "png": {
+          "status": "valid_with_warnings",
+          "bytes": 32180,
+          "signature_ok": true,
+          "checked_elements": null,
+          "text_layer": false,
+          "warnings": [
+            "PNG is a visual preview without editable text or ATS text layer."
+          ],
+          "dimensions": [
+            894,
+            1264
+          ],
+          "image_mode": "RGB"
+        }
+      }
+    }
+  }
+}

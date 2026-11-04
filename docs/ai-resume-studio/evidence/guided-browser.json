@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "checks": [
+    "Guided start; multi-field literal conversation; manual fields require selection",
+    "Optional seniority; skip/back; repeatable entries; server draft resume after reload",
+    "Five different template families preserve canonical content and stable IDs",
+    "Favorites, filtering and full own-content template preview",
+    "Hover paragraph actions visible without selecting any text",
+    "Independent style controls, Letter page and drawer states persist after reload",
+    "Agent compound formatting proposal, apply, undo and redo",
+    "Individual accepted change reverted through history while unrelated manual formatting survives",
+    "Career Intelligence returns grounded evidence and gaps from the actual engine",
+    "Two job variants preserve master; requested missing skill is never added",
+    "Interrupted autosave, reload and approved recovery preserve the edit",
+    "Unavailable provider preserves resume and manual editing",
+    "Real multi-page resume keeps assistant and document in independent scroll regions",
+    "Multi-page two-column PDF and editable DOCX downloaded from actual renderers",
+    "Restore earlier version creates recoverable new version",
+    "Mobile settings drawer and independently accessible assistant sheet"
+  ],
+  "fixture": "Real Flask/SQLite and renderers; injected synthetic authenticated identity; no provider success mocked",
+  "live_provider_verified": false
+}

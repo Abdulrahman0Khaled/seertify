@@ -220,6 +220,20 @@ class CareerIntelligenceStore:
                 "project_brief": "",
             })
 
+        # G3 gaps can be the only remaining gaps in a well-populated profile.
+        # They need evidence work, rather than silently producing an empty plan.
+        for g in g3_gaps:
+            milestones.append({
+                "id": f"m-{uuid.uuid4().hex[:8]}", "roadmap_id": roadmap_id,
+                "horizon": 1, "category": "quick_cv_win",
+                "title_ar": f"توضيح أثر خبرتك في {g['name']}",
+                "title_en": f"Document the impact of {g['name']}",
+                "description_ar": "راجع مثالاً من خبرتك وأضف نتيجته الحقيقية وسياقها، دون اختلاق أرقام أو إنجازات.",
+                "description_en": "Review a work example and document its actual outcome and context without inventing metrics.",
+                "status": "todo", "readiness_impact": 0,
+                "closes_gap": "", "project_brief": "",
+            })
+
         # Fix G4 (latent candidates)
         for g in g4_gaps:
             milestones.append({
@@ -274,7 +288,22 @@ class CareerIntelligenceStore:
                 "project_brief": "",
             })
 
-        target_readiness = min(95, current_readiness + sum(m["readiness_impact"] for m in milestones))
+        if not milestones:
+            # No diagnosed gap is not the absence of a roadmap. Offer a
+            # verifiable review task; completion must not fabricate skills or
+            # promise an unmeasured readiness increase.
+            milestones.append({
+                "id": f"m-{uuid.uuid4().hex[:8]}", "roadmap_id": roadmap_id,
+                "horizon": 1, "category": "profile_review",
+                "title_ar": "راجع ملفك وأدلة خبرتك للوظيفة المستهدفة",
+                "title_en": "Review your profile and evidence for the target role",
+                "description_ar": "أكد المسمى المستهدف، وراجع سيرتك وأمثلة خبرتك، ثم حدّث التحليل. لم يحدد التحليل فجوة قابلة للتحويل إلى خطوة تعلم حالياً.",
+                "description_en": "Confirm the target role, review your CV and work examples, then refresh the analysis. No actionable learning gap was identified.",
+                "status": "todo", "readiness_impact": 0,
+                "closes_gap": "", "project_brief": "",
+            })
+
+        target_readiness = max(current_readiness, min(95, current_readiness + sum(m["readiness_impact"] for m in milestones)))
 
         with self._connect() as conn:
             # Set older roadmaps for user to archived

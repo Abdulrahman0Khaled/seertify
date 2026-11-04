@@ -67,7 +67,7 @@ def feature_for(path):
         key = "settings"
     elif path.startswith(("/api/profile", "/api/preferences")):
         key = "profile"
-    elif path.startswith("/api/resumes"):
+    elif path.startswith(("/api/resumes", "/api/studio/")):
         key = "resumes"
     elif path.startswith("/api/cv/drafts"):
         key = "drafts"
@@ -95,7 +95,7 @@ def feature_for(path):
         key = "career"
     elif path.startswith("/api/salary"):
         key = "salary"
-    elif path in ("/", "/favicon.ico", "/resume-studio") or path.startswith("/static/"):
+    elif path in ("/", "/favicon.ico", "/resume-studio", "/resume-studio/visual") or path.startswith(("/static/", "/preview/")):
         key = "frontend"
     else:
         return None

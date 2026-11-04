@@ -1,0 +1,1234 @@
+{
+  "scenario": "Fresh visual studio PNG import, local OCR, no external provider",
+  "http_status": 201,
+  "api_ms": 3276,
+  "body": {
+    "created_at": "2026-10-23T17:05:35Z",
+    "document": {
+      "basics": {
+        "email": "morgan.synthetic@example.test",
+        "label": "Software Engineer",
+        "location": "",
+        "name": "Morgan Sample",
+        "phone": "",
+        "profiles": [],
+        "summary": "",
+        "url": ""
+      },
+      "career_level": "middle",
+      "certificates": [],
+      "education": [],
+      "evidence": [
+        {
+          "confidence": 0,
+          "field_path": "career_level",
+          "id": "ev-0001",
+          "location": "",
+          "original_text": "middle",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": "2026-10-23T17:05:35Z"
+        },
+        {
+          "confidence": 0,
+          "field_path": "basics.name",
+          "id": "ev-0002",
+          "location": "",
+          "original_text": "Morgan Sample",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": "2026-10-23T17:05:35Z"
+        },
+        {
+          "confidence": 0,
+          "field_path": "basics.label",
+          "id": "ev-0003",
+          "location": "",
+          "original_text": "Software Engineer",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": "2026-10-23T17:05:35Z"
+        },
+        {
+          "confidence": 0,
+          "field_path": "basics.email",
+          "id": "ev-0004",
+          "location": "",
+          "original_text": "morgan.synthetic@example.test",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": "2026-10-23T17:05:35Z"
+        },
+        {
+          "confidence": 0,
+          "field_path": "skills.0.name",
+          "id": "ev-0005",
+          "location": "",
+          "original_text": "apis",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": "2026-10-23T17:05:35Z"
+        },
+        {
+          "confidence": 0,
+          "field_path": "skills.1.name",
+          "id": "ev-0006",
+          "location": "",
+          "original_text": "python",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": "2026-10-23T17:05:35Z"
+        },
+        {
+          "confidence": 0,
+          "field_path": "source_document",
+          "id": "ev-raw-0001",
+          "location": "",
+          "original_text": "Morgan Sample\nSoftware Engineer\nmorgan.synthetic@example.test\nExperience\nExample Labs 2021 - 2024\nBuilt Python services and APIs\nEducation\nExample University",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": ""
+        },
+        {
+          "confidence": 0.96,
+          "field_path": "sections.0.items.0",
+          "id": "ev-src-85db5f7cb444-p1-l3",
+          "location": "page:1",
+          "original_text": "Experience",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": ""
+        },
+        {
+          "confidence": 0.944,
+          "field_path": "sections.0.items.1",
+          "id": "ev-src-85db5f7cb444-p1-l4",
+          "location": "page:1",
+          "original_text": "Example Labs 2021 - 2024",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": ""
+        },
+        {
+          "confidence": 0.898,
+          "field_path": "sections.0.items.2",
+          "id": "ev-src-85db5f7cb444-p1-l5",
+          "location": "page:1",
+          "original_text": "Built Python services and APIs",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": ""
+        },
+        {
+          "confidence": 0.96,
+          "field_path": "sections.0.items.3",
+          "id": "ev-src-85db5f7cb444-p1-l6",
+          "location": "page:1",
+          "original_text": "Education",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": ""
+        },
+        {
+          "confidence": 0.95,
+          "field_path": "sections.0.items.4",
+          "id": "ev-src-85db5f7cb444-p1-l7",
+          "location": "page:1",
+          "original_text": "Example University",
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "source_type": "import",
+          "status": "extracted_unconfirmed",
+          "updated_at": ""
+        }
+      ],
+      "language": "en",
+      "languages": [],
+      "projects": [],
+      "schema_version": "1.0",
+      "section_order": [],
+      "sections": [
+        {
+          "id": "imported-0",
+          "items": [
+            "Experience",
+            "Example Labs 2021 - 2024",
+            "Built Python services and APIs",
+            "Education",
+            "Example University"
+          ],
+          "title": "Imported source"
+        }
+      ],
+      "skills": [
+        {
+          "category": "",
+          "keywords": [],
+          "level": "",
+          "name": "apis"
+        },
+        {
+          "category": "",
+          "keywords": [],
+          "level": "",
+          "name": "python"
+        }
+      ],
+      "work": []
+    },
+    "extraction": {
+      "language": "en",
+      "method": "utf-8",
+      "pages": null,
+      "quality": 0.093,
+      "quality_assessment": {
+        "completeness_verified": false,
+        "pages": [
+          {
+            "limitations": [
+              "Heuristic text usability does not establish extraction completeness or factual truth."
+            ],
+            "method": "utf-8",
+            "metrics": {
+              "has_images": false,
+              "letter_ratio": 0.914,
+              "single_character_token_ratio": 0,
+              "visible_characters": 139
+            },
+            "needs_ocr": false,
+            "page_number": 1,
+            "reasons": [],
+            "score": 1,
+            "status": "usable",
+            "version": "1"
+          }
+        ],
+        "requires_user_review": true,
+        "status": "usable",
+        "version": "1"
+      },
+      "status": "needs_review",
+      "text": "Morgan Sample\nSoftware Engineer\nmorgan.synthetic@example.test\nExperience\nExample Labs 2021 - 2024\nBuilt Python services and APIs\nEducation\nExample University",
+      "text_sha256": "c45f3808cda8f3d0e47f6a60ed60c92ff091e4ad1ed4c35a88431abbef947850",
+      "visual_layout": {
+        "method": "tesseract",
+        "pages": [
+          {
+            "height": 529.33,
+            "lines": [
+              {
+                "bbox": [
+                  44.46,
+                  46.58,
+                  186.85,
+                  23.82
+                ],
+                "confidence": 0.955,
+                "font_size": 23.82,
+                "method": "tesseract",
+                "text": "Morgan Sample"
+              },
+              {
+                "bbox": [
+                  43.41,
+                  87.87,
+                  164.09,
+                  17.47
+                ],
+                "confidence": 0.96,
+                "font_size": 17.47,
+                "method": "tesseract",
+                "text": "Software Engineer"
+              },
+              {
+                "bbox": [
+                  43.93,
+                  124.92,
+                  292.19,
+                  17.47
+                ],
+                "confidence": 0.89,
+                "font_size": 17.47,
+                "method": "tesseract",
+                "text": "morgan.synthetic@example.test"
+              },
+              {
+                "bbox": [
+                  44.46,
+                  173.62,
+                  132.33,
+                  23.82
+                ],
+                "confidence": 0.96,
+                "font_size": 23.82,
+                "method": "tesseract",
+                "text": "Experience"
+              },
+              {
+                "bbox": [
+                  43.93,
+                  214.91,
+                  238.2,
+                  17.47
+                ],
+                "confidence": 0.944,
+                "font_size": 17.47,
+                "method": "tesseract",
+                "text": "Example Labs 2021 - 2024"
+              },
+              {
+                "bbox": [
+                  43.93,
+                  251.96,
+                  268.9,
+                  17.47
+                ],
+                "confidence": 0.898,
+                "font_size": 17.47,
+                "method": "tesseract",
+                "text": "Built Python services and APIs"
+              },
+              {
+                "bbox": [
+                  44.46,
+                  300.66,
+                  116.98,
+                  18.53
+                ],
+                "confidence": 0.96,
+                "font_size": 18.53,
+                "method": "tesseract",
+                "text": "Education"
+              },
+              {
+                "bbox": [
+                  43.93,
+                  341.95,
+                  172.56,
+                  17.47
+                ],
+                "confidence": 0.95,
+                "font_size": 17.47,
+                "method": "tesseract",
+                "text": "Example University"
+              }
+            ],
+            "page_number": 1,
+            "width": 794
+          }
+        ],
+        "reconstruction": "ats"
+      },
+      "warnings": [
+        "Spoken languages were not confirmed. Add a Languages section or declare proficiency in your profile.",
+        "قسم الخبرات موجود لكن لم نقرأ منه أي وظيفة — صيغة السيرة غير معتادة. أعد رفعها بصيغة نصّية واضحة إن كانت النتيجة ناقصة.",
+        "Imported facts are unconfirmed; review them before using this resume.",
+        "This import rebuilds content from extracted text; original layout is not preserved.",
+        "Local OCR may misread names, dates and mixed Arabic text; review extracted facts."
+      ]
+    },
+    "fact_review": {
+      "factual_truth_verified": false,
+      "field_count": 1,
+      "fields": [
+        {
+          "category": "identity",
+          "evidence_current": true,
+          "factual_truth_verified": false,
+          "field_path": "basics.name",
+          "source_aligned": true,
+          "status": "source_supported"
+        }
+      ],
+      "fields_returned": 1,
+      "issue_count": 0,
+      "issues": [],
+      "issues_returned": 0,
+      "requires_human_review": true,
+      "source_alignment_is_not_truth": true,
+      "truncation": {
+        "fields": false,
+        "issues": false
+      }
+    },
+    "id": "85e5845086c74f49bd513e55b689100d",
+    "job_target": {},
+    "parent_id": "",
+    "revision": 1,
+    "sources": [
+      {
+        "created_at": "2026-10-23T17:05:35Z",
+        "extraction": {
+          "language": "en",
+          "method": "utf-8",
+          "pages": null,
+          "quality": 0.093,
+          "quality_assessment": {
+            "completeness_verified": false,
+            "pages": [
+              {
+                "limitations": [
+                  "Heuristic text usability does not establish extraction completeness or factual truth."
+                ],
+                "method": "utf-8",
+                "metrics": {
+                  "has_images": false,
+                  "letter_ratio": 0.914,
+                  "single_character_token_ratio": 0,
+                  "visible_characters": 139
+                },
+                "needs_ocr": false,
+                "page_number": 1,
+                "reasons": [],
+                "score": 1,
+                "status": "usable",
+                "version": "1"
+              }
+            ],
+            "requires_user_review": true,
+            "status": "usable",
+            "version": "1"
+          },
+          "status": "needs_review",
+          "text": "Morgan Sample\nSoftware Engineer\nmorgan.synthetic@example.test\nExperience\nExample Labs 2021 - 2024\nBuilt Python services and APIs\nEducation\nExample University",
+          "text_sha256": "c45f3808cda8f3d0e47f6a60ed60c92ff091e4ad1ed4c35a88431abbef947850",
+          "visual_layout": {
+            "method": "tesseract",
+            "pages": [
+              {
+                "height": 529.33,
+                "lines": [
+                  {
+                    "bbox": [
+                      44.46,
+                      46.58,
+                      186.85,
+                      23.82
+                    ],
+                    "confidence": 0.955,
+                    "font_size": 23.82,
+                    "method": "tesseract",
+                    "text": "Morgan Sample"
+                  },
+                  {
+                    "bbox": [
+                      43.41,
+                      87.87,
+                      164.09,
+                      17.47
+                    ],
+                    "confidence": 0.96,
+                    "font_size": 17.47,
+                    "method": "tesseract",
+                    "text": "Software Engineer"
+                  },
+                  {
+                    "bbox": [
+                      43.93,
+                      124.92,
+                      292.19,
+                      17.47
+                    ],
+                    "confidence": 0.89,
+                    "font_size": 17.47,
+                    "method": "tesseract",
+                    "text": "morgan.synthetic@example.test"
+                  },
+                  {
+                    "bbox": [
+                      44.46,
+                      173.62,
+                      132.33,
+                      23.82
+                    ],
+                    "confidence": 0.96,
+                    "font_size": 23.82,
+                    "method": "tesseract",
+                    "text": "Experience"
+                  },
+                  {
+                    "bbox": [
+                      43.93,
+                      214.91,
+                      238.2,
+                      17.47
+                    ],
+                    "confidence": 0.944,
+                    "font_size": 17.47,
+                    "method": "tesseract",
+                    "text": "Example Labs 2021 - 2024"
+                  },
+                  {
+                    "bbox": [
+                      43.93,
+                      251.96,
+                      268.9,
+                      17.47
+                    ],
+                    "confidence": 0.898,
+                    "font_size": 17.47,
+                    "method": "tesseract",
+                    "text": "Built Python services and APIs"
+                  },
+                  {
+                    "bbox": [
+                      44.46,
+                      300.66,
+                      116.98,
+                      18.53
+                    ],
+                    "confidence": 0.96,
+                    "font_size": 18.53,
+                    "method": "tesseract",
+                    "text": "Education"
+                  },
+                  {
+                    "bbox": [
+                      43.93,
+                      341.95,
+                      172.56,
+                      17.47
+                    ],
+                    "confidence": 0.95,
+                    "font_size": 17.47,
+                    "method": "tesseract",
+                    "text": "Example University"
+                  }
+                ],
+                "page_number": 1,
+                "width": 794
+              }
+            ],
+            "reconstruction": "ats"
+          },
+          "warnings": [
+            "Spoken languages were not confirmed. Add a Languages section or declare proficiency in your profile.",
+            "قسم الخبرات موجود لكن لم نقرأ منه أي وظيفة — صيغة السيرة غير معتادة. أعد رفعها بصيغة نصّية واضحة إن كانت النتيجة ناقصة.",
+            "Imported facts are unconfirmed; review them before using this resume.",
+            "This import rebuilds content from extracted text; original layout is not preserved.",
+            "Local OCR may misread names, dates and mixed Arabic text; review extracted facts."
+          ]
+        },
+        "filename": "synthetic.png",
+        "format": "png",
+        "name": "synthetic.png",
+        "sha256": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+        "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b"
+      }
+    ],
+    "title": "synthetic.png",
+    "updated_at": "2026-10-23T17:05:35Z",
+    "usage": {
+      "charged": false
+    },
+    "visual_document": {
+      "agent_operations": [],
+      "content": {
+        "basics": {
+          "email": "morgan.synthetic@example.test",
+          "label": "Software Engineer",
+          "location": "",
+          "name": "Morgan Sample",
+          "phone": "",
+          "profiles": [],
+          "summary": "",
+          "url": ""
+        },
+        "career_level": "middle",
+        "certificates": [],
+        "education": [],
+        "evidence": [
+          {
+            "confidence": 0,
+            "field_path": "career_level",
+            "id": "ev-0001",
+            "location": "",
+            "original_text": "middle",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": "2026-10-23T17:05:35Z"
+          },
+          {
+            "confidence": 0,
+            "field_path": "basics.name",
+            "id": "ev-0002",
+            "location": "",
+            "original_text": "Morgan Sample",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": "2026-10-23T17:05:35Z"
+          },
+          {
+            "confidence": 0,
+            "field_path": "basics.label",
+            "id": "ev-0003",
+            "location": "",
+            "original_text": "Software Engineer",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": "2026-10-23T17:05:35Z"
+          },
+          {
+            "confidence": 0,
+            "field_path": "basics.email",
+            "id": "ev-0004",
+            "location": "",
+            "original_text": "morgan.synthetic@example.test",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": "2026-10-23T17:05:35Z"
+          },
+          {
+            "confidence": 0,
+            "field_path": "skills.0.name",
+            "id": "ev-0005",
+            "location": "",
+            "original_text": "apis",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": "2026-10-23T17:05:35Z"
+          },
+          {
+            "confidence": 0,
+            "field_path": "skills.1.name",
+            "id": "ev-0006",
+            "location": "",
+            "original_text": "python",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": "2026-10-23T17:05:35Z"
+          },
+          {
+            "confidence": 0,
+            "field_path": "source_document",
+            "id": "ev-raw-0001",
+            "location": "",
+            "original_text": "Morgan Sample\nSoftware Engineer\nmorgan.synthetic@example.test\nExperience\nExample Labs 2021 - 2024\nBuilt Python services and APIs\nEducation\nExample University",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": ""
+          },
+          {
+            "confidence": 0.96,
+            "field_path": "sections.0.items.0",
+            "id": "ev-src-85db5f7cb444-p1-l3",
+            "location": "page:1",
+            "original_text": "Experience",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": ""
+          },
+          {
+            "confidence": 0.944,
+            "field_path": "sections.0.items.1",
+            "id": "ev-src-85db5f7cb444-p1-l4",
+            "location": "page:1",
+            "original_text": "Example Labs 2021 - 2024",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": ""
+          },
+          {
+            "confidence": 0.898,
+            "field_path": "sections.0.items.2",
+            "id": "ev-src-85db5f7cb444-p1-l5",
+            "location": "page:1",
+            "original_text": "Built Python services and APIs",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": ""
+          },
+          {
+            "confidence": 0.96,
+            "field_path": "sections.0.items.3",
+            "id": "ev-src-85db5f7cb444-p1-l6",
+            "location": "page:1",
+            "original_text": "Education",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": ""
+          },
+          {
+            "confidence": 0.95,
+            "field_path": "sections.0.items.4",
+            "id": "ev-src-85db5f7cb444-p1-l7",
+            "location": "page:1",
+            "original_text": "Example University",
+            "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+            "source_type": "import",
+            "status": "extracted_unconfirmed",
+            "updated_at": ""
+          }
+        ],
+        "language": "en",
+        "languages": [],
+        "projects": [],
+        "schema_version": "1.0",
+        "section_order": [],
+        "sections": [
+          {
+            "id": "imported-0",
+            "items": [
+              "Experience",
+              "Example Labs 2021 - 2024",
+              "Built Python services and APIs",
+              "Education",
+              "Example University"
+            ],
+            "title": "Imported source"
+          }
+        ],
+        "skills": [
+          {
+            "category": "",
+            "keywords": [],
+            "level": "",
+            "name": "apis"
+          },
+          {
+            "category": "",
+            "keywords": [],
+            "level": "",
+            "name": "python"
+          }
+        ],
+        "work": []
+      },
+      "document_id": "85e5845086c74f49bd513e55b689100d",
+      "elements": [
+        {
+          "field_path": "basics.name",
+          "flow_fragments": [],
+          "id": "src-85db5f7cb444-p1-l0",
+          "layout": {
+            "column": 0,
+            "height": 28,
+            "width": 698,
+            "x": 48,
+            "y": 48
+          },
+          "page_break_before": false,
+          "page_id": "page-1",
+          "reading_order": 1,
+          "rich_text": null,
+          "section_id": "section-imported",
+          "source_reference_ids": [
+            "src-85db5f7cb444-p1-l0"
+          ],
+          "style": {
+            "align": "start",
+            "background": "transparent",
+            "border_color": "#cbd5e1",
+            "border_radius": 0,
+            "border_width": 0,
+            "color": "#183048",
+            "direction": "ltr",
+            "font_family": "Arial",
+            "font_size": 14,
+            "font_weight": 400,
+            "italic": false,
+            "letter_spacing": 0,
+            "line_height": 1.4,
+            "padding": 0,
+            "text_indent": 0,
+            "underline": false
+          },
+          "text": "Morgan Sample",
+          "type": "text",
+          "url": "",
+          "visible": true
+        },
+        {
+          "field_path": "basics.label",
+          "flow_fragments": [],
+          "id": "src-85db5f7cb444-p1-l1",
+          "layout": {
+            "column": 0,
+            "height": 28,
+            "width": 698,
+            "x": 48,
+            "y": 81
+          },
+          "page_break_before": false,
+          "page_id": "page-1",
+          "reading_order": 2,
+          "rich_text": null,
+          "section_id": "section-imported",
+          "source_reference_ids": [
+            "src-85db5f7cb444-p1-l1"
+          ],
+          "style": {
+            "align": "start",
+            "background": "transparent",
+            "border_color": "#cbd5e1",
+            "border_radius": 0,
+            "border_width": 0,
+            "color": "#183048",
+            "direction": "ltr",
+            "font_family": "Arial",
+            "font_size": 14,
+            "font_weight": 400,
+            "italic": false,
+            "letter_spacing": 0,
+            "line_height": 1.4,
+            "padding": 0,
+            "text_indent": 0,
+            "underline": false
+          },
+          "text": "Software Engineer",
+          "type": "text",
+          "url": "",
+          "visible": true
+        },
+        {
+          "field_path": "basics.email",
+          "flow_fragments": [],
+          "id": "src-85db5f7cb444-p1-l2",
+          "layout": {
+            "column": 0,
+            "height": 28,
+            "width": 698,
+            "x": 48,
+            "y": 114
+          },
+          "page_break_before": false,
+          "page_id": "page-1",
+          "reading_order": 3,
+          "rich_text": null,
+          "section_id": "section-imported",
+          "source_reference_ids": [
+            "src-85db5f7cb444-p1-l2"
+          ],
+          "style": {
+            "align": "start",
+            "background": "transparent",
+            "border_color": "#cbd5e1",
+            "border_radius": 0,
+            "border_width": 0,
+            "color": "#183048",
+            "direction": "ltr",
+            "font_family": "Arial",
+            "font_size": 14,
+            "font_weight": 400,
+            "italic": false,
+            "letter_spacing": 0,
+            "line_height": 1.4,
+            "padding": 0,
+            "text_indent": 0,
+            "underline": false
+          },
+          "text": "morgan.synthetic@example.test",
+          "type": "text",
+          "url": "",
+          "visible": true
+        },
+        {
+          "field_path": "sections.0.items.0",
+          "flow_fragments": [],
+          "id": "src-85db5f7cb444-p1-l3",
+          "layout": {
+            "column": 0,
+            "height": 28,
+            "width": 698,
+            "x": 48,
+            "y": 147
+          },
+          "page_break_before": false,
+          "page_id": "page-1",
+          "reading_order": 4,
+          "rich_text": null,
+          "section_id": "section-imported",
+          "source_reference_ids": [
+            "src-85db5f7cb444-p1-l3"
+          ],
+          "style": {
+            "align": "start",
+            "background": "transparent",
+            "border_color": "#cbd5e1",
+            "border_radius": 0,
+            "border_width": 0,
+            "color": "#183048",
+            "direction": "ltr",
+            "font_family": "Arial",
+            "font_size": 14,
+            "font_weight": 400,
+            "italic": false,
+            "letter_spacing": 0,
+            "line_height": 1.4,
+            "padding": 0,
+            "text_indent": 0,
+            "underline": false
+          },
+          "text": "Experience",
+          "type": "text",
+          "url": "",
+          "visible": true
+        },
+        {
+          "field_path": "sections.0.items.1",
+          "flow_fragments": [],
+          "id": "src-85db5f7cb444-p1-l4",
+          "layout": {
+            "column": 0,
+            "height": 28,
+            "width": 698,
+            "x": 48,
+            "y": 180
+          },
+          "page_break_before": false,
+          "page_id": "page-1",
+          "reading_order": 5,
+          "rich_text": null,
+          "section_id": "section-imported",
+          "source_reference_ids": [
+            "src-85db5f7cb444-p1-l4"
+          ],
+          "style": {
+            "align": "start",
+            "background": "transparent",
+            "border_color": "#cbd5e1",
+            "border_radius": 0,
+            "border_width": 0,
+            "color": "#183048",
+            "direction": "ltr",
+            "font_family": "Arial",
+            "font_size": 14,
+            "font_weight": 400,
+            "italic": false,
+            "letter_spacing": 0,
+            "line_height": 1.4,
+            "padding": 0,
+            "text_indent": 0,
+            "underline": false
+          },
+          "text": "Example Labs 2021 - 2024",
+          "type": "text",
+          "url": "",
+          "visible": true
+        },
+        {
+          "field_path": "sections.0.items.2",
+          "flow_fragments": [],
+          "id": "src-85db5f7cb444-p1-l5",
+          "layout": {
+            "column": 0,
+            "height": 28,
+            "width": 698,
+            "x": 48,
+            "y": 213
+          },
+          "page_break_before": false,
+          "page_id": "page-1",
+          "reading_order": 6,
+          "rich_text": null,
+          "section_id": "section-imported",
+          "source_reference_ids": [
+            "src-85db5f7cb444-p1-l5"
+          ],
+          "style": {
+            "align": "start",
+            "background": "transparent",
+            "border_color": "#cbd5e1",
+            "border_radius": 0,
+            "border_width": 0,
+            "color": "#183048",
+            "direction": "ltr",
+            "font_family": "Arial",
+            "font_size": 14,
+            "font_weight": 400,
+            "italic": false,
+            "letter_spacing": 0,
+            "line_height": 1.4,
+            "padding": 0,
+            "text_indent": 0,
+            "underline": false
+          },
+          "text": "Built Python services and APIs",
+          "type": "text",
+          "url": "",
+          "visible": true
+        },
+        {
+          "field_path": "sections.0.items.3",
+          "flow_fragments": [],
+          "id": "src-85db5f7cb444-p1-l6",
+          "layout": {
+            "column": 0,
+            "height": 28,
+            "width": 698,
+            "x": 48,
+            "y": 246
+          },
+          "page_break_before": false,
+          "page_id": "page-1",
+          "reading_order": 7,
+          "rich_text": null,
+          "section_id": "section-imported",
+          "source_reference_ids": [
+            "src-85db5f7cb444-p1-l6"
+          ],
+          "style": {
+            "align": "start",
+            "background": "transparent",
+            "border_color": "#cbd5e1",
+            "border_radius": 0,
+            "border_width": 0,
+            "color": "#183048",
+            "direction": "ltr",
+            "font_family": "Arial",
+            "font_size": 14,
+            "font_weight": 400,
+            "italic": false,
+            "letter_spacing": 0,
+            "line_height": 1.4,
+            "padding": 0,
+            "text_indent": 0,
+            "underline": false
+          },
+          "text": "Education",
+          "type": "text",
+          "url": "",
+          "visible": true
+        },
+        {
+          "field_path": "sections.0.items.4",
+          "flow_fragments": [],
+          "id": "src-85db5f7cb444-p1-l7",
+          "layout": {
+            "column": 0,
+            "height": 28,
+            "width": 698,
+            "x": 48,
+            "y": 279
+          },
+          "page_break_before": false,
+          "page_id": "page-1",
+          "reading_order": 8,
+          "rich_text": null,
+          "section_id": "section-imported",
+          "source_reference_ids": [
+            "src-85db5f7cb444-p1-l7"
+          ],
+          "style": {
+            "align": "start",
+            "background": "transparent",
+            "border_color": "#cbd5e1",
+            "border_radius": 0,
+            "border_width": 0,
+            "color": "#183048",
+            "direction": "ltr",
+            "font_family": "Arial",
+            "font_size": 14,
+            "font_weight": 400,
+            "italic": false,
+            "letter_spacing": 0,
+            "line_height": 1.4,
+            "padding": 0,
+            "text_indent": 0,
+            "underline": false
+          },
+          "text": "Example University",
+          "type": "text",
+          "url": "",
+          "visible": true
+        }
+      ],
+      "language": "en",
+      "layout": {
+        "columns": [
+          1
+        ],
+        "gap": 24,
+        "mode": "ats",
+        "padding": 48
+      },
+      "pages": [
+        {
+          "height": 1123,
+          "id": "page-1",
+          "width": 794
+        }
+      ],
+      "schema_version": "1.0",
+      "sections": [
+        {
+          "id": "section-imported",
+          "order": 0,
+          "title": "Imported document",
+          "visible": true
+        }
+      ],
+      "source_references": [
+        {
+          "bbox": [
+            44.46,
+            46.58,
+            186.85,
+            23.82
+          ],
+          "id": "src-85db5f7cb444-p1-l0",
+          "method": "tesseract",
+          "page_number": 1,
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "text": "Morgan Sample"
+        },
+        {
+          "bbox": [
+            43.41,
+            87.87,
+            164.09,
+            17.47
+          ],
+          "id": "src-85db5f7cb444-p1-l1",
+          "method": "tesseract",
+          "page_number": 1,
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "text": "Software Engineer"
+        },
+        {
+          "bbox": [
+            43.93,
+            124.92,
+            292.19,
+            17.47
+          ],
+          "id": "src-85db5f7cb444-p1-l2",
+          "method": "tesseract",
+          "page_number": 1,
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "text": "morgan.synthetic@example.test"
+        },
+        {
+          "bbox": [
+            44.46,
+            173.62,
+            132.33,
+            23.82
+          ],
+          "id": "src-85db5f7cb444-p1-l3",
+          "method": "tesseract",
+          "page_number": 1,
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "text": "Experience"
+        },
+        {
+          "bbox": [
+            43.93,
+            214.91,
+            238.2,
+            17.47
+          ],
+          "id": "src-85db5f7cb444-p1-l4",
+          "method": "tesseract",
+          "page_number": 1,
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "text": "Example Labs 2021 - 2024"
+        },
+        {
+          "bbox": [
+            43.93,
+            251.96,
+            268.9,
+            17.47
+          ],
+          "id": "src-85db5f7cb444-p1-l5",
+          "method": "tesseract",
+          "page_number": 1,
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "text": "Built Python services and APIs"
+        },
+        {
+          "bbox": [
+            44.46,
+            300.66,
+            116.98,
+            18.53
+          ],
+          "id": "src-85db5f7cb444-p1-l6",
+          "method": "tesseract",
+          "page_number": 1,
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "text": "Education"
+        },
+        {
+          "bbox": [
+            43.93,
+            341.95,
+            172.56,
+            17.47
+          ],
+          "id": "src-85db5f7cb444-p1-l7",
+          "method": "tesseract",
+          "page_number": 1,
+          "source_id": "85db5f7cb444a78556ffe454fe41249d3e5b56218eec97f2a8f3aaac0cf8235b",
+          "text": "Example University"
+        }
+      ],
+      "styles": {},
+      "template_id": "ats-classic",
+      "version_id": 1,
+      "warnings": [
+        "The document is reconstructed as editable text; original typography is approximate.",
+        "Original positions are approximate; embedded graphics, exact fonts and complex columns may need manual adjustment."
+      ]
+    }
+  },
+  "total_ms": 4417,
+  "elements": [
+    {
+      "id": "src-85db5f7cb444-p1-l0",
+      "text": "Morgan Sample"
+    },
+    {
+      "id": "src-85db5f7cb444-p1-l1",
+      "text": "Software Engineer"
+    },
+    {
+      "id": "src-85db5f7cb444-p1-l2",
+      "text": "morgan.synthetic@example.test"
+    },
+    {
+      "id": "src-85db5f7cb444-p1-l3",
+      "text": "Experience"
+    },
+    {
+      "id": "src-85db5f7cb444-p1-l4",
+      "text": "Example Labs 2021 - 2024"
+    },
+    {
+      "id": "src-85db5f7cb444-p1-l5",
+      "text": "Built Python services and APIs"
+    },
+    {
+      "id": "src-85db5f7cb444-p1-l6",
+      "text": "Education"
+    },
+    {
+      "id": "src-85db5f7cb444-p1-l7",
+      "text": "Example University"
+    }
+  ],
+  "containsMorgan": true,
+  "reloadedUrl": "http://127.0.0.1:46203/resume-studio/visual?resume=85e5845086c74f49bd513e55b689100d"
+}

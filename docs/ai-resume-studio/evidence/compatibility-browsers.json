@@ -1,0 +1,10 @@
+[
+  {
+    "script": "browser_resume_studio.cjs",
+    "exit_code": 0
+  },
+  {
+    "script": "browser_visual_resume_studio.cjs",
+    "exit_code": 0
+  }
+]

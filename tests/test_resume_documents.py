@@ -144,3 +144,12 @@ class ResumeDocumentTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LinkedInImportRegressionTests(unittest.TestCase):
+    def test_linkedin_is_contact_not_summary(self):
+        from resume_documents import ingest_document
+        data = ingest_document(b"Jane Doe\nProfessional Summary\nSoftware engineer.\nLinkedIn: https://linkedin.com/in/jane-doe\n\nSkills\nPython", "resume.txt")
+        basics = data["document"]["basics"]
+        self.assertEqual(basics["summary"], "Software engineer.")
+        self.assertEqual(basics["profiles"], [{"network": "LinkedIn", "url": "https://linkedin.com/in/jane-doe"}])

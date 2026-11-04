@@ -81,19 +81,28 @@ def http_probe(url, *, get=None):
         return False, {"reason": "unavailable", "duration_ms": round((time.monotonic() - started) * 1000)}
 
 
-def database_probe(path):
+def database_probe(path, *, budget_seconds=10):
     path = Path(path)
     if not path.is_file():
         return False, {"reason": "missing"}
     started = time.monotonic()
     try:
         with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=1) as con:
-            con.set_progress_handler(lambda: int(time.monotonic() - started > 2), 10000)
+            con.set_progress_handler(lambda: int(time.monotonic() - started > budget_seconds), 10000)
             rows = con.execute("PRAGMA quick_check(1)").fetchmany(2)
             ok = rows == [("ok",)]
         return ok, {"result": "ok" if ok else "integrity_failure"}
-    except (OSError, sqlite3.Error):
-        return False, {"reason": "read_or_integrity_failure"}
+    except sqlite3.Error as error:
+        code = getattr(error, "sqlite_errorcode", None)
+        if code == sqlite3.SQLITE_INTERRUPT:
+            reason = "integrity_check_timeout"
+        elif code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+            reason = "database_busy"
+        else:
+            reason = "database_read_failure"
+        return False, {"reason": reason}
+    except OSError:
+        return False, {"reason": "database_read_failure"}
 
 
 def resource_snapshot(path):
@@ -341,8 +350,10 @@ class Watchdog:
             for name, path in (("archive", Path(os.environ.get("JOB_ARCHIVE_DB", ROOT / "job_archive.sqlite3"))), ("market", Path(os.environ.get("MARKET_DB", ROOT / ".runtime/market_corpus.sqlite3"))),
                                ("career", Path(os.environ.get("CAREER_INTELLIGENCE_DB", ROOT / ".runtime/career_intelligence.sqlite3"))), ("events", self.monitor.path)):
                 ok, detail = database_probe(path)
-                self.check("database:" + name, ok, data=detail, severity="critical", impact="بيانات المكوّن: " + name,
-                    action="فحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً.")
+                delayed = detail.get("reason") in {"integrity_check_timeout", "database_busy"}
+                self.check("database:" + name, ok, data=detail, severity="warning" if delayed else "critical", impact="بيانات المكوّن: " + name,
+                    action=("لم يكتمل فحص SQLite ضمن المهلة أو بسبب قفل؛ راجع الحمل وأعد الفحص. هذه النتيجة لا تثبت تلف البيانات."
+                            if delayed else "فحص SQLite للقراءة فقط لم ينجح؛ راجع القرص والقفل والنسخ الاحتياطية. لا تنفذ إصلاحاً متلفاً تلقائياً."))
             public_url = os.environ.get("WATCHDOG_PUBLIC_URL", "").strip().rstrip("/")
             if not public_url:
                 try:

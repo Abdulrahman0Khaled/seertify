@@ -1,0 +1,1036 @@
+{
+  "started": "2026-11-03T20:12:27.934Z",
+  "base": "https://references-refugees-ages-twisted.trycloudflare.com",
+  "checks": [
+    {
+      "name": "real login",
+      "status": "PASS",
+      "ms": 11345,
+      "details": {
+        "authenticated": true,
+        "is_admin": true
+      }
+    },
+    {
+      "name": "running release fingerprint",
+      "status": "PASS",
+      "ms": 426,
+      "details": {
+        "build_id": "0d5de1152c86-66763f8395dc89812e52",
+        "assets": 14
+      }
+    },
+    {
+      "name": "profile save and reload",
+      "status": "PASS",
+      "ms": 10397,
+      "details": {
+        "persisted": true
+      }
+    },
+    {
+      "name": "all primary sections and one active tab",
+      "status": "PASS",
+      "ms": 1724,
+      "details": {
+        "sections": 8
+      }
+    },
+    {
+      "name": "real Freehire search and job details",
+      "status": "PASS",
+      "ms": 7025,
+      "details": {
+        "results": 8,
+        "detailCharacters": 655,
+        "errors": []
+      }
+    },
+    {
+      "name": "bookmark persistence and removal",
+      "status": "PASS",
+      "ms": 16820,
+      "details": {
+        "persistedAndRemoved": true
+      }
+    },
+    {
+      "name": "tracker create update reload delete",
+      "status": "PASS",
+      "ms": 10691,
+      "details": {
+        "persisted": true,
+        "statusChanged": true,
+        "removed": true
+      }
+    },
+    {
+      "name": "bounded concurrent authenticated reads",
+      "status": "PASS",
+      "ms": 6739,
+      "details": {
+        "requests": 20,
+        "clients": 4,
+        "p50_ms": 848,
+        "p95_ms": 1406,
+        "max_ms": 1620
+      }
+    },
+    {
+      "name": "salary source limitations visible",
+      "status": "PASS",
+      "ms": 2592,
+      "details": {
+        "characters": 403
+      }
+    },
+    {
+      "name": "live AI evaluation",
+      "status": "PASS",
+      "ms": 8653,
+      "details": {
+        "ai": {
+          "cached": false,
+          "code": "ok",
+          "enabled": true,
+          "error": null,
+          "usage": {
+            "charged": true,
+            "tokens": 2909,
+            "usd": 0.0017885
+          },
+          "used": true
+        },
+        "fit_band": "Needs review",
+        "score_source": "insufficient_evidence"
+      }
+    },
+    {
+      "name": "career analysis and simulation",
+      "status": "PASS",
+      "ms": 3851,
+      "details": {
+        "characters": 6703
+      }
+    },
+    {
+      "name": "visual studio create edit save reload and five exports",
+      "status": "PASS",
+      "ms": 20180,
+      "details": {
+        "savedAndReopened": true,
+        "exports": [
+          {
+            "format": "json",
+            "bytes": 4800
+          },
+          {
+            "format": "html",
+            "bytes": 294390
+          },
+          {
+            "format": "docx",
+            "bytes": 36804
+          },
+          {
+            "format": "pdf",
+            "bytes": 6040
+          },
+          {
+            "format": "png",
+            "bytes": 19388
+          }
+        ]
+      }
+    },
+    {
+      "name": "mobile layout and session restoration",
+      "status": "PASS",
+      "ms": 3310,
+      "details": {
+        "width": 390,
+        "restored": true
+      }
+    },
+    {
+      "name": "logout revokes session",
+      "status": "PASS",
+      "ms": 669,
+      "details": {
+        "logout": 200,
+        "afterLogout": 401
+      }
+    }
+  ],
+  "errors": [],
+  "failedRequests": [],
+  "responses": [
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "path": "/api/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/ai/status",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv/drafts",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/ai/status",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv/drafts",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv/drafts",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv/drafts",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/admin/users",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/search",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/activity",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/ai/status",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/jobs/cloud",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/jobs/cloud",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks/69b5938ecec1000d573cc34550d97b6d",
+      "method": "DELETE",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/ai/status",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/ai/status",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker/0",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/ai/status",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker/0",
+      "method": "DELETE",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/salary",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/evaluate",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/career/simulate-role",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/career/hub",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/io-capabilities",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/resumes",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/templates",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/builder/drafts",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/builder/drafts",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/studio/builder/drafts/528e1c04006e41c9bf1cc11552a67478",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/builder/drafts/528e1c04006e41c9bf1cc11552a67478/finish",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/api/resumes",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/template-preview",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/template-preview",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/template-preview",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/template-preview",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/templates",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/io-capabilities",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/resumes",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/template-preview",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/template-preview",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/template-preview",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/template-preview",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/export",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/export",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/export",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/export",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/studio/resumes/ac1eaf16aad144cfa5dc5102bcfb62b3/export",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/bookmarks",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/tracker",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/admin/ai/provider",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/preferences",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/recommendations/choices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/ai/status",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/cv",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/logout",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "status": 401
+    }
+  ],
+  "version": {
+    "build_id": "0d5de1152c86-66763f8395dc89812e52",
+    "git_revision": "0d5de1152c86b6d01a9a53f75384d93cd7822561",
+    "runtime_hash": "66763f8395dc89812e52",
+    "source_hash": "33b916a266e620e3",
+    "started_at": "2026-11-03T20:12:17+00:00",
+    "working_tree_dirty_at_start": true
+  },
+  "aiEvaluation": {
+    "ai": {
+      "cached": false,
+      "code": "ok",
+      "enabled": true,
+      "error": null,
+      "usage": {
+        "charged": true,
+        "tokens": 2909,
+        "usd": 0.0017885
+      },
+      "used": true
+    },
+    "fit_band": "Needs review",
+    "score_source": "insufficient_evidence"
+  },
+  "testResumeId": "ac1eaf16aad144cfa5dc5102bcfb62b3",
+  "completed": "2026-11-03T20:14:17.962Z",
+  "status": "PASS"
+}

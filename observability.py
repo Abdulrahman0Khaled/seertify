@@ -49,8 +49,14 @@ def setting(name, default, lower, upper):
         return default
 
 
-def scrub(value, *, depth=0):
+def scrub(value, *, depth=0, _secrets=None):
     """Bounded best-effort PII removal, including known deployment secrets."""
+    # Build one per-root-call snapshot rather than scanning the process
+    # environment again for every nested string in a telemetry event.
+    if _secrets is None:
+        _secrets = sorted((secret for key, secret in os.environ.items()
+                           if re.search(r"KEY|SECRET|PASSWORD|PASS$|TOKEN|WEBHOOK", key, re.I)
+                           and len(secret) >= 4), key=len, reverse=True)
     if depth > 7:
         return "[depth limit]"
     if isinstance(value, dict):
@@ -58,19 +64,18 @@ def scrub(value, *, depth=0):
         for key, item in list(value.items())[:60]:
             key = str(key)[:100]
             counter = key in {"prompt_tokens", "completion_tokens", "total_tokens", "tokens"} and type(item) is int
-            result[key] = "[redacted]" if PRIVATE_KEY.search(key) and not counter else scrub(item, depth=depth + 1)
+            result[key] = "[redacted]" if PRIVATE_KEY.search(key) and not counter else scrub(item, depth=depth + 1, _secrets=_secrets)
         if len(value) > 60:
             result["_truncated"] = True
         return result
     if isinstance(value, (list, tuple)):
-        items = [scrub(item, depth=depth + 1) for item in value[:30]]
+        items = [scrub(item, depth=depth + 1, _secrets=_secrets) for item in value[:30]]
         return items + (["[truncated]"] if len(value) > 30 else [])
     if isinstance(value, str):
         text = value[:6000]
         # Literal values also catch nonstandard key formats from SDK exceptions.
-        for key, secret in os.environ.items():
-            if re.search(r"KEY|SECRET|PASSWORD|PASS$|TOKEN|WEBHOOK", key, re.I) and len(secret) >= 4:
-                text = text.replace(secret, "[redacted]")
+        for secret in _secrets:
+            text = text.replace(secret, "[redacted]")
         text = ASSIGNED_SECRET.sub("[redacted]", text)
         text = PRIVATE_TEXT.sub("[redacted]", text)
         # Never retain URL credentials, query strings or fragments in messages.
@@ -428,6 +433,11 @@ class Monitor:
             with self.connection() as con:
                 con.execute("BEGIN IMMEDIATE")
                 row = con.execute("SELECT * FROM circuits WHERE scope=?", (scope,)).fetchone()
+                # A rejected payload does not mean the shared provider is down.
+                # Release pauses written by older versions for these statuses.
+                if row and row["last_status"] in (400, 413, 422):
+                    con.execute("DELETE FROM circuits WHERE scope=?", (scope,))
+                    return 0
                 if row and row["open_until"] > now:
                     return math.ceil(row["open_until"] - now)
                 if row and row["open_until"]:
@@ -438,12 +448,14 @@ class Monitor:
             return 0
 
     def provider_failed(self, scope, status, wait=None):
+        if status in (400, 413, 422):
+            return
         try:
             with self.connection() as con:
                 con.execute("BEGIN IMMEDIATE")
                 row = con.execute("SELECT failures FROM circuits WHERE scope=?", (scope,)).fetchone()
                 failures = (row[0] if row else 0) + 1
-                if status in (400, 401, 402, 403, 404, 413):
+                if status in (401, 402, 403, 404):
                     cooldown = 300
                 elif status == 429:
                     cooldown = max(1, wait if wait is not None else 30)

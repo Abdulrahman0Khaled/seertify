@@ -1,0 +1,17 @@
+{
+  "status": "FAIL",
+  "checks": [],
+  "usage": [
+    {
+      "charged": true
+    }
+  ],
+  "errors": [],
+  "max_actions": 2,
+  "extraction": {
+    "status": 503,
+    "code": "BUILDER_AI_UNAVAILABLE"
+  },
+  "error": "{\"code\":\"BUILDER_AI_UNAVAILABLE\",\"error\":\"We couldn't complete your request right now. Please try again shortly. If the issue continues, contact the platform administrator and share the reference number.\",\"incident_id\":\"ac9b0342807b4f169337f9ce17f6cf24\",\"provider_code\":\"upstream_bad_request\",\"request_id\":\"88f5a62f78a74e1b9b62fac06191f7b8\",\"usage\":{\"charged\":true}}\n\n503 !== 200\n",
+  "completed": "2026-11-03T20:15:16.920Z"
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "path": "/api/studio/builder/drafts",
+    "status": 403,
+    "body": {
+      "code": "CROSS_SITE_REQUEST",
+      "error": "هذه الخطوة غير متاحة لحسابك حالياً. تواصل مع مدير المنصة لمساعدتك وشاركه الرقم المرجعي.",
+      "incident_id": "ec7692ddda3c4bda8a162eff2a9bf722",
+      "request_id": "d55823cc139648468f8ab2f69fa6545f"
+    }
+  },
+  {
+    "path": "/api/tracker",
+    "status": 200,
+    "body": {
+      "application": {
+        "channel": "portal",
+        "company": "Example",
+        "contact_person": "",
+        "cover_letter_file": "",
+        "cv_file": "",
+        "date": "2026-10-23",
+        "deadline": "",
+        "fit_rating": "Good Fit",
+        "notes": "",
+        "role": "Engineer",
+        "role_type": "full_time",
+        "sector": "Technology",
+        "source": "",
+        "status": "nonsense"
+      },
+      "success": true
+    }
+  }
+]

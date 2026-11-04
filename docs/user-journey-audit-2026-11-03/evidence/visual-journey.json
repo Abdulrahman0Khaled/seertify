@@ -1,0 +1,66 @@
+[
+  {
+    "tab": "tab-search",
+    "text": "البحث عن الوظائف",
+    "result": "clicked",
+    "url": "http://127.0.0.1:40371/"
+  },
+  {
+    "tab": "tab-evaluator",
+    "text": "تقييم ومطابقة الوظيفة",
+    "result": "clicked",
+    "url": "http://127.0.0.1:40371/"
+  },
+  {
+    "tab": "tab-bookmarks",
+    "text": "الوظائف المحفوظة\n0",
+    "result": "clicked",
+    "url": "http://127.0.0.1:40371/"
+  },
+  {
+    "tab": "tab-tracker",
+    "text": "متابعة الطلبات (خاص)\n0",
+    "result": "clicked",
+    "url": "http://127.0.0.1:40371/"
+  },
+  {
+    "tab": "tab-salary",
+    "text": "استعلام الرواتب",
+    "result": "clicked",
+    "url": "http://127.0.0.1:40371/"
+  },
+  {
+    "tab": "tab-career",
+    "text": "مساري المهني",
+    "result": "clicked",
+    "url": "http://127.0.0.1:40371/"
+  },
+  {
+    "tab": "tab-profile",
+    "text": "الملف الشخصي والمهارات",
+    "result": "clicked",
+    "url": "http://127.0.0.1:40371/"
+  },
+  {
+    "tab": "tab-admin",
+    "text": "الإدارة",
+    "result": "clicked",
+    "url": "http://127.0.0.1:40371/"
+  },
+  {
+    "route": "/resume-studio",
+    "title": "Resume Intelligence Studio · أفق",
+    "url": "http://127.0.0.1:40371/resume-studio"
+  },
+  {
+    "route": "/resume-studio/visual",
+    "title": "استوديو السيرة البصري · أفق",
+    "url": "http://127.0.0.1:40371/resume-studio/visual"
+  },
+  {
+    "mobileOverflow": {
+      "width": 390,
+      "viewport": 390
+    }
+  }
+]

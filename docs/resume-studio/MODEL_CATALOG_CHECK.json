@@ -1,0 +1,47 @@
+{
+  "checked_date": "2026-10-19",
+  "inference_calls": 0,
+  "openrouter": {
+    "deepseek/deepseek-v4.1-flash": {
+      "available": true,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "supported_parameters": [
+        "response_format",
+        "structured_outputs",
+        "tool_choice",
+        "tools"
+      ]
+    },
+    "google/gemini-3.8-flash": {
+      "available": true,
+      "input_modalities": [
+        "text",
+        "image",
+        "video",
+        "file",
+        "audio"
+      ],
+      "supported_parameters": [
+        "response_format",
+        "structured_outputs",
+        "tool_choice",
+        "tools"
+      ]
+    }
+  },
+  "gemini": {
+    "model": "gemini-3.8-flash",
+    "http_status": 200,
+    "available": true,
+    "supported_methods": [
+      "generateContent",
+      "countTokens",
+      "createCachedContent",
+      "batchGenerateContent"
+    ],
+    "functional_structured_tool_call_test": "not_run"
+  }
+}

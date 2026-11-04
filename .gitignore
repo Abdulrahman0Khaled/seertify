@@ -122,3 +122,6 @@ company_research/*.json
 # Brainstorm mockups (superpowers visual companion) - never ship
 .superpowers/
 .backup_recovery/
+
+# Local visual editor build dependencies; compiled assets are tracked.
+static/visual-studio/node_modules/

@@ -1,0 +1,147 @@
+{
+  "checks": [
+    "Wizard English steps; per-field hide persists without canonical deletion",
+    "Historical version comparison and explicit property restore through UI",
+    "Variant-to-variant comparison preserves master",
+    "Keyboard paragraph toolbar without text selection",
+    "Heading hierarchy control updates actual persisted design tokens",
+    "Keyboard modal trapping, Escape and focus restoration",
+    "Touch-equivalent assistant toggle at mobile viewport",
+    "Measured Arabic continuation visible and whole-paragraph editing persists canonical content",
+    "Actual Chromium process close/relaunch and approved recovery from persistent local storage"
+  ],
+  "axe": [
+    {
+      "name": "Arabic empty workspace",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "English wizard review",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "English populated editor",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "English 200 percent text scale",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "width": 1600,
+      "height": 1000,
+      "overflow": false,
+      "bodyScroll": false,
+      "reduced": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "overflow": false,
+      "bodyScroll": false,
+      "reduced": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "bodyScroll": false,
+      "reduced": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "bodyScroll": false,
+      "reduced": true
+    }
+  ],
+  "localization": [
+    {
+      "step": 0,
+      "residual": []
+    },
+    {
+      "step": 1,
+      "residual": []
+    },
+    {
+      "step": 2,
+      "residual": []
+    },
+    {
+      "step": 3,
+      "residual": []
+    },
+    {
+      "step": 4,
+      "residual": []
+    },
+    {
+      "step": 5,
+      "residual": []
+    },
+    {
+      "step": 6,
+      "residual": []
+    },
+    {
+      "step": 7,
+      "residual": []
+    },
+    {
+      "step": 8,
+      "residual": []
+    },
+    {
+      "step": 9,
+      "residual": []
+    },
+    {
+      "step": 10,
+      "residual": []
+    }
+  ],
+  "errors": [],
+  "external_services": false,
+  "unicode_fragment_text_preserved": true,
+  "continuation_geometry": [
+    {
+      "scroll": 941,
+      "allocated": 1026,
+      "bottom": 1074.41,
+      "page": 1123
+    },
+    {
+      "scroll": 941,
+      "allocated": 1026,
+      "bottom": 1074.41,
+      "page": 1123
+    },
+    {
+      "scroll": 638,
+      "allocated": 721,
+      "bottom": 769.486,
+      "page": 1123
+    }
+  ],
+  "webkit": {
+    "status": "passed",
+    "scope": "Arabic guided draft edit/save on WebKit, 1024x768"
+  },
+  "status": "passed"
+}

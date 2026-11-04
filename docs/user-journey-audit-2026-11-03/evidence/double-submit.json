@@ -1,0 +1,24 @@
+{
+  "scenario": "Double-click submit with 800ms browser-side request delay",
+  "posts": 1,
+  "rows": [
+    {
+      "_id": 0,
+      "channel": "portal",
+      "company": "Doubleclick Audit",
+      "contact_person": "",
+      "cover_letter_file": "",
+      "cv_file": "",
+      "date": "2026-11-03",
+      "deadline": "",
+      "fit_rating": "Good Fit",
+      "notes": "",
+      "role": "Engineer",
+      "role_type": "full_time",
+      "sector": "Technology",
+      "source": "",
+      "status": "drafted"
+    }
+  ],
+  "duplicates": 1
+}

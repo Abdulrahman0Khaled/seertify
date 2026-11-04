@@ -1,0 +1,27 @@
+[
+  {
+    "name": "browser_ui_smoke.cjs",
+    "exit": 0,
+    "seconds": 24.1
+  },
+  {
+    "name": "browser_ai_workflows.cjs",
+    "exit": 0,
+    "seconds": 29.4
+  },
+  {
+    "name": "browser_mobile_workflows.cjs",
+    "exit": 0,
+    "seconds": 100.3
+  },
+  {
+    "name": "browser_visual_resume_studio.cjs",
+    "exit": 0,
+    "seconds": 119.4
+  },
+  {
+    "name": "browser_guided_resume_studio.cjs",
+    "exit": 0,
+    "seconds": 108.0
+  }
+]

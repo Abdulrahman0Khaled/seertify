@@ -57,10 +57,13 @@ const {spawnSync} = require('node:child_process');
           for (const tab of ['search','evaluator','bookmarks','tracker','salary','profile','admin']) {
             await page.evaluate(tab => switchTab(tab, false), tab);
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tab} fits ${width}px in ${language}`);
-            assert(await page.locator(`#tab-${tab}`).evaluate(element => { const r = element.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'Navigation fits viewport');
+            await page.locator(`#tab-${tab}`).evaluate(element => element.scrollIntoView({block:'nearest',inline:'nearest'}));
+            const navigationRect = await page.locator(`#tab-${tab}`).evaluate(element => { const r = element.getBoundingClientRect(); return {left:r.left,right:r.right,width:r.width,scrollLeft:element.parentElement.scrollLeft,clientWidth:element.parentElement.clientWidth}; });
+            assert(navigationRect.left >= -1 && navigationRect.right <= width + 1, `${tab} navigation link fits ${width}px in ${language}: ${JSON.stringify(navigationRect)}`);
           }
+          const wasDark = await page.locator('html').evaluate(element => element.classList.contains('dark'));
           await page.evaluate(() => {switchTab('search', false);toggleDarkMode();});
-          assert(await page.locator('html').evaluate(element => element.classList.contains('dark')));
+          assert.equal(await page.locator('html').evaluate(element => element.classList.contains('dark')), !wasDark, 'Theme toggle changes the current theme');
           await page.evaluate(() => toggleDarkMode());
         }
         const trigger = page.locator('#locationDropdownTrigger');
@@ -77,14 +80,17 @@ const {spawnSync} = require('node:child_process');
         assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
         await page.keyboard.press('Escape');
 
-        await page.locator('#tab-search').focus();
-        await page.keyboard.press(language === 'ar' ? 'ArrowLeft' : 'ArrowRight');
+        assert.equal(await page.locator('#mainTabs').getAttribute('role'), 'navigation');
+        assert.equal(await page.locator('#mainTabs [role="tab"]').count(), 0, 'Navigation links must not retain tab semantics');
+        for (const tab of ['search','evaluator','bookmarks','tracker','salary','career','profile','admin']) {
+          const link = page.locator(`#tab-${tab}`);
+          assert.equal(await link.evaluate(element => element.tagName), 'A', `${tab} is a navigation link`);
+          assert.equal(await link.getAttribute('href'), `/preview/${tab}`);
+          assert(await link.evaluate(element => element.tabIndex >= 0), `${tab} can receive keyboard focus`);
+        }
+        assert.equal(await page.locator('#tab-search').getAttribute('aria-current'), 'page');
+        await page.locator('#tab-evaluator').focus();
         assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-evaluator');
-        assert.equal(await page.locator('#tab-evaluator').getAttribute('aria-selected'), 'true');
-        assert.equal(await page.locator('#content-evaluator').getAttribute('role'), 'tabpanel');
-        await page.keyboard.press('End'); assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-admin');
-        await page.keyboard.press('Home'); assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-search');
-        assert.equal(await page.locator('#mainTabs [role="tab"][tabindex="0"]').count(), 1);
 
         await page.evaluate(() => renderSearchResults([{id:'fixture',title:'Example Engineer',company:'Example Company',location:'Riyadh',description:'Synthetic posting used only for interface checks.',skills:['Python'],portal:'fixture'}]));
         const details = page.locator('#searchResultsGrid button[onclick^="viewJobDetail"]');
@@ -111,6 +117,8 @@ const {spawnSync} = require('node:child_process');
         await page.evaluate(() => {switchTab('tracker', false);openAddTrackerModal();});
         assert.equal(await page.evaluate(() => document.activeElement.id), 'addTrackCompany');
         assert.equal(await page.locator('label[for="addTrackCompany"]').count(), 1);
+        for (const id of ['profName','profTitle','profEmail','profPhone','profExp','profSummary'])
+          assert.equal(await page.locator(`label[for="${id}"]`).count(), 1, `${id} has an associated label`);
         await page.keyboard.press('Escape'); assert(await page.locator('#addTrackerModal').isHidden());
         await page.evaluate(() => {switchTab('admin', false);openCreateUserModal();});
         assert.equal(await page.evaluate(() => document.activeElement.id), 'newFirstName');
@@ -133,7 +141,7 @@ const {spawnSync} = require('node:child_process');
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(mutations, [], 'Accessibility checks do not submit user data or invoke AI');
-    console.log(`Accessibility browser checks passed in Arabic/English (real styles: 320–1920px): keyboard locations, RTL tabs, dialog focus containment/restoration, inert background, form labels, non-dismissible login${realStyles ? ', real CSS viewport checks' : ''}.`);
+    console.log(`Accessibility browser checks passed in Arabic/English (${realStyles ? 'real styles: 320–1920px' : 'synthetic styles: 390/1360px'}): keyboard locations, RTL navigation links, dialog focus containment/restoration, inert background, form labels, non-dismissible login${realStyles ? ', real CSS viewport checks' : ''}.`);
   } finally {
     await browser.close(); await new Promise(resolve => server.close(resolve));
   }

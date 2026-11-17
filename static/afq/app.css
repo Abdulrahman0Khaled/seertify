@@ -416,3 +416,9 @@ html.afq-paper #sectionNav .horizon-sidebar-brand>div{opacity:1!important}
 html.afq-paper #sectionNav .horizon-brand-icon{width:34px!important;height:34px!important;flex:0 0 34px!important;display:grid!important;place-items:center!important;font-weight:800;font-size:15px}
 html.afq-paper #sectionNav .horizon-sidebar-brand{font-size:15px!important;font-weight:800!important}
 html.afq-paper #mainTabs .tab-btn i{color:#13100E!important;opacity:1!important;font-size:17px!important}
+
+/* العلامة: أيقونة فقط في الوضع المطوي، والنص عند التحويم */
+html.afq-paper #sectionNav .horizon-sidebar-brand{overflow:hidden;white-space:nowrap}
+html.afq-paper #sectionNav .horizon-sidebar-brand>div{opacity:0!important;max-width:0;overflow:hidden;transition:opacity .18s,max-width .18s}
+html.afq-paper #sectionNav:hover .horizon-sidebar-brand>div{opacity:1!important;max-width:180px}
+html.afq-paper #sectionNav .horizon-sidebar-brand small{display:none}

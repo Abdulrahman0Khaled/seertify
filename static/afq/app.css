@@ -422,3 +422,20 @@ html.afq-paper #sectionNav .horizon-sidebar-brand{overflow:hidden;white-space:no
 html.afq-paper #sectionNav .horizon-sidebar-brand>div{opacity:0!important;max-width:0;overflow:hidden;transition:opacity .18s,max-width .18s}
 html.afq-paper #sectionNav:hover .horizon-sidebar-brand>div{opacity:1!important;max-width:180px}
 html.afq-paper #sectionNav .horizon-sidebar-brand small{display:none}
+
+/* نافذة الدخول على هوية الورق والليمون */
+#loginOverlay{background:rgba(19,16,14,.55)!important}
+#loginOverlay>div{background:#F5F0E4!important;border:2px solid #13100E!important;border-radius:20px!important;
+  box-shadow:10px 10px 0 #13100E!important;color:#13100E}
+#loginOverlay h2,#loginOverlay label{color:#13100E!important}
+#loginOverlay p{color:#6B6255!important}
+#loginOverlay .rounded-2xl{background:#C9FF4E!important;color:#13100E!important;border:2px solid #13100E!important;
+  box-shadow:3px 3px 0 #13100E!important}
+#loginOverlay input{background:#fff!important;border:2px solid #13100E!important;color:#13100E!important;
+  border-radius:10px!important;box-shadow:none!important}
+#loginOverlay input::placeholder{color:#9A9082!important}
+#loginOverlay button[type=submit]{background:#13100E!important;color:#F5F0E4!important;border:2px solid #13100E!important;
+  border-radius:10px!important;box-shadow:4px 4px 0 #C9FF4E!important;font-weight:800!important}
+#loginOverlay button[type=submit]:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #C9FF4E!important}
+#loginOverlay a{color:#1F5E1A!important;font-weight:700}
+#loginOverlay hr,#loginOverlay .border-t{border-color:#CFC7B4!important}

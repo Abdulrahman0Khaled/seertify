@@ -1,0 +1,52 @@
+/* سيرتيفاي — طبقة توحيد الهوية على سطح التطبيق.
+   تُحمّل بعد utilities.css وapp.css، وتعيد رسم أدوات Tailwind المستخدمة
+   إلى لوحة الورق والحبر والليمون. لا تغيّر أي بنية أو سلوك. */
+
+/* الأسطح */
+.bg-slate-50{background-color:#F5F0E4!important}
+.bg-slate-100{background-color:#EFE9DA!important}
+.bg-slate-200{background-color:#E4DCC9!important}
+.bg-white{background-color:#FFFFFF!important}
+
+/* النصوص */
+.text-slate-900,.text-slate-800{color:#13100E!important}
+.text-slate-700{color:#2A241D!important}
+.text-slate-600{color:#4A4238!important}
+.text-slate-500{color:#6B6255!important}
+.text-slate-400{color:#8B8170!important}
+
+/* الحدود */
+.border-slate-100{border-color:#E8E1D2!important}
+.border-slate-200{border-color:#DED7C6!important}
+.border-slate-300{border-color:#C7BEA9!important}
+
+/* العلامة: الحبر هو الإجراء الأساسي، والليمون للتمييز */
+.bg-brand-600{background-color:#13100E!important}
+.bg-brand-700{background-color:#000000!important}
+.text-brand-600,.text-brand-700{color:#1F5E1A!important}
+.bg-brand-50{background-color:#F4F8E6!important}
+.bg-brand-100{background-color:#EAF3CE!important}
+.bg-brand-200{background-color:#DDF0A8!important}
+.border-brand-200{border-color:#C9FF4E!important}
+.border-brand-300{border-color:#A8D93C!important}
+
+/* البطاقات: حد حبري وظل صلب */
+.shadow-sm,.shadow,.shadow-md{box-shadow:4px 4px 0 rgba(19,16,14,.85)!important}
+.rounded-xl,.rounded-2xl{border-radius:14px}
+
+/* الحقول */
+input,select,textarea{background-color:#fff!important;border-color:#13100E!important;color:#13100E!important}
+input::placeholder,textarea::placeholder{color:#9A9082!important}
+
+/* شريط علوي وسفلي */
+header.sticky,.sticky{background-color:#F5F0E4}
+
+/* الوضع الداكن: سطح حبري بنفس الروح */
+html.dark body{background:#13100E!important;color:#F5F0E4!important}
+html.dark .bg-slate-50,html.dark .bg-slate-100{background-color:#1B1713!important}
+html.dark .bg-white{background-color:#221D18!important}
+html.dark .text-slate-900,html.dark .text-slate-800,html.dark .text-slate-700{color:#F5F0E4!important}
+html.dark .text-slate-600,html.dark .text-slate-500{color:#C7BEA9!important}
+html.dark .border-slate-200,html.dark .border-slate-300{border-color:#3A332A!important}
+html.dark .bg-brand-600{background-color:#C9FF4E!important;color:#13100E!important}
+html.dark .text-brand-600,html.dark .text-brand-700{color:#C9FF4E!important}

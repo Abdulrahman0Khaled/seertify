@@ -131,6 +131,28 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 @keyframes draw{to{stroke-dashoffset:0}}
 .tape-wrap h1{position:relative;z-index:1;margin:0}
 .hl{background-image:linear-gradient(var(--ice),var(--ice));background-repeat:no-repeat;background-size:100% .26em;background-position:0 .86em;padding-inline:4px}
+
+/* المتر يلتف حول الكلمة: خلفي ثم أمامي */
+.wrap-word{position:relative;display:inline-block;isolate:true}
+.wrap-word::after{
+  content:"";position:absolute;z-index:3;left:-8px;right:-12px;top:82%;
+  height:12px;transform:rotate(-4deg);
+  background-image:
+    repeating-linear-gradient(90deg,#13100E 0 1.5px,transparent 1.5px 11px),
+    linear-gradient(#FFD34D,#FFD34D);
+  background-size:100% 5px,100% 100%;
+  background-repeat:no-repeat,no-repeat;
+  border-top:1.5px solid rgba(19,16,14,.55);
+  border-bottom:1.5px solid rgba(19,16,14,.55);
+  border-radius:2px;
+  box-shadow:0 3px 0 rgba(19,16,14,.15);
+  pointer-events:none;
+}
+.wrap-word::before{
+  content:"";position:absolute;z-index:3;left:-20px;top:74%;width:22px;height:22px;
+  border-radius:50%;border:7px solid #FFD34D;border-left-color:transparent;
+  filter:drop-shadow(1px 2px 0 rgba(19,16,14,.2));
+}
 </style>
 </head>
 <body>
@@ -148,7 +170,7 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
     <div>
       <span class="pill">منصة سعودية · تعمل بالذكاء الاصطناعي</span>
       <div class="tape-wrap">
-        <h1>فرص على <span>مقاسك</span></h1>
+        <h1>فرص على <span class="wrap-word">مقاسك</span></h1>
         <svg class="tape" viewBox="0 0 640 96" fill="none" aria-hidden="true">
           <defs>
             <pattern id="tapePat" width="20" height="26" patternUnits="userSpaceOnUse">

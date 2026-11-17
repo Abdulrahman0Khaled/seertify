@@ -327,3 +327,80 @@ html.afq-force-dark .horizon-search-panel *[class*="text-slate"]{color:rgba(234,
 /* اتجاه بطاقة الإحصاء */
 html.afq-force-dark #mainContent .afq-stat{direction:rtl!important}
 html.afq-force-dark #mainContent .afq-stat strong{display:block!important;font-size:0!important;line-height:1!important}
+
+/* ================= الوضع الورقي: هوية «شمس الأفق» ================= */
+html.afq-paper body{background:var(--afq-bg)!important;color:var(--afq-ink)!important;font-family:var(--afq-font-ui)}
+html.afq-paper #appNav{background:var(--afq-bg)!important;border-bottom:2px solid var(--afq-ink)!important;color:var(--afq-ink)}
+html.afq-paper #appNav>div:first-child{gap:14px}
+html.afq-paper .afq-command{background:#fff!important;border:1.5px solid var(--afq-ink)!important;border-radius:10px!important;box-shadow:3px 3px 0 var(--afq-ink);max-width:480px}
+html.afq-paper .afq-command input{background:transparent!important;color:var(--afq-ink)!important;font-weight:600}
+html.afq-paper .afq-command input::placeholder{color:#8a8073!important}
+html.afq-paper .afq-command kbd{color:#8a8073!important;border:1px solid #d9d0bf;border-radius:6px;padding:1px 6px}
+html.afq-paper #appNav button,html.afq-paper #appNav a{color:var(--afq-ink)!important}
+html.afq-paper #userHeaderBadge{background:var(--afq-lime)!important;border:1.5px solid var(--afq-ink)!important;border-radius:9px!important;color:var(--afq-ink)!important;box-shadow:2px 2px 0 var(--afq-ink)}
+html.afq-paper #userHeaderBadge *{color:var(--afq-ink)!important}
+
+/* الشريط الجانبي */
+html.afq-paper #sectionNav{background:#EFE9DA!important;border-inline-end:2px solid var(--afq-ink)!important;width:76px}
+html.afq-paper #sectionNav:hover{width:236px}
+html.afq-paper #sectionNav .horizon-sidebar-brand{color:var(--afq-ink)!important;font-weight:800}
+html.afq-paper #sectionNav .horizon-brand-icon{background:var(--afq-lime)!important;border:1.5px solid var(--afq-ink);color:var(--afq-ink)!important;border-radius:9px}
+html.afq-paper #mainTabs .tab-btn{color:#5c5346!important;border-radius:9px!important;font-weight:600}
+html.afq-paper #mainTabs .tab-btn.active,html.afq-paper #mainTabs .tab-btn[aria-selected=true]{background:var(--afq-lime)!important;color:var(--afq-ink)!important;border:1.5px solid var(--afq-ink)}
+html.afq-paper #mainTabs .tab-btn:hover{background:#fff!important;color:var(--afq-ink)!important}
+
+/* المحتوى */
+html.afq-paper #mainContent{background:var(--afq-bg)!important;color:var(--afq-ink)!important}
+html.afq-paper #mainContent h1,html.afq-paper #mainContent h2,html.afq-paper #mainContent h3{color:var(--afq-ink)!important;font-family:var(--afq-font-display)}
+html.afq-paper #mainContent p,html.afq-paper #mainContent span,html.afq-paper #mainContent label,html.afq-paper #mainContent li{color:var(--afq-text-dim)}
+html.afq-paper #mainContent .afq-card,
+html.afq-paper #mainContent .job-card,
+html.afq-paper #mainContent .horizon-search-panel,
+html.afq-paper #mainContent .tab-content>.bg-white{
+  background:#fff!important;border:1.5px solid var(--afq-ink)!important;border-radius:14px!important;
+  box-shadow:4px 4px 0 var(--afq-ink)!important;backdrop-filter:none!important}
+html.afq-paper #mainContent .afq-card:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--afq-ink)!important}
+
+/* البطل */
+html.afq-paper #mainContent .afq-hero{background:linear-gradient(135deg,#FFF9E8,#FFE9C9 70%,#FFD9B8)!important;border:2px solid var(--afq-ink)!important;box-shadow:6px 6px 0 var(--afq-ink)!important;padding:28px!important;overflow:hidden}
+html.afq-paper #mainContent .afq-hero .afq-aurora{opacity:.35;filter:blur(60px)}
+html.afq-paper #mainContent .afq-hero h1{font-size:clamp(22px,2.2vw,30px)!important;line-height:1.45!important;color:var(--afq-ink)!important}
+html.afq-paper #mainContent .afq-hero p{color:#4a4238!important}
+html.afq-paper #mainContent .afq-hero a{background:var(--afq-ink)!important;color:#fff!important;border-radius:9px!important;box-shadow:3px 3px 0 var(--afq-coral)!important;font-weight:800}
+html.afq-paper .horizon-kicker{color:#6b5f4d!important;font-weight:700}
+
+/* الإحصاءات */
+html.afq-paper #mainContent .afq-stat{background:#fff!important;border:1.5px solid var(--afq-ink)!important;border-radius:12px!important;box-shadow:3px 3px 0 var(--afq-ink)!important}
+html.afq-paper #mainContent .afq-stat strong[data-afq-display]::after{color:var(--afq-ink)!important;font-size:26px!important}
+html.afq-paper #mainContent .afq-stat span{color:#3b352e!important;font-weight:700}
+html.afq-paper #mainContent .afq-stat p{color:#7a7060!important}
+
+/* الحقول */
+html.afq-paper #mainContent input,html.afq-paper #mainContent select,html.afq-paper #mainContent textarea,
+html.afq-paper .horizon-search-panel select,html.afq-paper .horizon-search-panel button,
+html.afq-paper #mainContent [class*="bg-slate-50"],html.afq-paper #mainContent [class*="bg-white"]{
+  background:#fff!important;color:var(--afq-ink)!important;border:1.5px solid #cfc6b4!important;border-radius:9px!important}
+html.afq-paper .horizon-search-panel label,html.afq-paper .horizon-search-panel h3,
+html.afq-paper .horizon-search-panel *[class*="text-slate"]{color:#3b352e!important;font-weight:600}
+
+/* تصحيحات الوضع الورقي */
+html.afq-paper #mainContent .afq-stat{display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;gap:2px 10px!important;padding:16px 18px!important}
+html.afq-paper #mainContent .afq-stat strong[data-afq-display]{grid-column:1!important;grid-row:1!important;font-size:0!important}
+html.afq-paper #mainContent .afq-stat strong[data-afq-display]::after{font-size:30px!important;font-weight:800!important;color:var(--afq-ink)!important;line-height:1}
+html.afq-paper #mainContent .afq-stat span{grid-column:2!important;grid-row:1!important;font-size:13.5px!important;font-weight:800!important;color:var(--afq-ink)!important}
+html.afq-paper #mainContent .afq-stat p{grid-column:1 / -1!important;margin:6px 0 0!important;font-size:11.5px!important;color:#7a7060!important}
+html.afq-paper #appNav .afq-command-stats span,html.afq-paper #appNav .afq-command-stats i{color:#3b352e!important;font-weight:700}
+html.afq-paper .afq-command{gap:8px!important}
+html.afq-paper .afq-command input{order:1}
+html.afq-paper .afq-command kbd{order:2}
+html.afq-paper .afq-command i{order:0}
+
+html.afq-paper #appNav [class*="indigo"],html.afq-paper #appNav [class*="emerald"]{display:none!important}
+
+/* الشريط الجانبي: تجميع أعلى الشريط بلا فراغات */
+html.afq-paper #mainTabs{justify-content:flex-start!important;gap:4px!important;padding:8px 8px 14px!important}
+html.afq-paper #mainTabs .tab-btn{min-height:42px!important;width:100%!important;justify-content:center!important}
+html.afq-paper #sectionNav:hover #mainTabs .tab-btn{justify-content:flex-start!important}
+html.afq-paper #mainTabs .tab-btn i{font-size:17px!important}
+html.afq-paper #sectionNav{padding-top:10px}
+html.afq-paper #sectionNav .afq-nav-group{padding-block:6px!important}

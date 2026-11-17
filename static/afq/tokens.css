@@ -1,38 +1,35 @@
-/* أفق — رموز التصميم (طبقة واحدة، لا تتجاوز قواعد الوظائف) */
+/* أفق — الهوية المعتمدة: ورق كريمي + حبر داكن + ليمون */
 :root{
-  --afq-bg:#071a26;
-  --afq-bg-soft:#0a2333;
-  --afq-surface:#0b3954;
-  --afq-surface-2:#0e4463;
-  --afq-text:#eaf4fb;
-  --afq-text-dim:#bfd7ea;
-  --afq-text-mute:#7d9cb1;
-  --afq-teal:#087e8b;
-  --afq-mint:#bfd7ea;   /* الثلجي هو لون التمييز في الوضع الداكن */
-  --afq-violet:#4537c4;
-  --afq-coral:#ff5a5f;
-  --afq-crimson:#c81d25;
+  --afq-bg:#F5F0E4;
+  --afq-bg-soft:#EFE9DA;
+  --afq-surface:#FFFFFF;
+  --afq-surface-2:#FBF7EC;
+  --afq-text:#13100E;
+  --afq-text-dim:#3B352E;
+  --afq-text-mute:#6B6255;
+  --afq-lime:#C9FF4E;
+  --afq-coral:#FF5A4E;
+  --afq-mint:#7EF0C9;
+  --afq-amber:#FFD36E;
+  --afq-ink:#13100E;
 
-  --afq-radius:18px;
-  --afq-radius-sm:12px;
-  --afq-gap:20px;
-  --afq-max:1360px;
+  --afq-radius:14px;
+  --afq-radius-sm:10px;
+  --afq-gap:18px;
+  --afq-max:1240px;
   --afq-rail:76px;
-  --afq-rail-open:248px;
+  --afq-rail-open:236px;
 
-  --afq-grad-main:linear-gradient(135deg,#087e8b 0%,#bfd7ea 100%);
-  --afq-grad-aurora:linear-gradient(120deg,#0b3954 0%,#087e8b 55%,#bfd7ea 100%);
-  --afq-glass:rgba(11,57,84,.55);
-  --afq-glass-line:rgba(191,215,234,.16);
+  --afq-grad-main:linear-gradient(135deg,#C9FF4E,#9BE83A);
+  --afq-grad-aurora:linear-gradient(120deg,#FFD36E,#FF8A5B 45%,#FF5A4E 80%);
+  --afq-glass:rgba(255,255,255,.85);
+  --afq-glass-line:rgba(19,16,14,.14);
 
-  --afq-font-ui:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;
-  --afq-font-display:"Tajawal","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --afq-font-ui:"Tajawal","Segoe UI",system-ui,sans-serif;
+  --afq-font-display:"Tajawal",system-ui,sans-serif;
 
-  --afq-shadow:0 18px 50px rgba(0,0,0,.34);
-  --afq-shadow-soft:0 8px 24px rgba(0,0,0,.22);
+  --afq-shadow:6px 6px 0 #13100E;
+  --afq-shadow-soft:3px 3px 0 rgba(19,16,14,.9);
   --afq-ease:cubic-bezier(.22,.61,.36,1);
 }
-
-@media (prefers-reduced-motion: reduce){
-  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
-}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}

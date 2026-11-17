@@ -1,6 +1,15 @@
 /* Small, dependency-free enhancements. All app actions stay with their original handlers. */
 (() => {
-  document.documentElement.classList.add('afq-force-dark');
+  document.documentElement.classList.add('afq-paper');
+  // إخفاء شارة المساعد التشغيلية من الشريط العلوي (ضجيج لا يخص المستخدم)
+  try {
+    document.querySelectorAll('#appNav span, #appNav div').forEach(function (el) {
+      if (el.children.length === 0 && /المساعد الذكي/.test(el.textContent || '')) {
+        var p = el; for (var i = 0; i < 2 && p.parentElement; i++) p = p.parentElement;
+        p.style.display = 'none';
+      }
+    });
+  } catch (e) {}
   'use strict';
   const ready = () => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');

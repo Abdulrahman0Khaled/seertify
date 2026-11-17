@@ -33,7 +33,7 @@ nav a:hover{border-color:var(--ink)}
 .btn-dark:hover{box-shadow:2px 2px 0 var(--coral)}
 
 /* بطل */
-.hero{padding:54px 0 40px;display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;position:relative}
+.hero{padding:34px 0 22px;display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;position:relative}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--accent);border:2px solid var(--ink);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:800;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.4deg)}
 h1{font-size:clamp(30px,3.6vw,50px);line-height:1.62;margin:22px 0 18px;font-weight:800;letter-spacing:0}
 .hl{position:relative;display:inline-block;padding-inline:4px;background-image:linear-gradient(var(--ice),var(--ice));background-repeat:no-repeat;background-size:100% .26em;background-position:0 .86em}
@@ -114,45 +114,28 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 .rv.in{opacity:1;transform:none}
 
 @media(max-width:1000px){
-  .hero{grid-template-columns:1fr;gap:32px}.grid3{grid-template-columns:1fr}
+  .hero{padding:34px 0 22px;display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;position:relative}.grid3{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr 1fr}.why{grid-template-columns:1fr}nav{display:none}
   .sun{width:520px;height:520px;top:-200px;left:-170px}
 }
 @media(max-width:560px){
   .steps{grid-template-columns:1fr}section{padding:48px 0}
-  .hero{padding:36px 0 26px}h1{letter-spacing:-1px}
+  .hero{padding:34px 0 22px;display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;position:relative}h1{letter-spacing:-1px}
   .sticker{width:70px;height:70px;font-size:9.5px;top:-16px;left:-10px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
-.tape-wrap{position:relative;display:block;margin:16px 0 74px;padding-bottom:8px}
-.tape{position:absolute;bottom:-58px;inset-inline:0;width:100%;height:96px;z-index:0;pointer-events:none}
+.tape-wrap{position:relative;display:block;margin:8px 0 14px}
+
 .tape path{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.6s cubic-bezier(.22,.61,.36,1) forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-.tape-wrap h1{position:relative;z-index:1;margin:0}
+}
+.tape-wrap h1{position:relative;margin:0}
 .hl{background-image:linear-gradient(var(--ice),var(--ice));background-repeat:no-repeat;background-size:100% .26em;background-position:0 .86em;padding-inline:4px}
 
 /* المتر يلتف حول الكلمة: خلفي ثم أمامي */
-.wrap-word{position:relative;display:inline-block;isolate:true}
-.wrap-word::after{
-  content:"";position:absolute;z-index:3;left:-8px;right:-12px;top:82%;
-  height:12px;transform:rotate(-4deg);
-  background-image:
-    repeating-linear-gradient(90deg,#13100E 0 1.5px,transparent 1.5px 11px),
-    linear-gradient(#FFD34D,#FFD34D);
-  background-size:100% 5px,100% 100%;
-  background-repeat:no-repeat,no-repeat;
-  border-top:1.5px solid rgba(19,16,14,.55);
-  border-bottom:1.5px solid rgba(19,16,14,.55);
-  border-radius:2px;
-  box-shadow:0 3px 0 rgba(19,16,14,.15);
-  pointer-events:none;
-}
-.wrap-word::before{
-  content:"";position:absolute;z-index:3;left:-20px;top:74%;width:22px;height:22px;
-  border-radius:50%;border:7px solid #FFD34D;border-left-color:transparent;
-  filter:drop-shadow(1px 2px 0 rgba(19,16,14,.2));
-}
+
+
+
 </style>
 </head>
 <body>
@@ -170,20 +153,7 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
     <div>
       <span class="pill">منصة سعودية · تعمل بالذكاء الاصطناعي</span>
       <div class="tape-wrap">
-        <h1>فرص على <span class="wrap-word">مقاسك</span></h1>
-        <svg class="tape" viewBox="0 0 640 96" fill="none" aria-hidden="true">
-          <defs>
-            <pattern id="tapePat" width="20" height="26" patternUnits="userSpaceOnUse">
-              <rect width="20" height="26" fill="#FFD34D"/>
-              <rect x="0" y="0" width="2" height="9" fill="#13100E"/>
-              <rect x="10" y="0" width="2" height="15" fill="#13100E"/>
-              <rect x="0" y="0" width="20" height="2" fill="#13100E" opacity=".45"/>
-              <rect x="0" y="24" width="20" height="2" fill="#13100E" opacity=".45"/>
-            </pattern>
-          </defs>
-          <path d="M6 44 C130 74 250 18 372 40 C470 58 552 70 610 34 C632 22 634 8 618 6"
-                stroke="url(#tapePat)" stroke-width="26" stroke-linecap="round"/>
-        </svg>
+        <h1>فرص على مقاسك</h1>
       </div>
       <p class="sub">تقرأ المنصة سيرتك، وتستخرج منها خبراتك ومهاراتك، ثم ترشّح لك الوظائف التي تناسبها من عدة مصادر، وتُعدّ نسخة معدّلة من سيرتك وخطاب تقديم لكل وظيفة تختارها — اعتماداً على ما ذكرته فعلاً، دون إضافة.</p>
       <div class="cta-row">

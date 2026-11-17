@@ -1,0 +1,198 @@
+/* Presentation overrides; existing utility classes and behavior remain intact. */
+@font-face{font-family:"IBM Plex Sans Arabic";src:url('../redesign/fonts/plex-arabic-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url('../redesign/fonts/plex-arabic-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
+:root,html.dark,html.afaq-design{--canvas:var(--afq-text);--surface:var(--afq-text);--subtle:var(--afq-text-dim);--line:var(--afq-text-mute);--line-strong:var(--afq-teal);--ink:var(--afq-bg);--muted:var(--afq-surface);--accent:var(--afq-teal);--success:var(--afq-teal)}
+html.dark{--canvas:var(--afq-bg);--surface:var(--afq-surface);--subtle:var(--afq-bg-soft);--line:var(--afq-glass-line);--line-strong:var(--afq-text-mute);--ink:var(--afq-text);--muted:var(--afq-text-dim);--success:var(--afq-mint);color-scheme:dark}
+html:not(.dark){color-scheme:light}
+html body,html.afq-force-dark body{font-family:var(--afq-font-ui);background:var(--canvas)!important;color:var(--ink)!important}
+body :is(h1,h2,h3){font-family:var(--afq-font-display);font-weight:800;color:var(--ink)}
+#appNav{position:sticky;top:0;z-index:40;background:var(--canvas);color:var(--ink)}
+#appNav>div:first-child{margin-inline-start:var(--afq-rail);padding-inline:24px;border-color:var(--line)}
+#appNav>div:first-child>div{max-width:var(--afq-max);margin-inline:auto;min-height:84px;height:auto;gap:16px;padding-block:12px;flex-wrap:wrap}
+#appNav>div:first-child>div>div:first-child{margin:0;max-width:none}
+.horizon-header-brand{font-family:var(--afq-font-display);color:var(--ink)}
+#appNav button{min-width:44px;min-height:44px}
+.afq-command{display:flex;align-items:center;gap:12px;flex:1 1 240px;max-width:520px;border:1px solid var(--line);border-radius:var(--afq-radius-sm);background:var(--surface);padding:0 14px;color:var(--muted)}
+.afq-command input{width:100%;min-width:0;min-height:46px;background:none;border:0;outline:none;color:var(--ink);font:inherit}
+.afq-command:focus-within{outline:2px solid var(--afq-teal);outline-offset:3px}
+.afq-command kbd{white-space:nowrap;font-size:12px;color:var(--muted)}
+#sectionNav{position:fixed;inset-block:0;inset-inline-start:0;width:var(--afq-rail);z-index:60;background:var(--afq-bg-soft)!important;border-inline-end:1px solid var(--afq-glass-line);overflow-x:hidden;overflow-y:auto;transition:width .24s var(--afq-ease);box-shadow:var(--afq-shadow-soft);color:var(--afq-text)}
+#sectionNav:hover{width:var(--afq-rail-open)}
+#sectionNav .horizon-sidebar-brand{display:flex;align-items:center;gap:18px;padding:20px 16px;white-space:nowrap;min-height:84px;font:800 28px var(--afq-font-display)}
+#sectionNav .horizon-brand-icon{flex:0 0 44px;width:44px;height:44px;background:var(--afq-grad-main);color:var(--afq-bg);border-radius:var(--afq-radius-sm)}
+#sectionNav .horizon-sidebar-brand>div{opacity:0;transition:opacity .2s var(--afq-ease)}
+#sectionNav:hover .horizon-sidebar-brand>div{opacity:1}
+#sectionNav :is(.horizon-sidebar-label,.horizon-sidebar-note){display:none}
+#mainTabs{display:flex;flex-direction:column;gap:12px;padding:0 10px 20px;margin:0;overflow:visible;max-width:none}
+.afq-nav-group{display:flex;flex-direction:column;gap:6px;padding-block:8px;border-block-start:1px solid var(--afq-glass-line)}
+.afq-group-label{height:20px;padding-inline:14px;font-size:11px;color:var(--afq-text-dim);opacity:0;white-space:nowrap}
+#sectionNav:hover .afq-group-label{opacity:1}
+#mainTabs .tab-btn{position:relative;display:flex;flex:none;align-items:center;justify-content:flex-start;gap:16px;width:100%;min-height:46px;padding:10px 18px;border-radius:var(--afq-radius-sm);white-space:nowrap;text-align:start;font-size:13px;color:var(--afq-text-dim);background:none}
+#mainTabs .tab-btn.hidden{display:none}
+#mainTabs .tab-btn>i{flex:0 0 20px;width:20px;font-size:18px;color:inherit}
+#mainTabs .tab-btn>span{opacity:0;transition:opacity .18s var(--afq-ease);margin:0}
+#sectionNav:hover #mainTabs .tab-btn>span{opacity:1}
+#mainTabs .tab-btn[aria-selected=true],#mainTabs .tab-btn.active,html.afq-force-dark #mainTabs .tab-btn.active{background:var(--afq-surface)!important;color:var(--afq-mint)!important}
+#mainTabs .tab-btn:is(:hover,:focus-visible){background:var(--afq-surface-2);color:var(--afq-text)}
+#mainTabs .tab-btn::after{display:none!important}
+#mainContent.workspace-main{margin-inline-start:var(--afq-rail);margin-inline-end:0;padding:24px;max-width:calc(var(--afq-max) + var(--afq-rail) + 48px);min-width:0}
+#mainContent .afq-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--afq-gap);align-items:stretch;margin-bottom:24px;min-height:0;max-width:var(--afq-max)}
+#mainContent .afq-card,#mainContent .tab-content>.bg-white,#mainContent .job-card{border:1px solid var(--line);border-radius:var(--afq-radius);background:color-mix(in srgb,var(--surface) 85%,transparent);backdrop-filter:blur(14px);box-shadow:var(--afq-shadow-soft);transition:transform .25s var(--afq-ease),border-color .25s var(--afq-ease);min-width:0}
+html.afq-force-dark #mainContent .afq-card{background:var(--afq-glass);border-color:var(--afq-glass-line)}
+@media(hover:hover){#mainContent .afq-card:hover,#mainContent .job-card:hover{transform:translateY(-3px);border-color:var(--afq-teal);box-shadow:var(--afq-shadow)}}
+#mainContent .afq-hero{position:relative;isolation:isolate;overflow:hidden;grid-column:span 6;flex:auto;max-width:none;min-height:270px;padding:24px}
+.afq-hero>*:not(.afq-aurora){position:relative;z-index:1}
+.afq-aurora{position:absolute;inset:-40%;z-index:-1;background:var(--afq-grad-aurora);filter:blur(80px);opacity:.5;animation:afq-aurora 24s var(--afq-ease) infinite alternate;pointer-events:none}
+@keyframes afq-aurora{from{transform:translate(-12%,8%) rotate(-12deg) scale(.85)}to{transform:translate(12%,-8%) rotate(18deg) scale(1.1)}}
+#mainContent .workspace-heading h1,body[data-workspace-tab=search] #mainContent .workspace-heading h1{font-family:var(--afq-font-display);font-size:clamp(28px,3vw,42px);font-weight:800;line-height:1.4;letter-spacing:0;white-space:pre-line;margin:8px 0 12px}
+.afq-gradient-word{background:var(--afq-grad-main);background-clip:text;-webkit-background-clip:text;color:transparent}
+#mainContent .workspace-heading p{font-size:14px;line-height:1.85;margin:0;color:var(--muted);max-width:none}
+.horizon-heading-copy,.horizon-heading-foot{min-height:0}
+.horizon-heading-foot{margin-top:16px;font-size:12px;color:var(--muted)}
+#mainContent .afq-bento .horizon-compass{display:block}
+.afq-bento .horizon-compass>:not(.horizon-stats),.afq-bento .horizon-compass-arrow{display:none}
+#mainContent .afq-stat{grid-column:span 3;padding:24px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.afq-stat>i{font-size:22px;color:var(--afq-teal)}
+html.afq-force-dark .afq-stat>i{color:var(--afq-mint)}
+#mainContent .afq-stat strong{font:600 44px/1.4 var(--afq-font-ui);font-variant-numeric:tabular-nums;color:var(--ink)}
+#mainContent .afq-stat>span{font-size:14px;color:var(--ink)}
+#mainContent .afq-stat p{font-size:12px;color:var(--muted)}
+.afq-activity{grid-column:span 8;padding:24px}
+.afq-tasks{grid-column:span 4;padding:24px}
+.afq-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.afq-card-heading h2{font-size:20px;margin:0}
+.afq-card-heading>i{color:var(--afq-text-mute)}
+.afq-empty{display:flex;align-items:center;gap:20px;margin:20px 0}
+.afq-empty h3{font-size:18px;margin:0 0 8px}
+.afq-empty-icon{display:grid;place-items:center;width:60px;height:60px;flex-shrink:0;border-radius:var(--afq-radius);font-size:30px;color:var(--afq-mint);background:var(--afq-surface)}
+.afq-link{min-height:44px;color:var(--afq-teal);font-weight:600}
+html.afq-force-dark .afq-link{color:var(--afq-mint)}
+.afq-task{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;width:100%;border-block-start:1px solid var(--line);margin-top:12px;padding-block:12px;text-align:start;color:var(--ink);font-size:13px}
+.afq-task>span:first-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.afq-task>span:nth-child(2){flex:1}
+/* Preview nodes retain their ids and handlers; the dashboard uses the same bento. */
+#mainContent .afq-bento :is(.orbit-scene-card,.orbit-scene-footer,.orbit-scene-controls){display:contents}
+.afq-bento :is(.orbit-scene-stage,.scene-interface,#orbitMotion,#replay){display:none}
+#mainContent .horizon-job-feed{max-width:none}
+[data-afq-reveal].afq-pending{opacity:0;transform:translateY(12px)}
+[data-afq-reveal]{transition:opacity .5s var(--afq-ease),transform .5s var(--afq-ease)!important}
+@media(min-width:1490px){#mainContent.workspace-main{margin-inline-end:auto;margin-inline-start:calc(var(--afq-rail) + (100vw - var(--afq-rail) - var(--afq-max) - 48px)/2)}}
+@media(max-width:1100px){#mainContent .afq-hero{grid-column:span 12;min-height:220px}#mainContent .afq-stat{grid-column:span 6}.afq-activity{grid-column:span 7}.afq-tasks{grid-column:span 5}#appNav>div:first-child>div>div:first-child{display:none}}
+@media(max-width:600px){#mainContent.workspace-main{padding:16px 12px}#appNav>div:first-child{padding-inline:12px}#appNav>div:first-child>div{gap:10px;padding-block:12px;min-height:0}#appNav>div:first-child>div>.afq-command{display:flex;order:2;flex-basis:100%;max-width:none}#appNav>div:first-child>div>div:last-child{flex-wrap:wrap;gap:8px;margin:0}.afq-command input{font-size:16px}#mainContent .afq-bento{gap:12px}#mainContent :is(.afq-stat,.afq-hero,.afq-activity,.afq-tasks){grid-column:span 12;padding:20px}#mainContent .afq-stat{min-height:0;display:grid;grid-template-columns:1fr auto;gap:8px 16px}#mainContent .afq-stat strong{grid-column:2;grid-row:1 / span 2;font-size:36px}#mainContent .afq-stat p{grid-column:span 2}.afq-empty{align-items:flex-start;gap:12px}.afq-empty-icon{width:44px;height:44px}.afq-command kbd{display:none}#sectionNav .horizon-sidebar-brand{padding-block:16px}#mainTabs{gap:8px}.afq-nav-group{padding-block:4px}}
+@media(prefers-reduced-motion:reduce){.afq-aurora{animation:none!important}#mainContent [data-afq-reveal],#mainContent [data-afq-reveal].afq-pending{opacity:1;transform:none;transition:none!important}#sectionNav,#sectionNav *{transition:none!important}#mainContent .afq-card:hover{transform:none}html{scroll-behavior:auto!important}}
+/* Accessible source values stay final; only the decorative number animates. */
+#mainContent .afq-stat strong[data-afq-display]{font-size:0}
+#mainContent .afq-stat strong[data-afq-display]::after{content:attr(data-afq-display);font-size:44px}
+
+@media(max-width:600px){#mainContent .afq-stat strong[data-afq-display]::after{font-size:34px}}
+#mainTabs .tab-btn>i{display:inline-block!important}
+#sectionNav .orbit-mobile-navigation-heading{display:none}
+html.orbit-preview #sectionNav{inset-block:0;inset-inline-start:0;border-radius:0;display:block;max-width:none}
+html.orbit-preview #sectionNav #mainTabs{display:flex!important;max-height:none;visibility:visible;opacity:1}
+.afq-command-stats{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.afq-command-stats>span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+@media(max-width:600px){#appNav>div:first-child>div>.afq-command-stats{display:none}}
+
+.afq-hero{overflow:hidden}
+.afq-hero .afq-aurora{inset:-30%}
+#mainContent .afq-stat{padding:20px 22px;min-height:0}
+
+/* إصلاحات الشريط العلوي */
+#appNav > div:first-child > div{display:flex;flex-wrap:wrap;align-items:center;column-gap:18px;row-gap:10px}
+#appNav .horizon-breadcrumb{display:none}
+#appNav .afq-command{order:1;flex:1 1 340px;max-width:560px}
+#appNav .afq-command-stats{order:2}
+#appNav > div:first-child > div > div:last-child{order:3;margin-inline-start:auto}
+@media(min-width:1024px){#appNav .horizon-breadcrumb{display:none !important}}
+
+/* كثافة اللوحة: بطل 7 أعمدة، إحصاءات مدمجة 5 */
+#mainContent .afq-bento .afq-hero{grid-column:span 7}
+#mainContent .afq-bento .horizon-compass{grid-column:span 5;display:block;padding:0;background:none;border:0}
+#mainContent .horizon-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;height:100%}
+#mainContent .afq-stat{min-height:0;padding:18px;display:grid;grid-template-rows:auto auto 1fr;gap:6px;align-content:start}
+#mainContent .afq-stat strong{font-size:38px;line-height:1}
+#mainContent .afq-stat p{font-size:12.5px;line-height:1.6;color:var(--afq-text-mute);margin:0}
+#mainContent .afq-hero{padding:32px;display:flex;flex-direction:column;justify-content:center}
+#mainContent .afq-hero h1{font-size:clamp(28px,3.2vw,44px);line-height:1.25;margin:14px 0 12px}
+#mainContent .afq-hero p{max-width:52ch;font-size:15px;line-height:1.9;color:var(--afq-text-dim)}
+@media(max-width:1100px){#mainContent .afq-bento .afq-hero,#mainContent .afq-bento .horizon-compass{grid-column:span 12}}
+
+/* الوضع الداكن الافتراضي */
+html.afq-force-dark body{background:var(--afq-bg)!important;color:var(--afq-text)!important}
+html.afq-force-dark #appNav,html.afq-force-dark #mainContent{background:var(--afq-bg)!important}
+html.afq-force-dark .afq-hero{background:linear-gradient(135deg,#0e2c40 0%,#0b3954 48%,#07474f 100%)!important;border-color:rgba(126,240,201,.22)!important}
+html.afq-force-dark .afq-hero h1{color:#f2fbff}
+html.afq-force-dark .afq-hero p{color:#c9e2f1}
+html.afq-force-dark .afq-hero .afq-aurora{opacity:.34;filter:blur(90px)}
+html.afq-force-dark #mainContent .afq-card,html.afq-force-dark #mainContent .job-card,html.afq-force-dark #mainContent .tab-content>.bg-white{background:rgba(11,57,84,.62)!important;border-color:rgba(191,215,234,.14)!important;color:var(--afq-text)}
+html.afq-force-dark #mainContent h1,html.afq-force-dark #mainContent h2,html.afq-force-dark #mainContent h3{color:#eaf4fb}
+html.afq-force-dark #mainContent p,html.afq-force-dark #mainContent span,html.afq-force-dark #mainContent label{color:#c3d9e8}
+html.afq-force-dark .horizon-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html.afq-force-dark #mainContent .afq-stat{background:rgba(14,68,99,.55)!important;border:1px solid rgba(126,240,201,.16)!important}
+html.afq-force-dark #mainContent .afq-stat strong{color:var(--afq-mint)}
+
+/* تباين الوضع الداكن */
+html.afq-force-dark .afq-command{background:rgba(14,68,99,.55);border-color:rgba(191,215,234,.18);color:#bfd7ea}
+html.afq-force-dark .afq-command input{background:transparent!important;color:#eaf4fb!important;border:0!important}
+html.afq-force-dark .afq-command input::placeholder{color:#7d9cb1!important}
+html.afq-force-dark .afq-command-stats,html.afq-force-dark .afq-command-stats span{color:#a8c4d6!important}
+html.afq-force-dark #appNav,html.afq-force-dark #appNav *{color:#dbeaf5}
+html.afq-force-dark #appNav button,html.afq-force-dark #appNav a{color:#dbeaf5}
+html.afq-force-dark .horizon-stats{gap:16px}
+html.afq-force-dark #mainContent .afq-stat{min-height:136px!important;align-content:center;justify-items:start;padding:22px}
+html.afq-force-dark #mainContent .afq-stat strong{font-size:52px!important;letter-spacing:-1px}
+html.afq-force-dark #mainContent .afq-stat span{font-size:14px;font-weight:600;color:#eaf4fb}
+html.afq-force-dark #mainContent .afq-stat p{font-size:12.5px;color:#8fadc1}
+html.afq-force-dark .orbit-primary-link,html.afq-force-dark #orbitPrimaryAction{background:var(--afq-grad-main)!important;color:#05222c!important;font-weight:800!important;border:0!important}
+html.afq-force-dark #mainTabs .tab-btn{color:#9fbccd}
+html.afq-force-dark #mainTabs .tab-btn.active,html.afq-force-dark #mainTabs .tab-btn[aria-selected=true]{background:rgba(126,240,201,.12)!important;color:#7ef0c9!important}
+
+/* إصلاح تكرار الأرقام: النص الخام مخفي والقيمة تُرسم مرة واحدة */
+html.afq-force-dark #mainContent .afq-stat strong[data-afq-display]{color:transparent!important;font-size:0!important}
+html.afq-force-dark #mainContent .afq-stat strong[data-afq-display]::after{content:attr(data-afq-display)!important;font-size:52px!important;line-height:1;color:var(--afq-mint)!important;display:block}
+/* شارات الشريط العلوي */
+html.afq-force-dark #userHeaderBadge{background:rgba(14,68,99,.65)!important;color:#eaf4fb!important;border:1px solid rgba(126,240,201,.18)!important}
+html.afq-force-dark #userHeaderBadge *,html.afq-force-dark #headerUserName{color:#eaf4fb!important}
+html.afq-force-dark #aiStatusBadge{background:rgba(126,240,201,.14)!important;color:#7ef0c9!important}
+html.afq-force-dark #aiStatusBadge *{color:#7ef0c9!important}
+html.afq-force-dark #appNav .afq-command-stats span,html.afq-force-dark #appNav .afq-command-stats i{color:#9fbccd!important}
+
+/* زر البطل */
+html.afq-force-dark #mainContent .afq-hero a,html.afq-force-dark #mainContent .afq-hero button{background:linear-gradient(135deg,#087e8b,#7ef0c9)!important;color:#05222c!important;border:0!important;font-weight:800!important;box-shadow:0 10px 26px rgba(8,126,139,.35)!important}
+html.afq-force-dark #mainContent .afq-hero a:hover{transform:translateY(-1px)}
+/* الجوال */
+@media(max-width:600px){
+  #sectionNav{width:56px}
+  #appNav>div:first-child{margin-inline-start:56px;padding-inline:10px}
+  #mainContent.workspace-main{margin-inline-start:56px!important;padding:14px 12px}
+  #mainContent .afq-hero{padding:22px 18px}
+  #mainContent .afq-hero h1{font-size:26px}
+  #mainContent .horizon-stats{grid-template-columns:1fr!important}
+  #mainContent .afq-stat{grid-template-columns:1fr auto!important;align-items:center;min-height:0!important;padding:16px}
+  #mainContent .afq-stat strong[data-afq-display]::after{font-size:34px!important}
+  #appNav .afq-command{order:1;flex-basis:100%}
+  #appNav .afq-command-stats{display:none}
+}
+
+/* شارات الشريط: مضغوطة وواضحة */
+html.afq-force-dark #appNav .flex.items-center.space-x-3 > *{border-radius:12px}
+html.afq-force-dark #appNav button[aria-label],html.afq-force-dark #appNav .theme-toggle{background:rgba(14,68,99,.55)!important;border:1px solid rgba(191,215,234,.16)!important;color:#dbeaf5!important}
+html.afq-force-dark #headerUserName{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){html.afq-force-dark #userHeaderBadge{padding:4px 8px}html.afq-force-dark #headerUserName{max-width:72px}}
+/* بطاقة منطقة البحث: لا حشو ميت */
+html.afq-force-dark #mainContent .tab-content > section:first-child,
+html.afq-force-dark #mainContent #searchBasics{margin-bottom:18px}
+html.afq-force-dark #mainContent h2.section-title,html.afq-force-dark #mainContent .section-title{margin:0 0 10px}
+
+/* كثافة أعلى: تقليل الفراغ داخل البطاقات */
+html.afq-force-dark #mainContent .afq-stat{min-height:120px!important;display:grid!important;grid-template-columns:1fr auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:2px 12px;padding:18px 20px!important}
+html.afq-force-dark #mainContent .afq-stat i{grid-column:2;grid-row:1;font-size:18px;color:#7ef0c9;opacity:.85}
+html.afq-force-dark #mainContent .afq-stat strong{grid-column:2;grid-row:2;font-size:36px!important}
+html.afq-force-dark #mainContent .afq-stat strong[data-afq-display]::after{font-size:36px!important}
+html.afq-force-dark #mainContent .afq-stat span{grid-column:1;grid-row:1;font-size:14px;font-weight:700}
+html.afq-force-dark #mainContent .afq-stat p{grid-column:1;grid-row:2;font-size:12px;margin:0;color:#8fadc1}
+html.afq-force-dark #mainContent .afq-activity{min-height:0!important;padding:24px!important;display:flex;flex-direction:column;justify-content:center}
+html.afq-force-dark #mainContent .afq-tasks{min-height:0!important;padding:22px!important}
+html.afq-force-dark #appNav .afq-command-stats span{color:#b6cfdf!important;font-size:12px}
+/* الشارات */
+html.afq-force-dark #appLangToggle,html.afq-force-dark #themeToggle{background:rgba(14,68,99,.55)!important;color:#dbeaf5!important;border:1px solid rgba(191,215,234,.16)!important}

@@ -3,7 +3,7 @@
 AI Job Search - Multi-User Web Application with Keycloak Authentication
 Features:
   - Keycloak OpenID Connect authentication & role-based access
-  - Public registration disabled (Admin-only user creation)
+  - Public registration via a restricted Keycloak service account
   - Dedicated admin portal to create and manage users via Keycloak Admin REST API
   - Strict multi-tenant isolation: each user has completely isolated data
     (profile.json, job_search_tracker.csv, cover letters) in user_spaces/<user_id>/
@@ -59,7 +59,7 @@ from cv_parser import (
     split_sections,
     _SKILL_PATTERNS,
 )
-from cv_library import CVLibrary, CVLibraryError, CV_MATCHING_FIELDS, CV_LIST_FIELDS, MAX_TEXT_CHARS, display_filename, validate_docx_archive
+from cv_library import CVLibrary, CVLibraryError, CV_MATCHING_FIELDS, CV_FACT_FIELDS, CV_LIST_FIELDS, MAX_TEXT_CHARS, display_filename, validate_docx_archive
 from market_insights import MarketCorpus, resume_evaluation
 from career_engine import build_career_graph
 from market_taxonomy import (
@@ -75,6 +75,7 @@ from operational_events import degraded, source_warning, search_recovery
 from web_observability import install as install_observability, observe_user, is_owner
 
 from job_archive import CERTIFICATES, JobArchive, required_years
+from salary_filter import normalize_salary, salary_value, salary_matches
 import bayt_search
 import jadarat_search
 import tanqeeb_search
@@ -149,6 +150,8 @@ KEYCLOAK_ISSUER_URL = os.environ.get(
 )
 KEYCLOAK_ADMIN_USER = os.environ.get("KEYCLOAK_ADMIN_USER", "admin")
 KEYCLOAK_ADMIN_PASS = os.environ.get("KEYCLOAK_ADMIN_PASS", "admin_secret")
+KEYCLOAK_SIGNUP_CLIENT_ID = os.environ.get("KEYCLOAK_SIGNUP_CLIENT_ID", "")
+KEYCLOAK_SIGNUP_CLIENT_SECRET = os.environ.get("KEYCLOAK_SIGNUP_CLIENT_SECRET", "")
 
 MAX_CV_BYTES = 5 * 1024 * 1024
 AUTH_STATE_DIR = Path(os.environ.get("AUTH_STATE_DIR", str(ROOT / ".runtime" / "auth")))
@@ -282,7 +285,8 @@ _AUTH_STORE = _AuthSessionStore(AUTH_STATE_DIR)
 TRACKER_COLUMNS = [
     "date", "company", "sector", "role", "role_type", "channel",
     "status", "contact_person", "fit_rating", "notes",
-    "cv_file", "cover_letter_file", "source", "deadline"
+    "cv_file", "cover_letter_file", "source", "deadline",
+    "job_id", "drafted_at", "submitted_at", "follow_up_at"
 ]
 
 # --- Keycloak Admin API Helper ---
@@ -638,7 +642,7 @@ def _auth_expiry_metadata():
 
 @app.after_request
 def _apply_performance_and_security_headers(response):
-    if request.path.startswith("/api/auth/"):
+    if request.path.startswith("/api/auth/") or request.path == "/api/signup":
         response.headers["Cache-Control"] = "no-store"
         response.headers["Pragma"] = "no-cache"
     elif request.path.startswith("/static/"):
@@ -676,6 +680,12 @@ def _apply_performance_and_security_headers(response):
                 response.headers["Content-Length"] = len(compressed)
                 response.headers["Vary"] = "Accept-Encoding"
     return response
+
+
+from signup_routes import register_signup
+
+register_signup(app, keycloak_url=KEYCLOAK_URL, realm=KEYCLOAK_REALM,
+                client_id=KEYCLOAK_SIGNUP_CLIENT_ID, client_secret=KEYCLOAK_SIGNUP_CLIENT_SECRET)
 
 
 @app.route("/api/auth/login", methods=["POST"])
@@ -967,6 +977,7 @@ PROFILE_EDITABLE_FIELDS = {
     "experience", "projects", "achievements", "certifications",
     "completed_milestone_skills", "experience_entries",
     "structured_certifications", "structured_projects",
+    "minimum_salary",
 }
 
 
@@ -1099,6 +1110,8 @@ def api_profile(user):
         if not isinstance(data, dict):
             return jsonify({"error": "Profile must be an object"}), 400
         try:
+            if "minimum_salary" in data:
+                data["minimum_salary"] = normalize_salary(data["minimum_salary"])
             if "experience_years" in data:
                 if isinstance(data["experience_years"], bool):
                     raise ValueError("Experience must be a number")
@@ -1155,7 +1168,10 @@ def api_profile(user):
         active_id = listing.get("active_cv_id") if isinstance(listing, dict) else None
         active_cv = library.get(active_id) if active_id else None
         if active_cv:
-            library.save_profile(active_cv["id"], {k: profile[k] for k in profile if k in CV_MATCHING_FIELDS})
+            changes = {k: profile[k] for k in data if k in CV_FACT_FIELDS}
+            if "certifications" in data:
+                changes["structured_certifications"] = profile["structured_certifications"]
+            library.save_profile(active_cv["id"], changes)
         return jsonify({"success": True, "profile": profile})
 
     return jsonify(load_profile(user))
@@ -1251,7 +1267,8 @@ def api_cv_upload(user):
         profile = save_profile(user, _candidate_context(user, cv_meta["id"]))
     else:
         profile = _candidate_context(user)
-    return jsonify({"success": True, "cv": cv_meta, "profile": profile, **library.listing()})
+    return jsonify({"success": True, "cv": cv_meta, "profile": profile,
+                    "confirmation_url": f"/api/cvs/{cv_meta['id']}/confirm", **library.listing()})
 
 
 @app.route("/api/cv", methods=["DELETE"])
@@ -1299,6 +1316,22 @@ def api_cvs_modify(user, cv_id):
     if cv["is_active"]:
         save_profile(user, _candidate_context(user, cv_id))
     return jsonify({"success": True, "cv": cv, **library.listing()})
+
+
+@app.route("/api/cvs/<cv_id>/confirm", methods=["GET", "POST"])
+@login_required
+def api_cvs_confirm(user, cv_id):
+    library = _cv_library(user)
+    if request.method == "GET":
+        return jsonify(cv=library.get(cv_id), document=library.review_document(cv_id))
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="Confirmation must be an object"), 400
+    cv = library.confirm(cv_id, data.get("revision"), data.get("confirmed"))
+    profile = _candidate_context(user)
+    if cv["is_active"]:
+        save_profile(user, profile)
+    return jsonify(success=True, cv=cv, profile=profile, **library.listing())
 
 
 @app.route("/api/cvs/<cv_id>/download", methods=["GET"])
@@ -1394,30 +1427,29 @@ def _candidate_context(user, cv_id=None):
     if not cv:
         profile["career_graph"] = build_career_graph(profile)
         return profile
-    parsed = cv.get("parsed") or {}
-    cv_profile = library.profile_for(cv["id"])
-    combined = apply_cv_to_profile(dict(profile), parsed)
-    cv_raw_text = library.text(cv["id"])[:60000]
-    sections = split_sections(cv_raw_text)
-    for field, section in (("experience", "experience"), ("projects", "projects"), ("achievements", "awards")):
-        if sections.get(section):
-            combined[field] = sections[section][:4500]
-    if cv_profile:
-        combined.update(cv_profile)
-    # Ensure explicit profile.json user edits take precedence over parsed CV
-    # Track user-edited fields explicitly so cleared fields ([], "") are respected,
-    # and stale profiles don't overwrite newly uploaded CVs unless explicitly edited.
-    user_edited_fields = set(profile.get("user_edited_fields") or [])
-    for field in PROFILE_EDITABLE_FIELDS:
-        if field in user_edited_fields and field in profile:
-            combined[field] = profile[field]
-        elif profile.get("profile_source") == "manual_edit" and field in profile and profile[field]:
-            combined[field] = profile[field]
+    from resume_career import confirmed_profile
+    combined = dict(profile)
+    # Saved profiles may contain an older automatically extracted CV. Clear
+    # qualifications before adding only facts from the confirmed revision.
+    for field in CV_FACT_FIELDS - {"target_roles"}:
+        combined.pop(field, None)
+    current = (cv.get("confirmation_status") == "confirmed" and
+               cv.get("confirmed_revision") == cv.get("revision", 1))
+    facts = confirmed_profile(cv["confirmed_document"]) if current else {}
+    combined.update(facts)
+    if isinstance(combined.get("languages"), list):
+        combined["languages"] = [" — ".join(str(row.get(k)) for k in ("language", "fluency") if row.get(k))
+                                 if isinstance(row, dict) else row for row in combined["languages"]]
+    combined.setdefault("name", user["name"])
+    combined.setdefault("email", user["email"])
+    combined.setdefault("skills", [])
     combined["target_roles"] = profile.get("target_roles") or cv.get("target_roles", [])
     combined["cv_id"] = cv["id"]
+    combined["cv_revision"] = cv.get("confirmed_revision") if current else None
+    combined["cv_confirmation_status"] = cv.get("confirmation_status", "pending_confirmation")
     combined["cv_name"] = cv["name"]
     combined["cv_updated_at"] = cv["uploaded_at"]
-    combined["career_graph"] = build_career_graph(combined, parsed, cv_text=cv_raw_text)
+    combined["career_graph"] = build_career_graph(combined)
     return combined
 
 
@@ -1460,7 +1492,19 @@ def api_bookmarks(user):
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
         return jsonify({"success": True, "bookmark": bookmark})
-    return jsonify({"bookmarks": store.bookmarks()})
+    jobs = store.bookmarks()
+    profile = _candidate_context(user)
+    try:
+        flags = _job_archive().search_flags()
+    except Exception:
+        flags = {}
+    for job in jobs:
+        fit = evaluate_job_match(job.get("title", ""), job.get("company", ""), job.get("description", ""),
+                                 job.get("skills", []), profile, job_location=job.get("location", ""))
+        job["match_reason"] = next(iter(fit["strengths"]), "لا تتوفر حقائق كافية لتحديد الملاءمة")
+        job["top_gap"] = next(iter(fit["gaps"]), "لا توجد فجوة محددة من المعلومات المتاحة")
+        job["last_verified_at"] = flags.get(str(job.get("job_id") or job["id"]), {}).get("last_verified_at")
+    return jsonify({"bookmarks": jobs})
 
 
 @app.route("/api/bookmarks/<bookmark_id>", methods=["DELETE"])
@@ -1504,6 +1548,10 @@ def api_job_detail(user):
     body = re.sub(r"</(?:p|li|div|h[1-6])>|<br\s*/?>", "\n", body, flags=re.I)
     body = html.unescape(re.sub(r"<[^>]+>", " ", body)).strip()
     if body:
+        try:
+            job["last_verified_at"] = _job_archive().mark_verified(identity)
+        except Exception as exc:
+            app.logger.warning("job verification write failed: %s", type(exc).__name__)
         job["description"] = body[:15000] + "\n[Posting excerpt: middle omitted]\n" + body[-15000:] if len(body) > 30000 else body
     # The public source supplies the body; no supplied job URL is fetched.
     job["id"] = identity
@@ -1551,7 +1599,7 @@ def api_tracker_get(user):
         st = (r.get("status") or "").strip().lower()
         if st in ("drafted",):
             stats["drafted"] += 1
-        elif st in ("applied", "active"):
+        elif st in ("submitted", "applied", "active"):
             stats["applied"] += 1
         elif st in ("interview",):
             stats["interview"] += 1
@@ -1565,7 +1613,10 @@ def api_tracker_get(user):
             # Preserve historical values, but never recast an unknown value as rejection.
             stats["unknown"] += 1
 
-    response = jsonify({"applications": rows, "stats": stats, "revision": revision})
+    reminders = [{"application_id": row["_id"], "company": row["company"], "role": row["role"],
+                  "due_at": row["follow_up_at"]} for row in rows if row.get("follow_up_at") and
+                 row.get("status") in {"submitted", "applied", "active"}]
+    response = jsonify({"applications": rows, "stats": stats, "revision": revision, "reminders": reminders})
     response.set_etag(revision)
     response.headers["Cache-Control"] = "no-store"
     return response
@@ -1599,7 +1650,9 @@ def api_tracker_add(user):
         "cv_file": data.get("cv_file") or "",
         "cover_letter_file": data.get("cover_letter_file") or "",
         "source": data.get("source") or "",
-        "deadline": data.get("deadline") or ""
+        "deadline": data.get("deadline") or "",
+        "job_id": data.get("job_id") or "",
+        "submitted_at": data.get("submitted_at") or ""
     }
 
     added = TrackerStore(tracker_csv, TRACKER_COLUMNS).add(
@@ -2470,6 +2523,18 @@ def _job_is_expired(item, *, now=None):
                     return True
         except ValueError:
             pass
+    if item.get("expired") is True or str(item.get("status") or "").lower() in {"expired", "closed", "removed"}:
+        return True
+    last_seen = item.get("last_seen_at")
+    if last_seen:
+        try:
+            seen = datetime.fromisoformat(str(last_seen).replace("Z", "+00:00"))
+            if seen.tzinfo is None:
+                seen = seen.replace(tzinfo=zone)
+            if seen < now - timedelta(days=30):
+                return True
+        except ValueError:
+            pass
     posted = str(item.get("date") or item.get("postedDate") or item.get("publishDate") or "")[:10]
     try:
         if posted and date.fromisoformat(posted) < today - timedelta(days=45):
@@ -2543,16 +2608,17 @@ def api_search(user):
         if not isinstance(locations, list) or len(locations) > 4 or any(not isinstance(x, str) or len(x) > 160 for x in locations):
             raise ValueError("Select up to four locations")
         locations = list(dict.fromkeys(x.strip() for x in locations if x.strip()))
-        if saudi_only:
+        if saudi_only and not locations:
             # السعودية كاملة بلا حصر بمدينة: بحث واحد على مستوى الدولة يعيد
             # إعلانات من الرياض وجدة والمدينة والدمام… (مُختبر فعلياً على
             # المصدرين). وعميل البحث يستطيع تضييق المدينة من حقل الموقع إن أراد.
             locations = ["Saudi Arabia"]
+        salary_floor = normalize_salary(payload.get("minimum_salary", load_profile(user).get("minimum_salary")))
         explicit_queries, explicit_locations = list(queries), list(locations)
     except (ValueError, TypeError) as exc:
         return jsonify({"error": str(exc), "code": "INVALID_SEARCH_OPTIONS", "results": []}), 400
 
-    profile = load_profile(user)
+    profile = _candidate_context(user)
     cv = load_cv_data(user)
     store = _preference_store(user)
     memory = store.memory()
@@ -2625,6 +2691,13 @@ def api_search(user):
     saved_ids = {j["id"] for j in store.bookmarks()}
     dismissed = set(memory.get("dismissed", []))
     standardized, seen = [], {}
+    archive_flags = {}
+    try:
+        archive = _job_archive()
+        archive_flags = archive.search_flags()
+
+    except Exception as exc:
+        app.logger.warning("job archive write failed: %s", type(exc).__name__)
     for item in raw_results:
         title = str(item.get("title") or item.get("jobTitle") or "Untitled Position")[:240]
         company = str(item.get("company") or item.get("employer") or "Unknown Company")[:240]
@@ -2641,7 +2714,14 @@ def api_search(user):
         if company_filter and not company_matches(company, company_filter):
             continue
         deadline = item.get("deadline") or item.get("valid_until") or item.get("expires_at")
-        if _job_is_expired(item):
+        if saudi_only and not check_job_matches_locations(location, mode, ["Saudi Arabia"]):
+            continue
+        if _job_is_expired(item) or str(item.get("is_duplicate", 0)) == "1":
+            continue
+        archived = archive_flags.get(str(item.get("id") or item.get("jobAdId") or ""), {})
+        if archived.get("is_duplicate") == 1 or _job_is_expired({"deadline": archived.get("deadline")}):
+            continue
+        if not salary_matches(item, salary_floor):
             continue
         fit = evaluate_job_match(title, company, desc, skills, profile, job_location=location)
         if fit["score"] < minimum:
@@ -2655,6 +2735,12 @@ def api_search(user):
                "deadline": deadline or None, "fit_score": fit["score"],
                "fit_band": fit["fit_band"], "fit_band_ar": fit["fit_band_ar"],
                "badge_color": fit["badge_color"], "matched_skills": fit["matched_skills"],
+               "match_reason": next(iter(fit["strengths"]), "لا تتوفر حقائق كافية لتحديد الملاءمة"),
+               "top_gap": next(iter(fit["gaps"]), "لا توجد فجوة محددة من المعلومات المتاحة"),
+               "last_verified_at": item.get("last_verified_at") or datetime.now(timezone.utc).isoformat(timespec="seconds"),
+               "salary": item.get("salary") or salary_value(item), "salary_currency": item.get("salary_currency"),
+               "salary_period": item.get("salary_period"),
+               "salary_status": "known" if salary_value(item) else "غير معلوم",
                "matched_queries": [item.get("search_query", "")]}
         identity = job_identity(job)
         if personalized and identity in dismissed:
@@ -2732,10 +2818,23 @@ def api_search(user):
         intelligence["ranking"] = rank_meta
         if effective_sort == "newest":
             standardized = _sort_search_results(standardized, "newest")
-    # ── أرشيف دائم: كل وظيفة مطابقة تُحفظ كاملة قبل تقطيع الصفحة ──
+    # Record one observation per source result, including jobs hidden by personal
+    # filters, while preserving the evaluated fields used by archive analysis.
     try:
-        _job_archive().record(standardized, query_text=" | ".join(queries or []))
-    except Exception as exc:  # noqa: BLE001
+        evaluated = {job["id"]: job for job in standardized}
+        observations = {}
+        for item in raw_results:
+            if _job_is_expired(item):
+                continue
+            identity = str(item.get("id") or item.get("jobAdId") or item.get("slug") or item.get("job_id") or "")
+            record = {**item, **evaluated.get(identity, {})}
+            record["id"] = identity or job_identity(item)
+            observations[identity or job_identity(item)] = record
+        archive.record(list(observations.values()), query_text=" | ".join(queries or []))
+        verified = archive.search_flags()
+        for job in standardized:
+            job["last_verified_at"] = verified.get(job["id"], {}).get("last_verified_at")
+    except Exception as exc:
         app.logger.warning("job archive write failed: %s", type(exc).__name__)
     standardized = standardized[:limit]
 
@@ -2922,6 +3021,8 @@ def api_cover_letter(user):
         return jsonify({"error": str(exc)}), 400
     language = payload.get("language", "en")
     profile = _candidate_context(user)
+    if profile.get("cv_id") and profile.get("cv_revision") is None:
+        return jsonify(error="Review and confirm this CV revision first.", code="CV_CONFIRMATION_REQUIRED"), 422
     # Fit evaluation precedes drafting and hard failures cannot be hidden.
     evaluation = _evaluate_for_user(user, job, language, semantic=payload.get("semantic", True) is not False)
     gates = {key: evaluation.get(key, "UNKNOWN") for key in ("eligibility_gate", "language_gate", "location_gate")}
@@ -2941,7 +3042,8 @@ def api_cover_letter(user):
     if contacts:
         body += "\n" + " | ".join(contacts)
     return jsonify({"cover_letter": body, "subject": draft.get("subject", ""), "cautions": draft.get("cautions", []),
-                    "ai": ai, "evaluation": evaluation})
+                    "ai": ai, "evaluation": evaluation, "source_cv_id": profile.get("cv_id"),
+                    "source_cv_revision": profile.get("cv_revision")})
 
 
 @app.route("/api/interview", methods=["POST"])
@@ -3028,7 +3130,9 @@ def api_career_insights(user):
 def _cv_workflow_context(user, cv_id=None):
     from cv_evidence import build_cv_evidence
     profile = _candidate_context(user, cv_id)
-    raw = _cv_library(user).text(profile["cv_id"])[:60000] if profile.get("cv_id") else ""
+    raw = ""  # Evidence is drawn exclusively from confirmed structured facts.
+    if profile.get("cv_id") and profile.get("cv_revision") is None:
+        raise CVLibraryError("Review and confirm this CV revision before generating documents.", 422, "CV_CONFIRMATION_REQUIRED")
     evidence = build_cv_evidence(profile, raw)
     return profile, evidence
 
@@ -3070,6 +3174,8 @@ def api_cv_review(user):
         profile, evidence = _cv_workflow_context(user)
         if not evidence:
             return jsonify({"error": "Upload a CV or add confirmed experience and skills to your profile first.", "code": "PROFILE_REQUIRED"}), 422
+    except CVLibraryError as exc:
+        return jsonify(error=str(exc), code=exc.code), exc.status
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     accepted = _saved_recommendation_context(user, profile)
@@ -3315,7 +3421,8 @@ def api_cv_from_recommendations(user):
         response["draft"] = store.create(data, language=payload.get("language", "ar"), evidence=evidence,
             identity={key: profile.get(key, "") for key in ("name", "email", "phone", "location")},
             target_role=target_role, target_pathway="market_recommendations", recommendation_basis=basis,
-            source_cv_id=profile.get("cv_id", ""), source_cv_name=profile.get("cv_name", ""))
+            source_cv_id=profile.get("cv_id", ""), source_cv_name=profile.get("cv_name", ""),
+            source_cv_revision=profile.get("cv_revision"))
         return jsonify(response)
     except CVLibraryError as exc:
         return jsonify({"error": str(exc), "code": exc.code}), exc.status
@@ -3339,6 +3446,8 @@ def api_cv_drafts(user):
         profile, evidence = _cv_workflow_context(user)
         if not evidence:
             return jsonify({"error": "Upload your CV or complete your profile before creating a grounded draft.", "code": "PROFILE_REQUIRED"}), 422
+    except CVLibraryError as exc:
+        return jsonify(error=str(exc), code=exc.code), exc.status
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     if job:
@@ -3362,6 +3471,7 @@ def api_cv_drafts(user):
                 identity=identity,
                 target_pathway=payload.get("target_pathway", ""),
                 target_role=payload.get("target_role", ""),
+                source_cv_id=profile.get("cv_id", ""), source_cv_revision=profile.get("cv_revision"),
             )
         except ValueError as exc:
             return jsonify({"error": str(exc), "code": "DRAFT_NOT_SAVED", "ai": response["ai"]}), 400
@@ -3405,6 +3515,7 @@ def api_cv_drafts(user):
                 identity=identity,
                 target_pathway=payload.get("target_pathway", "current_fit"),
                 target_role=target_role,
+                source_cv_id=profile.get("cv_id", ""), source_cv_revision=profile.get("cv_revision"),
             )
             response["ok"] = True
             response["success"] = True
@@ -4259,11 +4370,14 @@ def favicon():
 def index(page=None):
     if page is not None and page not in {"search", "evaluator", "bookmarks", "tracker", "salary", "career", "profile", "admin"}:
         return "Page not found", 404
+    # الزائر غير المسجّل يرى صفحة التعريف — لا حساب ولا تسجيل مطلوب
+    if page is None and not get_current_user() and request.args.get("app") != "1":
+        return send_file(os.path.join(app.static_folder, "landing", "index.html"))
     return render_template_string(HTML_TEMPLATE, orbit_preview_page=page)
 
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
-<html lang="ar" dir="rtl"{% if orbit_preview_page %} class="afaq-design"{% endif %}>
+<html lang="ar" dir="rtl" class="dark{% if orbit_preview_page %} afaq-design{% endif %}">
 <head>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{ asset_version }}">
   <meta charset="UTF-8">
@@ -4396,6 +4510,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <script src="/static/ui/afaq-design.js?v={{ asset_version }}" defer></script>
   <script src="/static/ui/orbit-pages.js?v={{ asset_version }}" defer></script>
   {% endif %}
+  <link rel="stylesheet" href="/static/afq/fonts/tajawal.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/afq/tokens.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/afq/app.css?v={{ asset_version }}">
+  <script src="/static/afq/enhance.js?v={{ asset_version }}" defer></script>
 </head>
 <body data-workspace-tab="{{ orbit_preview_page or 'search' }}" class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
@@ -4419,7 +4537,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span id="loginErrorText"></span>
       </div>
 
-      <form onsubmit="handleLogin(event)" class="space-y-4">
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="static_2">البريد الإلكتروني</label>
           <div class="relative">
@@ -4442,11 +4560,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </button>
       </form>
 
+      <form id="signupForm" onsubmit="handleSignup(event)" class="hidden space-y-4 mt-4">
+        <label class="block text-sm">البريد الإلكتروني
+          <input id="signupEmail" type="email" dir="ltr" autocomplete="email" required maxlength="254" class="w-full border rounded-xl p-3 bg-slate-50 dark:bg-slate-900">
+        </label>
+        <label class="block text-sm">الاسم الكامل
+          <input id="signupName" autocomplete="name" required maxlength="200" class="w-full border rounded-xl p-3 bg-slate-50 dark:bg-slate-900">
+        </label>
+        <label class="block text-sm">كلمة المرور (8 أحرف على الأقل)
+          <input id="signupPassword" type="password" dir="ltr" autocomplete="new-password" required minlength="8" maxlength="1024" class="w-full border rounded-xl p-3 bg-slate-50 dark:bg-slate-900">
+        </label>
+        <button id="signupSubmitBtn" type="submit" class="w-full bg-brand-600 text-white rounded-xl p-3">إنشاء الحساب وتسجيل الدخول</button>
+      </form>
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700 text-center">
-        <div class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/50 px-3 py-1.5 rounded-full">
-          <i class="fa-solid fa-lock text-emerald-600"></i>
-          <span data-i18n="static_5">التسجيل العام مغلق. تُنشأ الحسابات حصرياً عبر المسؤول.</span>
-        </div>
+        <button id="signupToggle" type="button" onclick="toggleSignup()" aria-controls="signupForm" aria-expanded="false" class="text-sm text-brand-600 underline">أنشئ حساباً جديداً</button>
       </div>
     </div>
   </div>
@@ -4465,6 +4592,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
         </div>
 
+        <div class="afq-command"><label for="afqCommandSearch" class="sr-only">ابحث عن مسمى وظيفي</label><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="afqCommandSearch" type="search" autocomplete="off" placeholder="ابحث عن خطوتك القادمة…" aria-keyshortcuts="Meta+K Control+K"><kbd>⌘ K</kbd></div>
+        <div class="afq-command-stats" aria-live="polite"><span><i class="fa-regular fa-bookmark" aria-hidden="true"></i><span data-afq-command-saved>فرصك المحفوظة</span></span><span><i class="fa-solid fa-list-check" aria-hidden="true"></i><span data-afq-command-tracked>طلباتك</span></span></div>
         <!-- Controls: User Badge, Language & Theme -->
         <div class="flex items-center space-x-3 space-x-reverse">
           <!-- Logged-in User Profile Badge -->
@@ -4493,13 +4622,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="horizon-sidebar-brand"><span class="horizon-brand-icon" aria-hidden="true">↗</span><div>أفق <small>AI JOB SEARCH</small></div></div>
       <p class="horizon-sidebar-label" data-i18n="horizonWorkspace">مساحتك المهنية</p>
       <div id="mainTabs" role="tablist" aria-label="أقسام المنصة" data-i18n-label="navigationSections" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2">
+        <div class="afq-nav-group" role="presentation"><span class="afq-group-label" data-afq-ar="رئيسي" data-afq-en="Main">رئيسي</span>
         <button onclick="switchTab('search')" id="tab-search" aria-selected="true" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse">
           <i class="fa-solid fa-magnifying-glass"></i>
           <span data-i18n="static_6">البحث عن الوظائف</span>
-        </button>
-        <button onclick="switchTab('evaluator')" id="tab-evaluator" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse">
-          <i class="fa-solid fa-wand-magic-sparkles"></i>
-          <span data-i18n="static_7">تقييم ومطابقة الوظيفة</span>
         </button>
         <button onclick="switchTab('bookmarks')" id="tab-bookmarks" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 whitespace-nowrap">
           <i class="fa-regular fa-bookmark"></i><span data-i18n="savedJobs">الوظائف المحفوظة</span>
@@ -4510,6 +4636,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <span data-i18n="static_8">متابعة الطلبات (خاص)</span>
           <span id="trackerBadge" class="text-xs px-2 py-0.5 rounded-full ml-1">0</span>
         </button>
+        </div>
+        <div class="afq-nav-group" role="presentation"><span class="afq-group-label" data-afq-ar="أدوات" data-afq-en="Tools">أدوات</span>
+        <button onclick="switchTab('evaluator')" id="tab-evaluator" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span data-i18n="static_7">تقييم ومطابقة الوظيفة</span>
+        </button>
         <button onclick="switchTab('salary')" id="tab-salary" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse">
           <i class="fa-solid fa-money-bill-trend-up"></i>
           <span data-i18n="static_9">استعلام الرواتب</span>
@@ -4518,18 +4650,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <i class="fa-solid fa-compass"></i>
           <span data-i18n="tabCareer">مساري المهني</span>
         </button>
+        <a href="/resume-studio/visual" id="resumeStudioLink" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>استوديو السيرة · Resume Studio</span>
+        </a>
+        </div>
+        <div class="afq-nav-group" role="presentation"><span class="afq-group-label" data-afq-ar="حساب" data-afq-en="Account">حساب</span>
         <button onclick="switchTab('profile')" id="tab-profile" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 space-x-reverse">
           <i class="fa-solid fa-user-gear"></i>
           <span data-i18n="static_10">الملف الشخصي والمهارات</span>
         </button>
-        <a href="/resume-studio/visual" id="resumeStudioLink" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
-          <i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>استوديو السيرة · Resume Studio</span>
-        </a>
-        <!-- ADMIN ONLY TAB -->
         <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn hidden px-4 py-2 rounded-lg text-sm font-bold transition items-center space-x-2 space-x-reverse">
           <i class="fa-solid fa-shield-halved"></i>
           <span data-i18n="static_11">الإدارة</span>
         </button>
+        </div>
       </div>
       <div class="horizon-sidebar-note"><span aria-hidden="true">✳</span><p data-i18n="horizonSidebarNote">خطوتك القادمة، أكثر وضوحاً.</p><small data-i18n="horizonSidebarFoot">ابحث بوعي. اختر بثقة.</small></div>
     </div>
@@ -4537,11 +4671,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <!-- Main Content Container -->
   <main id="mainContent" tabindex="-1" class="workspace-main">
-    <div class="workspace-heading">
-      <div class="horizon-heading-copy"><div class="horizon-kicker"><span></span><span data-i18n="horizonKicker">مساحة لخطوتك القادمة</span></div><h1 id="workspaceTitle">{% if not orbit_preview_page or orbit_preview_page == 'search' %}خبرتك تستحق&#10;فرصة تناسبها.{% else %}فرص كثيرة. مسار يشبهك.{% endif %}</h1><p id="workspaceDescription">{% if not orbit_preview_page or orbit_preview_page == 'search' %}ابحث بكل مرشحاتك، قارن ما يناسبك، وابنِ سيرة تعبّر عنك. خطوتك التالية تبدأ من هنا.{% else %}اجمع فرصك في مكان واحد، وافهم مدى توافقها معك.{% endif %}</p>
+    <div class="workspace-heading afq-bento">
+      <div class="horizon-heading-copy afq-card afq-hero"><div class="afq-aurora" aria-hidden="true"></div><div class="horizon-kicker"><span></span><span data-i18n="horizonKicker">مساحة لخطوتك القادمة</span></div><h1 id="workspaceTitle">{% if not orbit_preview_page or orbit_preview_page == 'search' %}خبرتك تستحق&#10;فرصة تناسبها.{% else %}فرص كثيرة. مسار يشبهك.{% endif %}</h1><p id="workspaceDescription">{% if not orbit_preview_page or orbit_preview_page == 'search' %}ابحث بكل مرشحاتك، قارن ما يناسبك، وابنِ سيرة تعبّر عنك. خطوتك التالية تبدأ من هنا.{% else %}اجمع فرصك في مكان واحد، وافهم مدى توافقها معك.{% endif %}</p>
         {% if orbit_preview_page %}<div class="orbit-cv-shortcuts"><a id="orbitPrimaryAction" class="orbit-primary-link" href="#searchBasics" data-orbit-ar="ابحث عن وظيفة" data-orbit-en="Find a job">ابحث عن وظيفة</a><a id="orbitSecondaryAction" class="orbit-library-link" href="/resume-studio/visual?design=orbit" data-orbit-ar="بناء السيرة الذاتية" data-orbit-en="Build your resume">بناء السيرة الذاتية</a></div>{% endif %}
         <div class="horizon-heading-foot" data-i18n="horizonHeadingFoot">بحث أذكى. قرارات مدروسة.</div></div>
-      {% if orbit_preview_page %}<div id="hero" class="hero orbit-scene-card"><div class="orbit-scene-stage" id="orbit-stage" data-afaq-scene data-scene-theme="auto" aria-hidden="true"><div class="aurora-fallback"></div><canvas id="aurora"></canvas><div class="orbit-scene-grid"></div><canvas id="constellation"></canvas></div><div class="scene-interface"><span class="scene-number" aria-hidden="true">01 — 03</span><span class="orbit-scene-label" data-afaq-ar="من خبرتك، تتشكّل الفرص" data-afaq-en="Experience becomes opportunity">من خبرتك، تتشكّل الفرص</span><div class="word-fallback" aria-hidden="true">أفق</div><div class="word-caption"><span id="orbit-caption">من خبرتك تبدأ الاحتمالات.</span></div></div><div class="orbit-scene-footer"><div class="orbit-scene-controls"><button type="button" id="orbitMotion" data-afaq-motion-toggle aria-pressed="false"></button><button type="button" id="replay" data-afaq-replay aria-label="إعادة مشهد الحروف">↺</button><aside class="horizon-compass" aria-label="مسارك المهني" data-i18n-label="horizonCompassLabel"><div class="horizon-compass-top"><span><i></i><span data-i18n="horizonCompassLabel">بوصلة مسارك</span></span><small>YOUR NEXT CHAPTER / 01</small></div><h2 data-i18n="horizonCompassTitle">اختر خطوتك بثقة.</h2><p data-i18n="horizonCompassHelp">التوافق بداية القرار، والتفاصيل تكمله.</p><div class="horizon-stats"><div><strong id="horizonSavedCount">0</strong><span data-i18n="horizonSavedLabel">فرص محفوظة</span></div><div><strong id="horizonTrackedCount">0</strong><span data-i18n="horizonTrackedLabel">طلبات تتابعها</span></div><span class="horizon-compass-arrow" aria-hidden="true">↙</span></div><div class="horizon-compass-bottom" data-i18n="horizonCompassBottom">مساحتك تجمع البحث والمقارنة والتقديم.</div></aside></div></div></div>{% else %}<aside class="horizon-compass" aria-label="مسارك المهني" data-i18n-label="horizonCompassLabel"><div class="horizon-compass-top"><span><i></i><span data-i18n="horizonCompassLabel">بوصلة مسارك</span></span><small>YOUR NEXT CHAPTER / 01</small></div><h2 data-i18n="horizonCompassTitle">اختر خطوتك بثقة.</h2><p data-i18n="horizonCompassHelp">التوافق بداية القرار، والتفاصيل تكمله.</p><div class="horizon-stats"><div><strong id="horizonSavedCount">0</strong><span data-i18n="horizonSavedLabel">فرص محفوظة</span></div><div><strong id="horizonTrackedCount">0</strong><span data-i18n="horizonTrackedLabel">طلبات تتابعها</span></div><span class="horizon-compass-arrow" aria-hidden="true">↙</span></div><div class="horizon-compass-bottom" data-i18n="horizonCompassBottom">مساحتك تجمع البحث والمقارنة والتقديم.</div></aside>{% endif %}
+      {% if orbit_preview_page %}<div id="hero" class="hero orbit-scene-card"><div class="orbit-scene-stage" id="orbit-stage" data-afaq-scene data-scene-theme="auto" aria-hidden="true"><div class="aurora-fallback"></div><canvas id="aurora"></canvas><div class="orbit-scene-grid"></div><canvas id="constellation"></canvas></div><div class="scene-interface"><span class="scene-number" aria-hidden="true">01 — 03</span><span class="orbit-scene-label" data-afaq-ar="من خبرتك، تتشكّل الفرص" data-afaq-en="Experience becomes opportunity">من خبرتك، تتشكّل الفرص</span><div class="word-fallback" aria-hidden="true">أفق</div><div class="word-caption"><span id="orbit-caption">من خبرتك تبدأ الاحتمالات.</span></div></div><div class="orbit-scene-footer"><div class="orbit-scene-controls"><button type="button" id="orbitMotion" data-afaq-motion-toggle aria-pressed="false"></button><button type="button" id="replay" data-afaq-replay aria-label="إعادة مشهد الحروف">↺</button><aside class="horizon-compass" aria-label="مسارك المهني" data-i18n-label="horizonCompassLabel"><div class="horizon-compass-top"><span><i></i><span data-i18n="horizonCompassLabel">بوصلة مسارك</span></span><small>YOUR NEXT CHAPTER / 01</small></div><h2 data-i18n="horizonCompassTitle">اختر خطوتك بثقة.</h2><p data-i18n="horizonCompassHelp">التوافق بداية القرار، والتفاصيل تكمله.</p><div class="horizon-stats"><div class="afq-card afq-stat"><i class="fa-regular fa-bookmark" aria-hidden="true"></i><strong id="horizonSavedCount" data-afq-counter>0</strong><span data-i18n="horizonSavedLabel">فرص محفوظة</span><p data-afq-saved-hint>احفظ فرصة من نتائج البحث لتعود إليها وتقارنها لاحقاً.</p></div><div class="afq-card afq-stat"><i class="fa-solid fa-list-check" aria-hidden="true"></i><strong id="horizonTrackedCount" data-afq-counter>0</strong><span data-i18n="horizonTrackedLabel">طلبات تتابعها</span><p data-afq-tracked-hint>أضف أول طلب إلى المتابعة لتعرف موعد خطوتك القادمة.</p></div><span class="horizon-compass-arrow" aria-hidden="true">↙</span></div><div class="horizon-compass-bottom" data-i18n="horizonCompassBottom">مساحتك تجمع البحث والمقارنة والتقديم.</div></aside></div></div></div>{% else %}<aside class="horizon-compass" aria-label="مسارك المهني" data-i18n-label="horizonCompassLabel"><div class="horizon-compass-top"><span><i></i><span data-i18n="horizonCompassLabel">بوصلة مسارك</span></span><small>YOUR NEXT CHAPTER / 01</small></div><h2 data-i18n="horizonCompassTitle">اختر خطوتك بثقة.</h2><p data-i18n="horizonCompassHelp">التوافق بداية القرار، والتفاصيل تكمله.</p><div class="horizon-stats"><div class="afq-card afq-stat"><i class="fa-regular fa-bookmark" aria-hidden="true"></i><strong id="horizonSavedCount" data-afq-counter>0</strong><span data-i18n="horizonSavedLabel">فرص محفوظة</span><p data-afq-saved-hint>احفظ فرصة من نتائج البحث لتعود إليها وتقارنها لاحقاً.</p></div><div class="afq-card afq-stat"><i class="fa-solid fa-list-check" aria-hidden="true"></i><strong id="horizonTrackedCount" data-afq-counter>0</strong><span data-i18n="horizonTrackedLabel">طلبات تتابعها</span><p data-afq-tracked-hint>أضف أول طلب إلى المتابعة لتعرف موعد خطوتك القادمة.</p></div><span class="horizon-compass-arrow" aria-hidden="true">↙</span></div><div class="horizon-compass-bottom" data-i18n="horizonCompassBottom">مساحتك تجمع البحث والمقارنة والتقديم.</div></aside>{% endif %}
+      <article class="afq-card afq-activity">
+        <div class="afq-card-heading"><h2 data-afq-ar="نشاطك الأخير" data-afq-en="Recent activity">نشاطك الأخير</h2><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></div>
+        <div class="afq-empty"><span class="afq-empty-icon" aria-hidden="true">↗</span><div><h3 data-afq-activity-title>ابدأ بفرصة تستحق اهتمامك</h3><p data-afq-activity-copy>ابحث عن مسمى يناسب خبرتك، ثم احفظ الفرص الواعدة. ستجد حصيلة الحفظ والمتابعة هنا.</p></div></div>
+        <button type="button" class="afq-link" data-afq-search data-afq-ar="اكتشف الفرص ←" data-afq-en="Explore opportunities →">اكتشف الفرص ←</button>
+      </article>
+      <article class="afq-card afq-tasks">
+        <div class="afq-card-heading"><h2 data-afq-ar="خطوتك القادمة" data-afq-en="Your next step">خطوتك القادمة</h2><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
+        <p data-afq-task-copy>ابدأ بملف واضح ليصبح اختيار الفرصة أسهل.</p>
+        <a class="afq-task" href="#content-profile" data-afq-profile><span>01</span><span data-afq-ar="حدّث خبراتك ومهاراتك" data-afq-en="Update your experience and skills">حدّث خبراتك ومهاراتك</span><span aria-hidden="true">↗</span></a>
+        <button type="button" class="afq-task" data-afq-search><span>02</span><span data-afq-ar="اختر المسمى والموقع المستهدف" data-afq-en="Choose a target role and location">اختر المسمى والموقع المستهدف</span><span aria-hidden="true">↗</span></button>
+      </article>
     </div>
 
     {% if orbit_preview_page %}<div class="orbit-utility-bar" id="orbitUtilityBar"></div>{% endif %}
@@ -5140,6 +5285,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <i class="fa-solid fa-file-signature"></i>
                 <span data-i18n="static_62">صياغة خطاب تقديم مخصص</span>
               </button>
+              <button onclick="createApplicationPackage()" class="px-4 py-2 rounded-xl border">حزمة التقديم</button>
               <button onclick="saveCurrentToTracker()" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 font-semibold py-2.5 px-4 rounded-xl text-sm transition flex items-center gap-2">
                 <i class="fa-solid fa-bookmark"></i>
                 <span data-i18n="static_63">حفظ في جدول تتبعي</span>
@@ -5541,6 +5687,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <select id="profileCVSelect" class="cv-context-select w-full p-2 text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" onchange="selectCV(this.value)"><option value="">—</option></select>
             <p class="text-xs text-slate-500" data-i18n="cvContextHelp">اختر سيرة لكل مسار مهني. البحث والتقييم والمسودات تستخدم السيرة المختارة، وتبقى بقية السير محفوظة.</p>
             <div class="flex flex-wrap gap-2"><button id="renameCVBtn" onclick="renameSelectedCV()" class="px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-slate-700" data-i18n="renameCV">عدّل اسم السيرة ومسارها</button><button id="downloadOriginalCVBtn" onclick="downloadOriginalCV()" class="px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-slate-700" data-i18n="downloadOriginalCV">نزّل السيرة الأصلية</button></div>
+            <button id="confirmCVBtn" type="button" onclick="reviewSelectedCV()" class="px-3 py-2 text-sm rounded-lg border">مراجعة حقائق السيرة وتأكيدها</button>
+            <div class="border rounded-xl p-3 my-3">
+              <p>نشرة تيليجرام اليومية: حتى 5 وظائف مطابقة فقط، دون بيانات السيرة.</p>
+              <span id="telegramDigestStatus"></span>
+              <button type="button" onclick="telegramDigestAction('link')" class="p-2 border rounded">ربط تيليجرام</button>
+              <button type="button" onclick="telegramDigestAction('confirm')" class="p-2 border rounded">تأكيد الربط</button>
+              <button type="button" onclick="telegramDigestAction('unsubscribe')" class="p-2 border rounded">إلغاء الاشتراك</button>
+              <a id="telegramDigestLink" target="_blank" rel="noopener noreferrer" hidden>افتح تيليجرام واضغط Start</a>
+            </div>
+            <dialog id="cvConfirmationDialog" class="p-6 rounded-xl max-w-2xl"><h3>تأكيد حقائق السيرة</h3><p>راجع المعلومات المعروضة قبل اعتماد هذه النسخة.</p><pre id="cvConfirmationFacts" class="whitespace-pre-wrap text-sm max-h-96 overflow-auto"></pre><button type="button" onclick="confirmSelectedCV()">أؤكد صحة هذه المعلومات</button><button type="button" onclick="document.getElementById('cvConfirmationDialog').close()">إلغاء</button></dialog>
             <p id="cvContextStatus" class="text-xs text-brand-700 dark:text-brand-300" role="status"></p>
           </div>
           <div id="cvActiveStatusBox" class="hidden mb-4 p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
@@ -5675,6 +5831,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <summary class="font-bold text-sm cursor-pointer" data-i18n="profileEvidence">خبراتي وأمثلة إنجازاتي (اختياري)</summary>
             <p class="text-xs text-slate-500 mt-2" data-i18n="profileEvidenceHelp">أضف الحقائق التي ترغب باستخدامها في سيرتك إذا لم تكن موجودة في الملف المرفوع. لا حاجة لتكرارها. احفظ الملف قبل طلب المسودة.</p>
             <div class="space-y-3 mt-3">
+              <div><label for="profMinimumSalary">الحد الأدنى للراتب</label><input id="profMinimumSalary" type="number" min="0" step="any" class="w-full p-2 border rounded-xl"><label for="profSalaryCurrency">العملة</label><input id="profSalaryCurrency" maxlength="3" value="SAR" class="p-2 border rounded-xl"><label for="profSalaryPeriod">الدورية</label><select id="profSalaryPeriod"><option value="month">شهري</option><option value="year">سنوي</option><option value="week">أسبوعي</option><option value="day">يومي</option><option value="hour">بالساعة</option></select></div>
               <div><label for="profExperience" class="block text-xs font-semibold mb-1" data-i18n="experienceFacts">الخبرات الفعلية: المسمى، الشركة، التواريخ، المسؤوليات</label><textarea id="profExperience" maxlength="6000" rows="4" class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600"></textarea></div>
               <div><label for="profProjects" class="block text-xs font-semibold mb-1" data-i18n="projectFacts">مشروعات نفذتها ودورك فيها</label><textarea id="profProjects" maxlength="6000" rows="3" class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600"></textarea></div>
               <div><label for="profAchievements" class="block text-xs font-semibold mb-1" data-i18n="achievementFacts">إنجازات ونتائج يمكنك تأكيدها</label><textarea id="profAchievements" maxlength="6000" rows="3" class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600"></textarea></div>
@@ -6116,7 +6273,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       static_2: ["البريد الإلكتروني", "Email"],
       static_3: ["كلمة المرور", "Password"],
       static_4: ["دخول إلى النظام", "Sign in"],
-      static_5: ["التسجيل العام مغلق. تُنشأ الحسابات حصرياً عبر المسؤول.", "Accounts are created by the administrator."],
+      static_5: ["حساب جديد؟ اضغط «دخول» ثم أنشئ حسابك مجاناً من صفحة التسجيل.", "New here? Sign in, then create your free account from the registration page."],
       static_6: ["البحث", "Search"],
       static_7: ["تقييم الوظيفة", "Job fit"],
       static_8: ["طلباتي", "Applications"],
@@ -6390,6 +6547,45 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     function showLoginOverlay() { showDialog('loginOverlay', 'loginEmail'); }
     function hideLoginOverlay() { hideDialog('loginOverlay'); }
+    function toggleSignup(show = document.getElementById('signupForm').classList.contains('hidden')) {
+      document.getElementById('signupForm').classList.toggle('hidden', !show);
+      document.getElementById('loginForm').classList.toggle('hidden', show);
+      const toggle = document.getElementById('signupToggle');
+      toggle.textContent = show ? 'العودة إلى تسجيل الدخول' : 'أنشئ حساباً جديداً';
+      toggle.setAttribute('aria-expanded', String(show));
+      document.getElementById('loginErrorAlert').classList.add('hidden');
+      document.getElementById(show ? 'signupEmail' : 'loginEmail').focus();
+    }
+    async function handleSignup(event) {
+      event.preventDefault();
+      const btn = document.getElementById('signupSubmitBtn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      const alert = document.getElementById('loginErrorAlert');
+      alert.classList.add('hidden');
+      const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+      const passwordField = document.getElementById('signupPassword');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
+      try {
+        const response = await nativeFetch('/api/signup', {method:'POST', credentials:'same-origin',
+          headers:{'Content-Type':'application/json'}, signal:controller.signal,
+          body:JSON.stringify({email, password:passwordField.value, full_name:document.getElementById('signupName').value.trim()})});
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || 'تعذر إنشاء الحساب.');
+        document.getElementById('loginEmail').value = email;
+        document.getElementById('loginPassword').value = passwordField.value;
+        passwordField.value = '';
+        toggleSignup(false);
+        await handleLogin({preventDefault() {}});
+      } catch (error) {
+        document.getElementById('loginErrorText').textContent = error.name === 'AbortError' ? 'انتهت مهلة الاتصال. حاول تسجيل الدخول أو أعد المحاولة لاحقاً.' : error.message;
+        alert.classList.remove('hidden');
+      } finally {
+        clearTimeout(timer);
+        btn.disabled = false;
+      }
+    }
     async function handleLogin(event) {
       event.preventDefault();
       const btn = document.getElementById('loginSubmitBtn');
@@ -6493,7 +6689,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       renderWorkspaceHeading();
       window.OrbitPages?.sync(tabId, persist);
       if (persist) persistSearchState();
-      if (tabId === 'tracker') loadTracker(); if (tabId === 'career') loadCareerHub(); if (tabId === 'profile') { loadProfile(); loadPreferences(); loadCVDrafts(); }
+      if (tabId === 'tracker') loadTracker(); if (tabId === 'career') loadCareerHub(); if (tabId === 'profile') { loadProfile(); loadPreferences(); loadCVDrafts(); telegramDigestAction(); }
       if (tabId === 'bookmarks') loadBookmarks(); if (tabId === 'admin') { loadAdminUsers(); loadAdminAIProvider(); }
     }
 
@@ -7002,7 +7198,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const candidates = [original, ...(window.lastSearchResults || []), ...allBookmarks, currentModalJob, window.evaluatorJob].filter(Boolean);
       candidates.forEach(job => {
         if (job === original || jobIdentity(job) === identity || jobDetailKey(job) === key) {
-          ['title','company','company_logo','location','url','description','skills','date','portal'].forEach(field => { if (detail[field] !== undefined && detail[field] !== null && detail[field] !== '') job[field] = detail[field]; });
+          ['title','company','company_logo','location','url','description','skills','date','portal','last_verified_at'].forEach(field => { if (detail[field] !== undefined && detail[field] !== null && detail[field] !== '') job[field] = detail[field]; });
         }
       });
       persistSearchState(); return original;
@@ -7051,6 +7247,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="h-job-top"><div class="h-job-source"><span class="h-portal">${escapeHtml(portal)}</span>${job.date ? `<span>${escapeHtml(job.date)}</span>` : ''}${saved ? `<span>${escapeHtml(t('saved'))}</span>` : ''}</div><button class="h-save" onclick="toggleBookmarkFromList(${index}, '${escapedList}', this)" aria-label="${escapeHtml(t(saved ? 'removeSaved' : 'saveJob'))}" aria-pressed="${!!saved}"><i class="${saved ? 'fa-solid' : 'fa-regular'} fa-bookmark" aria-hidden="true"></i></button></div>
         <div class="h-job-heading">${window.HorizonUI?.emblem ? window.HorizonUI.emblem(job,index) : ''}<div class="h-job-name"><h3 id="${escapedList}-job-${index}">${title}</h3><div class="h-job-company">${company}</div></div>${fit}</div>
         <div class="h-job-meta"><span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${escapeHtml(job.location || (isArabic ? 'الموقع غير محدد' : 'Location not specified'))}</span>${job.work_mode ? `<span><i class="fa-solid fa-briefcase" aria-hidden="true"></i>${escapeHtml(job.work_mode)}</span>` : ''}${job.deadline ? `<span>${isArabic ? 'آخر موعد: ' : 'Deadline: '}${escapeHtml(job.deadline)}</span>` : ''}</div>
+        <div class="h-local-match"><p>سبب الملاءمة: ${escapeHtml(job.match_reason || 'لا تتوفر حقائق كافية لتحديد الملاءمة')}</p><p>أهم فجوة: ${escapeHtml(job.top_gap || 'غير محددة')}</p><p>المصدر: ${escapeHtml(portal)} · آخر تحقق: ${escapeHtml(job.last_verified_at || 'غير معلوم')}</p></div>
+        <p class="h-salary">${escapeHtml(job.salary_status === 'غير معلوم' || !job.salary ? 'غير معلوم' : (typeof job.salary === 'object' ? `${job.salary.currency || ''} ${job.salary.amount ?? job.salary.max ?? job.salary.min ?? ''} / ${job.salary.period || ''}` : job.salary))}</p>
         ${affinity}
         <div class="h-job-skills">${skills.slice(0,6).map(skill=>`<span class="h-skill ${hasScore ? (matched.has(String(skill).toLowerCase()) ? '' : 'is-gap') : 'is-neutral'}" ${hasScore && !matched.has(String(skill).toLowerCase()) ? `title="${isArabic ? 'غير مثبتة في الملف المستخدم للمطابقة؛ لا تعني عدم امتلاكها' : 'Not evidenced in the matching profile; not proof of missing ability'}"` : ''}>${escapeHtml(skill)}</span>`).join('')}</div>
         ${reasons}
@@ -7179,7 +7377,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     async function trackFromSearch(index, list = 'search', button = null) {
       const job = jobFromList(index,list); if (!job) return; if (button) button.disabled = true;
       try {
-        const data = await (await apiFetch('/api/tracker', {method:'POST', headers:getAuthHeaders(), body:JSON.stringify({company:job.company,role:job.title,channel:'portal',status:'drafted',fit_rating:'',source:safeExternalUrl(job.url),notes:`Saved for follow-up from ${job.portal || 'search'}`})})).json();
+        const data = await (await apiFetch('/api/tracker', {method:'POST', headers:getAuthHeaders(), body:JSON.stringify({company:job.company,role:job.title,channel:'portal',status:'drafted',job_id:job.job_id || job.id || '',fit_rating:'',source:safeExternalUrl(job.url),notes:`Saved for follow-up from ${job.portal || 'search'}`})})).json();
         if (!data.success) throw new Error(data.error || t('error'));
         showToast(isArabic ? 'تمت إضافة مسودة للمتابعة. حدّثها إلى Applied بعد التقديم.' : 'Added a draft to track. Mark it Applied after submitting.', 'success'); loadTracker();
       } catch (error) { showToast(t('error') + error.message, 'error'); } finally { if (button) button.disabled = false; }
@@ -7258,11 +7456,42 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       try { await navigator.clipboard.writeText(document.getElementById('coverLetterText').value); showToast(t('copied'),'success'); }
       catch (_) { document.getElementById('coverLetterText').select(); showToast(isArabic ? 'حدد النص وانسخه من الحقل' : 'Select and copy the text from the field'); }
     }
+    async function telegramDigestAction(action = 'status') {
+      try {
+        const path = '/api/telegram-digest' + (['link','confirm'].includes(action) ? '/' + action : '');
+        const res = await apiFetch(path, {method: action === 'status' ? 'GET' : action === 'unsubscribe' ? 'DELETE' : 'POST', headers:getAuthHeaders()});
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        const link = document.getElementById('telegramDigestLink');
+        if (action === 'link') { link.href=data.url; link.hidden=false; }
+        else {
+          link.hidden=true;
+          document.getElementById('telegramDigestStatus').textContent = data.subscribed ? 'مشترك' : 'غير مشترك';
+        }
+      } catch(error) { showToast(error.message, 'error'); }
+    }
+
+    async function createApplicationPackage() {
+      const job = window.evaluatorJob;
+      if (!selectedCVId || !job) { showToast('اختر سيرة مؤكدة ووظيفة أولاً.', 'error'); return; }
+      try {
+        const res = await apiFetch('/api/application-packages', {method:'POST', headers:getAuthHeaders(),
+          body:JSON.stringify({cv_id:selectedCVId, job_id:String(job.job_id || job.id || '')})});
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        const download = await apiFetch(data.export_url, {headers:getAuthHeaders()});
+        if (!download.ok) { const failure = await download.json(); throw new Error(failure.error); }
+        const url = URL.createObjectURL(await download.blob());
+        const a = document.createElement('a'); a.href=url; a.download='application.zip'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch(error) { showToast(error.message, 'error'); }
+    }
+
     async function saveCurrentToTracker() {
       if (!window.currentEvaluation) return;
       const {title,company,fit_band} = window.currentEvaluation;
       try {
-        const data = await (await apiFetch('/api/tracker',{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({company:company || 'Company',role:title || 'Role',fit_rating:fit_band || '',status:'drafted',source:safeExternalUrl(window.evaluatorJob?.url),notes:'Evaluated in Web UI'})})).json();
+        const data = await (await apiFetch('/api/tracker',{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({company:company || 'Company',role:title || 'Role',fit_rating:fit_band || '',status:'drafted',job_id:String(window.evaluatorJob?.job_id || window.evaluatorJob?.id || ''),source:safeExternalUrl(window.evaluatorJob?.url),notes:'Evaluated in Web UI'})})).json();
         if (!data.success) throw new Error(data.error || t('error'));
         showToast(isArabic ? 'تم حفظ مسودة الطلب في جدول المتابعة' : 'Application draft added to tracking','success'); loadTracker();
       } catch (error) { showToast(t('error') + error.message,'error'); }
@@ -7304,7 +7533,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       const filtered = allTrackerApps.filter(app => {
         const matchQuery = (app.company || '').toLowerCase().includes(query) || (app.role || '').toLowerCase().includes(query);
-        const matchStatus = !statusFilter || (app.status || '').toLowerCase() === statusFilter;
+        const status = (app.status || '').toLowerCase();
+        const matchStatus = !statusFilter || status === statusFilter || (statusFilter === 'applied' && ['submitted','active'].includes(status));
         return matchQuery && matchStatus;
       });
 
@@ -7329,13 +7559,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         return `
           <tr role="row" class="hover:bg-slate-50/60 dark:hover:bg-slate-700/40 transition">
-            <td data-label="${escapeHtml(t('static_69'))}" role="cell" class="py-3 px-4 font-mono text-xs text-slate-500">${escapeHtml(app.date || '—')}</td>
+            <td data-label="${escapeHtml(t('static_69'))}" role="cell" class="py-3 px-4 font-mono text-xs text-slate-500">${escapeHtml(app.submitted_at || app.date || '—')}${app.follow_up_at && ['submitted','applied','active'].includes(st) ? '<br><span>' + escapeHtml(isArabic ? 'متابعة: ' : 'Follow up: ') + escapeHtml(app.follow_up_at) + '</span>' : ''}</td>
             <td data-label="${escapeHtml(t('static_70'))}" role="cell" class="py-3 px-4 font-bold text-slate-900 dark:text-white">${escapeHtml(app.company || '—')}</td>
             <td data-label="${escapeHtml(t('static_71'))}" role="cell" class="py-3 px-4 text-slate-700 dark:text-slate-300">${escapeHtml(app.role || '—')}</td>
             <td data-label="${escapeHtml(t('static_72'))}" role="cell" class="py-3 px-4">
               <select aria-label="${escapeHtml(t('static_72') + ': ' + app.role)}" onchange="updateAppStatus(${app._id}, this.value)" class="text-xs font-semibold px-2.5 py-1 rounded-full ${badgeClass} outline-none cursor-pointer">
                 <option value="drafted" ${st === 'drafted' ? 'selected' : ''}>${escapeHtml(t('statusDrafted'))}</option>
-                <option value="applied" ${st === 'applied' ? 'selected' : ''}>${escapeHtml(t('statusApplied'))}</option>
+                <option value="applied" ${['applied','submitted','active'].includes(st) ? 'selected' : ''}>${escapeHtml(t('statusApplied'))}</option>
                 <option value="interview" ${st === 'interview' ? 'selected' : ''}>${escapeHtml(t('statusInterview'))}</option>
                 <option value="offer" ${st === 'offer' ? 'selected' : ''}>${escapeHtml(t('statusOffer'))}</option>
                 <option value="hired" ${st === 'hired' ? 'selected' : ''}>${escapeHtml(t('statusHired'))}</option>
@@ -7345,6 +7575,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <td data-label="${escapeHtml(t('trackerFit'))}" role="cell" class="py-3 px-4 text-xs font-medium text-slate-600 dark:text-slate-400">${escapeHtml(({'Strong Fit':t('fitStrong'),'Good Fit':t('fitGood'),'Moderate Fit':t('fitModerate')})[app.fit_rating] || app.fit_rating || '—')}</td>
             <td data-label="${escapeHtml(t('static_74'))}" role="cell" class="py-3 px-4 text-xs text-slate-500 max-w-[200px] truncate" title="${escapeHtml(app.notes || '')}">${escapeHtml(app.notes || '—')}</td>
             <td data-label="${escapeHtml(t('static_75'))}" role="cell" class="py-3 px-4 text-center">
+              ${st === 'drafted' ? `<button onclick="submitTrackerApp(${app._id})" class="text-blue-600 p-1" style="width:auto">${isArabic ? 'قدّمت' : 'I submitted'}</button>` : ''}
               <button onclick="deleteTrackerApp(${app._id})" class="text-red-500 hover:text-red-700 p-1" aria-label="${escapeHtml(t('deleteApplication') + ': ' + app.role)}" title="${escapeHtml(t('deleteApplication'))}">
                 <i class="fa-regular fa-trash-can"></i>
               </button>
@@ -7378,6 +7609,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           await loadTracker();
         }
       }
+    }
+
+    async function submitTrackerApp(id) {
+      if (!trackerRevision || trackerOwner !== currentUser?.id) { await loadTracker(); return; }
+      try {
+        const res = await apiFetch(`/api/tracker/${id}/submit`, {method:'POST',
+          headers:{...getAuthHeaders(), 'If-Match':`"${trackerRevision}"`}, body:JSON.stringify({})});
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        await loadTracker();
+      } catch(error) { showToast(error.message, 'error'); }
     }
 
     async function reloadChangedTracker() {
@@ -7789,12 +8031,35 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       finally { if (scope === aiWorkflowScope()) { cvDraftSaving = false; syncAIActionButtons(); } }
     }
 
+    let cvReviewSnapshot = null;
+    async function reviewSelectedCV() {
+      if (!selectedCVId) return;
+      try {
+        const response = await apiFetch(`/api/cvs/${encodeURIComponent(selectedCVId)}/confirm`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        cvReviewSnapshot = {id:data.cv.id,revision:data.cv.revision};
+        const facts = {...data.document}; delete facts.evidence;
+        document.getElementById('cvConfirmationFacts').textContent = JSON.stringify(facts,null,2);
+        document.getElementById('cvConfirmationDialog').showModal();
+      } catch(error) { showToast(error.message,'error'); }
+    }
+    async function confirmSelectedCV() {
+      if (!cvReviewSnapshot) return;
+      try {
+        const response = await apiFetch(`/api/cvs/${encodeURIComponent(cvReviewSnapshot.id)}/confirm`,{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({confirmed:true,revision:cvReviewSnapshot.revision})});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        document.getElementById('cvConfirmationDialog').close(); cvReviewSnapshot = null;
+        await loadProfile(); await loadCVStatus();
+      } catch(error) { showToast(error.message,'error'); }
+    }
     function selectedCVName() { return userCvData?.name || userCvData?.filename || t('noSourceCV'); }
     function renderCVSelectors() {
       const options = cvLibrary.length ? cvLibrary.map(cv => `<option value="${escapeHtml(cv.id)}">${escapeHtml(cv.name || cv.filename || cv.id)}${textList(cv.target_roles).length ? ` · ${escapeHtml(cv.target_roles.join(', '))}` : ''}</option>`).join('') : `<option value="">${escapeHtml(t('noCV'))}</option>`;
       document.querySelectorAll('.cv-context-select').forEach(select => { select.innerHTML = options; select.value = selectedCVId || ''; select.disabled = cvContextChanging || !cvLibrary.length; });
-      ['renameCVBtn','downloadOriginalCVBtn'].forEach(id => document.getElementById(id).disabled = !selectedCVId || cvContextChanging);
-      document.getElementById('cvContextStatus').textContent = cvContextChanging ? t('cvContextChanging') : `${t('selectedCVLabel')}: ${selectedCVName()}`;
+      ['renameCVBtn','downloadOriginalCVBtn','confirmCVBtn'].forEach(id => document.getElementById(id).disabled = !selectedCVId || cvContextChanging);
+      document.getElementById('cvContextStatus').textContent = cvContextChanging ? t('cvContextChanging') : `${t('selectedCVLabel')}: ${selectedCVName()} · ${userCvData?.confirmation_status === 'confirmed' ? 'مؤكدة' : 'بانتظار التأكيد'}`;
       document.getElementById('marketContextLabel').textContent = `${t('selectedCVLabel')}: ${selectedCVName()} · ${t('marketFreeHelp')}`;
       syncAIActionButtons();
     }
@@ -9129,6 +9394,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         setField('profPhone', p.phone || '');
         setField('profExp', p.experience_years !== undefined && p.experience_years !== null ? p.experience_years : '');
         setField('profSkills', (p.skills || []).join(', '));
+        setField('profMinimumSalary', p.minimum_salary?.amount ?? '');
+        setField('profSalaryCurrency', p.minimum_salary?.currency || 'SAR');
+        setField('profSalaryPeriod', p.minimum_salary?.period || 'month');
         setField('profSummary', p.summary || '');
         setField('profExperience', p.experience || '');
         setField('profProjects', p.projects || '');
@@ -9146,6 +9414,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const targetRoles = parseRoles(document.getElementById('profTargetRoles').value);
       if (targetRoles.length > 4) { showToast(isArabic ? 'اختر حتى 4 مسميات مستهدفة.' : 'Choose up to 4 target roles.', 'error'); return; }
       const p = {
+        minimum_salary: document.getElementById('profMinimumSalary').value === '' ? null : {amount:Number(document.getElementById('profMinimumSalary').value),currency:document.getElementById('profSalaryCurrency').value,period:document.getElementById('profSalaryPeriod').value},
         name: document.getElementById('profName').value,
         title: document.getElementById('profTitle').value,
         target_roles: targetRoles,
@@ -9456,6 +9725,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </body>
 </html>
 """
+
+def _user_job_digest():
+    from user_job_digest import UserJobDigest
+    return UserJobDigest(Path(os.environ.get("USER_JOB_DIGEST_DB", str(ROOT / "runtime" / "user_job_digest.sqlite3"))))
+
+
+from application_feature_routes import register_application_features
+register_application_features(app, login_required=login_required,
+    workspace=lambda user: get_user_workspace(user["id"], user["email"], user["name"])[0],
+    library=_cv_library, archive=_job_archive, digest=_user_job_digest,
+    tracker=lambda user: TrackerStore(get_user_workspace(user["id"], user["email"], user["name"])[1], TRACKER_COLUMNS))
+
 
 from resume_routes import register_resume_routes
 

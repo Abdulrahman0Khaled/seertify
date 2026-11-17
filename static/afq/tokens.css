@@ -1,0 +1,38 @@
+/* أفق — رموز التصميم (طبقة واحدة، لا تتجاوز قواعد الوظائف) */
+:root{
+  --afq-bg:#071a26;
+  --afq-bg-soft:#0a2333;
+  --afq-surface:#0b3954;
+  --afq-surface-2:#0e4463;
+  --afq-text:#eaf4fb;
+  --afq-text-dim:#bfd7ea;
+  --afq-text-mute:#7d9cb1;
+  --afq-teal:#087e8b;
+  --afq-mint:#7ef0c9;
+  --afq-violet:#4537c4;
+  --afq-coral:#ff5a5f;
+  --afq-crimson:#c81d25;
+
+  --afq-radius:18px;
+  --afq-radius-sm:12px;
+  --afq-gap:20px;
+  --afq-max:1360px;
+  --afq-rail:76px;
+  --afq-rail-open:248px;
+
+  --afq-grad-main:linear-gradient(135deg,#087e8b 0%,#7ef0c9 100%);
+  --afq-grad-aurora:linear-gradient(120deg,#4537c4 0%,#087e8b 45%,#7ef0c9 100%);
+  --afq-glass:rgba(11,57,84,.55);
+  --afq-glass-line:rgba(191,215,234,.16);
+
+  --afq-font-ui:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;
+  --afq-font-display:"Tajawal","IBM Plex Sans Arabic",system-ui,sans-serif;
+
+  --afq-shadow:0 18px 50px rgba(0,0,0,.34);
+  --afq-shadow-soft:0 8px 24px rgba(0,0,0,.22);
+  --afq-ease:cubic-bezier(.22,.61,.36,1);
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}

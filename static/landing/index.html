@@ -58,7 +58,8 @@ h1{font-size:clamp(30px,3.6vw,50px);line-height:1.62;margin:22px 0 18px;font-wei
 
 /* شريط متحرك */
 .marquee{border-block:2px solid var(--ink);background:var(--ink);color:#F5F0E4;overflow:hidden}
-.track{display:flex;gap:44px;padding:12px 0;white-space:nowrap;animation:slide 26s linear infinite;font-weight:800;font-size:14px}
+.track{display:flex;gap:44px;padding:12px 0;white-space:nowrap;animation:slide 26s linear infinite;font-weight:800;font-size:14px;color:#F5F0E4!important}
+.track span{color:#F5F0E4!important}
 .track span::after{content:"✦";margin-inline-start:44px;color:var(--accent)}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
 
@@ -123,6 +124,13 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
   .sticker{width:70px;height:70px;font-size:9.5px;top:-16px;left:-10px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+.tape-wrap{position:relative;display:block;margin:16px 0 74px;padding-bottom:8px}
+.tape{position:absolute;bottom:-58px;inset-inline:0;width:100%;height:96px;z-index:0;pointer-events:none}
+.tape path{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.6s cubic-bezier(.22,.61,.36,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.tape-wrap h1{position:relative;z-index:1;margin:0}
+.hl{background-image:linear-gradient(var(--ice),var(--ice));background-repeat:no-repeat;background-size:100% .26em;background-position:0 .86em;padding-inline:4px}
 </style>
 </head>
 <body>
@@ -139,7 +147,22 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
   <section class="hero">
     <div>
       <span class="pill">منصة سعودية · تعمل بالذكاء الاصطناعي</span>
-      <h1>وظيفتك القادمة<br><span class="hl">تبدأ من سيرتك</span></h1>
+      <div class="tape-wrap">
+        <h1>فرص على <span>مقاسك</span></h1>
+        <svg class="tape" viewBox="0 0 640 96" fill="none" aria-hidden="true">
+          <defs>
+            <pattern id="tapePat" width="20" height="26" patternUnits="userSpaceOnUse">
+              <rect width="20" height="26" fill="#FFD34D"/>
+              <rect x="0" y="0" width="2" height="9" fill="#13100E"/>
+              <rect x="10" y="0" width="2" height="15" fill="#13100E"/>
+              <rect x="0" y="0" width="20" height="2" fill="#13100E" opacity=".45"/>
+              <rect x="0" y="24" width="20" height="2" fill="#13100E" opacity=".45"/>
+            </pattern>
+          </defs>
+          <path d="M6 44 C130 74 250 18 372 40 C470 58 552 70 610 34 C632 22 634 8 618 6"
+                stroke="url(#tapePat)" stroke-width="26" stroke-linecap="round"/>
+        </svg>
+      </div>
       <p class="sub">تقرأ المنصة سيرتك، وتستخرج منها خبراتك ومهاراتك، ثم ترشّح لك الوظائف التي تناسبها من عدة مصادر، وتُعدّ نسخة معدّلة من سيرتك وخطاب تقديم لكل وظيفة تختارها — اعتماداً على ما ذكرته فعلاً، دون إضافة.</p>
       <div class="cta-row">
         <a class="btn btn-dark" href="/?app=1">أنشئ حسابك مجاناً</a>
@@ -162,7 +185,7 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
   </section>
 </main>
 
-<div class="marquee"><div class="track">
+<div class="marquee"><div class="track" style="color:#F5F0E4">
   <span>سيرة تخصّصها لكل وظيفة</span><span>مطابقة مع السبب والفجوة</span><span>تتبّع التقديم وتذكير</span><span>فجوات المهارات وما يرفعك</span>
   <span>سيرة تخصّصها لكل وظيفة</span><span>مطابقة مع السبب والفجوة</span><span>تتبّع التقديم وتذكير</span><span>فجوات المهارات وما يرفعك</span>
 </div></div>

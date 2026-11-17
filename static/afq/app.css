@@ -404,3 +404,15 @@ html.afq-paper #sectionNav:hover #mainTabs .tab-btn{justify-content:flex-start!i
 html.afq-paper #mainTabs .tab-btn i{font-size:17px!important}
 html.afq-paper #sectionNav{padding-top:10px}
 html.afq-paper #sectionNav .afq-nav-group{padding-block:6px!important}
+
+html.afq-paper #mainTabs .tab-btn{flex:0 0 auto!important}
+html.afq-paper #mainTabs{align-content:flex-start!important}
+html.afq-paper #mainTabs .tab-btn.active i,html.afq-paper #mainTabs .tab-btn[aria-selected=true] i{color:#13100E!important}
+html.afq-paper #mainTabs .tab-btn i{color:#5c5346!important}
+
+/* هوية التطبيق: العلامة ظاهرة دائماً وأيقونات واضحة */
+html.afq-paper #sectionNav .horizon-sidebar-brand{opacity:1!important;gap:10px!important}
+html.afq-paper #sectionNav .horizon-sidebar-brand>div{opacity:1!important}
+html.afq-paper #sectionNav .horizon-brand-icon{width:34px!important;height:34px!important;flex:0 0 34px!important;display:grid!important;place-items:center!important;font-weight:800;font-size:15px}
+html.afq-paper #sectionNav .horizon-sidebar-brand{font-size:15px!important;font-weight:800!important}
+html.afq-paper #mainTabs .tab-btn i{color:#13100E!important;opacity:1!important;font-size:17px!important}

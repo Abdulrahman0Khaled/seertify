@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:2p
 nav{display:flex;gap:26px;font-size:14.5px;font-weight:600}
 nav a{border-bottom:2px solid transparent;padding-bottom:3px}
 nav a:hover{border-color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border:2px solid var(--ink);border-radius:10px;font-weight:800;font-size:14.5px;background:#fff;box-shadow:4px 4px 0 var(--ink);transition:.15s}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;white-space:nowrap;border:2px solid var(--ink);border-radius:10px;font-weight:800;font-size:14.5px;background:#fff;box-shadow:4px 4px 0 var(--ink);transition:.15s}
 .btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 .btn-dark{background:var(--ink);color:var(--paper);box-shadow:4px 4px 0 var(--coral)}
 .btn-dark:hover{box-shadow:2px 2px 0 var(--coral)}
@@ -89,7 +89,7 @@ section{padding:70px 0;scroll-margin-top:96px}
 .step p{margin:0;font-size:12.5px;color:#4a443b;line-height:1.7}
 
 /* لماذا */
-.why{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .rule{border:2px solid var(--ink);border-radius:14px;padding:20px;background:#fff;box-shadow:5px 5px 0 var(--ink);display:flex;gap:14px}
 .rule .k{font-size:30px;font-weight:800;line-height:1;color:var(--ink);opacity:.25}
 .rule b{display:block;font-size:15.5px;margin-bottom:4px}
@@ -114,16 +114,30 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 .rv.in{opacity:1;transform:none}
 
 @media(max-width:1000px){
-  .hero{padding:34px 0 22px;display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;position:relative}
-.hero > div:first-child{padding-inline-end:12px}.grid3{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr 1fr}.why{grid-template-columns:1fr}nav{display:none}
-  .sun{display:none}
+  .hero{grid-template-columns:1fr;gap:34px;padding:28px 0 18px}
+  .hero > div:first-child{padding-inline-end:0}
+  .grid3{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .why{grid-template-columns:1fr}
+  nav{display:none}
+  .shot{transform:rotate(.8deg);max-width:520px;margin-inline:auto}
 }
 @media(max-width:560px){
-  .steps{grid-template-columns:1fr}section{padding:48px 0}
-  .hero{padding:34px 0 22px;display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;position:relative}
-.hero > div:first-child{padding-inline-end:12px}h1{letter-spacing:-1px}
-  .sticker{position:absolute;bottom:-30px;left:-30px;background:var(--coral);color:#fff;border:2px solid var(--ink);border-radius:50%;width:78px;height:78px;display:grid;place-items:center;text-align:center;font-size:10.5px;font-weight:800;line-height:1.25;transform:rotate(-9deg);box-shadow:4px 4px 0 var(--ink)}
+  .steps{grid-template-columns:1fr}
+  section{padding:44px 0}
+  .bar{height:70px;gap:10px}
+  .brand{font-size:17px;gap:8px}
+  .brand small{display:none}
+  .mark{width:34px;height:34px;border-radius:9px}
+  .btn{padding:10px 16px;font-size:13px;white-space:nowrap}
+  h1{font-size:clamp(27px,8.6vw,36px);line-height:1.42;margin:14px 0 12px}
+  .pill{font-size:10.5px;padding:5px 11px;box-shadow:2px 2px 0 var(--ink)}
+  .sub{font-size:14.5px;line-height:1.9;max-width:none}
+  .cta-row{gap:10px}
+  .chips{font-size:11.5px}
+  .sticker{width:64px;height:64px;font-size:9px;bottom:-22px;left:-14px}
+  .frame{box-shadow:6px 6px 0 var(--ink)}
+  .head h2{font-size:clamp(21px,6vw,28px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
@@ -142,6 +156,32 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 /* خط الهايلايت خلف الكلمة */
 .mk{position:relative;display:inline-block;padding-inline:6px;background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-size:100% .40em;background-position:0 58%}
   .brand small{display:block;font-size:9px;letter-spacing:2.5px;opacity:.55;font-weight:700;margin-top:-2px}
+
+/* العنوان: سطران وكلمة مضيئة */
+h1{line-height:1.42}
+h1 .shine{color:var(--ink);font-weight:800}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  h1 .shine{
+    background-image:linear-gradient(100deg,#2E6B22 0%,#2E6B22 30%,#8FD14F 48%,#2E6B22 66%,#2E6B22 100%);
+    background-size:260% 100%;
+    background-position:130% 0;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:shineSweep 7s ease-in-out infinite;
+  }
+}
+@keyframes shineSweep{
+  0%,52%{background-position:130% 0}
+  74%,100%{background-position:-60% 0}
+}
+@media (prefers-reduced-motion: reduce){
+  h1 .shine{animation:none;background:none;-webkit-text-fill-color:#2E6B22;color:#2E6B22}
+}
+.head p+p{margin-top:10px}
+
+@media (max-width:860px){.why{grid-template-columns:1fr}}
+.head p:first-of-type{max-width:78ch}
+@media(max-width:560px){.brand small{display:none!important}}
 </style>
 </head>
 <body>
@@ -150,29 +190,29 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 
 <header><div class="w bar">
   <div class="brand"><span class="mark">س</span> سيرتيفاي<small>SEERTIFY</small></div>
-  <nav><a href="#services">الخدمات</a><a href="#journey">كيف تعمل</a><a href="#why">لماذا سيرتيفاي</a><a href="#faq">أسئلة</a></nav>
-  <a class="btn btn-dark" href="/?app=1">ابدأ مجاناً</a>
+  <nav><a href="#services">الخدمات</a><a href="#journey">كيف تعمل</a><a href="#why">لماذا سيرتيفاي</a><a href="#faq">الأسئلة الشائعة</a></nav>
+  <a class="btn btn-dark" href="/?app=1">ابدأ مجانًا</a>
 </div></header>
 
 <main class="w">
   <section class="hero">
     <div>
-      <span class="pill">منصة سعودية · تعمل بالذكاء الاصطناعي</span>
+      <span class="pill">وفق معايير سوق العمل السعودي</span>
       <div class="tape-wrap">
-        <h1>فرص على <span class="mk">مقاسك</span></h1>
+        <h1>مسارك المهني،<br><span class="shine">بذكاء.</span></h1>
       </div>
-      <p class="sub">رفيقك في مسارك المهني: تبني سيرتك، وترشّح لك الوظائف التي تناسب خبرتك، وتجهّز خطاب التقديم، ثم تدلّك على ما تحتاجه للخطوة التالية.</p>
+      <p class="sub">من تحسين سيرتك الذاتية واكتشاف الفرص المناسبة، إلى تطوير مهاراتك والتخطيط لخطوتك القادمة. سيرتيفاي تساعدك على الاستفادة من الذكاء الاصطناعي في كل مرحلة من رحلتك المهنية.</p>
       <div class="cta-row">
-        <a class="btn btn-dark" href="/?app=1">أنشئ حسابك مجاناً</a>
-        <a class="btn" href="#journey">كيف تعمل؟</a>
+        <a class="btn btn-dark" href="/?app=1">ابدأ مجانًا</a>
+        <a class="btn" href="#journey">اكتشف كيف تعمل</a>
       </div>
-      <div class="chips"><span class="chip">مجاني للبدء</span><span class="chip">وظائف من عدة مصادر</span><span class="chip">لا تقديم نيابةً عنك</span></div>
+      <div class="chips"><span class="chip">مجاني للبدء</span><span class="chip">وظائف من مصادر متعددة</span><span class="chip">التقديم بقرارك</span></div>
     </div>
 
     <div class="shot">
       <div class="sticker">مجاني<br>للبدء</div>
       <div class="frame">
-        <div class="fbar"><i></i><i></i><i></i><span>وظائف مرشّحة لسيرتك</span></div>
+        <div class="fbar"><i></i><i></i><i></i><span>وظائف مرشّحة لك</span></div>
         <div class="fbody">
           <div class="row"><span class="rl">S</span><div><b>DevOps Engineer</b><small>Soum · الرياض</small></div><span class="pct">مناسب</span></div>
           <div class="row"><span class="rl">L</span><div><b>Senior DevOps</b><small>Lucidya · الرياض</small></div><span class="pct">مناسب</span></div>
@@ -184,75 +224,75 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 </main>
 
 <div class="marquee"><div class="track" style="color:#F5F0E4">
-  <span>سيرة تخصّصها لكل وظيفة</span><span>مطابقة مع السبب والفجوة</span><span>تتبّع التقديم وتذكير</span><span>فجوات المهارات وما يرفعك</span>
-  <span>سيرة تخصّصها لكل وظيفة</span><span>مطابقة مع السبب والفجوة</span><span>تتبّع التقديم وتذكير</span><span>فجوات المهارات وما يرفعك</span>
+  <span>سيرة مخصّصة لكل وظيفة</span><span>اعرف لماذا رُشّحت لك الوظيفة</span><span>طلباتك وتذكيراتك في مكان واحد</span><span>مهارات وشهادات تدعم خطوتك</span>
+  <span>سيرة مخصّصة لكل وظيفة</span><span>اعرف لماذا رُشّحت لك الوظيفة</span><span>طلباتك وتذكيراتك في مكان واحد</span><span>مهارات وشهادات تدعم خطوتك</span>
 </div></div>
 
 <main class="w">
   <!-- الخدمات -->
   <section id="services">
-    <div class="head rv"><h2>ثلاث خدمات في منصة واحدة</h2><p>من قراءة سيرتك إلى متابعة تقديمك، دون التنقل بين خمس أدوات.</p></div>
+    <div class="head rv"><h2>سيرتك، فرصك، وخطوتك التالية</h2><p>أنشئ سيرتك أو حسّنها، اكتشف فرصًا مناسبة، وتابع تقديماتك. ثم تعرّف على ما يستحق التطوير في مسارك المهني.</p></div>
     <div class="grid3">
       <article class="card c1 rv"><div class="top"><span>01</span><span>✦</span></div><div class="body">
-        <h3>السيرة الذاتية</h3><p>نقرأ سيرتك، ونستخرج خبراتك ومهاراتك، ثم نُعدّ منها نسخة أوضح لكل وظيفة تختارها.</p>
-        <ul><li>استخراج منظم وتأكيد حقائقك</li><li>تقييم جاهزية ATS</li><li>سيرة مخصّصة وخطاب لكل وظيفة</li><li>تصدير PDF وإصدارات</li></ul>
+        <h3>السيرة الذاتية</h3><p>أنشئ سيرتك من الصفر أو حسّن سيرتك الحالية، ثم خصّصها لتُبرز خبراتك المناسبة للوظيفة التي تستهدفها.</p>
+        <ul><li>استخراج خبراتك مع مراجعتها قبل الاعتماد</li><li>فحص توافق السيرة مع أنظمة الفرز (ATS)</li><li>سيرة مخصّصة وخطاب تقديم لكل وظيفة</li><li>تصدير PDF والاحتفاظ بإصدارات سيرتك</li></ul>
       </div></article>
       <article class="card c2 rv"><div class="top"><span>02</span><span>✦</span></div><div class="body">
-        <h3>البحث والتقديم</h3><p>نرشّح لك الوظائف بحسب خبرتك، ونوضح سبب الترشيح وما ينقصك في كل إعلان.</p>
-        <ul><li>بوابات متعددة وفلاتر</li><li>درجة ملاءمة وسببها</li><li>مقارنة وظيفتين قبل القرار</li><li>تتبّع وتذكير بعد ٧ أيام</li><li>تنبيه يومي على تيليجرام</li></ul>
+        <h3>البحث والتقديم</h3><p>نرشّح فرصًا من مصادر متعددة بحسب خبراتك، ونوضح أسباب ملاءمتها وما يمكنك تحسينه قبل التقديم.</p>
+        <ul><li>وظائف من مصادر متعددة وفلاتر للبحث</li><li>تقييم الملاءمة مع شرح الأسباب</li><li>قارن بين وظيفتين قبل التقديم</li><li>تتبّع طلباتك وتذكيرات المتابعة</li><li>تنبيهات وظائف يومية عبر تيليجرام</li></ul>
       </div></article>
       <article class="card c3 rv"><div class="top"><span>03</span><span>✦</span></div><div class="body">
-        <h3>التطور والإرشاد</h3><p>نبيّن المهارات التي تحتاجها لهدفك، وما يعزّزها من شهادات ودورات، استناداً إلى بيانات السوق.</p>
-        <ul><li>تحليل فجوات المهارات</li><li>توصيات شهادات وبرامج</li><li>بيانات السوق والرواتب</li><li>مستشار يجيب على أسئلتك</li></ul>
+        <h3>المهارات والتطور المهني</h3><p>اكتشف المهارات التي تقرّبك من هدفك، والشهادات والبرامج التي يمكن أن تساعدك على تطويرها.</p>
+        <ul><li>تحليل فجوات المهارات</li><li>اقتراح شهادات وبرامج مناسبة</li><li>مؤشرات سوق العمل والرواتب</li><li>مساعد مهني ذكي يجيب عن أسئلتك</li></ul>
       </div></article>
     </div>
   </section>
 
   <!-- الرحلة -->
   <section id="journey">
-    <div class="head rv"><h2>كيف تعمل المنصة</h2><p>خمس خطوات، من رفع السيرة إلى متابعة التقديم.</p></div>
+    <div class="head rv"><h2>كيف تبدأ مع سيرتيفاي؟</h2><p>خمس خطوات، من تجهيز سيرتك إلى متابعة طلباتك.</p></div>
     <div class="steps">
-      <div class="step rv"><b>01</b><h4>ارفع سيرتك</h4><p>ملف PDF أو Word، نستخرج منه خبراتك ومهاراتك.</p></div>
-      <div class="step rv"><b>02</b><h4>أكّد حقائقك</h4><p>نعرض ما فهمناه، وأنت تصححه وتعتمده.</p></div>
-      <div class="step rv"><b>03</b><h4>حدّد هدفك</h4><p>المسمّى الوظيفي والمدينة والراتب الأدنى.</p></div>
-      <div class="step rv"><b>04</b><h4>استلم فرصك</h4><p>قائمة يومية بالوظائف المناسبة، مع سبب الترشيح.</p></div>
-      <div class="step rv"><b>05</b><h4>قدّم وتابع</h4><p>سيرة وخطاب جاهزان، ثم متابعة وتذكير.</p></div>
+      <div class="step rv"><b>01</b><h4>ابدأ بسيرتك</h4><p>ارفع سيرتك بصيغة PDF أو Word، أو ابدأ بإنشاء سيرة جديدة.</p></div>
+      <div class="step rv"><b>02</b><h4>راجع معلوماتك</h4><p>راجع المعلومات المستخرجة، وصحّح ما يحتاج إلى تعديل قبل اعتمادها.</p></div>
+      <div class="step rv"><b>03</b><h4>حدّد هدفك</h4><p>اختر المسمّى الوظيفي والمدينة والحد الأدنى للراتب.</p></div>
+      <div class="step rv"><b>04</b><h4>اكتشف فرصك</h4><p>تصفّح فرصًا تُحدّث يوميًا، مع توضيح سبب ترشيح كل وظيفة.</p></div>
+      <div class="step rv"><b>05</b><h4>قدّم وتابع</h4><p>خصّص سيرتك وخطاب التقديم، ثم تابع طلباتك وتذكيراتها.</p></div>
     </div>
   </section>
 
   <!-- لماذا -->
   <section id="why">
-    <div class="head rv"><h2>ما لا نفعله</h2><p>حدود واضحة تحفظ لك الثقة والخصوصية.</p></div>
+    <div class="head rv"><h2>تقنية تفهم احتياجاتك، وتدعم قراراتك.</h2><p>صممنا سيرتيفاي لتساعدك على الاستفادة من الذكاء الاصطناعي في رحلتك المهنية. من فهم خبراتك وتحسين سيرتك الذاتية، إلى اكتشاف الفرص المناسبة وتحديد المهارات التي تحتاج إلى تطويرها.</p><p>نؤمن أن التقنية تكون أكثر فائدة عندما تعمل لصالحك، وتمنحك المعلومات والأدوات التي تحتاجها لاتخاذ قرارات أفضل، دون أن تتخذها نيابةً عنك.</p></div>
     <div class="why">
-      <div class="rule rv"><span class="k">١</span><div><b>لا نضيف خبرة لم تذكرها</b><span>كل ما يظهر في سيرتك المعدّلة له أصل في سيرتك الأصلية.</span></div></div>
-      <div class="rule rv"><span class="k">٢</span><div><b>لا نقدّم نيابةً عنك</b><span>نجهّز الملفات ونعبّئ الحقول، ويبقى الإرسال قرارك أنت.</span></div></div>
+      <div class="rule rv"><span class="k">١</span><div><b>خبرتك، بصياغة أقوى</b><span>لا نضيف مؤهلات أو تجارب لم تقدّمها.</span></div></div>
+      <div class="rule rv"><span class="k">٢</span><div><b>التقديم بقرارك</b><span>نساعدك في تجهيز الملفات وتعبئة الحقول، وتراجع الطلب وترسله بنفسك.</span></div></div>
       
-      <div class="rule rv"><span class="k">٣</span><div><b>لا نبيع بياناتك</b><span>لا إعلانات، ولا مشاركة مع أي جهة توظيف دون موافقتك.</span></div></div>
+      <div class="rule rv"><span class="k">٣</span><div><b>بياناتك ليست للبيع</b><span>لا نبيعها ولا نرسلها إلى جهات التوظيف دون موافقتك.</span></div></div>
     </div>
   </section>
 
   <!-- أسئلة -->
   <section id="faq">
-    <div class="head rv"><h2>أسئلة شائعة</h2><p>ما يسأله الناس قبل البدء.</p></div>
-    <details class="rv"><summary>هل أحتاج حساباً لمشاهدة المنصة؟</summary><p>لا. الصفحة متاحة للجميع. الحساب مطلوب عند رفع السيرة وبدء الاستخدام.</p></details>
-    <details class="rv"><summary>هل تقدّمون الوظائف نيابة عني؟</summary><p>لا. نجهّز الملفات ونعبّئ الحقول، وتبقى المراجعة والإرسال لك. هذا ما يحفظ حسابك وسمعتك.</p></details>
-    <details class="rv"><summary>من أين تأتي الوظائف؟</summary><p>من عدة مصادر للتوظيف، تُجمع دورياً وتُزال المكرر منها، ويُذكر مصدر كل إعلان.</p></details>
-    <details class="rv"><summary>هل بياناتي آمنة؟</summary><p>تُستخدم لعرض الفرص الملائمة وإعداد المسودات فحسب، ولا تُباع ولا تُشارك. التفاصيل في سياسة الخصوصية.</p></details>
-    <details class="rv"><summary>هل الخدمة مجانية؟</summary><p>الاستخدام الأساسي مجاني. وتتوفر ميزات موسّعة اختيارية لمن يحتاج سرعة أكبر.</p></details>
+    <div class="head rv"><h2>أسئلة شائعة</h2><p>إجابات عن أهم ما تريد معرفته قبل البداية.</p></div>
+    <details class="rv"><summary>هل أحتاج إلى حساب لاستخدام سيرتيفاي؟</summary><p>يمكنك التعرّف على خدمات سيرتيفاي دون تسجيل. تحتاج إلى حساب عند رفع سيرتك واستخدام الأدوات.</p></details>
+    <details class="rv"><summary>هل يتقدّم سيرتيفاي للوظائف نيابةً عني؟</summary><p>لا. نساعدك في تجهيز السيرة وخطاب التقديم وتعبئة الحقول، لكن مراجعة الطلب وإرساله قرارك.</p></details>
+    <details class="rv"><summary>من أين تأتي الوظائف؟</summary><p>من مصادر توظيف متعددة. نجمع الإعلانات دوريًا، ونزيل المكرر منها، ونوضح مصدر كل إعلان.</p></details>
+    <details class="rv"><summary>كيف يتعامل سيرتيفاي مع بياناتي؟</summary><p>نستخدم بياناتك لتحليل السيرة وترشيح الوظائف وإعداد المسودات وفق سياسة الخصوصية. لا نبيعها ولا نرسلها إلى جهات التوظيف دون موافقتك.</p></details>
+    <details class="rv"><summary>هل يمكنني البدء مجانًا؟</summary><p>نعم، يمكنك البدء بالخدمات الأساسية مجانًا. وتتوفر ميزات إضافية اختيارية بحسب الخطة المتاحة.</p></details>
   </section>
 
   <!-- ختام -->
   <section>
     <div class="final rv">
-      <h2>ابدأ بسيرتك</h2>
-      <p>أنشئ حسابك، وارفع سيرتك، وسترى أول قائمة وظائف تناسب خبرتك.</p>
-      <a class="btn btn-dark" href="/?app=1">أنشئ حسابك مجاناً</a>
+      <h2>ابدأ بسيرتك، واكتشف فرصك</h2>
+      <p>ارفع سيرتك أو أنشئ واحدة جديدة، ثم اكتشف الوظائف الأقرب إلى خبراتك وجهّز تقديمك.</p>
+      <a class="btn btn-dark" href="/?app=1">ابدأ مجانًا</a>
     </div>
   </section>
 </main>
 
 <footer class="w">
-  <span>سيرتيفاي © 2026 — منصة سعودية للبحث عن عمل</span>
+  <span>سيرتيفاي © 2026 — منصة سعودية لمسارك المهني</span>
   <span><a href="/privacy.html">سياسة الخصوصية</a></span>
 </footer>
 

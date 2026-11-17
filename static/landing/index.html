@@ -37,7 +37,7 @@ nav a:hover{border-color:var(--ink)}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--accent);border:2px solid var(--ink);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:800;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.4deg)}
 h1{font-size:clamp(30px,3.6vw,50px);line-height:1.5;margin:18px 0 16px;font-weight:800;letter-spacing:0;padding-inline-end:6px}
 .hl{position:relative;display:inline-block;padding-inline:4px;background-image:linear-gradient(var(--ice),var(--ice));background-repeat:no-repeat;background-size:100% .26em;background-position:0 .86em}
-.sub{font-size:17px;line-height:1.95;max-width:46ch;margin:0 0 24px;color:#241f1a;font-weight:500}
+.sub{font-size:16.5px;line-height:1.95;max-width:40ch;margin:0 0 22px;color:#241f1a;font-weight:500}
 .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 .chips{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:700}
 .chip{border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;background:#fff}
@@ -138,6 +138,9 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 
 
 
+
+/* خط الهايلايت خلف الكلمة */
+.mk{position:relative;display:inline-block;padding-inline:6px;background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-size:100% .40em;background-position:0 58%}
 </style>
 </head>
 <body>
@@ -155,9 +158,9 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
     <div>
       <span class="pill">منصة سعودية · تعمل بالذكاء الاصطناعي</span>
       <div class="tape-wrap">
-        <h1>فرص على مقاسك</h1>
+        <h1>فرص على <span class="mk">مقاسك</span></h1>
       </div>
-      <p class="sub">تقرأ المنصة سيرتك، وتستخرج منها خبراتك ومهاراتك، ثم ترشّح لك الوظائف التي تناسبها من عدة مصادر، وتُعدّ نسخة معدّلة من سيرتك وخطاب تقديم لكل وظيفة تختارها — اعتماداً على ما ذكرته فعلاً، دون إضافة.</p>
+      <p class="sub">رفيقك في مسارك المهني: تبني سيرتك، وترشّح لك الوظائف التي تناسب خبرتك، وتجهّز خطاب التقديم، ثم تدلّك على ما تحتاجه للخطوة التالية.</p>
       <div class="cta-row">
         <a class="btn btn-dark" href="/?app=1">أنشئ حسابك مجاناً</a>
         <a class="btn" href="#journey">كيف تعمل؟</a>

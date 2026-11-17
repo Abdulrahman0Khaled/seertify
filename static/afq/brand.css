@@ -1,0 +1,36 @@
+/* أفق — الهوية الواحدة. هذا الملف هو المصدر الوحيد للألوان والطباعة.
+   أي سطح جديد (صفحة، بريد، PDF) يأخذ قيمه من هنا فقط. */
+:root{
+  /* الأساس — لوحة المدير */
+  --afq-navy:#0b3954;      /* العلامة والنصوص الداكنة */
+  --afq-deep:#071a26;      /* خلفية الوضع الداكن */
+  --afq-teal:#087e8b;      /* الإجراء الأساسي */
+  --afq-ice:#bfd7ea;       /* النصوص الثانوية والخلفيات الباردة */
+  --afq-coral:#ff5a5f;     /* التنبيه والتمييز */
+  --afq-crimson:#c81d25;   /* الأخطاء والحدود الحرجة */
+
+  /* الأسطح */
+  --afq-paper:#f4f8fb;     /* خلفية فاتحة مشتقة من الثلجي */
+  --afq-card:#ffffff;
+  --afq-ink:#0b3954;
+  --afq-muted:#5b7789;
+  --afq-line:#d8e6ef;
+
+  /* الوضع الداكن */
+  --afq-surface:#0b3954;
+  --afq-surface-2:#0e4463;
+  --afq-text:#eaf4fb;
+  --afq-text-dim:#bfd7ea;
+  --afq-text-mute:#7d9cb1;
+  --afq-line-dark:rgba(191,215,234,.16);
+
+  /* الطباعة */
+  --afq-font:"Tajawal","Segoe UI",system-ui,sans-serif;
+  --afq-display:"Tajawal",system-ui,sans-serif;
+
+  /* الشكل */
+  --afq-r-sm:10px;
+  --afq-r:14px;
+  --afq-r-lg:20px;
+  --afq-shadow-hard:6px 6px 0 var(--afq-navy);
+}

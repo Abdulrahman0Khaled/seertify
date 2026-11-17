@@ -145,7 +145,7 @@ html.afq-force-dark #mainContent .afq-stat span{font-size:14px;font-weight:600;c
 html.afq-force-dark #mainContent .afq-stat p{font-size:12.5px;color:#8fadc1}
 html.afq-force-dark .orbit-primary-link,html.afq-force-dark #orbitPrimaryAction{background:var(--afq-grad-main)!important;color:#05222c!important;font-weight:800!important;border:0!important}
 html.afq-force-dark #mainTabs .tab-btn{color:#9fbccd}
-html.afq-force-dark #mainTabs .tab-btn.active,html.afq-force-dark #mainTabs .tab-btn[aria-selected=true]{background:rgba(126,240,201,.12)!important;color:#7ef0c9!important}
+html.afq-force-dark #mainTabs .tab-btn.active,html.afq-force-dark #mainTabs .tab-btn[aria-selected=true]{background:rgba(126,240,201,.12)!important;color:#bfd7ea!important}
 
 /* إصلاح تكرار الأرقام: النص الخام مخفي والقيمة تُرسم مرة واحدة */
 html.afq-force-dark #mainContent .afq-stat strong[data-afq-display]{color:transparent!important;font-size:0!important}
@@ -153,12 +153,12 @@ html.afq-force-dark #mainContent .afq-stat strong[data-afq-display]::after{conte
 /* شارات الشريط العلوي */
 html.afq-force-dark #userHeaderBadge{background:rgba(14,68,99,.65)!important;color:#eaf4fb!important;border:1px solid rgba(126,240,201,.18)!important}
 html.afq-force-dark #userHeaderBadge *,html.afq-force-dark #headerUserName{color:#eaf4fb!important}
-html.afq-force-dark #aiStatusBadge{background:rgba(126,240,201,.14)!important;color:#7ef0c9!important}
-html.afq-force-dark #aiStatusBadge *{color:#7ef0c9!important}
+html.afq-force-dark #aiStatusBadge{background:rgba(126,240,201,.14)!important;color:#bfd7ea!important}
+html.afq-force-dark #aiStatusBadge *{color:#bfd7ea!important}
 html.afq-force-dark #appNav .afq-command-stats span,html.afq-force-dark #appNav .afq-command-stats i{color:#9fbccd!important}
 
 /* زر البطل */
-html.afq-force-dark #mainContent .afq-hero a,html.afq-force-dark #mainContent .afq-hero button{background:linear-gradient(135deg,#087e8b,#7ef0c9)!important;color:#05222c!important;border:0!important;font-weight:800!important;box-shadow:0 10px 26px rgba(8,126,139,.35)!important}
+html.afq-force-dark #mainContent .afq-hero a,html.afq-force-dark #mainContent .afq-hero button{background:linear-gradient(135deg,#087e8b,#bfd7ea)!important;color:#05222c!important;border:0!important;font-weight:800!important;box-shadow:0 10px 26px rgba(8,126,139,.35)!important}
 html.afq-force-dark #mainContent .afq-hero a:hover{transform:translateY(-1px)}
 /* الجوال */
 @media(max-width:600px){
@@ -186,7 +186,7 @@ html.afq-force-dark #mainContent h2.section-title,html.afq-force-dark #mainConte
 
 /* كثافة أعلى: تقليل الفراغ داخل البطاقات */
 html.afq-force-dark #mainContent .afq-stat{min-height:120px!important;display:grid!important;grid-template-columns:1fr auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:2px 12px;padding:18px 20px!important}
-html.afq-force-dark #mainContent .afq-stat i{grid-column:2;grid-row:1;font-size:18px;color:#7ef0c9;opacity:.85}
+html.afq-force-dark #mainContent .afq-stat i{grid-column:2;grid-row:1;font-size:18px;color:#bfd7ea;opacity:.85}
 html.afq-force-dark #mainContent .afq-stat strong{grid-column:2;grid-row:2;font-size:36px!important}
 html.afq-force-dark #mainContent .afq-stat strong[data-afq-display]::after{font-size:36px!important}
 html.afq-force-dark #mainContent .afq-stat span{grid-column:1;grid-row:1;font-size:14px;font-weight:700}

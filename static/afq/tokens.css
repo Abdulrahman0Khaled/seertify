@@ -8,7 +8,7 @@
   --afq-text-dim:#bfd7ea;
   --afq-text-mute:#7d9cb1;
   --afq-teal:#087e8b;
-  --afq-mint:#7ef0c9;
+  --afq-mint:#bfd7ea;   /* الثلجي هو لون التمييز في الوضع الداكن */
   --afq-violet:#4537c4;
   --afq-coral:#ff5a5f;
   --afq-crimson:#c81d25;
@@ -20,8 +20,8 @@
   --afq-rail:76px;
   --afq-rail-open:248px;
 
-  --afq-grad-main:linear-gradient(135deg,#087e8b 0%,#7ef0c9 100%);
-  --afq-grad-aurora:linear-gradient(120deg,#4537c4 0%,#087e8b 45%,#7ef0c9 100%);
+  --afq-grad-main:linear-gradient(135deg,#087e8b 0%,#bfd7ea 100%);
+  --afq-grad-aurora:linear-gradient(120deg,#0b3954 0%,#087e8b 55%,#bfd7ea 100%);
   --afq-glass:rgba(11,57,84,.55);
   --afq-glass-line:rgba(191,215,234,.16);
 

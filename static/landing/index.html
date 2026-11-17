@@ -36,13 +36,13 @@ nav a:hover{border-color:var(--ink)}
 .hero{padding:54px 0 40px;display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;position:relative}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--accent);border:2px solid var(--ink);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:800;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.4deg)}
 h1{font-size:clamp(30px,3.6vw,50px);line-height:1.62;margin:22px 0 18px;font-weight:800;letter-spacing:0}
-.hl{position:relative;display:inline-block;padding-inline:4px;background-image:linear-gradient(var(--ice),var(--ice));background-repeat:no-repeat;background-size:100% .34em;background-position:0 .70em}
-.sub{font-size:17px;line-height:1.9;max-width:46ch;margin:0 0 24px;color:#3b352e}
+.hl{position:relative;display:inline-block;padding-inline:4px;background-image:linear-gradient(var(--ice),var(--ice));background-repeat:no-repeat;background-size:100% .26em;background-position:0 .86em}
+.sub{font-size:17px;line-height:1.95;max-width:46ch;margin:0 0 24px;color:#241f1a;font-weight:500}
 .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 .chips{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:700}
 .chip{border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;background:#fff}
 
-.shot{position:relative;transform:rotate(2.2deg)}
+.shot{position:relative;transform:rotate(1.4deg);margin-left:6px}
 .frame{background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
 .fbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:2px solid var(--ink);background:var(--paper)}
 .fbar i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink)}
@@ -54,10 +54,10 @@ h1{font-size:clamp(30px,3.6vw,50px);line-height:1.62;margin:22px 0 18px;font-wei
 .row b{font-size:13px;display:block}
 .row small{font-size:11px;color:#5b5246}
 .pct{font-size:11.5px;font-weight:800;border:1.5px solid var(--ink);border-radius:999px;padding:2px 8px;background:var(--accent)}
-.sticker{position:absolute;top:-22px;left:-18px;background:var(--coral);color:#fff;border:2px solid var(--ink);border-radius:50%;width:86px;height:86px;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:800;line-height:1.3;transform:rotate(-9deg);box-shadow:4px 4px 0 var(--ink)}
+.sticker{position:absolute;bottom:-26px;left:-22px;background:var(--coral);color:#fff;border:2px solid var(--ink);border-radius:50%;width:86px;height:86px;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:800;line-height:1.3;transform:rotate(-9deg);box-shadow:4px 4px 0 var(--ink)}
 
 /* شريط متحرك */
-.marquee{border-block:2px solid var(--ink);background:var(--ink);color:var(--paper);overflow:hidden}
+.marquee{border-block:2px solid var(--ink);background:var(--ink);color:#F5F0E4;overflow:hidden}
 .track{display:flex;gap:44px;padding:12px 0;white-space:nowrap;animation:slide 26s linear infinite;font-weight:800;font-size:14px}
 .track span::after{content:"✦";margin-inline-start:44px;color:var(--accent)}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
@@ -138,24 +138,24 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 <main class="w">
   <section class="hero">
     <div>
-      <span class="pill">منصة عربية للباحثين عن عمل</span>
-      <h1>وظيفة <span class="hl">تناسبك فعلاً</span><br>لا إعلانات لا تشبهك.</h1>
-      <p class="sub">تجمع المنصة إعلانات الوظائف من عدة مصادر، وتبيّن لكل إعلان مدى ملاءمته لسيرتك، وتُعدّ نسخة معدّلة منها وخطاب تقديم لكل وظيفة تختارها، استناداً إلى ما أثبتَّه من خبرات دون إضافة. وتبقى متابعة كل طلب موثّقة حتى ورود الرد.</p>
+      <span class="pill">منصة سعودية · تعمل بالذكاء الاصطناعي</span>
+      <h1>وظيفتك القادمة<br><span class="hl">تبدأ من سيرتك</span></h1>
+      <p class="sub">تقرأ المنصة سيرتك، وتستخرج منها خبراتك ومهاراتك، ثم ترشّح لك الوظائف التي تناسبها من عدة مصادر، وتُعدّ نسخة معدّلة من سيرتك وخطاب تقديم لكل وظيفة تختارها — اعتماداً على ما ذكرته فعلاً، دون إضافة.</p>
       <div class="cta-row">
-        <a class="btn btn-dark" href="/?app=1">ابدأ الآن — مجاناً</a>
+        <a class="btn btn-dark" href="/?app=1">أنشئ حسابك مجاناً</a>
         <a class="btn" href="#journey">كيف تعمل؟</a>
       </div>
-      <div class="chips"><span class="chip">٧٦٧٨ وظيفة مؤرشفة</span><span class="chip">تاريخ آخر تحقق لكل إعلان</span><span class="chip">بلا بطاقة</span></div>
+      <div class="chips"><span class="chip">مجاني للبدء</span><span class="chip">وظائف من عدة مصادر</span><span class="chip">لا تقديم نيابةً عنك</span></div>
     </div>
 
     <div class="shot">
-      <div class="sticker">بلا<br>مبالغة</div>
+      <div class="sticker">مجاني<br>للبدء</div>
       <div class="frame">
-        <div class="fbar"><i></i><i></i><i></i><span>فرص اليوم</span></div>
+        <div class="fbar"><i></i><i></i><i></i><span>وظائف مرشّحة لسيرتك</span></div>
         <div class="fbody">
-          <div class="row"><span class="rl">S</span><div><b>DevOps Engineer</b><small>Soum · الرياض</small></div><span class="pct">92%</span></div>
-          <div class="row"><span class="rl">L</span><div><b>Senior DevOps</b><small>Lucidya · الرياض</small></div><span class="pct">88%</span></div>
-          <div class="row"><span class="rl">A</span><div><b>Platform Engineer</b><small>Astek · جدة</small></div><span class="pct">81%</span></div>
+          <div class="row"><span class="rl">S</span><div><b>DevOps Engineer</b><small>Soum · الرياض</small></div><span class="pct">مناسب</span></div>
+          <div class="row"><span class="rl">L</span><div><b>Senior DevOps</b><small>Lucidya · الرياض</small></div><span class="pct">مناسب</span></div>
+          <div class="row"><span class="rl">A</span><div><b>Platform Engineer</b><small>Astek · جدة</small></div><span class="pct">قريب</span></div>
         </div>
       </div>
     </div>
@@ -170,18 +170,18 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 <main class="w">
   <!-- الخدمات -->
   <section id="services">
-    <div class="head rv"><h2>ثلاث خدمات، بلا زحام</h2><p>لكل خدمة نتيجة محددة قابلة للاستخدام مباشرة، دون وعود مؤجلة.</p></div>
+    <div class="head rv"><h2>ثلاث خدمات في منصة واحدة</h2><p>من قراءة سيرتك إلى متابعة تقديمك، دون التنقل بين خمس أدوات.</p></div>
     <div class="grid3">
       <article class="card c1 rv"><div class="top"><span>01</span><span>✦</span></div><div class="body">
-        <h3>السيرة الذاتية</h3><p>تُقرأ سيرتك وتُستخرج منها الخبرات والمهارات، ثم تُعاد صياغتها لتكون واضحة لأنظمة الفرز وللقارئ معاً.</p>
+        <h3>السيرة الذاتية</h3><p>نقرأ سيرتك، ونستخرج خبراتك ومهاراتك، ثم نُعدّ منها نسخة أوضح لكل وظيفة تختارها.</p>
         <ul><li>استخراج منظم وتأكيد حقائقك</li><li>تقييم جاهزية ATS</li><li>سيرة مخصّصة وخطاب لكل وظيفة</li><li>تصدير PDF وإصدارات</li></ul>
       </div></article>
       <article class="card c2 rv"><div class="top"><span>02</span><span>✦</span></div><div class="body">
-        <h3>البحث والتقديم</h3><p>تُجمع الإعلانات من عدة مصادر وتُرتّب بحسب ملاءمتها لك، مع بيان السبب وأهم فجوة في كل إعلان.</p>
+        <h3>البحث والتقديم</h3><p>نرشّح لك الوظائف بحسب خبرتك، ونوضح سبب الترشيح وما ينقصك في كل إعلان.</p>
         <ul><li>بوابات متعددة وفلاتر</li><li>درجة ملاءمة وسببها</li><li>مقارنة وظيفتين قبل القرار</li><li>تتبّع وتذكير بعد ٧ أيام</li><li>تنبيه يومي على تيليجرام</li></ul>
       </div></article>
       <article class="card c3 rv"><div class="top"><span>03</span><span>✦</span></div><div class="body">
-        <h3>التطور والإرشاد</h3><p>يتبيّن موقعك الحالي من هدفك، والمهارة أو الشهادة التي ترفعك، استناداً إلى بيانات السوق لا إلى توصيات عامة.</p>
+        <h3>التطور والإرشاد</h3><p>نبيّن المهارات التي تحتاجها لهدفك، وما يعزّزها من شهادات ودورات، استناداً إلى بيانات السوق.</p>
         <ul><li>تحليل فجوات المهارات</li><li>توصيات شهادات وبرامج</li><li>بيانات السوق والرواتب</li><li>مستشار يجيب على أسئلتك</li></ul>
       </div></article>
     </div>
@@ -189,43 +189,43 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 
   <!-- الرحلة -->
   <section id="journey">
-    <div class="head rv"><h2>خمس خطوات من السيرة إلى التقديم</h2><p>تنتهي كل خطوة بإجراء واحد واضح، دون مسارات متشعبة.</p></div>
+    <div class="head rv"><h2>كيف تعمل المنصة</h2><p>خمس خطوات، من رفع السيرة إلى متابعة التقديم.</p></div>
     <div class="steps">
-      <div class="step rv"><b>01</b><h4>ارفع سيرتك</h4><p>ملف PDF أو Word، تُستخرج منه الخبرات والمهارات.</p></div>
-      <div class="step rv"><b>02</b><h4>أكّد حقائقك</h4><p>لا تُضاف خبرة لم تذكرها، وأنت من يعتمد.</p></div>
-      <div class="step rv"><b>03</b><h4>حدّد هدفك</h4><p>المسمّى والمدينة والراتب الأدنى.</p></div>
-      <div class="step rv"><b>04</b><h4>استلم فرصك</h4><p>من ثلاث إلى خمس فرص يومياً، مع السبب والفجوة.</p></div>
-      <div class="step rv"><b>05</b><h4>قدّم وتابع</h4><p>حزمة مُعدّة، ثم متابعة وتذكير.</p></div>
+      <div class="step rv"><b>01</b><h4>ارفع سيرتك</h4><p>ملف PDF أو Word، نستخرج منه خبراتك ومهاراتك.</p></div>
+      <div class="step rv"><b>02</b><h4>أكّد حقائقك</h4><p>نعرض ما فهمناه، وأنت تصححه وتعتمده.</p></div>
+      <div class="step rv"><b>03</b><h4>حدّد هدفك</h4><p>المسمّى الوظيفي والمدينة والراتب الأدنى.</p></div>
+      <div class="step rv"><b>04</b><h4>استلم فرصك</h4><p>قائمة يومية بالوظائف المناسبة، مع سبب الترشيح.</p></div>
+      <div class="step rv"><b>05</b><h4>قدّم وتابع</h4><p>سيرة وخطاب جاهزان، ثم متابعة وتذكير.</p></div>
     </div>
   </section>
 
   <!-- لماذا -->
   <section id="why">
-    <div class="head rv"><h2>أربع قواعد ملزمة</h2><p>الثقة في التوظيف لا تُبنى بالمبالغة.</p></div>
+    <div class="head rv"><h2>ما لا نفعله</h2><p>حدود واضحة تحفظ لك الثقة والخصوصية.</p></div>
     <div class="why">
-      <div class="rule rv"><span class="k">١</span><div><b>لا تُضاف خبرة لم تذكرها</b><span>لكل سطر في النسخة المخصّصة أصل في خبراتك المعتمدة.</span></div></div>
-      <div class="rule rv"><span class="k">٢</span><div><b>لا تقديم نيابةً عنك</b><span>تُعدّ الحزمة وتُعبّأ الحقول، وتبقى المراجعة والإرسال بيدك.</span></div></div>
-      <div class="rule rv"><span class="k">٣</span><div><b>بيان حالة الإعلان</b><span>يحمل كل إعلان مصدره وتاريخ آخر تحقق منه.</span></div></div>
-      <div class="rule rv"><span class="k">٤</span><div><b>بياناتك لا تُتاجر</b><span>لا إعلانات، ولا مشاركة مع جهات التوظيف دون طلبك.</span></div></div>
+      <div class="rule rv"><span class="k">١</span><div><b>لا نضيف خبرة لم تذكرها</b><span>كل ما يظهر في سيرتك المعدّلة له أصل في سيرتك الأصلية.</span></div></div>
+      <div class="rule rv"><span class="k">٢</span><div><b>لا نقدّم نيابةً عنك</b><span>نجهّز الملفات ونعبّئ الحقول، ويبقى الإرسال قرارك أنت.</span></div></div>
+      
+      <div class="rule rv"><span class="k">٣</span><div><b>لا نبيع بياناتك</b><span>لا إعلانات، ولا مشاركة مع أي جهة توظيف دون موافقتك.</span></div></div>
     </div>
   </section>
 
   <!-- أسئلة -->
   <section id="faq">
     <div class="head rv"><h2>أسئلة شائعة</h2><p>ما يسأله الناس قبل البدء.</p></div>
-    <details class="rv"><summary>هل أحتاج حساباً لمشاهدة المنصة؟</summary><p>لا. هذه الصفحة متاحة للجميع. الحساب مطلوب عند رفع السيرة وبدء الاستخدام.</p></details>
-    <details class="rv"><summary>هل تقدّمون الوظائف نيابة عني؟</summary><p>لا. تُعدّ الحزمة وتُعبّأ الحقول، ويبقى الإرسال قرارك. هذا ما يحفظ حسابك وسمعتك.</p></details>
-    <details class="rv"><summary>من أين تأتي الوظائف؟</summary><p>من عدة بوابات معروفة، تُجمع دورياً وتُزال المكرر منها، ويُثبت لكل إعلان مصدره وتاريخ آخر تحقق.</p></details>
+    <details class="rv"><summary>هل أحتاج حساباً لمشاهدة المنصة؟</summary><p>لا. الصفحة متاحة للجميع. الحساب مطلوب عند رفع السيرة وبدء الاستخدام.</p></details>
+    <details class="rv"><summary>هل تقدّمون الوظائف نيابة عني؟</summary><p>لا. نجهّز الملفات ونعبّئ الحقول، وتبقى المراجعة والإرسال لك. هذا ما يحفظ حسابك وسمعتك.</p></details>
+    <details class="rv"><summary>من أين تأتي الوظائف؟</summary><p>من عدة مصادر للتوظيف، تُجمع دورياً وتُزال المكرر منها، ويُذكر مصدر كل إعلان.</p></details>
     <details class="rv"><summary>هل بياناتي آمنة؟</summary><p>تُستخدم لعرض الفرص الملائمة وإعداد المسودات فحسب، ولا تُباع ولا تُشارك. التفاصيل في سياسة الخصوصية.</p></details>
-    <details class="rv"><summary>هل الخدمة مجانية؟</summary><p>الاستخدام الأساسي مجاني. وتتوفر ميزات موسّعة اختيارية لمن يحتاج سرعة أكبر، ودعم اختياري لمن يرغب.</p></details>
+    <details class="rv"><summary>هل الخدمة مجانية؟</summary><p>الاستخدام الأساسي مجاني. وتتوفر ميزات موسّعة اختيارية لمن يحتاج سرعة أكبر.</p></details>
   </section>
 
   <!-- ختام -->
   <section>
     <div class="final rv">
-      <h2>خطوتك القادمة تبدأ بسيرة</h2>
-      <p>ارفع سيرتك، وستُعرض عليك أول قائمة فرص ملائمة. دون التزام ودون بطاقة.</p>
-      <a class="btn btn-dark" href="/?app=1">ابدأ مجاناً</a>
+      <h2>ابدأ بسيرتك</h2>
+      <p>أنشئ حسابك، وارفع سيرتك، وسترى أول قائمة وظائف تناسب خبرتك.</p>
+      <a class="btn btn-dark" href="/?app=1">أنشئ حسابك مجاناً</a>
     </div>
   </section>
 </main>

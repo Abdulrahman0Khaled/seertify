@@ -196,3 +196,134 @@ html.afq-force-dark #mainContent .afq-tasks{min-height:0!important;padding:22px!
 html.afq-force-dark #appNav .afq-command-stats span{color:#b6cfdf!important;font-size:12px}
 /* الشارات */
 html.afq-force-dark #appLangToggle,html.afq-force-dark #themeToggle{background:rgba(14,68,99,.55)!important;color:#dbeaf5!important;border:1px solid rgba(191,215,234,.16)!important}
+
+/* ===== نبرة التطبيق الداخلية: هدوء ووضوح ===== */
+html.afq-force-dark #aiStatusBadge{display:none!important}
+html.afq-force-dark .afq-command-stats{display:none!important}
+html.afq-force-dark #appNav>div:first-child>div{min-height:68px!important;gap:14px!important}
+html.afq-force-dark .afq-command{max-width:520px!important;height:44px;border-radius:11px!important;background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.10)!important}
+html.afq-force-dark .afq-command input{min-height:42px!important;font-size:14px!important}
+html.afq-force-dark .afq-command kbd{opacity:.45;font-size:11px}
+
+/* البطاقات: زجاج خفيف بلا صخب */
+html.afq-force-dark #mainContent .afq-card,
+html.afq-force-dark #mainContent .job-card,
+html.afq-force-dark #mainContent .tab-content>.bg-white{
+  background:rgba(255,255,255,.032)!important;
+  border:1px solid rgba(255,255,255,.085)!important;
+  border-radius:16px!important;
+  box-shadow:none!important;
+  backdrop-filter:blur(8px);
+}
+html.afq-force-dark #mainContent .afq-card:hover,
+html.afq-force-dark #mainContent .job-card:hover{border-color:rgba(126,240,201,.26)!important;background:rgba(255,255,255,.05)!important;transform:none!important}
+
+/* البطل: أصغر وأهدأ */
+html.afq-force-dark #mainContent .afq-hero{background:linear-gradient(150deg,rgba(69,55,196,.16),rgba(8,126,139,.14))!important;border-color:rgba(255,255,255,.09)!important;padding:26px 28px!important}
+html.afq-force-dark #mainContent .afq-hero h1{font-size:clamp(22px,2.2vw,30px)!important;line-height:1.5!important;margin:8px 0 10px!important;font-weight:800}
+html.afq-force-dark #mainContent .afq-hero p{font-size:14px!important;line-height:1.85!important;color:rgba(234,244,251,.72)!important;max-width:56ch}
+html.afq-force-dark #mainContent .afq-hero .afq-aurora{opacity:.16!important}
+html.afq-force-dark .horizon-kicker{font-size:11.5px!important;letter-spacing:.3px;color:rgba(126,240,201,.9)!important}
+
+/* الإحصاءات */
+html.afq-force-dark #mainContent .afq-stat{background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.085)!important;border-radius:14px!important;min-height:104px!important;padding:16px 18px!important}
+html.afq-force-dark #mainContent .afq-stat strong[data-afq-display]::after{font-size:30px!important;color:#eaf4fb!important}
+html.afq-force-dark #mainContent .afq-stat span{font-size:12.5px!important;color:rgba(234,244,251,.78)!important}
+html.afq-force-dark #mainContent .afq-stat p{font-size:11.5px!important;color:rgba(234,244,251,.5)!important;line-height:1.6}
+
+/* الشريط الجانبي */
+html.afq-force-dark #sectionNav{width:72px!important;background:rgba(6,17,26,.92)!important;border-inline-end:1px solid rgba(255,255,255,.07)!important}
+html.afq-force-dark #sectionNav:hover{width:236px!important}
+html.afq-force-dark #mainTabs .tab-btn{font-size:12.5px!important;min-height:44px!important;padding:9px 16px!important;color:rgba(234,244,251,.62)!important}
+html.afq-force-dark #mainTabs .tab-btn.active,
+html.afq-force-dark #mainTabs .tab-btn[aria-selected=true]{background:rgba(126,240,201,.10)!important;color:#a6f5dc!important}
+html.afq-force-dark #sectionNav .horizon-sidebar-brand{font-size:20px!important;gap:10px!important;padding:16px 12px!important;min-height:68px!important}
+html.afq-force-dark #sectionNav .horizon-brand-icon{width:36px!important;height:36px!important;flex-basis:36px!important}
+html.afq-force-dark #sectionNav .horizon-sidebar-note{display:none!important}
+
+/* عناوين المحتوى */
+html.afq-force-dark #mainContent h1,html.afq-force-dark #mainContent h2{letter-spacing:0!important;font-family:var(--afq-font-display)}
+html.afq-force-dark #mainContent h2{font-size:20px!important;margin-bottom:12px!important}
+
+/* ترتيب الأولوية: البطل يميناً أولاً، ثم الإحصاءات */
+html.afq-force-dark #mainContent .afq-bento{direction:rtl!important}
+html.afq-force-dark #mainContent .afq-bento > .afq-hero{order:1!important}
+html.afq-force-dark #mainContent .afq-bento > .horizon-compass{order:2!important}
+html.afq-force-dark #mainContent .afq-bento > *{direction:rtl}
+
+/* إحصاءات مدمجة */
+html.afq-force-dark #mainContent .horizon-stats{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
+html.afq-force-dark #mainContent .afq-stat{min-height:0!important;display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;gap:4px 14px!important;padding:14px 16px!important}
+html.afq-force-dark #mainContent .afq-stat i{grid-row:1 / span 2;font-size:16px!important;color:rgba(126,240,201,.8)!important;margin:0!important}
+html.afq-force-dark #mainContent .afq-stat strong[data-afq-display]::after{font-size:22px!important;color:#fff!important}
+html.afq-force-dark #mainContent .afq-stat span{font-size:12.5px!important;font-weight:700!important}
+html.afq-force-dark #mainContent .afq-stat p{grid-column:2!important;font-size:11px!important;margin:0!important}
+
+/* حقول البحث الداكنة */
+html.afq-force-dark #mainContent input,
+html.afq-force-dark #mainContent select,
+html.afq-force-dark #mainContent textarea,
+html.afq-force-dark #mainContent .bg-white{
+  background:rgba(255,255,255,.045)!important;color:#eaf4fb!important;
+  border-color:rgba(255,255,255,.12)!important}
+html.afq-force-dark #mainContent input::placeholder,
+html.afq-force-dark #mainContent textarea::placeholder{color:rgba(234,244,251,.4)!important}
+html.afq-force-dark #mainContent option{background:#0b1c28;color:#eaf4fb}
+
+/* الشريط الجانبي: تقارب */
+html.afq-force-dark #mainTabs{gap:2px!important;padding:4px 8px 12px!important}
+html.afq-force-dark .afq-nav-group{gap:2px!important;padding-block:6px!important}
+html.afq-force-dark #sectionNav .horizon-sidebar-brand{margin-bottom:4px}
+
+/* إصلاح الترتيب: البطل أولاً دائماً */
+html.afq-force-dark #mainContent .afq-bento > .afq-hero{order:-1!important}
+html.afq-force-dark #mainContent .afq-bento > .horizon-compass{order:0!important}
+
+/* بطاقة إحصاء بسيطة: رقم + تسمية، ثم الوصف */
+html.afq-force-dark #mainContent .afq-stat{display:flex!important;flex-direction:column!important;gap:2px!important;align-items:flex-start!important;min-height:0!important;padding:14px 16px!important}
+html.afq-force-dark #mainContent .afq-stat i{display:none!important}
+html.afq-force-dark #mainContent .afq-stat strong[data-afq-display]{font-size:0!important}
+html.afq-force-dark #mainContent .afq-stat strong[data-afq-display]::after{font-size:20px!important;font-weight:800;color:#fff!important;display:inline-block;margin-bottom:2px}
+html.afq-force-dark #mainContent .afq-stat span{font-size:12px!important;color:rgba(234,244,251,.66)!important;font-weight:600!important}
+html.afq-force-dark #mainContent .afq-stat p{font-size:11px!important;color:rgba(234,244,251,.42)!important;margin:4px 0 0!important;line-height:1.55!important}
+
+/* تعميم الخلفيات الفاتحة داخل المحتوى */
+html.afq-force-dark #mainContent [class*="bg-white"],
+html.afq-force-dark #mainContent [class*="bg-slate-50"],
+html.afq-force-dark #mainContent [class*="bg-slate-100"],
+html.afq-force-dark #mainContent [class*="bg-gray-50"]{
+  background:rgba(255,255,255,.045)!important;color:#eaf4fb!important;border-color:rgba(255,255,255,.12)!important}
+html.afq-force-dark #mainContent select,
+html.afq-force-dark #mainContent input[type="text"],
+html.afq-force-dark #mainContent input[type="search"],
+html.afq-force-dark #mainContent input[type="number"]{background:rgba(255,255,255,.05)!important;color:#eaf4fb!important}
+
+/* لوحة البحث: داكنة بالكامل */
+html.afq-force-dark .horizon-search-panel,
+html.afq-force-dark .horizon-search-panel *{background-color:transparent!important}
+html.afq-force-dark .horizon-search-panel{background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:16px!important}
+html.afq-force-dark .horizon-search-panel select,
+html.afq-force-dark .horizon-search-panel input,
+html.afq-force-dark .horizon-search-panel button,
+html.afq-force-dark .horizon-search-panel .bg-slate-50,
+html.afq-force-dark .horizon-search-panel [id$="Trigger"]{
+  background:rgba(255,255,255,.05)!important;color:#eaf4fb!important;border-color:rgba(255,255,255,.12)!important}
+html.afq-force-dark .horizon-search-panel label,
+html.afq-force-dark .horizon-search-panel span{color:rgba(234,244,251,.7)!important}
+
+/* محاذاة بطاقة الإحصاء */
+html.afq-force-dark #mainContent .afq-stat{text-align:right!important;align-items:stretch!important}
+html.afq-force-dark #mainContent .afq-stat strong{width:100%!important;text-align:right!important}
+
+/* وضوح عناوين لوحة البحث */
+html.afq-force-dark .horizon-search-panel label,
+html.afq-force-dark .horizon-search-panel .text-slate-500,
+html.afq-force-dark .horizon-search-panel .text-slate-600,
+html.afq-force-dark .horizon-search-panel .text-slate-700{color:rgba(234,244,251,.72)!important}
+html.afq-force-dark .horizon-search-panel h3,
+html.afq-force-dark .horizon-search-panel h2{color:#eaf4fb!important}
+html.afq-force-dark .horizon-search-panel *[class*="text-slate"]{color:rgba(234,244,251,.7)!important}
+
+/* اتجاه بطاقة الإحصاء */
+html.afq-force-dark #mainContent .afq-stat{direction:rtl!important}
+html.afq-force-dark #mainContent .afq-stat strong{display:block!important;font-size:0!important;line-height:1!important}

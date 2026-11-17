@@ -12,7 +12,7 @@
 html{overflow-x:clip;scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;overflow-x:clip;position:relative;line-height:1.8}
 a{color:inherit;text-decoration:none}
-.sun{position:absolute;top:40px;left:-260px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,138,91,.55) 0%,rgba(255,90,78,.35) 45%,transparent 70%);filter:blur(40px)}
+.sun{display:none}
 .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 .w{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:0 26px}
@@ -117,7 +117,7 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
   .hero{padding:34px 0 22px;display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;position:relative}
 .hero > div:first-child{padding-inline-end:12px}.grid3{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr 1fr}.why{grid-template-columns:1fr}nav{display:none}
-  .sun{position:absolute;top:40px;left:-260px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,138,91,.55) 0%,rgba(255,90,78,.35) 45%,transparent 70%);filter:blur(40px)}
+  .sun{display:none}
 }
 @media(max-width:560px){
   .steps{grid-template-columns:1fr}section{padding:48px 0}

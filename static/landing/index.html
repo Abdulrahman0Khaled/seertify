@@ -123,6 +123,7 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
   .shot{transform:rotate(.8deg);max-width:520px;margin-inline:auto}
 }
 @media(max-width:560px){
+  .mk{background-size:100% .46em;background-position:0 48%}
   .steps{grid-template-columns:1fr}
   section{padding:44px 0}
   .bar{height:70px;gap:10px}
@@ -154,29 +155,9 @@ footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;displ
 
 
 /* خط الهايلايت خلف الكلمة */
-.mk{position:relative;display:inline-block;padding-inline:6px;background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-size:100% .40em;background-position:0 58%}
+.mk{position:relative;display:inline-block;padding-inline:5px;background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-size:100% .52em;background-position:0 46%}
   .brand small{display:block;font-size:9px;letter-spacing:2.5px;opacity:.55;font-weight:700;margin-top:-2px}
 
-/* العنوان: سطران وكلمة مضيئة */
-h1{line-height:1.42}
-h1 .shine{color:var(--ink);font-weight:800}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-  h1 .shine{
-    background-image:linear-gradient(100deg,#2E6B22 0%,#2E6B22 30%,#8FD14F 48%,#2E6B22 66%,#2E6B22 100%);
-    background-size:260% 100%;
-    background-position:130% 0;
-    -webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;
-    animation:shineSweep 7s ease-in-out infinite;
-  }
-}
-@keyframes shineSweep{
-  0%,52%{background-position:130% 0}
-  74%,100%{background-position:-60% 0}
-}
-@media (prefers-reduced-motion: reduce){
-  h1 .shine{animation:none;background:none;-webkit-text-fill-color:#2E6B22;color:#2E6B22}
-}
 .head p+p{margin-top:10px}
 
 @media (max-width:860px){.why{grid-template-columns:1fr}}
@@ -199,7 +180,7 @@ h1 .shine{color:var(--ink);font-weight:800}
     <div>
       <span class="pill">وفق معايير سوق العمل السعودي</span>
       <div class="tape-wrap">
-        <h1>مسارك المهني،<br><span class="shine">بذكاء.</span></h1>
+        <h1>مسارك المهني، <span class="mk">بذكاء.</span></h1>
       </div>
       <p class="sub">من تحسين سيرتك الذاتية واكتشاف الفرص المناسبة، إلى تطوير مهاراتك والتخطيط لخطوتك القادمة. سيرتيفاي تساعدك على الاستفادة من الذكاء الاصطناعي في كل مرحلة من رحلتك المهنية.</p>
       <div class="cta-row">

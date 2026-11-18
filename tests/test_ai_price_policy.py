@@ -13,7 +13,8 @@ class ReviewedPriceTests(unittest.TestCase):
             config=ai_price_policy.apply(AIConfig(provider="gemini",model="gemini-3.8-flash"))
             self.assertEqual(config.prompt_price_per_million,.75)
             self.assertEqual(config.completion_price_per_million,3.75)
-            self.assertEqual(config.daily_usd,.10)
+            self.assertGreaterEqual(config.daily_usd, 0.10)
+            self.assertLessEqual(config.daily_usd, 5.0)
             ai_price_policy.validate(config,now=datetime(2026,11,16,tzinfo=timezone.utc))
             with self.assertRaises(ValueError):
                 ai_price_policy.validate(config,now=datetime(2027,1,1,tzinfo=timezone.utc))

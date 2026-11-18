@@ -61,8 +61,10 @@ def feature_for(path):
         key = "monitoring"
     elif path.startswith("/api/auth/") or path == "/api/signup":
         key = "auth"
-    elif path.startswith("/api/admin/users"):
+    elif path.startswith("/api/admin/users") or path.startswith("/api/account/"):
         key = "accounts"
+    elif path in ("/privacy.html", "/terms.html"):
+        key = "frontend"
     elif path.startswith(("/api/admin/ai/", "/api/ai/")):
         key = "settings"
     elif path.startswith(("/api/profile", "/api/preferences")):

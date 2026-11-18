@@ -1514,6 +1514,34 @@ def api_bookmark_delete(bookmark_id, user):
     return jsonify({"success": removed}), 200 if removed else 404
 
 
+@app.route("/privacy.html")
+def privacy_page():
+    page = (ROOT / "static" / "legal" / "privacy.html").read_text(encoding="utf-8")
+    return page, 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
+@app.route("/terms.html")
+def terms_page():
+    page = (ROOT / "static" / "legal" / "terms.html").read_text(encoding="utf-8")
+    return page, 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
+@app.route("/api/account/deletion", methods=["GET", "POST", "DELETE"])
+@login_required
+def api_account_deletion(user):
+    """حذف الحساب بفترة سماح ٣٠ يوماً، مع إمكانية الاستعادة قبل المحو."""
+    import account_lifecycle as lifecycle
+
+    try:
+        if request.method == "POST":
+            return jsonify(lifecycle.request_deletion(user["id"], user.get("email", "")))
+        if request.method == "DELETE":
+            return jsonify(lifecycle.cancel_deletion(user["id"]))
+        return jsonify(lifecycle.status(user["id"]))
+    except lifecycle.LifecycleError as error:
+        return jsonify({"error": str(error)}), 409
+
+
 @app.route("/api/activity", methods=["POST"])
 @login_required
 def api_activity(user):
@@ -4517,6 +4545,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <link rel="stylesheet" href="/static/afq/tour.css?v={{ asset_version }}">
   <script src="/static/afq/enhance.js?v={{ asset_version }}" defer></script>
   <script src="/static/afq/tour.js?v={{ asset_version }}" defer></script>
+  <script src="/static/afq/account.js?v={{ asset_version }}" defer></script>
 </head>
 <body data-workspace-tab="{{ orbit_preview_page or 'search' }}" class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 

@@ -99,7 +99,25 @@ def register_signup(app, *, keycloak_url, realm, client_id, client_secret):
                 return jsonify(error="تعذر إنشاء الحساب. تحقق من البيانات ومتطلبات كلمة المرور."), 400
             if created.status_code != 201:
                 return jsonify(unavailable), 503
+
+            # أرسل رابط تحقق البريد (best-effort: فشل البريد لا يُفشل التسجيل).
+            verification_sent = False
+            location = created.headers.get("Location", "") if hasattr(created.headers, "get") else ""
+            if not isinstance(location, str) or not location.startswith("http"):
+                location = ""
+            user_id = location.rstrip("/").rsplit("/", 1)[-1] if location else ""
+            if user_id:
+                try:
+                    sent = requests.put(
+                        f"{base}/admin/realms/{realm_path}/users/{user_id}/execute-actions-email",
+                        headers={"Authorization": f"Bearer {token}"},
+                        params={"lifespan": 86400},
+                        json=["VERIFY_EMAIL"],
+                        timeout=10)
+                    verification_sent = sent.status_code in (200, 204)
+                except requests.RequestException:
+                    verification_sent = False
         except (requests.RequestException, ValueError, AttributeError):
             # Do not log provider bodies or exceptions containing credentials.
             return jsonify(unavailable), 503
-        return jsonify(success=True), 201
+        return jsonify(success=True, verification_sent=verification_sent), 201

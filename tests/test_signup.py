@@ -30,7 +30,8 @@ class SignupTests(unittest.TestCase):
     def test_success_creates_user_with_service_credentials(self):
         response = self.client.post("/api/signup", json=self.payload)
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.json, {"success": True})
+        self.assertTrue(response.json.get("success"))
+        self.assertIn("verification_sent", response.json)
         token_call, create_call = self.post.call_args_list
         self.assertEqual(token_call.kwargs["data"], {"grant_type": "client_credentials",
                          "client_id": "signup-service", "client_secret": "test-only-secret"})

@@ -129,9 +129,9 @@ class AIConfig:
     provider: str = "openrouter"
     api_key: str = field(default="", repr=False)
     model: str = DEFAULT_MODEL
-    daily_usd: float = 0.10
-    daily_tokens: int = 200_000
-    daily_calls: int = 60
+    daily_usd: float = 0.50
+    daily_tokens: int = 400_000
+    daily_calls: int = 120
     prompt_price_per_million: float = 0.50
     completion_price_per_million: float = 1.50
     max_input_tokens: int = 32_000
@@ -1461,6 +1461,9 @@ class AIService:
                 for message in flags + ([note] if note else []):
                     if len(data["cautions"]) < 8 and message not in data["cautions"]:
                         data["cautions"].append(message)
+                from cv_quality import dedupe_lines
+
+                data["cautions"] = dedupe_lines(data["cautions"])[:8]
                 data["coverage"] = coverage
                 job = context.get("job") or {}
                 if job.get("title"):

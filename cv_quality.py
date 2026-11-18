@@ -142,3 +142,18 @@ def coverage_caution(coverage: dict) -> str | None:
         f"غير المذكور في المسودة: {missing}. "
         "لا تُضف ما لا تملكه — أضف ما تملكه فعلاً من الأدلة أو اتركه فجوة معلنة."
     )
+
+
+def dedupe_lines(lines: list[str], threshold: float = 0.72) -> list[str]:
+    """يحذف التحذيرات شبه المكرّرة (نفس المعنى بصياغتين) دون حذف المختلف."""
+    import difflib
+
+    kept: list[str] = []
+    for line in lines or []:
+        text = _norm(str(line))
+        if not text:
+            continue
+        if any(difflib.SequenceMatcher(None, text, _norm(other)).ratio() >= threshold for other in kept):
+            continue
+        kept.append(str(line))
+    return kept

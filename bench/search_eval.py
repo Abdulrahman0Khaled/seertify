@@ -141,9 +141,44 @@ def _tokens(text):
     return out
 
 
+# مجموعات أدوار ثنائية اللغة: كل مجموعة = وظيفة واحدة بمسمّياتها العربية والإنجليزية.
+# الحكم يُبنى على المجموعة المطابقة للاستعلام، فيُعدّ «Data Engineer» مرتبطاً
+# باستعلام «مهندس بيانات» — وهو الصحيح في سوق ثنائي اللغة.
+ROLE_GROUPS = {
+    "data": [["data engineer", "مهندس بيانات"], ["data scientist", "عالم بيانات"],
+             ["data analyst", "محلل بيانات", "تحليل بيانات", "analyst"]],
+    "backend": [["backend developer", "back end", "مطور باك اند", "مطور خلفي"],
+                ["software engineer", "مهندس برمجيات", "مطور برمجيات"], ["java"], ["node"]],
+    "frontend": [["frontend", "front end", "مطور واجهات", "مطور واجهة"],
+                 ["react"], ["ui developer", "مطور ويب", "web developer"]],
+    "mobile": [["android", "مطور اندرويد", "آندرويد"], ["ios", "مطور ايفون"],
+               ["flutter"], ["mobile developer", "مطور تطبيقات", "مطور موبايل", "مطور جوال"]],
+    "devops": [["devops", "مهندس ديفوبس"], ["cloud engineer", "مهندس سحابة"],
+               ["sre", "site reliability"], ["platform engineer"], ["kubernetes"]],
+    "security": [["security", "أمن معلومات", "أمن سيبراني", "سيبراني"],
+                 ["soc"], ["penetration", "اختبار اختراق"], ["محلل أمن", "security analyst"]],
+    "hr": [["human resources", "موارد بشرية"], ["recruiter", "توظيف", "مسؤول توظيف"], ["talent"]],
+    "finance": [["accountant", "محاسب", "محاسبة"], ["financial analyst", "محلل مالي"],
+                ["auditor", "مراجع", "تدقيق"]],
+    "marketing": [["marketing", "تسويق"], ["digital marketing", "تسويق رقمي"],
+                  ["seo"], ["growth"]],
+    "design": [["designer", "مصمم"], ["ux"], ["ui/ux", "مصمم واجهات"], ["graphic", "جرافيك"]],
+    "pm": [["project manager", "مدير مشاريع", "إدارة المشاريع"], ["product manager", "مدير منتج"],
+           ["program manager"]],
+    "support": [["customer support", "خدمة العملاء", "دعم العملاء"],
+                ["technical support", "دعم فني"], ["call center"]],
+}
+
+
 def must_specs(family, query):
-    """نمط الدور المطلوب لهذا الاستعلام تحديداً (لا لكل العائلة)."""
+    """مجموعة الدور المطابقة للاستعلام — تشمل مسمّياتها العربية والإنجليزية."""
     q = _tokens(query)
+    groups = ROLE_GROUPS.get(family)
+    if groups:
+        for group in groups:
+            if any(_tokens(spec) & q for spec in group):
+                return group
+        return [spec for group in groups for spec in group]
     hits = [s for s in FAMILIES[family] if _tokens(s) & q]
     return hits or FAMILIES[family]
 

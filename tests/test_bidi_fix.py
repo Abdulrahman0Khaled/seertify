@@ -22,13 +22,25 @@ class RepairTests(unittest.TestCase):
         line = "أخصائي موارد بشرية مسؤول عن التوظيف والتدريب"
         self.assertEqual(bidi_fix.repair_line(line), line)
 
+    def test_label_lines_are_never_reordered(self):
+        # سطور «Label: قيمة» سليمة أصلاً، وأي قلب يفسد بيانات حقيقية.
+        for line in ("Name: أحمد علي", "Phone: +20 100 200 3000 هاتف",
+                     "Email: a@b.com أحمد", "Python للمبتدئين course"):
+            self.assertEqual(bidi_fix.repair_line(line), line)
+
+    def test_numbers_and_dates_survive(self):
+        line = "Phone: +966 55 123 4567 هاتف العمل"
+        self.assertEqual(bidi_fix.repair_line(line), line)
+        date = "تاريخ 12/06/2019"
+        self.assertIn("12/06/2019", bidi_fix.repair_line(date))
+
     def test_connector_only_arabic_is_not_reordered(self):
         # لا توجد كلمة عربية حقيقية ⇒ احتمال أن السطر سليم، فلا نلمسه.
         line = "Terraform — 1 , GitOps و DevOps CI/CD pipelines"
         self.assertEqual(bidi_fix.repair_line(line), line)
 
     def test_latin_lead_with_real_arabic_content_is_reordered(self):
-        broken = "Terraform — محاسبة GitOps و DevOps CI/CD pipelines"
+        broken = "Terraform — محاسبة مالية GitOps و DevOps CI/CD pipelines"
         fixed = bidi_fix.repair_line(broken)
         self.assertTrue(fixed.startswith("DevOps"))
         self.assertIn("Terraform", fixed)

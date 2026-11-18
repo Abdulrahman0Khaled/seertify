@@ -36,6 +36,29 @@ def _is_ltr(token: str) -> bool:
     return bool(LATIN.search(token)) and not ARABIC.search(token)
 
 
+CONNECTORS = {"و", "أو", "او", "من", "في", "على", "الى", "إلى", "عن", "مع"}
+
+
+def _arabic_content(toks) -> int:
+    """كلمات عربية حقيقية (لا حروف عطف، ولا أرقام/ترقيم)."""
+    n = 0
+    for t in toks:
+        core = t.strip("،,.؛:()[]-")
+        if core and ARABIC.search(core) and core not in CONNECTORS and len(core) >= 3 and not core.isdigit():
+            n += 1
+    return n
+
+
+def _ltr_runs(toks) -> int:
+    runs, previous_ltr = 0, None
+    for tok in toks:
+        is_ltr = _is_ltr(tok)
+        if is_ltr and previous_ltr is not True:
+            runs += 1
+        previous_ltr = is_ltr
+    return runs
+
+
 def looks_visual(text: str) -> bool:
     """Heuristic: this line was probably emitted right-to-left visually.
 
@@ -46,25 +69,16 @@ def looks_visual(text: str) -> bool:
          RTL line was read left-to-right.
     A line that starts with Arabic is never touched.
     """
+    if not text or any(m in text for m in ("@", "http://", "https://", "www.")):
+        return False  # بريد/رابط: سطر بيانات صحيح، لا نلمسه أبداً
     toks = [t for t in text.split() if STRONG.search(t)]
     if len(toks) < 2 or not _is_ltr(toks[0]):
         return False
+    # لازمة أدلة قوية: مقاطع لاتينية متعددة + كلمتان عربيتان حقيقيتان على الأقل.
+    # «Name: أحمد علي» مقطع لاتيني واحد ⇒ لا يُلمس. «Phone: +20 ... هاتف» كذلك.
     if ARABIC.search(toks[-1]):
-        return True
-    # يلزم وجود كلمة عربية حقيقية (لا مجرد حرف عطف) وإلا فالسطر غالباً سليم:
-    # «MySQL و PostgreSQL» سطر لاتيني صحيح يجب ألا يُقلب.
-    connectors = {"و", "أو", "او", "من", "في", "على", "الى", "إلى", "عن", "مع"}
-    content_ar = [t for t in toks if ARABIC.search(t) and t.strip("،,") not in connectors and len(t) >= 3]
-    if not content_ar:
-        return False
-    ltr_runs = 0
-    previous_ltr = None
-    for tok in toks:
-        is_ltr = _is_ltr(tok)
-        if is_ltr and previous_ltr is not True:
-            ltr_runs += 1
-        previous_ltr = is_ltr
-    return ltr_runs >= 2
+        return _ltr_runs(toks) >= 2 and _arabic_content(toks) >= 2
+    return _ltr_runs(toks) >= 2 and _arabic_content(toks) >= 2
 
 
 def repair_line(text: str) -> str:

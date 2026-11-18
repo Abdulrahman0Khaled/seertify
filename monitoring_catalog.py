@@ -13,6 +13,9 @@ class Feature:
 
 
 FEATURES = {
+    "email": Feature("email", "بريد المعاملات وأحداث التسليم", 20, "إرسال البريد التشغيلي ومعالجة أحداث المزود",
+        "توقيع Webhook غير صالح؛ فشل مزود البريد؛ تكرار الأحداث؛ تجاوز الحد اليومي",
+        "ارفض الطلب غير الموقّع؛ تجاهل الأحداث المكررة؛ لا تعد المحاولة على خطأ دائم؛ اظبط الحدود قبل الإرسال."),
     "auth": Feature("auth", "الدخول وتجديد الجلسة والخروج", 20, "تسجيل الدخول والجلسات",
         "انقطاع Keycloak أو JWKS؛ انتهاء الجلسة؛ بيانات دخول أو صلاحيات غير صحيحة", "تحقق من خدمة الهوية والشبكة والصلاحيات؛ لا تتجاوز التحقق من الهوية."),
     "accounts": Feature("accounts", "إدارة حسابات المستخدمين", 30, "إدارة الحسابات فقط",
@@ -59,6 +62,8 @@ FEATURES = {
 def feature_for(path):
     if path.startswith(("/health/", "/api/admin/observability", "/api/client-error")):
         key = "monitoring"
+    elif path.startswith("/api/email/"):
+        key = "email"
     elif path.startswith("/api/auth/") or path == "/api/signup":
         key = "auth"
     elif path.startswith("/api/admin/users") or path.startswith("/api/account/"):

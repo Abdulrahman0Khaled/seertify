@@ -4576,10 +4576,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <link rel="stylesheet" href="/static/afq/paper-skin.css?v={{ asset_version }}">
   <link rel="stylesheet" href="/static/afq/tour.css?v={{ asset_version }}">
   <link rel="stylesheet" href="/static/afq/onboarding.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/afq/auth.css?v={{ asset_version }}">
   <script src="/static/afq/enhance.js?v={{ asset_version }}" defer></script>
   <script src="/static/afq/tour.js?v={{ asset_version }}" defer></script>
   <script src="/static/afq/account.js?v={{ asset_version }}" defer></script>
   <script src="/static/afq/onboarding.js?v={{ asset_version }}" defer></script>
+  <script src="/static/afq/auth.js?v={{ asset_version }}" defer></script>
 </head>
 <body data-workspace-tab="{{ orbit_preview_page or 'search' }}" class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
@@ -4588,58 +4590,109 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div id="workspaceLoading" role="status" aria-live="polite"><div><i class="fa-solid fa-circle-notch fa-spin text-3xl text-brand-600 mb-3" aria-hidden="true"></i><p data-i18n="loadingWorkspace">جارٍ تجهيز مساحة عملك…</p></div></div>
 
   <!-- LOGIN OVERLAY MODAL -->
-  <div id="loginOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="loginTitle" tabindex="-1">
-    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-8 shadow-2xl border border-slate-200 dark:border-slate-700">
-      <div class="text-center mb-6">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-600 flex items-center justify-center text-white shadow-lg mb-3">
-          <i class="fa-solid fa-shield-halved text-2xl"></i>
+  <div id="loginOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center sft-auth" role="dialog" aria-modal="true" aria-labelledby="loginTitle" tabindex="-1">
+    <div class="sft-auth__card">
+
+      <aside class="sft-auth__aside" aria-hidden="true">
+        <div class="sft-auth__brand">
+          <span class="sft-auth__mark">س</span>
+          <span>سيرتيفاي <small style="opacity:.6;font-weight:600;font-size:11px;letter-spacing:1px;">SEERTIFY</small></span>
         </div>
-        <h2 id="loginTitle" class="text-2xl font-bold text-slate-900 dark:text-white" data-i18n="static_0">تسجيل الدخول</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="static_1">كل ما تحتاجه لخطوتك المهنية القادمة</p>
-      </div>
+        <div class="sft-auth__pitch">
+          <h3>مسارك المهني،<br><em>بذكاء.</em></h3>
+          <p>سيرة تُبنى بالدليل، ووظائف تُرشَّح لخبرتك، وخطاب جاهز — في مكان واحد.</p>
+          <ul class="sft-auth__points">
+            <li><i class="fa-solid fa-bolt"></i> تقييم سيرتك في ثوانٍ</li>
+            <li><i class="fa-solid fa-crosshairs"></i> ترشيح مبني على سبب واضح</li>
+            <li><i class="fa-solid fa-lock"></i> بياناتك تبقى لك</li>
+          </ul>
+        </div>
+      </aside>
 
-      <div id="loginErrorAlert" class="hidden mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
-        <i class="fa-solid fa-circle-exclamation"></i>
-        <span id="loginErrorText"></span>
-      </div>
+      <div class="sft-auth__main">
+        <div class="sft-auth__head">
+          <h2 id="loginTitle" class="sft-auth__title" data-i18n="static_0">تسجيل الدخول</h2>
+          <p class="sft-auth__sub" id="sftAuthSub">أكمل من حيث توقفت — ملفك في انتظارك.</p>
+        </div>
 
-      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="static_2">البريد الإلكتروني</label>
-          <div class="relative">
-            <input type="email" dir="ltr" id="loginEmail" required placeholder="name@example.com" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl pl-3 pr-10 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
-            <i class="fa-solid fa-envelope absolute right-3 top-3 text-slate-400"></i>
+        <div class="sft-auth__tabs" role="tablist" aria-label="اختيار الدخول أو إنشاء حساب">
+          <button type="button" class="sft-auth__tab" data-mode="login" role="tab" aria-selected="true">دخول</button>
+          <button type="button" class="sft-auth__tab" data-mode="signup" role="tab" aria-selected="false">حساب جديد</button>
+        </div>
+
+        <div id="loginErrorAlert" class="hidden sft-auth__alert" role="alert" aria-live="assertive">
+          <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+          <span id="loginErrorText"></span>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+          <div class="sft-field">
+            <label class="sft-field__label" for="loginEmail">البريد الإلكتروني <span data-i18n="static_2"></span></label>
+            <div class="sft-field__box">
+              <input type="email" dir="ltr" id="loginEmail" required autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="loginEmailHint">
+              <i class="fa-regular fa-envelope sft-field__icon" aria-hidden="true"></i>
+            </div>
+            <small class="sft-field__hint" id="loginEmailHint"></small>
           </div>
-        </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-i18n="static_3">كلمة المرور</label>
-          <div class="relative">
-            <input type="password" dir="ltr" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl pl-3 pr-10 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
-            <i class="fa-solid fa-lock absolute right-3 top-3 text-slate-400"></i>
+          <div class="sft-field">
+            <label class="sft-field__label" for="loginPassword">كلمة المرور <span data-i18n="static_3"></span></label>
+            <div class="sft-field__box">
+              <input type="password" dir="ltr" id="loginPassword" required autocomplete="current-password" placeholder="اكتب كلمة المرور" aria-describedby="loginPassHint">
+              <i class="fa-solid fa-lock sft-field__icon" aria-hidden="true"></i>
+            </div>
+            <small class="sft-field__hint" id="loginPassHint"></small>
           </div>
+
+          <button type="submit" id="loginSubmitBtn" class="sft-submit">
+            <span class="sft-spinner" aria-hidden="true"></span>
+            <span data-i18n="static_4">دخول إلى النظام</span>
+            <i class="fa-solid fa-arrow-left sft-submit__arrow" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <form id="signupForm" onsubmit="handleSignup(event)" class="hidden" novalidate>
+          <div class="sft-field">
+            <label class="sft-field__label" for="signupName">الاسم الكامل</label>
+            <div class="sft-field__box">
+              <input id="signupName" autocomplete="name" required maxlength="200" placeholder="كما تحب أن نناديك" aria-describedby="signupNameHint">
+              <i class="fa-regular fa-user sft-field__icon" aria-hidden="true"></i>
+            </div>
+            <small class="sft-field__hint" id="signupNameHint"></small>
+          </div>
+
+          <div class="sft-field">
+            <label class="sft-field__label" for="signupEmail">البريد الإلكتروني</label>
+            <div class="sft-field__box">
+              <input id="signupEmail" type="email" dir="ltr" autocomplete="email" inputmode="email" required maxlength="254" placeholder="name@example.com" aria-describedby="signupEmailHint">
+              <i class="fa-regular fa-envelope sft-field__icon" aria-hidden="true"></i>
+            </div>
+            <small class="sft-field__hint" id="signupEmailHint">سنرسل رسالة تحقق — لن نشارك بريدك.</small>
+          </div>
+
+          <div class="sft-field">
+            <label class="sft-field__label" for="signupPassword">كلمة المرور <span>(٨ أحرف على الأقل)</span></label>
+            <div class="sft-field__box">
+              <input id="signupPassword" type="password" dir="ltr" autocomplete="new-password" required minlength="8" maxlength="1024" placeholder="اختر كلمة مرور قوية" aria-describedby="signupPassHint">
+              <i class="fa-solid fa-lock sft-field__icon" aria-hidden="true"></i>
+            </div>
+            <small class="sft-field__hint" id="signupPassHint">٨ أحرف على الأقل، ويفضّل رمز أو رقم.</small>
+          </div>
+
+          <button type="submit" id="signupSubmitBtn" class="sft-submit">
+            <span class="sft-spinner" aria-hidden="true"></span>
+            <span>إنشاء الحساب وتسجيل الدخول</span>
+            <i class="fa-solid fa-arrow-left sft-submit__arrow" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <div class="sft-auth__foot">
+          <button id="signupToggle" type="button" onclick="toggleSignup()" aria-controls="signupForm" aria-expanded="false" class="sft-auth__switch">أنشئ حساباً جديداً</button>
         </div>
 
-        <button type="submit" id="loginSubmitBtn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-          <span data-i18n="static_4">دخول إلى النظام</span>
-          <i class="fa-solid fa-arrow-left"></i>
-        </button>
-      </form>
-
-      <form id="signupForm" onsubmit="handleSignup(event)" class="hidden space-y-4 mt-4">
-        <label class="block text-sm">البريد الإلكتروني
-          <input id="signupEmail" type="email" dir="ltr" autocomplete="email" required maxlength="254" class="w-full border rounded-xl p-3 bg-slate-50 dark:bg-slate-900">
-        </label>
-        <label class="block text-sm">الاسم الكامل
-          <input id="signupName" autocomplete="name" required maxlength="200" class="w-full border rounded-xl p-3 bg-slate-50 dark:bg-slate-900">
-        </label>
-        <label class="block text-sm">كلمة المرور (8 أحرف على الأقل)
-          <input id="signupPassword" type="password" dir="ltr" autocomplete="new-password" required minlength="8" maxlength="1024" class="w-full border rounded-xl p-3 bg-slate-50 dark:bg-slate-900">
-        </label>
-        <button id="signupSubmitBtn" type="submit" class="w-full bg-brand-600 text-white rounded-xl p-3">إنشاء الحساب وتسجيل الدخول</button>
-      </form>
-      <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700 text-center">
-        <button id="signupToggle" type="button" onclick="toggleSignup()" aria-controls="signupForm" aria-expanded="false" class="text-sm text-brand-600 underline">أنشئ حساباً جديداً</button>
+        <p class="sft-auth__legal">
+          بإنشاء حسابك أنت توافق على <a href="/terms.html" target="_blank" rel="noopener">الشروط</a> و<a href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.
+        </p>
       </div>
     </div>
   </div>

@@ -1,0 +1,456 @@
+/* Seertify — auth gateway (login + signup)
+   Identity: paper / ink / lemon. Deliberately theme-independent: the first
+   screen a visitor sees should look the same everywhere. */
+
+#loginOverlay.sft-auth {
+  background: radial-gradient(1200px 600px at 80% -10%, rgba(201, 255, 78, .22), transparent 60%),
+              radial-gradient(900px 500px at 10% 110%, rgba(47, 93, 140, .18), transparent 55%),
+              rgba(19, 16, 14, .82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 16px;
+}
+
+.sft-auth__card {
+  --paper: #F5F0E4;
+  --surface: #FFFDF7;
+  --ink: #13100E;
+  --lemon: #C9FF4E;
+  --muted: #6B665F;
+  --line: #E4DCCB;
+  --danger: #C0392B;
+  width: min(960px, 100%);
+  max-height: calc(100vh - 32px);
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 10px 10px 0 rgba(19, 16, 14, .9);
+  overflow: hidden;
+  font-family: Tajawal, "Segoe UI", Tahoma, sans-serif;
+  color: var(--ink);
+  animation: sft-rise .45s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes sft-rise {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- decorative panel ---------- */
+.sft-auth__aside {
+  position: relative;
+  background: var(--ink);
+  color: #FFFDF7;
+  padding: 34px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.sft-auth__aside::before {
+  content: none;  /* no glow: the dotted ink surface is the identity */
+  position: absolute;
+  inset: auto auto -35% -25%;
+  width: 380px; height: 380px;
+  opacity: .55;
+  background: radial-gradient(circle at 50% 50%, rgba(201, 255, 78, .55), transparent 62%);
+  animation: sft-glow 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes sft-glow {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: .75; }
+  to   { transform: translate3d(-30px, 26px, 0) scale(1.12); opacity: 1; }
+}
+
+.sft-auth__aside::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255, 253, 247, .16) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: .5;
+  pointer-events: none;
+}
+
+.sft-auth__brand {
+  position: relative;
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: 18px; letter-spacing: .2px;
+}
+
+.sft-auth__mark {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--lemon); color: var(--ink);
+  display: grid; place-items: center;
+  font-weight: 900; font-size: 19px;
+  box-shadow: 0 0 0 2px rgba(201, 255, 78, .25);
+}
+
+.sft-auth__pitch {
+  position: relative;
+  margin: 26px 0 auto;
+}
+
+.sft-auth__pitch h3 {
+  margin: 0 0 12px;
+  font-size: clamp(24px, 3.4vw, 34px);
+  line-height: 1.35;
+  font-weight: 800;
+}
+
+.sft-auth__pitch h3 em {
+  font-style: normal;
+  background: linear-gradient(transparent 58%, var(--lemon) 58%, var(--lemon) 92%, transparent 92%);
+  padding: 0 2px;
+}
+
+.sft-auth__pitch p {
+  margin: 0;
+  color: rgba(255, 253, 247, .74);
+  font-size: 14.5px;
+  line-height: 1.9;
+  max-width: 34ch;
+}
+
+.sft-auth__points {
+  position: relative;
+  list-style: none;
+  margin: 26px 0 0; padding: 0;
+  display: grid; gap: 12px;
+  font-size: 13.5px;
+}
+
+.sft-auth__points li {
+  display: flex; align-items: center; gap: 10px;
+  color: rgba(255, 253, 247, .9);
+}
+
+.sft-auth__points i {
+  flex: none;
+  width: 26px; height: 26px; border-radius: 8px;
+  display: grid; place-items: center;
+  background: rgba(201, 255, 78, .16);
+  color: var(--lemon);
+  font-size: 12px;
+}
+
+/* ---------- form side ---------- */
+.sft-auth__main {
+  padding: 30px 32px 26px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.sft-auth__head { margin-bottom: 20px; }
+
+.sft-auth__title {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+}
+
+.sft-auth__sub {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* segmented toggle */
+.sft-auth__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 4px;
+  margin: 18px 0 22px;
+}
+
+.sft-auth__tab {
+  border: 0; background: transparent; cursor: pointer;
+  padding: 9px 8px;
+  border-radius: 9px;
+  font: inherit; font-weight: 700; font-size: 13.5px;
+  color: var(--muted);
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+
+.sft-auth__tab[aria-selected="true"] {
+  background: var(--ink);
+  color: #FFFDF7;
+  transform: translateY(-1px);
+}
+
+.sft-auth__tab:focus-visible { outline: 2px solid var(--lemon); outline-offset: 2px; }
+
+/* fields */
+.sft-field { position: relative; margin-bottom: 12px; }
+
+.sft-field__label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 7px;
+  color: var(--ink);
+}
+
+.sft-field__label span { color: var(--muted); font-weight: 500; }
+
+.sft-field__box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #FFFEFA;
+  border: 1.5px solid #C9C0AE;
+  border-radius: 12px;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.sft-field__box:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px rgba(201, 255, 78, .55);
+  background: #fff;
+}
+
+.sft-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 13px 44px 13px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  outline: none;
+  border-radius: 12px;
+}
+
+.sft-field input::placeholder { color: #9A948A; opacity: 1; }
+.sft-field input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 9999s ease-out; }
+
+.sft-field__icon {
+  position: absolute;
+  right: 14px;
+  color: #8A8479;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.sft-field__toggle {
+  position: absolute;
+  left: 8px;
+  border: 0; background: transparent; cursor: pointer;
+  color: #6B665F;
+  padding: 6px; border-radius: 8px;
+  font-size: 14px;
+}
+.sft-field__toggle:hover { color: var(--ink); }
+
+.sft-field[data-state="error"] .sft-field__box {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 4px rgba(192, 57, 43, .12);
+  animation: sft-shake .34s ease;
+}
+
+.sft-field[data-state="ok"] .sft-field__box { border-color: #2E7D32; }
+
+@keyframes sft-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.sft-field__hint {
+  display: block;
+  min-height: 16px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.sft-field[data-state="error"] .sft-field__hint { color: var(--danger); }
+.sft-field[data-state="ok"] .sft-field__hint { color: #2E7D32; }
+
+/* password strength */
+.sft-strength {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.sft-strength i {
+  flex: 1;
+  height: 5px;
+  border-radius: 99px;
+  background: #E7DFCE;
+  transition: background .25s ease;
+}
+
+.sft-strength[data-score="1"] i:nth-child(-n+1) { background: #C0392B; }
+.sft-strength[data-score="2"] i:nth-child(-n+2) { background: #D98324; }
+.sft-strength[data-score="3"] i:nth-child(-n+3) { background: #8FB339; }
+.sft-strength[data-score="4"] i { background: #2E7D32; }
+
+/* error banner */
+.sft-auth__alert { display: none; }
+.sft-auth__alert:not(.hidden) {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 16px;
+  padding: 11px 13px;
+  border: 1.5px solid #E9B4AC;
+  background: #FDF1EF;
+  color: #8C2F23;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  animation: sft-rise .25s ease both;
+}
+
+
+
+/* submit */
+.sft-submit {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: #FFFDF7;
+  font: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 var(--lemon);
+  transition: transform .12s ease, box-shadow .12s ease, background .18s ease;
+}
+
+.sft-submit:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 7px 7px 0 var(--lemon); }
+.sft-submit:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--lemon); }
+.sft-submit:disabled { opacity: .65; cursor: progress; }
+.sft-submit.is-success { background: #1F6B2E; border-color: #1F6B2E; box-shadow: 5px 5px 0 rgba(31, 107, 46, .3); }
+
+.sft-submit .sft-spinner {
+  width: 15px; height: 15px;
+  border: 2px solid rgba(255, 253, 247, .35);
+  border-top-color: #FFFDF7;
+  border-radius: 50%;
+  animation: sft-spin .7s linear infinite;
+  display: none;
+}
+
+.sft-submit.is-loading .sft-spinner { display: inline-block; }
+.sft-submit.is-loading .sft-submit__arrow { display: none; }
+
+@keyframes sft-spin { to { transform: rotate(360deg); } }
+
+.sft-auth__foot {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.7;
+}
+
+.sft-auth__foot a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.sft-auth__legal { margin-top: 10px; font-size: 11.5px; color: #8A857D; text-align: center; line-height: 1.7; }
+.sft-auth__legal a { color: #6B665F; }
+
+/* mobile */
+@media (max-width: 780px) {
+  .sft-auth__card { grid-template-columns: 1fr; box-shadow: 6px 6px 0 rgba(19, 16, 14, .9); }
+  .sft-auth__aside { padding: 20px 22px; }
+  .sft-auth__pitch { margin: 18px 0 0; }
+  .sft-auth__pitch h3 { font-size: 21px; }
+  .sft-auth__pitch p { font-size: 13px; }
+  .sft-auth__points { display: none; }
+  .sft-auth__main { padding: 22px 20px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sft-auth__card, .sft-auth__aside::before, .sft-field[data-state="error"] .sft-field__box { animation: none; }
+  .sft-submit { transition: none; }
+}
+
+/* dark mode: keep the same paper look, just soften the backdrop */
+html.dark #loginOverlay.sft-auth { background: rgba(6, 6, 6, .86); }
+
+
+/* ---------- overrides for the legacy platform skin ----------
+   horizon-platform.css constrains any [role=dialog] > div to 440px and forces
+   !important backgrounds on inputs; our card is a two-column brand surface. */
+#loginOverlay.sft-auth > .sft-auth__card {
+  width: min(960px, 100%) !important;
+  max-width: 960px !important;
+  padding: 0 !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 22px !important;
+  box-shadow: 10px 10px 0 rgba(19, 16, 14, .9) !important;
+}
+
+#loginOverlay .sft-field__box input {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  padding: 13px 14px 13px 44px !important;
+  font-size: 15px !important;
+  box-shadow: none !important;
+}
+
+#loginOverlay .sft-field__box input:focus { outline: none !important; }
+
+#loginOverlay .sft-field__box {
+  background: #FFFEFA !important;
+  border: 1.5px solid #C9C0AE !important;
+}
+
+#loginOverlay .sft-field__box:focus-within {
+  border-color: var(--ink) !important;
+  box-shadow: 0 0 0 4px rgba(201, 255, 78, .55) !important;
+}
+
+#loginOverlay .sft-field__icon { right: 14px !important; left: auto !important; }
+
+#loginOverlay .sft-submit { min-height: 52px !important; border-radius: 12px !important; }
+
+#loginOverlay .sft-auth__tab { min-height: 40px !important; }
+
+#loginOverlay .sft-auth__aside { padding: 34px 30px !important; }
+
+/* the platform skin forces [role=dialog] headings to ink — the aside is ink-backed */
+#loginOverlay .sft-auth__aside h3 { color: #FFFDF7 !important; }
+#loginOverlay .sft-auth__aside p { color: rgba(255, 253, 247, .78) !important; }
+#loginOverlay .sft-auth__aside .sft-auth__points li { color: rgba(255, 253, 247, .92) !important; }
+#loginOverlay .sft-auth__aside::before { z-index: 0; }
+#loginOverlay .sft-auth__brand,
+#loginOverlay .sft-auth__pitch { position: relative; z-index: 2; }
+#loginOverlay .sft-auth__pitch h3 em {
+  color: #13100E !important;
+  background: #C9FF4E !important;
+  padding: 0 .22em !important;
+  border-radius: 8px;
+  display: inline-block;
+  line-height: 1.45;
+  position: relative; z-index: 2;
+}
+#loginOverlay .sft-auth__main { padding: 30px 32px 26px !important; }
+
+@media (max-width: 780px) {
+  #loginOverlay.sft-auth > .sft-auth__card { max-width: 100% !important; }
+  #loginOverlay .sft-auth__main { padding: 22px 20px 20px !important; }
+}

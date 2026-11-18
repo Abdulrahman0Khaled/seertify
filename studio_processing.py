@@ -116,7 +116,14 @@ def _ocr(image, number=1):
         x, y = min(w["x"] for w in words), min(w["y"] for w in words)
         width = max(w["x"]+w["width"] for w in words)-x
         height = max(w["y"]+w["height"] for w in words)-y
-        lines.append({"text": " ".join(w["text"] for w in words),
+        raw_text = " ".join(w["text"] for w in words)
+        try:
+            import bidi_fix
+            fixed_text = bidi_fix.repair_line(raw_text)
+        except Exception:  # noqa: BLE001 - الإصلاح تحسين، لا يُسقط الاستخراج
+            fixed_text = raw_text
+        lines.append({"text": fixed_text, "raw_text": raw_text,
+                      "bidi_repaired": fixed_text != raw_text,
             "bbox": [round(v*scale, 2) for v in (x,y,width,height)],
             "font_size": round(max(10, min(32, height*scale)), 2),
             "confidence": sum(w["confidence"] for w in words)/len(words), "method": "tesseract"})

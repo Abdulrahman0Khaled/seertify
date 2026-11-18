@@ -185,6 +185,11 @@ def _application_secret():
 
 app = Flask(__name__)
 
+# Resend event webhook (Svix-signed). No-op until RESEND_WEBHOOK_SECRET is set.
+from email_webhook import register_email_webhook  # noqa: E402
+
+register_email_webhook(app)
+
 @app.context_processor
 def _release_asset_version():
     return {"asset_version": BUILD_IDENTITY["runtime_hash"]}

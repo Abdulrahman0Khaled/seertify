@@ -797,6 +797,76 @@ def set_active_ai_provider(provider):
     AI_PROVIDER_STATE_FILE.write_text(json.dumps({"provider": provider, "updated_at": time.time()}), encoding="utf-8")
 
 
+@app.route("/api/admin/ai/costs", methods=["GET"])
+@admin_required
+def admin_ai_costs(user):
+    """تكلفة الذكاء الاصطناعي: الإجمالي، لكل ميزة، لكل مستخدم، ونسبة الكاش.
+
+    أرقام فقط — لا نصوص سير ولا مطالبات ولا أسرار. كل رقم مقيس من سجل الاستخدام.
+    """
+    import datetime as _dt
+    import ai_ledger
+    now = _dt.datetime.now(_dt.timezone.utc)
+    db_path = os.environ.get("AI_LEDGER_DB") or str(ROOT / ".runtime" / "ai-ledger.sqlite3")
+    try:
+        data = ai_ledger.summary(
+            db_path,
+            month=now.strftime("%Y-%m"),
+            day=now.strftime("%Y-%m-%d"),
+            limit_usd=float(os.environ.get("AI_GLOBAL_DAILY_USD_LIMIT", "0.10")),
+            month_limit_usd=float(os.environ.get("AI_GLOBAL_MONTHLY_USD_LIMIT", "3.00")),
+        )
+    except Exception:
+        data = {"available": False}
+    data["measured_vs_estimated"] = "measured (provider-reported usage when available; reserved amount otherwise)"
+    return jsonify(data)
+
+
+@app.route("/admin/ai-costs", methods=["GET"])
+@admin_required
+def admin_ai_costs_page(user):
+    """لوحة تكلفة الذكاء الاصطناعي — صفحة مستقلة، محمية بدور الإدارة."""
+    import datetime as _dt
+    import ai_ledger
+    now = _dt.datetime.now(_dt.timezone.utc)
+    data = ai_ledger.summary(
+        os.environ.get("AI_LEDGER_DB") or str(ROOT / ".runtime" / "ai-ledger.sqlite3"),
+        month=now.strftime("%Y-%m"), day=now.strftime("%Y-%m-%d"),
+        limit_usd=float(os.environ.get("AI_GLOBAL_DAILY_USD_LIMIT", "0.10")),
+        month_limit_usd=float(os.environ.get("AI_GLOBAL_MONTHLY_USD_LIMIT", "3.00")),
+    )
+    rows = "".join(
+        f"<tr><td>{t['task']}</td><td>{t['calls']}</td><td>{t['cached']}</td>"
+        f"<td>{t['failed']}</td><td>{t['refused']}</td><td>${t['usd']:.4f}</td></tr>"
+        for t in data.get("by_task", [])) or "<tr><td colspan='6'>لا استخدام مسجّل بعد</td></tr>"
+    html = f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>تكلفة الذكاء الاصطناعي</title>
+<style>
+body{{font-family:Tajawal,system-ui,sans-serif;background:#F5F0E4;color:#13100E;margin:0;padding:32px}}
+h1{{font-size:26px;margin:0 0 6px}} .sub{{color:#6B665F;margin:0 0 24px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:26px}}
+.card{{background:#FFFDF7;border:2px solid #13100E;border-radius:14px;padding:16px 18px;box-shadow:5px 5px 0 #C9FF4E}}
+.card b{{display:block;font-size:24px;margin-top:6px}} .card span{{font-size:12px;color:#6B665F}}
+table{{width:100%;border-collapse:collapse;background:#FFFDF7;border:2px solid #13100E;border-radius:14px;overflow:hidden}}
+th,td{{padding:10px 12px;border-bottom:1px solid #E4DCCB;text-align:right;font-size:13px}}
+th{{background:#13100E;color:#FFFDF7}}
+</style></head><body>
+<h1>تكلفة الذكاء الاصطناعي</h1>
+<p class="sub">أرقام مقيسة من سجل الاستخدام — لا نصوص سير ولا مطالبات. آخر تحديث: {data.get("generated_at","")}</p>
+<div class="grid">
+<div class="card"><span>إنفاق الشهر</span><b>${data.get("spent_month_usd",0):.4f}</b><span>من ${data.get("month_limit_usd",3):.2f}</span></div>
+<div class="card"><span>المتبقي هذا الشهر</span><b>${data.get("remaining_month_usd",0):.4f}</b></div>
+<div class="card"><span>إنفاق اليوم</span><b>${data.get("spent_today_usd",0):.4f}</b><span>الحد ${data.get("day_limit_usd",0.1):.2f}</span></div>
+<div class="card"><span>نسبة الكاش</span><b>{data.get("cache_hit_ratio",0)*100:.0f}%</b><span>{data.get("cache_hits",0)} من {data.get("calls_month",0)}</span></div>
+<div class="card"><span>تكلفة المستخدم النشط</span><b>${data.get("cost_per_active_user_usd",0):.4f}</b><span>{data.get("active_users_month",0)} مستخدماً</span></div>
+<div class="card"><span>رفض لنقص الرصيد</span><b>{data.get("refused_budget",0)}</b></div>
+</div>
+<table><thead><tr><th>الميزة</th><th>نداءات</th><th>كاش</th><th>فشل</th><th>مرفوض</th><th>التكلفة</th></tr></thead>
+<tbody>{rows}</tbody></table>
+</body></html>"""
+    return Response(html, mimetype="text/html")
+
+
 @app.route("/api/admin/ai/provider", methods=["GET"])
 @admin_required
 def admin_get_ai_provider(user):

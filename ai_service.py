@@ -136,6 +136,8 @@ class AIConfig:
     completion_price_per_million: float = 1.50
     max_input_tokens: int = 32_000
     max_output_tokens: int = 3_200
+    # سقف تكلفة الاستدعاء الواحد: يمنع طلباً شاذّاً (مستند ضخم) من ابتلاع ميزانية اليوم.
+    max_call_usd: float = 0.10
     # سقف حجم الرد المتدفّق. كان 512KB ثابتاً، وهو ضيّق جداً: رد واحد طويل
     # (وصف وظيفة ضخم + مخرجات الموديل) يتجاوزه فيُقطع الطلب ويُخصم رصيد
     # المستخدم بلا نتيجة. صار قابلاً للضبط من البيئة ومعقولاً افتراضياً.
@@ -191,6 +193,7 @@ class AIConfig:
             completion_price_per_million=_number("AI_MAX_COMPLETION_PRICE", 1.50, 0, 500),
             max_input_tokens=_number("AI_MAX_INPUT_TOKENS", 32_000, 1_000, 100_000, True),
             max_output_tokens=_number("AI_MAX_OUTPUT_TOKENS", 3_200, 256, 8_000, True),
+            max_call_usd=_number("AI_MAX_CALL_USD", 0.10, 0.001, 5.0, False),
             max_response_bytes=int(_number("AI_MAX_RESPONSE_BYTES", 2_000_000, 100_000, 20_000_000, True)),
             max_stream_seconds=_number("AI_MAX_STREAM_SECONDS", 150, 20, 600),
             timeout_seconds=_number("AI_TIMEOUT_SECONDS", 35, 2, 60),
@@ -962,7 +965,7 @@ class AIService:
             data = validate_ocr_response(data, pages)
             self.monitor.provider_succeeded(self._scope(config))
             envelope = {"_task": "resume_ocr", "source_sha256": digest, "data": data}
-            self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, data=envelope, usage=usage)
+            self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, data=envelope, usage=usage, task="resume_ocr")
             owner = None
             charged = {"charged": True, "cost_known": self._valid_usage(usage),
                        "reserved_usd": reserved_usd / 1e9, "reserved_tokens": reserved_tokens,
@@ -988,13 +991,18 @@ class AIService:
         finally:
             if owner is not None and config is not None:
                 try:
-                    self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, usage=usage)
+                    self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, usage=usage, task="resume_ocr")
                 except (OSError, sqlite3.Error):
                     pass
             if trace_token is not None:
                 request_id_context.reset(trace_token)
 
-    def _claim(self, user_id, key, config, tokens, nanousd):
+    def _ledger_path(self):
+        """سجل التكلفة مشترك على مستوى المنصة، لا داخل قاعدة كل مستخدم."""
+        return os.environ.get("AI_LEDGER_DB") or str(Path(__file__).resolve().parent / ".runtime" / "ai-ledger.sqlite3")
+
+    def _claim(self, user_id, key, config, tokens, nanousd, task="unknown"):
+        from ai_ledger import record as _ledger
         now = time.time()
         owner = uuid.uuid4().hex
         day = self._day()
@@ -1004,6 +1012,8 @@ class AIService:
             con.execute("DELETE FROM ai_inflight WHERE expires<=?", (now,))
             cached = con.execute("SELECT data FROM ai_cache WHERE user_id=? AND cache_key=?", (user_id, key)).fetchone()
             if cached:
+                _ledger(self._ledger_path(), day=day, task=task, model=config.model,
+                        user_id=user_id, calls=1, cached=1)
                 return json.loads(cached["data"]), None, day
             self._validate_price_policy(config)
             if con.execute("SELECT 1 FROM ai_inflight WHERE user_id=? AND cache_key=?", (user_id, key)).fetchone():
@@ -1011,12 +1021,23 @@ class AIService:
             row = con.execute("SELECT * FROM ai_usage WHERE user_id=? AND day=?", (user_id, day)).fetchone()
             spent_tokens, spent_usd, calls = (row["tokens"], row["nanousd"], row["calls"]) if row else (0, 0, 0)
             if spent_tokens + tokens > config.daily_tokens or spent_usd + nanousd > math.floor(config.daily_usd * 1e9) or calls >= config.daily_calls:
+                _ledger(self._ledger_path(), day=day, task=task, model=config.model,
+                        user_id=user_id, refused=1)
                 raise AIError("budget", "Your daily AI budget has been reached; regular tools remain available")
+            if nanousd > math.floor(config.max_call_usd * 1e9):
+                _ledger(self._ledger_path(), day=day, task=task, model=config.model,
+                        user_id=user_id, refused=1)
+                raise AIError("budget", "This request exceeds the per-call cost cap; local tools remain available")
             lease = max(300, config.max_attempts * (config.max_stream_seconds + config.timeout_seconds + config.max_retry_wait_seconds) + 30)
             wait = self.monitor.admit(self._scope(config), lease_seconds=lease)
             if wait:
                 raise AIError("circuit_open", "AI provider is temporarily paused", retry_seconds=wait)
-            self._global_reserve(owner, nanousd)
+            try:
+                self._global_reserve(owner, nanousd)
+            except AIError:
+                _ledger(self._ledger_path(), day=day, task=task, model=config.model,
+                        user_id=user_id, owner=owner, refused=1)
+                raise
             con.execute("INSERT INTO ai_usage VALUES (?,?,?,?,?) ON CONFLICT(user_id,day) DO UPDATE SET tokens=excluded.tokens,nanousd=excluded.nanousd,calls=excluded.calls",
                         (user_id, day, spent_tokens + tokens, spent_usd + nanousd, calls + 1))
             # A stale reservation remains charged: a crashed/timed-out request
@@ -1024,7 +1045,7 @@ class AIService:
             con.execute("INSERT INTO ai_inflight VALUES (?,?,?,?)", (user_id, key, owner, now + lease))
         return None, owner, day
 
-    def _reserve_retry(self, user_id, day, config, tokens, nanousd):
+    def _reserve_retry(self, user_id, day, config, tokens, nanousd, task="unknown"):
         # Every wire attempt gets its own reservation, including rejected calls.
         # Keep uncertain attempts charged; never retry beyond the daily budget.
         self._validate_price_policy(config)
@@ -1035,9 +1056,13 @@ class AIService:
                     or row["nanousd"] + nanousd > math.floor(config.daily_usd * 1e9)
                     or row["calls"] >= config.daily_calls):
                 raise AIError("budget", "Your daily AI budget has been reached")
-            self._global_reserve(uuid.uuid4().hex, nanousd)
+            retry_owner = uuid.uuid4().hex
+            self._global_reserve(retry_owner, nanousd)
             con.execute("UPDATE ai_usage SET tokens=tokens+?,nanousd=nanousd+?,calls=calls+1 WHERE user_id=? AND day=?",
                         (tokens, nanousd, user_id, day))
+            from ai_ledger import record as _ledger_retry
+            _ledger_retry(self._ledger_path(), day=day, task=task, model=config.model, user_id=user_id,
+                          owner=retry_owner, calls=1, failed=1, usd_nano=nanousd)
 
     @staticmethod
     def _validate_price_policy(config):
@@ -1055,7 +1080,7 @@ class AIService:
         except GlobalBudgetExceeded:
             raise AIError("budget", "The platform AI budget has been reached; regular tools remain available") from None
 
-    def _finish(self, user_id, key, owner, day, config, reserved_tokens, reserved_usd, data=None, usage=None):
+    def _finish(self, user_id, key, owner, day, config, reserved_tokens, reserved_usd, data=None, usage=None, task="unknown"):
         with closing(self._connect()) as con, con:
             con.execute("BEGIN IMMEDIATE")
             lock = con.execute("SELECT owner FROM ai_inflight WHERE user_id=? AND cache_key=?", (user_id, key)).fetchone()
@@ -1071,6 +1096,16 @@ class AIService:
                     raise OSError("Global AI accounting requires reconciliation") from None
                 con.execute("UPDATE ai_usage SET tokens=tokens+?,nanousd=nanousd+? WHERE user_id=? AND day=?",
                             (tokens - reserved_tokens, cost - reserved_usd, user_id, day))
+                # السجل يُكتب بعد نجاح الحجز والتسوية، ومفتاحه يتضمن owner فلا يتضاعف عند إعادة المحاولة.
+                from ai_ledger import record as _ledger2
+                _ledger2(self._ledger_path(), day=day, task=task, model=config.model, user_id=user_id,
+                         owner=owner, calls=1, in_tokens=usage["prompt_tokens"],
+                         out_tokens=usage["completion_tokens"], usd_nano=cost)
+            else:
+                # لا استخدام مُبلَّغ: يبقى الحجز محتسباً، ويُسجَّل كفشل بلا تكلفة مؤكدة.
+                from ai_ledger import record as _ledger3
+                _ledger3(self._ledger_path(), day=day, task=task, model=config.model, user_id=user_id,
+                         calls=1, failed=1, usd_nano=reserved_usd)
             if data is not None:
                 con.execute("INSERT OR REPLACE INTO ai_cache VALUES (?,?,?,?)", (user_id, key, _json(data), time.time() + config.cache_ttl_seconds))
             con.execute("DELETE FROM ai_inflight WHERE user_id=? AND cache_key=? AND owner=?", (user_id, key, owner))
@@ -1256,7 +1291,7 @@ class AIService:
                     self.monitor.provider_failed(self._scope(config), error.status or policy(code=error.code)["status"], error.retry_seconds)
                 if not will_retry:
                     raise
-                self._reserve_retry(user_id, day, config, reserved_tokens, reserved_usd)
+                self._reserve_retry(user_id, day, config, reserved_tokens, reserved_usd, task=task)
                 time.sleep(delay)
         raise AIError("service_unavailable", "AI recovery attempts exhausted")
 
@@ -1332,7 +1367,7 @@ class AIService:
             validate_schema(data, schema)
             data = self._postprocess(task, data, context, profile)
             self.monitor.provider_succeeded(self._scope(config))
-            self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, data=data, usage=usage)
+            self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, data=data, usage=usage, task=task)
             owner = None
             safe_usage = {"charged": True}
             if self._valid_usage(usage):
@@ -1356,7 +1391,7 @@ class AIService:
         finally:
             if owner is not None:
                 try:
-                    self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, usage=usage)
+                    self._finish(user_id, key, owner, day, config, reserved_tokens, reserved_usd, usage=usage, task=task)
                 except (OSError, sqlite3.Error):
                     pass  # Reservation remains charged and expires safely.
             if trace_token is not None:

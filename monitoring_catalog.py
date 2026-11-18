@@ -62,6 +62,8 @@ FEATURES = {
 def feature_for(path):
     if path.startswith(("/health/", "/api/admin/observability", "/api/client-error")):
         key = "monitoring"
+    elif path.startswith("/admin/ai-costs"):
+        key = "monitoring"
     elif path.startswith("/api/email/"):
         key = "email"
     elif path.startswith("/api/auth/") or path == "/api/signup":

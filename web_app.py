@@ -2895,7 +2895,6 @@ def api_search(user):
             _market_corpus().record_jobs(standardized, source="" if portal == "all" else portal)
         except Exception:
             pass
-    total = len(standardized)
     # ── ترتيب ذكي حتمي: فوري وبلا تكلفة ──────────────────────────────
     # لا نعتمد على الموديل لترتيب النتائج (كان يضيف دقائق ويُبطئ كل بحث).
     # الترتيب هنا يقوم على إشارات محسوبة محلياً وفوراً:
@@ -2951,16 +2950,16 @@ def api_search(user):
                 standardized, list(queries or []),
                 locations=locations, remote=remote, max_results=None,
             )
-            if ranked:
-                standardized = ranked
-            else:
-                standardized = _sort_search_results(standardized, effective_sort)
+            # لا رجوع إلى قائمة ما قبل البوابة: إن استبعد الترتيب كل شيء فذلك حكم صريح.
+            standardized = ranked
+            effective_sort = "relevance"
         except Exception as exc:  # noqa: BLE001 - الترتيب لا يُسقط البحث أبداً
             app.logger.warning("search ranker fallback: %s: %s", type(exc).__name__, exc)
             standardized = _sort_search_results(standardized, effective_sort)
     else:
         standardized = _sort_search_results(standardized, effective_sort)
 
+    total = len(standardized)
     # تحسين اختياري بالموديل (أبطأ): يُطلَب صراحةً فقط حتى لا يُبطئ كل بحث
     if standardized and payload.get("ai_rank") is True:
         standardized, rank_meta = _ai_rank_results(user, standardized, profile, payload.get("language", "ar"))

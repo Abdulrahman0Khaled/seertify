@@ -55,15 +55,28 @@ class RankingTests(unittest.TestCase):
         out = se.rank(JOBS, ["backend developer"], locations=["جدة"])
         self.assertTrue(all(j["id"] != "1" for j in out))
 
-    def test_dedupe_title_company(self):
+    def test_dedupe_uses_location_and_url(self):
+        # الوظيفة نفسها في مدينتين = إعلانان مختلفان، لا يُدمجان.
         out = se.rank(JOBS, ["backend developer"])
-        pairs = [(j["title"], j["company"]) for j in out]
-        self.assertEqual(len(pairs), len(set(pairs)))
+        self.assertEqual(len(out), len({(j["title"], j["company"], j["location"], j.get("url")) for j in out}))
+        self.assertGreaterEqual(len(out), 3)
 
     def test_scores_are_bounded_and_sorted(self):
         out = se.rank(JOBS, ["backend developer"])
         scores = [j["search_score"] for j in out]
         self.assertEqual(scores, sorted(scores, reverse=True))
+        self.assertTrue(all(0 <= s <= 100 for s in scores))
+
+    def test_unknown_city_in_selection_does_not_exclude(self):
+        # اختيار «الرياض» + مدينة لا نعرفها لا يجوز أن يُسقط وظيفة في لندن.
+        out = se.rank(JOBS, ["developer"], locations=["الرياض", "London"])
+        self.assertTrue(any(j["id"] == "1" for j in out))
+
+    def test_distinct_vacancies_survive_dedupe(self):
+        jobs = [dict(JOBS[0], location="Riyadh", url="u1"),
+                dict(JOBS[0], location="Jeddah", url="u2")]
+        out = se.rank(jobs, ["backend developer"])
+        self.assertEqual(len(out), 2)
 
     def test_explanation_present(self):
         out = se.rank(JOBS, ["backend developer"])
@@ -74,7 +87,7 @@ class RankingTests(unittest.TestCase):
 
     def test_no_query_still_returns_jobs(self):
         out = se.rank(JOBS, [])
-        self.assertEqual(len(out), 3)  # dedupe keeps 3 of 4
+        self.assertEqual(len(out), 4)  # لا دمج لوظيفتين في موقعين مختلفين
 
 
 if __name__ == "__main__":

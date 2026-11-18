@@ -121,15 +121,20 @@ def location_matches(job_location: str, wanted: list[str]) -> bool | None:
     if not loc:
         return None
     checked = False
+    unknown = False
     for city in wanted:
         aliases = CITY_ALIASES.get(city.strip())
         if not aliases:
-            # بلد أو منطقة لا نعرف مرادفاتها ⇒ UNKNOWN، ولا تُستبعد الوظيفة.
+            # بلد/مدينة لا نعرف مرادفاتها ⇒ UNKNOWN، ولا تُستبعد الوظيفة.
+            unknown = True
             continue
         checked = True
         if any(normalize(a) and normalize(a) in loc for a in aliases):
             return True
-    return False if checked else None
+    # لا نستبعد إلا إذا كانت *كل* الخيارات معروفة وتعارضت فعلاً.
+    if unknown or not checked:
+        return None
+    return False
 
 
 def rank(jobs: list[dict], queries: list[str], *, locations: list[str] | None = None,
@@ -145,8 +150,10 @@ def rank(jobs: list[dict], queries: list[str], *, locations: list[str] | None = 
         return []
 
     db = build_index(jobs)
-    scores = bm25_scores(db, queries, len(jobs))
-    db.close()
+    try:
+        scores = bm25_scores(db, queries, len(jobs))
+    finally:
+        db.close()
 
     locations = locations or []
     ranked = []
@@ -162,10 +169,12 @@ def rank(jobs: list[dict], queries: list[str], *, locations: list[str] | None = 
             continue
 
         # 60% lexical relevance, 40% profile fit; boosts are capped at ±10.
-        # 60% lexical relevance + 40% profile fit, then a bounded ±5 point nudge.
-        blended = 0.6 * bm + 0.4 * (fit / 100.0) + max(-5.0, min(5.0, boost)) / 100.0
+        # When the query matches lexically, trust BM25 more (Arabic titles were
+        # being diluted by the heuristic fit score); otherwise lean on the profile.
+        w_lex = 0.8 if bm > 0 else 0.0
+        blended = w_lex * bm + (1 - w_lex) * (fit / 100.0) + max(-5.0, min(5.0, boost)) / 100.0
         job = dict(job)
-        job["search_score"] = round(blended * 100, 1)
+        job["search_score"] = round(max(0.0, min(100.0, blended * 100)), 1)
         job["eligibility"] = "match" if loc_state else ("unknown" if loc_state is None else "mismatch")
         reasons = []
         if bm >= 0.6:
@@ -175,7 +184,7 @@ def rank(jobs: list[dict], queries: list[str], *, locations: list[str] | None = 
         if fit >= 70:
             reasons.append("ملاءمة عالية لملفك")
         if boost > 0:
-            reasons.append("إشارة تفضيل سابقة")
+            reasons.append("إشارات ترتيب من ملفك أو سجلك")
         job["rank_reason"] = " · ".join(reasons) or "لا تتوفر حقائق كافية — لم تُستبعد"
         ranked.append(job)
 
@@ -183,7 +192,12 @@ def rank(jobs: list[dict], queries: list[str], *, locations: list[str] | None = 
     # Deduplicate identical title+company (different portals repost the same job).
     seen, unique = set(), []
     for job in ranked:
-        key = (normalize(job.get("title") or ""), normalize(job.get("company") or ""))
+        key = (
+            normalize(job.get("title") or ""),
+            normalize(job.get("company") or ""),
+            normalize(job.get("location") or ""),
+            normalize(job.get("url") or ""),
+        )
         if key in seen:
             continue
         seen.add(key)

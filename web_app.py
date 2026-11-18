@@ -1526,6 +1526,31 @@ def terms_page():
     return page, 200, {"Content-Type": "text/html; charset=utf-8"}
 
 
+@app.route("/api/onboarding", methods=["GET", "POST"])
+@login_required
+def api_onboarding(user):
+    """تأهيل أول استخدام: مرحلة المستخدم وهدفه، ثم هدفه الوظيفي."""
+    store = _preference_store(user)
+    if request.method == "POST":
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "بيانات غير صالحة"}), 400
+        try:
+            store.set_career(
+                str(data.get("stage", "")),
+                str(data.get("goal", "")),
+                data.get("target_titles") if isinstance(data.get("target_titles"), list) else None,
+                data.get("target_location") if isinstance(data.get("target_location"), str) else None,
+            )
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+        return jsonify(store.career())
+    state = store.career()
+    state["target_titles"] = store.setting("target_titles", [])
+    state["target_location"] = store.setting("target_location", "")
+    return jsonify(state)
+
+
 @app.route("/api/account/deletion", methods=["GET", "POST", "DELETE"])
 @login_required
 def api_account_deletion(user):
@@ -4543,9 +4568,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <link rel="stylesheet" href="/static/afq/app.css?v={{ asset_version }}">
   <link rel="stylesheet" href="/static/afq/paper-skin.css?v={{ asset_version }}">
   <link rel="stylesheet" href="/static/afq/tour.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/afq/onboarding.css?v={{ asset_version }}">
   <script src="/static/afq/enhance.js?v={{ asset_version }}" defer></script>
   <script src="/static/afq/tour.js?v={{ asset_version }}" defer></script>
   <script src="/static/afq/account.js?v={{ asset_version }}" defer></script>
+  <script src="/static/afq/onboarding.js?v={{ asset_version }}" defer></script>
 </head>
 <body data-workspace-tab="{{ orbit_preview_page or 'search' }}" class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 

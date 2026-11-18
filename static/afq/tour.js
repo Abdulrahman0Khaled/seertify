@@ -143,6 +143,8 @@
   }
 
   function start(force) {
+    // التهيئة الأولى تسبق الجولة؛ لا نعرض فوقها.
+    if (document.getElementById('sftOnb')) return;
     try {
       if (!force && localStorage.getItem(KEY) === 'done') return;
     } catch (e) { /* تجاهل */ }

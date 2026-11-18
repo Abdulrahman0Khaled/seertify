@@ -123,6 +123,47 @@ class PreferenceStore:
             row = db.execute("SELECT value FROM settings WHERE key='personalization_enabled'").fetchone()
         return row is None or json.loads(row[0]) is True
 
+    # مراحل المستخدم: طالب/متدرّب، خريج جديد، ذو خبرة.
+    STAGES = {"student", "graduate", "experienced"}
+    GOALS = {"training", "tamheer", "first_job", "better_job", "growth"}
+
+    def setting(self, key, default=None):
+        with self._db() as db:
+            row = db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+        if not row:
+            return default
+        try:
+            return json.loads(row[0])
+        except (ValueError, TypeError):
+            return default
+
+    def set_setting(self, key, value):
+        with self._db() as db:
+            db.execute("INSERT OR REPLACE INTO settings VALUES (?, ?)", (key, json.dumps(value, ensure_ascii=False)))
+
+    def career(self):
+        """مرحلة المستخدم وهدفه — تُستخدم في الترشيح والصياغة."""
+        stage = self.setting("career_stage")
+        goal = self.setting("goal_type")
+        return {"stage": stage if stage in self.STAGES else None,
+                "goal": goal if goal in self.GOALS else None,
+                "done": bool(self.setting("onboarding_done", False))}
+
+    def set_career(self, stage, goal, target_titles=None, target_location=None):
+        if stage not in self.STAGES:
+            raise ValueError("مرحلة غير معروفة")
+        if goal not in self.GOALS:
+            raise ValueError("هدف غير معروف")
+        self.set_setting("career_stage", stage)
+        self.set_setting("goal_type", goal)
+        if isinstance(target_titles, list):
+            titles = [str(t).strip()[:80] for t in target_titles if str(t).strip()][:4]
+            if titles:
+                self.set_setting("target_titles", titles)
+        if isinstance(target_location, str) and target_location.strip():
+            self.set_setting("target_location", target_location.strip()[:80])
+        self.set_setting("onboarding_done", True)
+
     def update(self, data):
         if "personalization_enabled" in data and not isinstance(data["personalization_enabled"], bool):
             raise ValueError("personalization_enabled must be true or false")

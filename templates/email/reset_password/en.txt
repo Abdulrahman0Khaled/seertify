@@ -1,0 +1,12 @@
+Reset your password
+
+We received a request to reset your password. Valid for 30 minutes.
+
+Code: {{code}}
+
+Enter the code on the reset page.
+
+If you didn't ask, don't share the code — tell us right away.
+
+—
+Seertify · qutb.dev

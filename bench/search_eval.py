@@ -23,18 +23,18 @@ OUT = Path("/tmp/search_eval.json")
 
 # ---------- intent specs (relevance ground truth) ----------
 FAMILIES = {
-    "data": ["data engineer", "data scientist", "analytics engineer", "مهندس بيانات", "عالم بيانات", "analyst"],
-    "backend": ["backend developer", "back end", "software engineer", "مطور باك اند", "مهندس برمجيات", "java", "node"],
-    "frontend": ["frontend", "front end", "react", "ui developer", "مطور واجهات", "web developer"],
-    "mobile": ["mobile developer", "android", "ios", "flutter", "مطور تطبيقات الجوال"],
-    "devops": ["devops", "sre", "platform engineer", "cloud engineer", "مهندس سحابة", "kubernetes"],
-    "security": ["security", "cybersecurity", "soc", "penetration", "أمن معلومات", "أمن سيبراني"],
-    "hr": ["human resources", "hr ", "recruiter", "talent", "موارد بشرية", "توظيف"],
-    "finance": ["accountant", "financial analyst", "auditor", "محاسب", "محلل مالي", "مراجع"],
-    "marketing": ["marketing", "digital marketing", "seo", "growth", "تسويق"],
-    "design": ["designer", "ux", "ui/ux", "graphic", "مصمم", "تصميم"],
-    "pm": ["project manager", "product manager", "program manager", "مدير مشاريع", "مدير منتج"],
-    "support": ["customer support", "technical support", "call center", "دعم فني", "خدمة العملاء"],
+    "data": ["data engineer", "data scientist", "analytics engineer", "مهندس بيانات", "عالم بيانات", "محلل بيانات", "تحليل بيانات", "analyst"],
+    "backend": ["backend developer", "back end", "software engineer", "مطور باك اند", "مطور خلفي", "مهندس برمجيات", "مطور برمجيات", "java", "node"],
+    "frontend": ["frontend", "front end", "react", "ui developer", "مطور واجهات", "مطور واجهة", "مطور ويب", "web developer"],
+    "mobile": ["mobile developer", "android", "ios", "flutter", "مطور تطبيقات", "مطور موبايل", "مطور اندرويد", "مطور ايفون", "مطور جوال", "آندرويد"],
+    "devops": ["devops", "sre", "platform engineer", "cloud engineer", "مهندس سحابة", "مهندس ديفوبس", "مهندس عمليات", "kubernetes"],
+    "security": ["security", "cybersecurity", "soc", "penetration", "أمن معلومات", "أمن سيبراني", "محلل أمن", "أمن الشبكات"],
+    "hr": ["human resources", "hr ", "recruiter", "talent", "موارد بشرية", "توظيف", "مسؤول توظيف"],
+    "finance": ["accountant", "financial analyst", "auditor", "محاسب", "محاسبة", "محلل مالي", "مراجع"],
+    "marketing": ["marketing", "digital marketing", "seo", "growth", "تسويق", "تسويق رقمي"],
+    "design": ["designer", "ux", "ui/ux", "graphic", "مصمم", "تصميم", "مصمم جرافيك", "مصمم واجهات"],
+    "pm": ["project manager", "product manager", "program manager", "مدير مشاريع", "مدير منتج", "إدارة المشاريع"],
+    "support": ["customer support", "technical support", "call center", "دعم فني", "دعم العملاء", "خدمة العملاء"],
 }
 
 QUERIES = [

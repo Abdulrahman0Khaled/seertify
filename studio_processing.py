@@ -108,6 +108,76 @@ def _clean_extracted(text, row=None):
     return text
 
 
+def _cell_text(chars):
+    """نص الخلية بإحداثيات الحروف: ترتيب منطقي عربي، وأرقام/لاتيني كما هي."""
+    if not chars:
+        return ""
+    import unicodedata
+    arabic = sum(1 for c in chars if "\u0600" <= c["text"] <= "\u06ff")
+    latin = sum(1 for c in chars if c["text"].isascii() and c["text"].isalpha())
+    rtl = arabic >= latin
+    lines = {}
+    for ch in chars:
+        lines.setdefault(round(ch["top"] / 4), []).append(ch)
+    out = []
+    for _, cs in sorted(lines.items()):
+        cs.sort(key=lambda c: c["x0"], reverse=rtl)
+        line = "".join(c["text"] for c in cs)
+        if rtl:
+            line = re.sub(r"[0-9A-Za-z][0-9A-Za-z.+#/\-]*", lambda m: m.group(0)[::-1], line)
+        out.append(line)
+    text = unicodedata.normalize("NFKC", " ".join(out))
+    return " ".join(text.split())
+
+
+def _table_lines(page):
+    """صفوف الجداول في PDF نصي كسطور مفصولة بـ«|»، مع حدودها."""
+    found, boxes = [], []
+    try:
+        tables = page.find_tables()
+    except Exception:  # noqa: BLE001 - الكشف إضافة، لا يُسقط الاستخراج
+        return found, boxes
+    for table in tables:
+        rows = []
+        for row in table.rows:
+            cells = []
+            positions = []
+            for cell in row.cells:
+                if not cell:
+                    cells.append("")
+                    positions.append(None)
+                    continue
+                x0, top, x1, bottom = cell
+                inside = [c for c in page.chars
+                          if c["x0"] >= x0 - 0.5 and c["x1"] <= x1 + 0.5
+                          and c["top"] >= top - 0.5 and c["bottom"] <= bottom + 0.5]
+                cells.append(_cell_text(inside))
+                positions.append(cell[0])  # x0 للخلية
+            if any(cells):
+                rows.append((cells, positions))
+        if not rows:
+            continue
+        # ترتيب الأعمدة يُحسم بالإحداثيات لا بترتيب pdfplumber:
+        # يمين→يسار للعربية، يسار→يمين لغيرها (اتجاه الصفحة لا محتوى الخلية).
+        # اتجاه الجدول يُستنتج من ترويسته: ترويسة عربية ⇒ أعمدة يمين→يسار،
+        # حتى لو كانت معظم الخلايا أسماء إنجليزية أو أرقاماً.
+        header = rows[0][0]
+        header_arabic = sum(1 for c in header if any("\u0600" <= ch <= "\u06ff" for ch in c))
+        rtl = header_arabic > 0
+        ordered_rows = []
+        for cells, positions in rows:
+            idx = sorted(range(len(cells)),
+                         key=lambda i: (positions[i] if positions[i] is not None else 0),
+                         reverse=rtl)
+            ordered_rows.append([cells[i] for i in idx])
+        rows = ordered_rows
+        x0, top, x1, bottom = table.bbox
+        for r in rows:
+            found.append({"row": [c for c in r], "bbox": (x0, top, x1, bottom)})
+        boxes.append((x0, top, x1, bottom))
+    return found, boxes
+
+
 def _ocr(image, number=1):
     import pytesseract
     from PIL import ImageOps
@@ -194,6 +264,14 @@ def process(blob, extension, allow_ocr=True):
             native_text = native_pages[number-1].extract_text() or ""
             native_lines = [line.strip() for line in native_text.splitlines() if line.strip()]
             words = page.extract_words(extra_attrs=["fontname", "size"])
+            table_lines, table_boxes = _table_lines(page)
+            if table_boxes:
+                # كلمات الجداول تُقرأ عبر الخلايا، فلا تُكرَّر في التدفق العادي.
+                def _in_table(w):
+                    return any(b[0] - 1 <= w["x0"] and w["x1"] <= b[2] + 1
+                               and b[1] - 1 <= w["top"] and w["bottom"] <= b[3] + 1
+                               for b in table_boxes)
+                words = [w for w in words if not _in_table(w)]
             boundary = _column_boundary(words, float(page.width), float(page.height))
             rows = []
             for word in sorted(words, key=lambda w: (round(float(w["top"])/3),float(w["x0"]))):
@@ -234,7 +312,18 @@ def process(blob, extension, allow_ocr=True):
                     "font_weight":700 if "bold" in row[0]["fontname"].lower() else 400,
                     "method":method,"confidence":1.0 if method.startswith("native_") else 0.65,
                     **({} if method.startswith("native_") else {"warning":"Text order is approximate because pypdf text could not be aligned to this geometry row."})})
-                _check_layout_line_count(sum(len(p["lines"]) for p in pages) + len(lines))
+            # صفوف الجداول تُضاف كوحدة واحدة: كل صف سطر، والخلايا مفصولة بـ«|».
+            for item in table_lines:
+                bx0, btop, bx1, bbottom = item["bbox"]
+                lines.append({"text": " | ".join(item["row"]),
+                              "bbox": [round(v*scale, 2) for v in (bx0, btop, bx1 - bx0, bbottom - btop)],
+                              "font_size": 12.0, "font_weight": 400,
+                              "method": "pdfplumber_table", "confidence": 1.0,
+                              "cells": item["row"]})
+            if table_lines:
+                # الجداول تُدمج بترتيبها الرأسي؛ غيابها يعني احترام ترتيب الأعمدة المحسوب.
+                lines.sort(key=lambda l: (round(l["bbox"][1], 1), l["bbox"][0]))
+            _check_layout_line_count(sum(len(p["lines"]) for p in pages) + len(lines))
             if not lines and allow_ocr:
                 import pypdfium2
                 doc = pypdfium2.PdfDocument(blob)

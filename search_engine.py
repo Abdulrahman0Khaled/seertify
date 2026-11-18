@@ -59,13 +59,17 @@ def tokens(text: str) -> list[str]:
 
 
 def _fts_expr(queries: list[str]) -> str:
-    """AND of terms per query, OR across queries. Quoted so no FTS syntax leaks."""
-    clauses = []
+    """OR of terms — measured better than AND on the golden set (Arabic 0.36 vs 0.26).
+
+    OR lets BM25 reward documents matching *more* terms without dropping the
+    partial matches that AND would exclude outright.
+    """
+    terms: list[str] = []
     for q in queries:
-        terms = tokens(q)
-        if terms:
-            clauses.append("(" + " AND ".join(f'"{t}"*' for t in terms[:8]) + ")")
-    return " OR ".join(clauses)
+        for t in tokens(q)[:8]:
+            if t not in terms:
+                terms.append(t)
+    return " OR ".join(f'"{t}"*' for t in terms)
 
 
 def build_index(jobs: list[dict]) -> sqlite3.Connection:

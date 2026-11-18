@@ -79,7 +79,7 @@ def run(arm):
             en = mapped_query(text)
             if en:
                 queries.append(en)
-        ranked = search_engine.rank(jobs, queries, locations=[], max_results=10)
+        ranked = search_engine.rank(jobs, queries, locations=[], max_results=10, expand=(arm == "mapped"))
         top = [index[j["id"]] for j in ranked]
         row = metrics(top, jobs, family, text)
         row.update({"query": text, "lang": lang, "split": "dev" if i % 2 else "test"})

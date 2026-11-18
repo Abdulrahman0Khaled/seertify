@@ -175,9 +175,17 @@ def must_specs(family, query):
     q = _tokens(query)
     groups = ROLE_GROUPS.get(family)
     if groups:
+        best, best_score = None, 0
         for group in groups:
-            if any(_tokens(spec) & q for spec in group):
-                return group
+            for spec in group:
+                st = _tokens(spec)
+                overlap = len(st & q)
+                # يكفي تطابق كامل للعبارة، أو كلمتين مشتركتين على الأقل.
+                if (st <= q and st) or overlap >= 2:
+                    if overlap > best_score:
+                        best, best_score = group, overlap
+        if best:
+            return best
         return [spec for group in groups for spec in group]
     hits = [s for s in FAMILIES[family] if _tokens(s) & q]
     return hits or FAMILIES[family]

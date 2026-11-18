@@ -124,7 +124,10 @@ def _cell_text(chars):
         cs.sort(key=lambda c: c["x0"], reverse=rtl)
         line = "".join(c["text"] for c in cs)
         if rtl:
-            line = re.sub(r"[0-9A-Za-z][0-9A-Za-z.+#/\-]*", lambda m: m.group(0)[::-1], line)
+            # الفرز التنازلي يقلب كل مقطع غير عربي؛ نعيده بقلبه مرة أخرى.
+            # الفئة تشمل الأرقام العربية والهندية والبريد والروابط والوقت.
+            line = re.sub(r"[0-9A-Za-z\u0660-\u0669][0-9A-Za-z.+#/\-@:\u0660-\u0669]*",
+                          lambda m: m.group(0)[::-1], line)
         out.append(line)
     text = unicodedata.normalize("NFKC", " ".join(out))
     return " ".join(text.split())
@@ -172,8 +175,10 @@ def _table_lines(page):
             ordered_rows.append([cells[i] for i in idx])
         rows = ordered_rows
         x0, top, x1, bottom = table.bbox
-        for r in rows:
-            found.append({"row": [c for c in r], "bbox": (x0, top, x1, bottom)})
+        for index, r in enumerate(rows):
+            row_top = table.rows[index].bbox[1] if index < len(table.rows) else top
+            row_bottom = table.rows[index].bbox[3] if index < len(table.rows) else bottom
+            found.append({"row": [c for c in r], "bbox": (x0, row_top, x1, row_bottom)})
         boxes.append((x0, top, x1, bottom))
     return found, boxes
 

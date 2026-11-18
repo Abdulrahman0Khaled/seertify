@@ -172,7 +172,7 @@ def location_matches(job_location: str, wanted: list[str]) -> bool | None:
 
 
 def rank(jobs: list[dict], queries: list[str], *, locations: list[str] | None = None,
-         remote: str = "", max_results: int | None = None) -> list[dict]:
+         remote: str = "", max_results: int | None = None, expand: bool = True) -> list[dict]:
     """Order candidates by blended BM25 + deterministic signals.
 
     Each returned job gains:
@@ -185,7 +185,8 @@ def rank(jobs: list[dict], queries: list[str], *, locations: list[str] | None = 
 
     db = build_index(jobs)
     try:
-        scores = bm25_scores(db, list(queries) + expand_roles(queries), len(jobs))
+        effective = list(queries) + (expand_roles(queries) if expand else [])
+        scores = bm25_scores(db, effective, len(jobs))
     finally:
         db.close()
 

@@ -91,6 +91,23 @@ def _native_line_match(row, native_lines, used_native_lines):
     return best[1] if best[0] >= .90 else None
 
 
+def unicodedata_normalize(value):
+    import unicodedata
+    return unicodedata.normalize("NFKC", value or "")
+
+
+def _clean_extracted(text, row=None):
+    """Normalise PDF/OCR text: presentation forms -> standard Arabic, and
+    restore separators when a cell-based row was glued by the native parser."""
+    import unicodedata
+    text = unicodedata.normalize("NFKC", text or "").replace("\u200f", "").replace("\u200e", "")
+    if row and len(row) > 1 and " " not in text.strip():
+        # الحالة الوحيدة الموثوقة: نص بلا أي فاصل مع وجود عدة كلمات.
+        words = [unicodedata_normalize(w["text"]) for w in sorted(row, key=lambda w: float(w["x0"]))]
+        text = " ".join(words)
+    return text
+
+
 def _ocr(image, number=1):
     import pytesseract
     from PIL import ImageOps
@@ -211,6 +228,7 @@ def process(blob, extension, allow_ocr=True):
                 else:
                     native_index, text = native_match
                     used_native_lines.add(native_index)
+                text = _clean_extracted(text, row)
                 lines.append({"text":text,"bbox":[round(v*scale,2) for v in (x,y,w,h)],
                     "font_size":round(float(row[0]["size"])*scale,2),
                     "font_weight":700 if "bold" in row[0]["fontname"].lower() else 400,

@@ -2939,7 +2939,27 @@ def api_search(user):
                 job["company_saves"] = saved_n
         job["rank_boost"] = boost
         job["rank_score"] = (job.get("fit_score") or 0) + boost
-    standardized = _sort_search_results(standardized, effective_sort)
+    # ── محرك الترتيب المحلي (FTS5 + قواعد أهلية) ────────────────────
+    # SEARCH_RANKER=fts يفعّل الترتيب المقاس (nDCG 0.546 مقابل 0.377)،
+    # والرجوع = إزالة المتغير وإعادة التشغيل.
+    # «auto» يعني ترتيباً ذكياً افتراضياً؛ الترتيب الزمني يبقى فقط عند طلبه صراحةً.
+    if standardized and str(os.environ.get("SEARCH_RANKER", "")).lower() in {"fts", "v2"} \
+            and requested_sort in {"auto", "relevance"}:
+        try:
+            import search_engine
+            ranked = search_engine.rank(
+                standardized, list(queries or []),
+                locations=locations, remote=remote, max_results=None,
+            )
+            if ranked:
+                standardized = ranked
+            else:
+                standardized = _sort_search_results(standardized, effective_sort)
+        except Exception as exc:  # noqa: BLE001 - الترتيب لا يُسقط البحث أبداً
+            app.logger.warning("search ranker fallback: %s: %s", type(exc).__name__, exc)
+            standardized = _sort_search_results(standardized, effective_sort)
+    else:
+        standardized = _sort_search_results(standardized, effective_sort)
 
     # تحسين اختياري بالموديل (أبطأ): يُطلَب صراحةً فقط حتى لا يُبطئ كل بحث
     if standardized and payload.get("ai_rank") is True:

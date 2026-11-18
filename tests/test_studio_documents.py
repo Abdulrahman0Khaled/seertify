@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import tempfile
+import time
 import unittest
 import zipfile
 from functools import wraps
@@ -38,6 +39,7 @@ class VisualIOTests(unittest.TestCase):
         self.ai=Mock()
         self.ai.resume_ocr_status.return_value={"enabled":False}
         self.app=Flask(__name__)
+        self.app.config["STUDIO_RENDER_ROOT"]=self.root/"render-jobs"
         def login_required(fn):
             @wraps(fn)
             def wrapped(*args,**kwargs):
@@ -55,6 +57,9 @@ class VisualIOTests(unittest.TestCase):
         self.base=f"/api/studio/resumes/{self.item['id']}"
 
     def tearDown(self):
+        queue=self.app.extensions.get("studio_render_queue")
+        if queue:
+            queue.close()
         self.tmp.cleanup()
 
     def test_private_export_and_stale_version(self):
@@ -79,9 +84,32 @@ class VisualIOTests(unittest.TestCase):
         element["layout"].update(y=1060,width=100,height=20)
         with patch("studio_io_routes.StudioStore.get", return_value=overflowing):
             response=self.client.post(self.base+"/export",json={"format":"pdf","version_id":1})
-        self.assertEqual(response.status_code,422,response.get_json())
-        self.assertEqual(response.get_json()["code"],"LAYOUT_OVERFLOW")
+        self.assertEqual(response.status_code,202,response.get_json())
+        job=response.get_json();deadline=time.monotonic()+90
+        while job["status"] in {"queued","running"} and time.monotonic()<deadline:
+            time.sleep(.1)
+            job=self.client.get(self.base+"/renders/"+job["id"]).get_json()
+        self.assertEqual(job["status"],"failed",job)
+        self.assertEqual(job["error_code"],"LAYOUT_OVERFLOW")
         self.assertEqual(self.store.get(self.item["id"]),original)
+
+    def test_export_retains_snapshot_when_a_save_happens_during_render(self):
+        original = copy.deepcopy(self.doc)
+        element_id = original["elements"][0]["id"]
+
+        def render(snapshot, format):
+            self.store.update(self.item["id"], 1, [{"tool": "set_element_style",
+                "element_id": element_id, "style": {"color": "#112233"}}])
+            self.assertEqual(snapshot, original)
+            return {"blob": json.dumps(snapshot).encode(), "mime": "application/json",
+                "filename": "snapshot.json", "validation": {"status": "passed"}}
+
+        with patch("studio_io_routes.render_studio_document", side_effect=render):
+            response = self.client.post(self.base + "/export", json={"format": "json", "version_id": 1})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["X-Studio-Version"], "1")
+        self.assertEqual(json.loads(response.data), original)
+        self.assertEqual(self.store.get(self.item["id"])["version_id"], 2)
 
     def test_invalid_files_and_origin(self):
         self.assertEqual(self.client.post("/api/studio/import",data={"file":(io.BytesIO(b"x"),"test.pdf")}).status_code,415)

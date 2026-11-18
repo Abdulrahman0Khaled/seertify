@@ -1,0 +1,20 @@
+{
+  "command": "/usr/bin/python3 -m unittest discover -s tests -t . -v",
+  "total": 1275,
+  "passed": 1269,
+  "failures": 1,
+  "errors": 2,
+  "skipped": 3,
+  "focused_tests_passed": 40,
+  "issues": [
+    "test_large_json_output_drains_before_freehire_process_exits (tests.test_search_source_integration.InstalledSourceContractTests.test_large_json_output_drains_before_freehire_process_exits)",
+    "test_real_freehire_cli_transmits_roles_filters_and_fetches_full_detail (tests.test_search_source_integration.InstalledSourceContractTests.test_real_freehire_cli_transmits_roles_filters_and_fetches_full_detail)",
+    "test_freeform_profile_survives_builder_save_docx_pdf_and_reopen (tests.test_audit_remediation_regressions.AuditRemediationTests.test_freeform_profile_survives_builder_save_docx_pdf_and_reopen)"
+  ],
+  "limitations": [
+    "Two integration tests cannot bind localhost sockets in this sandbox",
+    "Existing PDF conversion regression returns PDF_CONVERSION_FAILED"
+  ],
+  "bayt_index_configured": false,
+  "full_log": "/tmp/archive-quality-full-tests.log"
+}

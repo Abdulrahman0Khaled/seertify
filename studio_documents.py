@@ -38,12 +38,19 @@ def _worker(payload, render=False):
             command.append("--render-worker")
         worker_env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"LANG":"C.UTF-8",
                     "LC_ALL":"C.UTF-8","OMP_THREAD_LIMIT":"1"}
+        # A queued canonical render already owns an isolated process group.
+        # Keep its renderer child in that group so cancellation or a dead
+        # supervisor cannot leave expensive descendants running independently.
+        inherited_group = render and os.environ.get("STUDIO_RENDER_CHILD") == "1"
         proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL, start_new_session=True,env=worker_env)
+                                stderr=subprocess.DEVNULL, start_new_session=not inherited_group,env=worker_env)
         try:
             output,_ = proc.communicate(json.dumps(payload,ensure_ascii=False,allow_nan=False).encode(),timeout=55)
         except subprocess.TimeoutExpired:
-            os.killpg(proc.pid,signal.SIGKILL)
+            if inherited_group:
+                proc.kill()
+            else:
+                os.killpg(proc.pid,signal.SIGKILL)
             proc.communicate()
             raise DocumentError("Document processing timed out.",422,"DOCUMENT_TIMEOUT") from None
         if proc.returncode or len(output)>30_000_000:
@@ -64,7 +71,7 @@ def _worker(payload, render=False):
 
 
 def import_studio_document(blob, filename, *, processing_mode="local", ocr_service=None,
-                           user_id="", reconstruction="professional"):
+                           user_id="", reconstruction="professional", language_hint="auto"):
     if not isinstance(blob,bytes) or not blob:
         raise DocumentError("Choose a nonempty document.",400,"EMPTY_DOCUMENT")
     if len(blob)>MAX_SOURCE_BYTES:
@@ -106,7 +113,8 @@ def import_studio_document(blob, filename, *, processing_mode="local", ocr_servi
                     pdf_blob=base64.b64decode(converted["pdf"])
             if ext=="pdf" or processing_mode=="external" or not geometry.get("pages"):
                 result=ingest_pdf_hybrid(pdf_blob,"resume.pdf",user_id=user_id,ocr_service=ocr_service,
-                                         processing_mode="external" if ext in _IMAGES else processing_mode)
+                                         processing_mode="external" if ext in _IMAGES else processing_mode,
+                                         language_hint=language_hint)
                 usage=result.get("usage",usage)
                 # Geometry extraction never calls a provider; PDF.js can map local text.
                 if ext=="pdf":
@@ -310,6 +318,7 @@ def studio_html(document):
                 if e["type"]=="line":
                     css+=f"border:1px solid transparent;border-bottom:{s['border_width']}px solid {s['border_color']};border-top:{s['border_width']}px solid {s['border_color']};"
             if e["type"]=="image" and e["url"]:
+                css+=f"height:{g['height']}px;"
                 body=f'<img alt="{html.escape(e["text"],quote=True)}" src="{html.escape(e["url"],quote=True)}" style="width:100%;height:100%;object-fit:contain">'
             elif e["url"]:
                 body=f'<a href="{html.escape(e["url"],quote=True)}">{body}</a>'
@@ -426,6 +435,32 @@ def _normalized(value):
     return re.sub(r"[\W_]+","",unicodedata.normalize("NFKC",value).casefold())
 
 
+def _extraction_token_forms(token, *, bidi=False):
+    """Allow PDF extractor reordering of intact mixed-direction runs only.
+
+    For example the logical Arabic-conjunction token ``وSQL`` can be exposed
+    as ``SQLو`` by pypdf. Reversing the order of whole directional runs permits
+    that extraction representation without accepting missing/reversed letters
+    inside Arabic or Latin words. All aliases share one multiplicity budget.
+    The PDF renderer separately checks each laid-out element's complete text.
+    """
+    value = _normalized(token)
+    if not bidi or not value:
+        return frozenset((value,))
+    runs = []
+    directions = []
+    for character in value:
+        direction = unicodedata.bidirectional(character)
+        group = "rtl" if direction in {"R", "AL"} else "number" if direction in {"EN", "AN"} else "ltr"
+        if directions and group == directions[-1]:
+            runs[-1] += character
+        else:
+            directions.append(group); runs.append(character)
+    if "rtl" in directions and len(set(directions)) > 1:
+        return frozenset((value, "".join(reversed(runs))))
+    return frozenset((value,))
+
+
 def validate_visual_artifact(document,blob,format):
     if format=="png":
         from PIL import Image
@@ -448,14 +483,14 @@ def validate_visual_artifact(document,blob,format):
             continue
         tokens=re.findall(r"[^\W_]+(?:[.@+%-][^\W_]+)*",unicodedata.normalize("NFKC",e["text"]),re.UNICODE)
         for token in tokens:
-            key=_normalized(token)
-            if key:
+            key=_extraction_token_forms(token,bidi=format=="pdf")
+            if any(key):
                 expected_counts[key]=expected_counts.get(key,0)+1
-                if key not in normalized and e["id"] not in missing:
+                if not any(form in normalized for form in key) and e["id"] not in missing:
                     missing.append(e["id"])
     # Presence alone would accept a renderer silently dropping repeated bullets
     # or a clipped paragraph after the first occurrence of each word.
-    if any(normalized.count(token)<count for token,count in expected_counts.items()):
+    if any(sum(normalized.count(form) for form in forms)<count for forms,count in expected_counts.items()):
         missing.append("text-multiplicity")
     warnings=[]
     if format=="docx":

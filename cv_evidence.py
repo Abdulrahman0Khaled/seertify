@@ -45,6 +45,12 @@ def build_cv_evidence(profile, cv_text="", max_items=40):
             values = []
         for text in values[:12]:
             add(key, text)
+    for key, section in (("experience_entries", "experience"), ("structured_projects", "projects")):
+        for row in (profile.get(key) or [])[:12]:
+            if isinstance(row, dict):
+                parts = [str(row[k]) for k in ("title", "company", "start", "end", "name", "description") if row.get(k)]
+                parts.extend(str(v) for v in row.get("bullets", row.get("highlights", [])))
+                add(section, "\n".join(parts))
     for skill in (profile.get("skills") or [])[:40]:
         if isinstance(skill, str):
             add("skills", skill)

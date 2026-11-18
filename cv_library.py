@@ -34,6 +34,8 @@ CV_MATCHING_FIELDS = {"title", "summary", "skills", "education", "experience_yea
                       "completed_milestone_skills",
                       "skill_counts", "extraction_quality", "career_graph", "ai_enrichment"}
 
+CV_FACT_FIELDS = CV_MATCHING_FIELDS | {"name", "email", "phone", "location"}
+
 # حقول تُخزَّن كقوائم (وليست نصّاً واحداً) عند تطبيق السيرة على الملف
 CV_LIST_FIELDS = {"skills", "languages", "certifications", "target_roles", "titles", "companies", "industries",
                   "experience_entries", "structured_projects", "structured_certifications", "completed_milestone_skills"}
@@ -175,7 +177,9 @@ class CVLibrary:
         return {"id": cv_id, "name": name or Path(filename).stem or "CV", "filename": filename,
                 "stored_as": "source" + extension, "size": len(blob),
                 "uploaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "parsed": parsed, "target_roles": target_roles, "original_available": bool(blob)}
+                "parsed": parsed, "target_roles": target_roles, "original_available": bool(blob),
+                "revision": 1, "confirmation_status": "pending_confirmation",
+                "confirmed_revision": None, "needs_reconfirmation": False}
 
     @staticmethod
     def _name(value):
@@ -205,6 +209,9 @@ class CVLibrary:
         value = copy.deepcopy(record)
         value.pop("legacy_metadata", None)
         value.pop("profile", None)
+        value.setdefault("revision", 1)
+        value.setdefault("confirmation_status", "pending_confirmation")
+        value.setdefault("confirmed_revision", None)
         value["is_active"] = value["id"] == state.get("active_cv_id")
         return value
 
@@ -280,7 +287,7 @@ class CVLibrary:
 
     def save_profile(self, cv_id, matching_fields):
         """Keep explicitly edited qualifications with their selected original."""
-        if not isinstance(matching_fields, dict) or set(matching_fields) - CV_MATCHING_FIELDS:
+        if not isinstance(matching_fields, dict) or set(matching_fields) - CV_FACT_FIELDS:
             raise CVLibraryError("Only matching fields can be saved for a CV.")
         clean = copy.deepcopy(matching_fields)
         if "target_roles" in clean:
@@ -292,9 +299,53 @@ class CVLibrary:
             raise CVLibraryError("Invalid CV profile fields.") from exc
         with self._locked() as state:
             record = self._find(state, cv_id)
+            before = record.get("profile", {})
+            facts = {k: v for k, v in clean.items() if k != "target_roles"}
+            if any(before.get(k, record.get("parsed", {}).get(k)) != v for k, v in facts.items()):
+                record["revision"] = record.get("revision", 1) + 1
+                record["confirmation_status"] = "pending_confirmation"
+                record["needs_reconfirmation"] = True
+                record["confirmed_revision"] = None
+                record.pop("confirmed_document", None)
             record.setdefault("profile", {}).update(clean)
             if "target_roles" in clean:
                 record["target_roles"] = clean["target_roles"]
+            self._save(state)
+            return self._public(record, state)
+
+    @staticmethod
+    def _review_record(record):
+        from resume_model import from_profile, make_evidence
+        facts = copy.deepcopy(record.get("parsed", {}))
+        facts.update(record.get("profile", {}))
+        document = from_profile(facts)
+        if isinstance(facts.get("achievements"), str) and facts["achievements"].strip():
+            text = facts["achievements"]
+            document["sections"].append({"id": "profile-achievements", "title": "Achievements", "items": [text[i:i+4000] for i in range(0, len(text), 4000)]})
+        years = facts.get("experience_years")
+        if type(years) in (int, float) and 0 <= years <= 80:
+            document["sections"].append({"id": "profile-experience-years", "title": "Experience years", "items": [str(years)]})
+        document["evidence"] = make_evidence(document, "extracted_unconfirmed", "import", record["id"])
+        return document
+
+    def review_document(self, cv_id):
+        with self._locked() as state:
+            return self._review_record(self._find(state, cv_id))
+
+    def confirm(self, cv_id, revision, confirmed):
+        from resume_model import make_evidence
+        with self._locked() as state:
+            record = self._find(state, cv_id)
+            if confirmed is not True:
+                raise CVLibraryError("Explicit confirmation of the displayed CV facts is required.")
+            if type(revision) is not int or revision != record.get("revision", 1):
+                raise CVLibraryError("CV changed; review the current revision before confirming.", 409, "REVISION_CONFLICT")
+            document = self._review_record(record)
+            document["evidence"] = make_evidence(document, "verified", "user", cv_id)
+            record["confirmed_document"] = document
+            record["confirmation_status"] = "confirmed"
+            record["confirmed_revision"] = revision
+            record["needs_reconfirmation"] = False
             self._save(state)
             return self._public(record, state)
 

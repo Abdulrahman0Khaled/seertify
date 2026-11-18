@@ -13,6 +13,7 @@ import json
 import os
 import tempfile
 from contextlib import contextmanager
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -26,7 +27,7 @@ class TrackerError(ValueError):
 class TrackerStore:
     def __init__(self, path, columns):
         self.path = Path(path)
-        self.columns = list(columns)
+        self.columns = list(dict.fromkeys([*columns, "job_id", "drafted_at", "submitted_at", "follow_up_at"]))
 
     @contextmanager
     def _locked(self):
@@ -84,7 +85,7 @@ class TrackerStore:
                 if not changes[key]:
                     raise TrackerError("Company and role are required.")
         if "status" in changes and changes["status"].strip().lower() not in {
-                "drafted", "applied", "active", "interview", "offer", "hired",
+                "drafted", "submitted", "applied", "active", "interview", "offer", "hired",
                 "rejected", "no_response", "no response", "withdrawn",
                 "offer_declined", "offer declined"}:
             raise TrackerError("Choose a supported application status.", 400, "INVALID_TRACKER_STATUS")
@@ -95,6 +96,55 @@ class TrackerStore:
         if expected is not None and expected.strip('"') != current:
             raise TrackerError("The tracker changed. Reload it before editing this application.", 409,
                                "TRACKER_CHANGED")
+
+    @staticmethod
+    def _same_posting(left, right):
+        """تكرار التقديم يُمنع فقط عند تطابق معرّف الإعلان أو رابطه — لا بالشركة والمسمّى."""
+        if left.get("job_id") and left.get("job_id") == right.get("job_id"):
+            return True
+        if left.get("source") and right.get("source"):
+            return left["source"].rstrip("/") == right["source"].rstrip("/")
+        return False
+
+    @staticmethod
+    def _same_job(left, right):
+        if left.get("job_id") and left.get("job_id") == right.get("job_id"):
+            return True
+        if left.get("source") and right.get("source"):
+            return left["source"].rstrip("/") == right["source"].rstrip("/")
+        return all(left.get(k, "").strip().casefold() == right.get(k, "").strip().casefold()
+                   for k in ("company", "role"))
+
+    def _transition(self, row, changes, others):
+        target = {**row, **changes}
+        status = target.get("status", "drafted").strip().lower()
+        target["status"] = status
+        if row.get("submitted_at"):
+            if any(k in changes and changes[k] != row.get(k) for k in
+                   ("submitted_at", "date", "follow_up_at", "job_id", "company", "role", "source")):
+                raise TrackerError("Submission details are already recorded.", 409, "ALREADY_SUBMITTED")
+            if status == "drafted":
+                raise TrackerError("A submitted application cannot become a draft.", 409, "ALREADY_SUBMITTED")
+        elif status in {"submitted", "applied", "active"}:
+            if any(other.get("submitted_at") or other.get("status", "").lower() in
+                   {"submitted", "applied", "active", "interview", "offer", "hired"}
+                   for other in others if self._same_posting(target, other)):
+                raise TrackerError("This job has already been submitted.", 409, "ALREADY_SUBMITTED")
+            try:
+                legacy_sent = row.get("date") if row.get("status", "").lower() in {"submitted", "applied", "active"} else ""
+                sent = date.fromisoformat(changes.get("submitted_at") or legacy_sent or datetime.now(timezone.utc).date().isoformat())
+                if sent > datetime.now(timezone.utc).date():
+                    raise ValueError()
+            except ValueError:
+                raise TrackerError("Choose the actual submission date, no later than today.") from None
+            target["drafted_at"] = row.get("drafted_at") or (row.get("date", "") if row.get("status") == "drafted" else "")
+            target["submitted_at"] = target["date"] = sent.isoformat()
+            target["follow_up_at"] = (sent + timedelta(days=7)).isoformat()
+        else:
+            if any(changes.get(k) for k in ("submitted_at", "follow_up_at")):
+                raise TrackerError("Submission dates require a submitted status.")
+            target.setdefault("drafted_at", target.get("date", ""))
+        return target
 
     def initialize(self):
         with self._locked():
@@ -129,6 +179,7 @@ class TrackerStore:
                 for reserved in ("_request_id", "_request_hash"):
                     if reserved not in fields:
                         fields.append(reserved)
+            changes = self._transition({}, changes, rows)
             row = {field: changes.get(field, "") for field in fields}
             if idempotency_key:
                 row["_request_id"] = idempotency_key
@@ -144,7 +195,7 @@ class TrackerStore:
             self._check_revision(expected, revision)
             if index < 0 or index >= len(rows):
                 raise TrackerError("Application not found.", 404, "TRACKER_NOT_FOUND")
-            rows[index].update(changes)
+            rows[index] = self._transition(rows[index], changes, rows[:index] + rows[index + 1:])
             self._write(fields, rows)
             return rows[index]
 

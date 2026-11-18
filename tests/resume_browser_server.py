@@ -22,6 +22,7 @@ os.environ["JOB_ARCHIVE_DB"] = str(DATA / "job_archive.sqlite3")
 os.environ["MARKET_DB"] = str(DATA / "market.sqlite3")
 os.environ["AUTH_STATE_DIR"] = str(DATA / "auth")
 os.environ["SECRET_KEY"] = "resume-studio-browser-test-only"
+os.environ.setdefault("STUDIO_RENDER_ROOT", str(DATA / "render-jobs"))
 os.environ["SESSION_COOKIE_SECURE"] = "false"
 os.environ["AI_ENABLED"] = "false"
 

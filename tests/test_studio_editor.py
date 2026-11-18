@@ -2,9 +2,11 @@
 import copy
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Event
 from functools import wraps
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from flask import Flask
 
@@ -29,6 +31,61 @@ class StudioEditorTests(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_simultaneous_saves_have_one_winner_and_one_conflict(self):
+        stores = [StudioStore(self.root, "alice"), StudioStore(self.root, "alice")]
+        barrier = Barrier(2)
+        element_id = self.doc["elements"][0]["id"]
+
+        def save(index):
+            barrier.wait(timeout=10)
+            color = ("#112233", "#445566")[index]
+            try:
+                result = stores[index].update(self.resume["id"], 1, [
+                    {"tool": "set_element_style", "element_id": element_id, "style": {"color": color}}
+                ])
+                return ("saved", color, result["version_id"])
+            except ResumeError as exc:
+                return ("conflict", exc.code, exc.status)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(save, range(2)))
+        saved = [r for r in results if r[0] == "saved"]
+        self.assertEqual(len(saved), 1, results)
+        self.assertIn(("conflict", "VERSION_CONFLICT", 409), results)
+        current = self.store.get(self.resume["id"])
+        self.assertEqual(current["version_id"], 2)
+        self.assertEqual(next(e for e in current["elements"] if e["id"] == element_id)["style"]["color"], saved[0][1])
+
+    def test_slow_layout_releases_write_lock_and_rechecks_revision(self):
+        entered,release=Event(),Event()
+        import studio_store
+        original=studio_store.apply_operations
+        element_id=self.doc["elements"][0]["id"]
+
+        def measure(document,operations,templates):
+            if operations[0]["style"]["color"]=="#112233":
+                entered.set()
+                if not release.wait(10):
+                    raise AssertionError("Test failed to release simulated measurement")
+            return original(document,operations,templates)
+
+        def save(color):
+            try:
+                return StudioStore(self.root,"alice").update(self.resume["id"],1,[
+                    {"tool":"set_element_style","element_id":element_id,"style":{"color":color}}])
+            except ResumeError as error:
+                return error.code
+
+        with patch("studio_store.apply_operations",side_effect=measure),ThreadPoolExecutor(max_workers=2) as pool:
+            slow=pool.submit(save,"#112233")
+            try:
+                self.assertTrue(entered.wait(5))
+                winner=pool.submit(save,"#445566").result(timeout=5)
+                self.assertEqual(winner["version_id"],2)
+            finally:
+                release.set()
+            self.assertEqual(slow.result(timeout=5),"VERSION_CONFLICT")
 
     def test_selected_text_batch_and_canonical_single_truth(self):
         field = next(el for el in self.doc["elements"] if el["field_path"] == "basics.summary")

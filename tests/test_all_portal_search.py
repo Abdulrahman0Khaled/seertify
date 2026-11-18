@@ -19,7 +19,7 @@ class AllPortalSearchTests(unittest.TestCase):
             patch.object(web_app, "USER_SPACES", Path(self.tmp.name)),
             patch.object(web_app, "MARKET_DB", Path(self.tmp.name) / "market.sqlite3"),
             patch.object(web_app, "get_current_user", return_value=self.user),
-            patch.object(web_app, "_job_archive"),
+            patch.object(web_app, "_job_archive", **{"return_value.search_flags.return_value": {}}),
         ):
             mock.start()
             self.addCleanup(mock.stop)
@@ -95,7 +95,7 @@ class AllPortalSearchTests(unittest.TestCase):
             response = self.client.post("/api/search", json={**self.options, "portal": "linkedin_sa"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(build.call_args.args[1], "linkedin")
-        self.assertEqual(build.call_args.args[3], ["Saudi Arabia"])
+        self.assertEqual(build.call_args.args[3], ["Riyadh"])
 
 
 if __name__ == "__main__":

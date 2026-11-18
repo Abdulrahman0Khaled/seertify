@@ -100,6 +100,8 @@ class SourceRecoveryTests(unittest.TestCase):
              patch.object(sweep, "JobArchive", return_value=archive), patch.object(sweep, "MarketCorpus"), \
              patch.object(sweep, "dynamic_queries", return_value=[]), patch.dict(sweep.FIELDS, {"ai": queries}, clear=True), \
              patch.object(sweep, "search_source", **({"side_effect": source_result} if callable(source_result) else {"return_value": source_result})) as direct, \
+             patch.object(sweep.bayt_search, "search_index", side_effect=lambda *args, **kwargs:
+                 direct("bayt", *args, **kwargs)), \
              patch.object(sweep.ss, "build_commands", return_value=[]), \
              patch.object(sweep.ss, "run_searches", return_value=cli_result), \
              patch("sys.argv", ["market_sweep", "--fields", "ai", "--portals", portals, "--sleep", "0"]), \
@@ -127,6 +129,21 @@ class SourceRecoveryTests(unittest.TestCase):
         provider = [row for row in self.monitor.incidents()["incidents"] if row["source"] == "bayt"]
         self.assertEqual(len(provider), 1)
         self.assertEqual(provider[0]["status"], 403)
+
+    def test_source_exception_is_silent_for_bayt_and_does_not_stop_sweep(self):
+        def direct(portal, *args, **kwargs):
+            if portal == "bayt":
+                raise RuntimeError("unavailable index")
+            return ([{"id": "healthy", "title": "Engineer"}], [], 0)
+        code, _, beats = self.run_sweep("bayt,tanqeeb", ["A"], direct, ([], [], 0))
+        report = json.loads((self.root / "runtime/market_sweep_last.json").read_text())
+        self.assertEqual(code, 0)
+        self.assertEqual(report["written"], 1)
+        self.assertEqual(report["sources"]["bayt"]["state"], "failed")
+        self.assertEqual(report["sources"]["bayt"]["reason"], "RuntimeError")
+        self.assertEqual(report["sources"]["tanqeeb"]["state"], "ok")
+        self.assertEqual(report["sources"]["tanqeeb"]["found"], 1)
+        self.assertEqual(beats[-1].args[1]["sources"], report["sources"])
 
     def test_sweep_preserves_previous_verified_success_in_first_heartbeat(self):
         report = self.root / "runtime/market_sweep_last.json"

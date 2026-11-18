@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily verified Hermes platform backup
+
+[Timer]
+# 02:30 in the owner's UTC+3 timezone.
+OnCalendar=*-*-* 23:30:00 UTC
+Persistent=true
+RandomizedDelaySec=120
+Unit=hermes-platform-backup.service
+
+[Install]
+WantedBy=timers.target

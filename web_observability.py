@@ -33,7 +33,7 @@ def is_owner(user, owner_email):
 def _request_body():
     # Never buffer an upload, binary stream, or a potentially huge request just
     # for diagnostics. Flask still enforces its normal request-size limit.
-    if request.path.startswith("/api/auth/") or request.path == "/api/client-error":
+    if request.path.startswith("/api/auth/") or request.path in {"/api/signup", "/api/client-error"}:
         return {"omitted": "authentication body"}
     if request.path.startswith("/api/resumes"):
         return {"omitted": "private resume data", "content_type": request.mimetype,

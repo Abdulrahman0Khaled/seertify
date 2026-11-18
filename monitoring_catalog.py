@@ -59,7 +59,7 @@ FEATURES = {
 def feature_for(path):
     if path.startswith(("/health/", "/api/admin/observability", "/api/client-error")):
         key = "monitoring"
-    elif path.startswith("/api/auth/"):
+    elif path.startswith("/api/auth/") or path == "/api/signup":
         key = "auth"
     elif path.startswith("/api/admin/users"):
         key = "accounts"
@@ -71,6 +71,10 @@ def feature_for(path):
         key = "resumes"
     elif path.startswith("/api/cv/drafts"):
         key = "drafts"
+    elif path.startswith(("/api/application-packages", "/api/applications")):
+        key = "drafts"
+    elif path.startswith("/api/telegram-digest"):
+        key = "settings"
     elif path.startswith(("/api/cv/review", "/api/cv/assess", "/api/cv/elicit")):
         key = "cv_analysis"
     elif path.startswith(("/api/cv", "/api/cvs")):

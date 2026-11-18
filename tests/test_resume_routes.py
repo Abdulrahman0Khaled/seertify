@@ -52,6 +52,19 @@ class ResumeRoutesTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.get_json())
         return response.get_json()
 
+    def test_job_picker_excludes_duplicates_for_title_and_company_searches(self):
+        archive = web_app._job_archive()
+        archive.record([{"id": key, "title": "Engineer", "company": "Acme", "location": "Riyadh"}
+                        for key in ("original", "duplicate")])
+        archive.dedupe_mark()
+        for query in ("", "Engineer", "Acme"):
+            response = self.client.get("/api/resumes/jobs", query_string={"q": query})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(len(response.json["jobs"]), 1)
+        # Existing saved references to either ID remain addressable in the archive.
+        with archive._connect() as con:
+            self.assertEqual(con.execute("SELECT count(*) FROM jobs").fetchone()[0], 2)
+
     def test_crud_history_restore_and_no_profile_overwrite(self):
         original_profile = web_app.load_profile(self.user)
         item = self.create()
@@ -109,6 +122,8 @@ class ResumeRoutesTests(unittest.TestCase):
         tailored = self.client.post(f"/api/resumes/{item['id']}/tailor", json={"revision": 1, "job_id": "saved-1"})
         self.assertEqual(tailored.status_code, 201, tailored.json)
         self.assertEqual(tailored.json["parent_id"], item["id"])
+        self.assertEqual(tailored.json["job_target"]["source_cv_id"], item["id"])
+        self.assertEqual(tailored.json["job_target"]["source_cv_revision"], 1)
         self.assertEqual(tailored.json["job_target"]["description"], "Python and SQL required")
         self.assertEqual(tailored.json["job_target"]["source"], "existing_job_archive")
         with archive._connect() as connection:
@@ -133,13 +148,15 @@ class ResumeRoutesTests(unittest.TestCase):
         self.assertEqual(actual["basics"]["summary"], "Developed APIs using Python")
         for key in ("work", "education", "certificates", "projects", "skills"):
             self.assertEqual(actual[key], expected[key])
+        verified = self.client.post(route + "/verify", json={"revision": 2, "confirmed": True})
+        self.assertEqual(verified.status_code, 200, verified.json)
         self.fake_ai.rewrite_resume_fragment.return_value["data"]["proposed_text"] = "Developed APIs with Python"
-        proposal = self.client.post(route + "/suggest", json={"revision": 2, "use_ai": True, "field_path": "basics.summary"})
+        proposal = self.client.post(route + "/suggest", json={"revision": 3, "use_ai": True, "field_path": "basics.summary"})
         self.assertEqual(proposal.status_code, 201, proposal.json)
         rejected = self.client.post(route + "/suggestions/" + proposal.json["suggestion"]["id"],
-            json={"revision": 2, "decision": "reject", "proposed_text": "ignored"})
+            json={"revision": 3, "decision": "reject", "proposed_text": "ignored"})
         self.assertEqual(rejected.status_code, 200, rejected.json)
-        self.assertEqual(rejected.json["revision"], 2)
+        self.assertEqual(rejected.json["revision"], 3)
 
     def test_unsupported_ai_proposal_does_not_change_revision(self):
         item = self.create()

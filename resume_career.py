@@ -28,6 +28,9 @@ def confirmed_profile(document) -> dict:
 
     out = {}
     basics = doc.get("basics", {})
+    for field in ("name", "email", "phone", "location"):
+        if confirmed(f"basics.{field}", basics.get(field)):
+            out[field] = basics[field]
     if confirmed("basics.label", basics.get("label")):
         out["title"] = basics["label"]
     if confirmed("basics.summary", basics.get("summary")):
@@ -133,4 +136,19 @@ def confirmed_profile(document) -> dict:
             languages.append(row)
     if languages:
         out["languages"] = languages
+    freeform = {"profile-experience": "experience", "profile-projects": "projects",
+                "profile-education": "education", "profile-achievements": "achievements"}
+    for i, section in enumerate(doc.get("sections", [])):
+        values = [v for j, v in enumerate(section.get("items", []))
+                  if confirmed(f"sections.{i}.items.{j}", v)]
+        key = freeform.get(section.get("id"))
+        if key and values and key not in out:
+            out[key] = "\n".join(values)
+        if section.get("id") == "profile-experience-years" and values:
+            try:
+                years = float(values[0])
+                if 0 <= years <= 80:
+                    out["experience_years"] = years
+            except ValueError:
+                pass
     return out

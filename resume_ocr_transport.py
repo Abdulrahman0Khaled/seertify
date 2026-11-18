@@ -93,6 +93,8 @@ def openrouter_document_payload(config, system, prompt, schema, pdf_bytes, outpu
 def _provider_exception(exc: Exception):
     """Map SDK HTTP status fields without exposing provider exception text."""
     from ai_service import AIError, provider_error
+    if isinstance(exc, AIError):
+        return exc
 
     response = getattr(exc, "response", None) or getattr(exc, "raw_response", None)
     candidates = (
@@ -155,7 +157,12 @@ def gemini_document_call(config, system, prompt, schema, pdf_bytes, output_limit
             "retry_options": {"attempts": 1},
         })
         with client:
-            interaction = client.interactions.create(
+            interactions = client.interactions
+            transport_config = getattr(interactions, "sdk_configuration", None)
+            if transport_config is None or not hasattr(transport_config, "retry_config"):
+                raise _ai_error("configuration", "OCR provider retry controls are unavailable")
+            transport_config.retry_config = None
+            interaction = interactions.create(
                 model=config.model,
                 input=[
                     {"type": "document", "data": base64.b64encode(pdf_bytes).decode("ascii"),

@@ -38,9 +38,12 @@ CREATE TABLE IF NOT EXISTS jobs (
     ai_score     INTEGER,
     first_seen_at TEXT,
     last_seen_at  TEXT,
+    last_verified_at TEXT,
     seen_count    INTEGER DEFAULT 1,
     query_text    TEXT,
-    raw           TEXT
+    raw           TEXT,
+    is_duplicate  INTEGER DEFAULT 0,
+    duplicate_of  TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_jobs_portal   ON jobs(portal);
 CREATE INDEX IF NOT EXISTS idx_jobs_country  ON jobs(country);
@@ -155,6 +158,11 @@ class JobArchive:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as con:
             con.executescript(SCHEMA)
+            columns = {row[1] for row in con.execute("PRAGMA table_info(jobs)")}
+            for name, declaration in (("is_duplicate", "INTEGER DEFAULT 0"), ("duplicate_of", "TEXT"), ("last_verified_at", "TEXT")):
+                if name not in columns:
+                    con.execute(f"ALTER TABLE jobs ADD COLUMN {name} {declaration}")
+            con.execute("CREATE INDEX IF NOT EXISTS idx_jobs_duplicate ON jobs(is_duplicate)")
 
     def _connect(self) -> sqlite3.Connection:
         con = sqlite3.connect(self.path, timeout=15)
@@ -171,22 +179,24 @@ class JobArchive:
             for job in jobs:
                 if not isinstance(job, dict):
                     continue
-                job_id = str(job.get("id") or job.get("job_id") or job.get("bookmark_id") or "").strip()
+                job_id = str(job.get("id") or job.get("jobAdId") or job.get("slug") or job.get("job_id") or job.get("bookmark_id") or "").strip()
                 if not job_id:
                     continue
                 description = _norm_text(job.get("description") or job.get("desc") or "")
                 title = _norm_text(job.get("title"))
                 skills = job.get("skills") if isinstance(job.get("skills"), list) else []
                 location = _norm_text(job.get("location"))
-                country, city = _split_location(location)
+                country, _ = _split_location(location)
+                city = extract_city(location, title, description)
 
                 con.execute(
                     """INSERT INTO jobs (job_id, portal, title, company, location, country, city,
                            description, url, posted_date, deadline, work_mode, salary, skills,
-                           fit_score, ai_score, first_seen_at, last_seen_at, seen_count, query_text, raw)
-                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)
+                           fit_score, ai_score, first_seen_at, last_seen_at, last_verified_at, seen_count, query_text, raw)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)
                        ON CONFLICT(job_id) DO UPDATE SET
                            last_seen_at = excluded.last_seen_at,
+                           last_verified_at = excluded.last_verified_at,
                            seen_count   = jobs.seen_count + 1,
                            ai_score     = COALESCE(excluded.ai_score, jobs.ai_score),
                            fit_score    = COALESCE(excluded.fit_score, jobs.fit_score),
@@ -194,18 +204,20 @@ class JobArchive:
                            description  = CASE WHEN LENGTH(COALESCE(excluded.description,''))
                                                 > LENGTH(COALESCE(jobs.description,''))
                                           THEN excluded.description ELSE jobs.description END,
+                           city = CASE WHEN TRIM(COALESCE(jobs.city,'')) = '' THEN excluded.city ELSE jobs.city END,
+                           company = CASE WHEN TRIM(COALESCE(jobs.company,'')) = '' THEN excluded.company ELSE jobs.company END,
                            skills       = CASE WHEN LENGTH(COALESCE(excluded.skills,'')) > LENGTH(COALESCE(jobs.skills,''))
                                           THEN excluded.skills ELSE jobs.skills END""",
                     (
                         job_id, _norm_text(job.get("portal"))[:40], title[:400],
-                        _norm_text(job.get("company"))[:300], location[:300], country, city,
+                        (_norm_text(job.get("company")).strip() or extract_company(title))[:300], location[:300], country, city,
                         description[:20000], _norm_text(job.get("url"))[:1000],
                         _norm_text(job.get("date") or job.get("posted_date"))[:40],
                         _norm_text(job.get("deadline"))[:40], _norm_text(job.get("work_mode"))[:40],
                         _norm_text(job.get("salary"))[:200], json.dumps(skills[:80], ensure_ascii=False),
                         job.get("fit_score") if isinstance(job.get("fit_score"), int) else None,
                         job.get("ai_score") if isinstance(job.get("ai_score"), int) else None,
-                        now, now, query_text[:300],
+                        now, now, now, query_text[:300],
                         json.dumps(_raw_subset(job), ensure_ascii=False)[:8000],
                     ),
                 )
@@ -219,29 +231,74 @@ class JobArchive:
                 written += 1
         return written
 
-    def stats(self) -> dict:
+    def mark_verified(self, job_id):
+        """Record a successful source visit without changing observation history."""
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         with self._connect() as con:
-            total = con.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
+            con.execute("UPDATE jobs SET last_verified_at=? WHERE job_id=?", (now, str(job_id)))
+        return now
+
+    def search_flags(self):
+        with self._connect() as con:
+            return {row["job_id"]: dict(row) for row in con.execute(
+                "SELECT job_id,is_duplicate,last_seen_at,last_verified_at,deadline FROM jobs")}
+
+    def dedupe_mark(self) -> dict:
+        """Mark repeated title/company/place records without removing any history.
+
+        Prefer original portals, then description length, then the older record.
+        Blank employers/titles never constitute a duplicate identity.
+        """
+        groups = {}
+        with self._connect() as con:
+            for row in con.execute("SELECT * FROM jobs"):
+                title = _identity(row["title"])
+                company = _identity(row["company"])
+                place_text = row["city"] or row["location"]
+                place = _identity(extract_city(place_text) or place_text)
+                if title and company and company not in _GENERIC_COMPANIES:
+                    groups.setdefault((title, company, place), []).append(row)
+            con.execute("UPDATE jobs SET is_duplicate=0, duplicate_of=NULL WHERE is_duplicate=1 OR duplicate_of IS NOT NULL")
+            marked = grouped = 0
+            for rows in groups.values():
+                if len(rows) < 2:
+                    continue
+                grouped += 1
+                winner = min(rows, key=lambda r: (
+                    -PORTAL_AUTHORITY.get((r["portal"] or "").lower(), 0),
+                    -len(r["description"] or ""), r["first_seen_at"] or "", r["job_id"]))
+                for row in rows:
+                    if row["job_id"] != winner["job_id"]:
+                        con.execute("UPDATE jobs SET is_duplicate=1, duplicate_of=? WHERE job_id=?",
+                                    (winner["job_id"], row["job_id"]))
+                        marked += 1
+        return {"groups": grouped, "marked": marked}
+
+    def stats(self, include_duplicates: bool = False) -> dict:
+        where = "" if include_duplicates else " WHERE COALESCE(is_duplicate,0)=0"
+        with self._connect() as con:
+            total = con.execute("SELECT COUNT(*) FROM jobs" + where).fetchone()[0]
             portals = con.execute(
-                "SELECT portal, COUNT(*) n FROM jobs GROUP BY portal ORDER BY n DESC").fetchall()
+                "SELECT portal, COUNT(*) n FROM jobs" + where + " GROUP BY portal ORDER BY n DESC").fetchall()
             countries = con.execute(
-                "SELECT country, COUNT(*) n FROM jobs WHERE country <> '' GROUP BY country ORDER BY n DESC LIMIT 10").fetchall()
+                "SELECT country, COUNT(*) n FROM jobs WHERE country <> '' AND (? OR COALESCE(is_duplicate,0)=0) GROUP BY country ORDER BY n DESC LIMIT 10", (include_duplicates,)).fetchall()
             return {
                 "total_jobs": total,
-                "requirements": con.execute("SELECT COUNT(*) FROM job_requirements").fetchone()[0],
+                "requirements": con.execute("SELECT COUNT(*) FROM job_requirements WHERE job_id IN (SELECT job_id FROM jobs" + where + ")").fetchone()[0],
                 "by_portal": [dict(r) for r in portals],
                 "top_countries": [dict(r) for r in countries],
-                "first_seen": (con.execute("SELECT MIN(first_seen_at) FROM jobs").fetchone()[0] or ""),
-                "last_seen": (con.execute("SELECT MAX(last_seen_at) FROM jobs").fetchone()[0] or ""),
+                "first_seen": (con.execute("SELECT MIN(first_seen_at) FROM jobs" + where).fetchone()[0] or ""),
+                "last_seen": (con.execute("SELECT MAX(last_seen_at) FROM jobs" + where).fetchone()[0] or ""),
             }
 
-    def top(self, kind: str, limit: int = 25) -> list[dict]:
+    def top(self, kind: str, limit: int = 25, include_duplicates: bool = False) -> list[dict]:
         """أكثر المتطلبات تكراراً (kind: skill | certificate | degree | experience | language)."""
         with self._connect() as con:
             rows = con.execute(
                 """SELECT value, COUNT(*) n FROM job_requirements
-                   WHERE kind = ? GROUP BY value ORDER BY n DESC, value LIMIT ?""",
-                (kind, limit),
+                   WHERE kind = ? AND (? OR job_id IN (SELECT job_id FROM jobs WHERE COALESCE(is_duplicate,0)=0))
+                   GROUP BY value ORDER BY n DESC, value LIMIT ?""",
+                (kind, include_duplicates, limit),
             ).fetchall()
             return [dict(r) for r in rows]
 
@@ -268,3 +325,64 @@ def _split_location(location: str) -> tuple[str, str]:
                 city = name.capitalize()
                 break
     return country, city
+
+
+# Stable English city names; Arabic and transliteration variants share one identity.
+_CITY_ALIASES = {
+    "Riyadh": ("riyadh", "الرياض"), "Jeddah": ("jeddah", "jiddah", "جدة", "جده"),
+    "Makkah": ("makkah", "mecca", "مكة", "مكة المكرمة"),
+    "Madinah": ("madinah", "medina", "المدينة المنورة", "المدينة"),
+    "Dammam": ("dammam", "damam", "الدمام"), "Khobar": ("khobar", "الخبر"),
+    "Dhahran": ("dhahran", "الظهران"), "Abha": ("abha", "أبها", "ابها"),
+    "Tabuk": ("tabuk", "تبوك"), "Buraydah": ("buraydah", "buraidah", "بريدة"),
+    "Taif": ("taif", "الطائف"), "Jubail": ("jubail", "الجبيل"),
+    "Qatif": ("qatif", "القطيف"), "Yanbu": ("yanbu", "ينبع"),
+    "Hail": ("hail", "ha'il", "حائل"), "Jazan": ("jazan", "jizan", "جازان", "جيزان"),
+    "Najran": ("najran", "نجران"), "Al Ahsa": ("al ahsa", "al-ahsa", "الأحساء", "الاحساء", "hofuf", "الهفوف"),
+    "Khamis Mushait": ("khamis mushait", "خميس مشيط"), "Baha": ("baha", "الباحة"),
+    "Hafar Al Batin": ("hafar al batin", "حفر الباطن"), "Al Kharj": ("al kharj", "الخرج"),
+    "Dubai": ("dubai", "دبي"), "Abu Dhabi": ("abu dhabi", "أبوظبي", "أبو ظبي", "ابوظبي"),
+    "Sharjah": ("sharjah", "الشارقة"), "Ajman": ("ajman", "عجمان"),
+    "Al Ain": ("al ain", "العين"), "Fujairah": ("fujairah", "الفجيرة"),
+    "Ras Al Khaimah": ("ras al khaimah", "رأس الخيمة"),
+    "Doha": ("doha", "الدوحة"), "Manama": ("manama", "المنامة"),
+    "Kuwait City": ("kuwait city", "مدينة الكويت"), "Muscat": ("muscat", "مسقط"),
+    "Salalah": ("salalah", "صلالة"), "Sohar": ("sohar", "صحار"),
+}
+_CITY_PATTERN = re.compile(r"(?<!\w)(?:" + "|".join(
+    re.escape(alias) for alias in sorted(
+        (a for aliases in _CITY_ALIASES.values() for a in aliases), key=len, reverse=True)) + r")(?!\w)", re.I)
+_CITY_CANONICAL = {a.casefold(): city for city, aliases in _CITY_ALIASES.items() for a in aliases}
+_GENERIC_COMPANIES = {"jobs", "careers", "company", "وظائف", "job", "career"}
+PORTAL_AUTHORITY = {"jadarat": 4, "linkedin": 3, "bayt": 2, "freehire": 1, "tanqeeb": 0}
+
+
+def extract_city(location: str = "", title: str = "", description: str = "") -> str:
+    for text in (location, title, description):
+        match = _CITY_PATTERN.search(_norm_text(text))
+        if match:
+            return _CITY_CANONICAL[match.group().casefold()]
+    return ""
+
+
+def extract_company(title: str) -> str:
+    parts = re.split(r"\s+at\s+|\s*\|\s*|\s+[-–—]\s+", _norm_text(title), flags=re.I)
+    for candidate in reversed(parts[1:]):
+        candidate = candidate.strip(" .,:;–—-")
+        words = set(re.findall(r"\w+", re.sub(r"[\u064b-\u065f]", "", candidate.casefold())))
+        if (candidate and words and not words <= _GENERIC_COMPANIES
+                and not words & {"jobs", "job", "career", "careers", "وظائف", "وظيفة",
+                                     "tanqeeb", "تنقيب", "bayt", "linkedin",
+                                     "remote", "required", "emea", "vp", "make", "منسق", "national", "nationals",
+                                     "engineer", "engineering", "designer", "specialist", "manager",
+                                     "officer", "coordinator", "assistant", "clerk", "representative",
+                                     "training", "internship", "tamheer", "track", "program",
+                                     "مهندس", "مهندسة", "مندوب", "موظف", "مبيعات", "تدريب", "مصفف"}
+                and not re.search(r"(?i)\b(?:job details|co.op|saudi nationals|compliance|collections|mechanical|financial and administrative|dental and esthetic|bot detection)\b", candidate)
+                and not extract_city(candidate) and len(candidate) <= 300):
+            return candidate
+    return ""
+
+
+def _identity(value) -> str:
+    return " ".join(re.findall(r"\w+", _norm_text(value).casefold()))

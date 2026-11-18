@@ -305,7 +305,9 @@ class MarketCorpus:
 
         with sqlite3.connect(archive_path, timeout=15) as arch_conn, closing(self._connect()) as connection, connection:
             arch_conn.row_factory = sqlite3.Row
-            rows = arch_conn.execute("SELECT * FROM jobs").fetchall()
+            columns = {r[1] for r in arch_conn.execute("PRAGMA table_info(jobs)")}
+            where = " WHERE COALESCE(is_duplicate,0)=0" if "is_duplicate" in columns else ""
+            rows = arch_conn.execute("SELECT * FROM jobs" + where).fetchall()
             for r in rows:
                 r_dict = dict(r)
                 title = _public_text(r_dict.get("title"), 240)[0]

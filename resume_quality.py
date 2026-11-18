@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import os
 import unicodedata
 
 
@@ -12,7 +13,14 @@ def assess_text_quality(text, *, has_images=False, extraction_failed=False, allo
     letters = sum(char.isalpha() for char in visible)
     private = sum(unicodedata.category(char) == "Co" for char in visible)
     controls = sum(unicodedata.category(char) == "Cc" and char not in "\n\r\t\f" for char in text)
-    tokens = re.findall(r"[^\W\d_]+", text, re.UNICODE)
+    quality_v2 = os.environ.get("RESUME_TEXT_QUALITY_V2", "").lower() in {"1", "true", "yes"}
+    # Arabic vowel marks are not word boundaries. Use a diagnostic copy only:
+    # the original transcript remains byte-for-byte unchanged in the caller.
+    diagnostic = text
+    if quality_v2:
+        diagnostic = "".join(char for char in unicodedata.normalize("NFKC", text)
+                             if not unicodedata.category(char).startswith("M"))
+    tokens = re.findall(r"[^\W\d_]+", diagnostic, re.UNICODE)
     singles = sum(len(token) == 1 for token in tokens) / max(1, len(tokens))
     reasons = []
     if extraction_failed:
@@ -29,11 +37,11 @@ def assess_text_quality(text, *, has_images=False, extraction_failed=False, allo
         reasons.append("low_letter_density")
     if len(tokens) >= 15 and singles > .6:
         reasons.append("fragmented_text")
-    if re.search(r"([^\W\d_])\1{11,}", text):
+    if re.search(r"([^\W\d_])\1{11,}", diagnostic):
         reasons.append("repeated_glyphs")
     if has_images and count < 120 and not allow_sparse:
         reasons.append("image_with_sparse_text")
-    return {"version": "1", "status": "needs_ocr" if reasons else "usable",
+    return {"version": "2" if quality_v2 else "1", "status": "needs_ocr" if reasons else "usable",
             "needs_ocr": bool(reasons), "reasons": reasons,
             "score": round(max(0, 1 - len(reasons) * .3), 2),
             "metrics": {"visible_characters": count, "letter_ratio": round(letters / max(1, count), 3),
@@ -87,7 +95,8 @@ def pdf_page_texts(reader, blob):
 
 
 def quality_summary(pages):
-    return {"version": "1", "status": "needs_review" if any(p["quality"]["needs_ocr"] for p in pages) else "usable",
+    version = "2" if any(p["quality"].get("version") == "2" for p in pages) else "1"
+    return {"version": version, "status": "needs_review" if any(p["quality"]["needs_ocr"] for p in pages) else "usable",
             "pages": [{"page_number": p["page_number"], "method": p.get("method", ""),
                        **p["quality"]} for p in pages],
             "requires_user_review": True, "completeness_verified": False}

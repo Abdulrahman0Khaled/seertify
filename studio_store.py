@@ -146,11 +146,16 @@ class StudioStore:
         self.get(resume_id)
         templates = self.templates()
         with self.resumes._connect() as con:
-            con.execute("BEGIN IMMEDIATE")
             row = self._row(con, resume_id)
             if row["version"] != version:
                 raise ResumeError("The document changed; reload before saving", 409, "VERSION_CONFLICT")
-            doc, _, _ = apply_operations(json.loads(row["document"]), operations, templates)
+            snapshot = json.loads(row["document"])
+        # Font measurement and pagination must not hold SQLite's write lock.
+        # _commit rechecks visual AND canonical revisions inside the short write
+        # transaction, so a concurrent winner cannot be silently overwritten.
+        doc, _, _ = apply_operations(snapshot, operations, templates)
+        with self.resumes._connect() as con:
+            con.execute("BEGIN IMMEDIATE")
             return self._commit(con, resume_id, version, doc, operations)
 
     def rename(self, resume_id, version, title):

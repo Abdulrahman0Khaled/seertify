@@ -6,6 +6,8 @@ const path=require('node:path');
 const {spawn,execFileSync}=require('node:child_process');
 let playwright;try{playwright=require('playwright');}catch{playwright=require(process.env.RESUME_PLAYWRIGHT_MODULE||'/tmp/ai-job-ui-browser/node_modules/playwright');}
 const root=path.resolve(__dirname,'..'),python=process.env.RESUME_BROWSER_PYTHON||path.join(root,'.runtime/resume-venv/bin/python');
+// The production template loads the bundle, so always verify the current source.
+execFileSync(process.execPath,[path.join(root,'static/visual-studio/build.mjs')],{cwd:path.join(root,'static/visual-studio'),stdio:'pipe'});
 const port=Number(process.env.STUDIO_BROWSER_PORT||5133),base=`http://127.0.0.1:${port}`;
 const out=path.join(root,'.runtime/visual-studio-verification');fs.mkdirSync(out,{recursive:true});
 execFileSync(python,['-c',`from pathlib import Path
@@ -22,8 +24,13 @@ let browser;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function main(){
  for(let n=0;n<100;n++){try{if((await fetch(`${base}/api/studio/capabilities`)).ok)break;}catch{}if(server.exitCode!==null)throw new Error(serverLog);await sleep(200);}
  browser=await playwright.chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||'/home/ubuntu/.cache/ms-playwright/chromium-1243/chrome-linux-arm64/chrome',args:['--no-sandbox']});
- const page=await browser.newPage({viewport:{width:1536,height:1000},acceptDownloads:true});page.setDefaultTimeout(30000);const errors=[],responses=[];
- page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('response',r=>{if(r.status()>=400){responses.push(`${r.status()} ${r.url()}`);r.text().then(text=>console.log('HTTP ERROR',r.status(),text));}});
+ const page=await browser.newPage({viewport:{width:1536,height:1000},acceptDownloads:true});page.setDefaultTimeout(30000);const errors=[],responses=[],responseChecks=[],expectedRenderBackpressure=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!(/\/renders/.test(m.location().url)&&/\b(409|429)\b/.test(m.text())))errors.push(m.text());});
+ page.on('response',r=>{if(r.status()>=400)responseChecks.push((async()=>{const text=await r.text();let data={};try{data=JSON.parse(text);}catch{}
+  const render=/\/renders$/.test(new URL(r.url()).pathname)&&r.request().method()==='POST';
+  if(render&&((r.status()===409&&data.code==='VERSION_CONFLICT')||(r.status()===429&&data.code==='RENDER_QUEUE_FULL'&&r.headers()['retry-after']))){expectedRenderBackpressure.push({status:r.status(),code:data.code});return;}
+  responses.push(`${r.status()} ${r.url()}`);console.log('HTTP ERROR',r.status(),text);
+ })());});
  async function saved(){await page.waitForFunction(()=>!document.body.hasAttribute('aria-busy')&&window.visualStudio?.pendingCount===0&&document.querySelector('#saveState').textContent.includes('محفوظ'));await sleep(150);}
  async function state(){return page.evaluate(()=>window.visualStudio.document);}
  async function newGuided(){await page.locator('#newDocument').click();await page.locator('[data-builder-start=questions]').click();await page.locator('[data-builder-step="1"]').click();await page.locator('[data-builder-path="document.basics.name"]').fill('اسم تجريبي');await page.locator('[data-builder-path="document.basics.label"]').fill('مهندسة برمجيات');await page.locator('[data-builder-step="10"]').click();await page.locator('#builderFinish').click();await page.locator('#builderDialog').waitFor({state:'hidden'});await saved();await page.evaluate(()=>document.querySelectorAll('[data-drawer]').forEach(el=>el.open=true));}
@@ -56,7 +63,16 @@ async function main(){
  await page.locator('#historyButton').click();await page.locator('.version-row').first().waitFor();assert.ok(await page.locator('.version-row').count()>5);await page.locator('#historyDialog [data-close-dialog]').click();
  console.log('STEP proposals, undo redo, template history');
  // Export each format through its authenticated binary endpoint.
- await page.locator('#exportButton').click();for(const fmt of ['json','html','docx','pdf','png']){console.log('EXPORT',fmt);const downloadPromise=page.waitForEvent('download');await page.locator(`[data-export="${fmt}"]`).click();const download=await downloadPromise;await download.saveAs(path.join(out,`browser-export.${fmt}`));assert.ok(fs.statSync(path.join(out,`browser-export.${fmt}`)).size>20);await page.waitForFunction(()=>document.querySelector('#exportResult').textContent.includes('جاهز'));}await page.locator('#exportDialog [data-close-dialog]').click();
+ await page.locator('#exportButton').click();
+ // A response belonging to another revision must never trigger a download.
+ let mismatchedDownloads=0;const recordMismatch=()=>mismatchedDownloads++;
+ page.on('download',recordMismatch);
+ const exportPattern='**/api/studio/resumes/*/export';
+ await page.route(exportPattern,async route=>{const response=await route.fetch();await route.fulfill({response,headers:{...response.headers(),'x-studio-version':'0'}});});
+ await page.locator('[data-export="json"]').click();
+ await page.waitForFunction(()=>document.querySelector('#exportResult').textContent.includes('تغيّر المستند'));
+ assert.equal(mismatchedDownloads,0);page.off('download',recordMismatch);await page.unroute(exportPattern);
+ for(const fmt of ['json','html','docx','pdf','png']){console.log('EXPORT',fmt);const downloadPromise=page.waitForEvent('download');await page.locator(`[data-export="${fmt}"]`).click();const download=await downloadPromise;await download.saveAs(path.join(out,`browser-export.${fmt}`));assert.ok(fs.statSync(path.join(out,`browser-export.${fmt}`)).size>20);await page.waitForFunction(()=>document.querySelector('#exportResult').textContent.includes('جاهز'));}await page.locator('#exportDialog [data-close-dialog]').click();
  await page.locator('#toast').evaluate(el=>el.hidden=true);await page.screenshot({path:path.join(out,'editor-desktop.png'),fullPage:false});
  console.log('STEP five exports');
  // Real file imports: PDF.js text layer, editable DOCX, local OCR PNG.
@@ -78,7 +94,7 @@ async function main(){
  const longText='خبرة في بناء خدمات برمجية آمنة مع فرق متعددة التخصصات. '.repeat(50);
  for(let index=0;index<2;index++){await page.locator('#designTab').click();await page.locator('[data-insert="text"]').click();await saved();const element=(await state()).elements.at(-1);await page.locator(`[data-element-id="${element.id}"] .tiptap`).fill(longText);await saved();}
  doc=await state();assert.ok(doc.pages.length>1);assert.equal(await page.locator('.resume-page').count(),doc.pages.length);const last=doc.elements.at(-1);await page.locator(`[data-element-id="${last.id}"] .tiptap`).press('ControlOrMeta+End');await page.keyboard.type(' تحقق');await saved();assert.ok((await state()).elements.find(el=>el.id===last.id).text.endsWith('تحقق'));
- assert.deepEqual(errors,[]);assert.deepEqual(responses,[]);
+ await Promise.all(responseChecks);assert.deepEqual(errors,[]);assert.deepEqual(responses,[]);
  const report={status:'passed',checks:['Arabic inline editing','rich text marks','autosave','title','drag','resize','columns','move page','separator','agent reject/apply/preview','undo/redo','private template','history','PDF DOCX HTML JSON PNG exports','PDF.js source selection','DOCX import','local PNG OCR coordinates','900/390 responsive','emoji and repeated-word selection','inline font family/size','template reuse preserves text','explicit imported-fact verification','embedded image insertion','Arabic PDF.js source selection','ATS live pagination with cursor preservation'],screenshots:out};fs.writeFileSync(path.join(out,'browser-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
 }
 main().catch(e=>{console.error(e.stack);console.error(serverLog.slice(-6000));process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();server.kill('SIGTERM');});

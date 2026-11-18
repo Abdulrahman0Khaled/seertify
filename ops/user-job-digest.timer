@@ -1,0 +1,10 @@
+[Unit]
+Description=Send subscribed users their daily matching jobs
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 UTC
+Persistent=true
+Unit=user-job-digest.service
+
+[Install]
+WantedBy=timers.target

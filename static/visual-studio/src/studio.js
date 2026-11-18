@@ -7,6 +7,7 @@ import {mountBuilder} from './builder.js';
 import {mountWorkspace} from './workspace.js';
 import {mountClosure} from './closure.js';
 import {mountLocale,t} from './i18n.js';
+import {mountCanonical} from './canonical.js';
 
 const $ = id => document.getElementById(id);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -17,7 +18,7 @@ let currentId='', doc=null, resume=null, selectedId='', selection=null, activeEd
 let taskTail=Promise.resolve();
 let zoom=.75, pending=[], saveTimer, saving=null, undoVersions=[], redoVersions=[], templates=[], busy=false;
 const editors=new Map();
-let builder, workspace, closure, recovery=null;
+let builder, workspace, closure, canonicalView, recovery=null;
 const recoveryPrefix=()=>`resume-studio-recovery:${document.body.dataset.studioScope}:${currentId}`;
 let tabId;try{tabId=sessionStorage.getItem('studio-tab-id')||crypto.randomUUID();sessionStorage.setItem('studio-tab-id',tabId);}catch{tabId=crypto.randomUUID();}
 const recoveryKey=()=>recoveryPrefix()+':'+tabId;let recoveryRecordKey='';
@@ -42,7 +43,7 @@ async function api(url,method='GET',data,retry=true){
 function task(fn){const next=taskTail.then(async()=>{busy=true;document.body.setAttribute('aria-busy','true');try{await fn();}catch(error){notify(error.message,true);}finally{busy=false;document.body.removeAttribute('aria-busy');}});taskTail=next.catch(()=>{});return next;}
 function requireDocument(){if(previewing){notify('أنت في معاينة اقتراح. طبّقه أو ارفضه للعودة إلى التحرير.');return false;}if(doc)return true;notify('افتح سيرة أو أنشئ مستندًا أولًا.');return false;}
 function selected(){return doc?.elements.find(item=>item.id===selectedId);}
-function queue(operation){const index=pending.findIndex(op=>op.tool===operation.tool&&op.element_id===operation.element_id&&operation.element_id);if(index>=0&&operation.tool==='replace_text')pending[index]=operation;else pending.push(operation);rememberEdits();saveFailure=false;saveLabel('جارٍ حفظ التعديلات…');clearTimeout(saveTimer);saveTimer=setTimeout(()=>flush().catch(error=>notify(error.message,true)),750);}
+function queue(operation){canonicalView?.invalidate();const index=pending.findIndex(op=>op.tool===operation.tool&&op.element_id===operation.element_id&&operation.element_id);if(index>=0&&operation.tool==='replace_text')pending[index]=operation;else pending.push(operation);rememberEdits();saveFailure=false;saveLabel('جارٍ حفظ التعديلات…');clearTimeout(saveTimer);saveTimer=setTimeout(()=>flush().catch(error=>notify(error.message,true)),750);}
 async function flush(){
  clearTimeout(saveTimer);if(saving){await saving;if(pending.length)return flush();return;}
  if(!pending.length||!doc)return;
@@ -50,7 +51,7 @@ async function flush(){
  saving=(async()=>{try{const result=unwrap(await api(path(),'PATCH',{version_id:base,operations:ops}));if(!pending.length){doc=result;syncGeometry();}else{doc.version_id=result.version_id;}
  undoVersions.push(base);redoVersions=[];saveFailure=false;rememberEdits();saveLabel(`محفوظ · الإصدار ${doc.version_id}`);updateButtons();
  }catch(error){pending.unshift(...ops);rememberEdits();saveFailure=true;saveLabel('تعذر الحفظ · أعد المحاولة');throw error;}finally{saving=null;}})();
- await saving;if(pending.length&&!saveFailure)return flush();
+ await saving;if(pending.length&&!saveFailure)return flush();canonicalView?.schedule();
 }
 async function execute(operations){if(!requireDocument())return;await flush();const base=doc.version_id;const result=unwrap(await api(path(),'PATCH',{version_id:base,operations}));undoVersions.push(base);redoVersions=[];doc=result;render();saveLabel(`محفوظ · الإصدار ${doc.version_id}`);}
 function syncGeometry(){
@@ -114,7 +115,7 @@ function render(){
  const free=doc.layout.mode==='free';document.body.classList.toggle('free-mode',free);$('atsMode').classList.toggle('active',!free);$('freeMode').classList.toggle('active',free);$('atsMode').setAttribute('aria-pressed',String(!free));$('freeMode').setAttribute('aria-pressed',String(free));$('modeCaption').textContent=free?'حرية المواضع والأبعاد. راجع ترتيب القراءة قبل التصدير.':'محتوى منظم، وتدفق واضح للقارئ وأنظمة التوظيف';
  $('pageCount').textContent=`${doc.pages.length} ${doc.pages.length===1?'صفحة':'صفحات'} · ${doc.language==='ar'?'العربية':'English'}`;$('canvasLabel').textContent=$('documentTitle').value;
  $('columnCount').value=String(doc.layout.columns?.length||1);$('columnRatio').value=Math.round((doc.layout.columns?.[0]||.68)*100);$('columnRatio').disabled=(doc.layout.columns?.length||1)!==2;
- renderElements();renderTemplates();applyZoom();selectElement(selectedId,false);setupInteractions();updateButtons();workspace?.onRender();closure?.onRender();
+ renderElements();renderTemplates();applyZoom();selectElement(selectedId,false);setupInteractions();updateButtons();workspace?.onRender();closure?.onRender();canonicalView?.onRender();
 }
 function applyZoom(){for(const wrapper of document.querySelectorAll('.page-wrapper')){const page=doc.pages.find(item=>item.id===wrapper.dataset.pageId);wrapper.style.width=`${page.width*zoom}px`;wrapper.style.height=`${page.height*zoom}px`;wrapper.querySelector('.resume-page').style.transform=`scale(${zoom})`;}$('zoomLabel').textContent=`${Math.round(zoom*100)}%`;}
 function fitZoom(){if(!doc)return;zoom=Math.max(.25,Math.min(1,($('canvasViewport').clientWidth-56)/(doc.pages[0]?.width||794)));applyZoom();}
@@ -175,7 +176,7 @@ function renderTemplates(){
  const defaults=[{id:'classic',name:'احترافي',theme:'classic'},{id:'modern',name:'عصري',theme:'modern'},{id:'sidebar',name:'عمود جانبي',theme:'sidebar'},{id:'minimal',name:'بسيط',theme:'minimal'}];const list=templates.length?templates:defaults;
  $('templateGrid').innerHTML=list.map((template,i)=>`<button class="template-card ${doc?.template_id===template.id?'active':''}" data-template="${esc(template.id)}" data-theme="${esc(template.theme||(template.id==='modern-columns'?'sidebar':template.id==='executive'?'modern':'classic'))}"><span class="template-thumb"><i class="thumb-name"></i><i class="thumb-title"></i>${Array.from({length:3},()=>'<i class="thumb-rule"></i>'+Array.from({length:4},()=>'<i class="thumb-line"></i>').join('')).join('')}</span><span class="template-name">${esc(({'ats-classic':'احترافي · ATS',executive:'تنفيذي', 'modern-columns':'عمودان عصريان'})[template.id]||template.name||template.title||template.id)}<small>${i<4?'A4':'خاص'}</small></span></button>`).join('');
 }
-async function loadCapabilities(){const caps=await api('/api/studio/io-capabilities');$('importCapabilities').textContent=caps.external_ocr?.enabled?'يحدد النظام تلقائيًا الصفحات التي تحتاج OCR خارجيًا.':(caps.local_ocr?'OCR الخارجي غير مجهز؛ تتوفر المعالجة المحلية للصور.':'OCR الخارجي غير مجهز، وقد يتعذر استيراد الملفات المصورة.');}
+async function loadCapabilities(){const caps=await api('/api/studio/io-capabilities');canonicalView.configure(caps.canonical_rendering);$('importCapabilities').textContent=caps.external_ocr?.enabled?'يحدد النظام تلقائيًا الصفحات التي تحتاج OCR خارجيًا.':(caps.local_ocr?'OCR الخارجي غير مجهز؛ تتوفر المعالجة المحلية للصور.':'OCR الخارجي غير مجهز، وقد يتعذر استيراد الملفات المصورة.');}
 async function loadTemplates(){try{const result=await api('/api/studio/templates');templates=result.templates||result;renderTemplates();}catch{renderTemplates();}}
 async function history(){if(!requireDocument())return;await flush();const result=await api(path('/versions'));const versions=result.versions||result;$('versionList').innerHTML=versions.map(v=>`<div class="version-row"><div>الإصدار ${esc(v.version_id??v.version)}<small>${esc(localTime(v.created_at||v.timestamp))} ${esc(v.summary||v.reason||'')}</small></div><button data-restore="${esc(v.version_id??v.version)}">استعادة</button></div>`).join('');$('versionList').insertAdjacentHTML('beforeend','<h3>التراجع عن تعديل منفرد</h3>'+((result.individual_changes||[]).map(c=>`<div class="version-row"><span>الإصدار ${esc(c.version_id)} · ${c.tool==='replace_text'?'صياغة فقرة':'تنسيق عنصر'}</span><button data-revert-change="${esc(c.proposal_id)}" data-change-index="${c.index}">تراجع عن التعديل</button></div>`).join('')||'<p class="muted">تظهر هنا تغييرات النص والتنسيق بعد قبول المقترحات. استخدم استعادة الإصدار لتراجع تغييرات التخطيط الشاملة.</p>'));$('historyDialog').showModal();}
 async function restoreVersion(version){await flush();const base=doc.version_id;doc=unwrap(await api(path('/restore'),'POST',{version_id:base,restore_version:version}));render();saveLabel(`محفوظ · الإصدار ${doc.version_id}`);return base;}
@@ -202,15 +203,28 @@ async function checkVisualExport(){
 async function exportDocument(format){
  if(!requireDocument())return;await flush();$('exportResult').textContent='جارٍ إعداد الملف وفحصه…';
  if(saveFailure)throw new Error('احفظ التعديلات قبل التصدير.');
- if(format==='pdf'||format==='png'){try{await checkVisualExport();}catch(error){$('exportResult').textContent=error.message;throw error;}}
- const response=await fetch(path('/export'),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({format,version_id:doc.version_id})});
- if(!response.ok){let result={};try{result=await response.json();}catch{}const message=result.code==='LAYOUT_OVERFLOW'?'يوجد نص خارج حدود صفحته. كبّر العنصر أو قسّم الفقرة وأعد التصدير.':result.error||'تعذر تصدير الملف.';$('exportResult').textContent=message;throw new Error(message);}
- const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`resume-${currentId.slice(0,8)}.${format}`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ let canonicalJob=null;
+ if(format==='pdf'||format==='png'){
+  try{if(canonicalView.enabled){canonicalJob=await canonicalView.ensure();}else await checkVisualExport();}
+  catch(error){$('exportResult').textContent=error.message;throw error;}
+ }
+ if(pending.length||saving)throw new Error('توجد تعديلات قيد الحفظ. انتظر اكتمال الحفظ ثم أعد التصدير.');
+ const exportId=currentId,exportVersion=doc.version_id,exportSnapshot=JSON.stringify(doc);
+ const exportUrl=canonicalJob?path(`/renders/${encodeURIComponent(canonicalJob.id)}/download?format=${format}`):path('/export');
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),120000);
+ let response,blob;
+ try{response=await fetch(exportUrl,{method:canonicalJob?'GET':'POST',credentials:'same-origin',signal:controller.signal,...(canonicalJob?{}:{headers:{'Content-Type':'application/json'},body:JSON.stringify({format,version_id:exportVersion})})});blob=await response.blob();}finally{clearTimeout(timeout);}
+ if(!response.ok){let result={};try{result=JSON.parse(await blob.text());}catch{}const message=result.code==='LAYOUT_OVERFLOW'?'يوجد نص خارج حدود صفحته. كبّر العنصر أو قسّم الفقرة وأعد التصدير.':result.error||'تعذر تصدير الملف.';$('exportResult').textContent=message;throw new Error(message);}
+ if(currentId!==exportId||doc?.version_id!==exportVersion||response.headers.get('X-Studio-Version')!==String(exportVersion)||(canonicalJob&&response.headers.get('X-Studio-Artifact')!==canonicalJob.artifact_id)||pending.length||saving||saveFailure||previewing||JSON.stringify(doc)!==exportSnapshot){
+  const message='تغيّر المستند أثناء إعداد الملف. لم تُنزّل النسخة القديمة؛ أعد التصدير بعد اكتمال الحفظ.';
+  $('exportResult').textContent=message;throw new Error(message);
+ }
+ const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`resume-${exportId.slice(0,8)}-v${exportVersion}.${format}`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
  const validation=response.headers.get('X-Studio-Validation');let note='';if(validation){try{const data=JSON.parse(validation);note=data.status==='passed'?' اجتاز فحص النص.':data.passed===false?' توجد ملاحظات في التحقق؛ راجع النص المستخرج.':data.passed===true?' اجتاز فحص النص.':'';}catch{}}
  $('exportResult').textContent=`الملف جاهز للتنزيل.${note} راجعه قبل الإرسال.`;
 }
 async function importDocument(){
- if(!importBlob)return;await flush();const form=new FormData();form.set('file',importBlob);form.set('reconstruction',$('rebuildMode').value);form.set('processing_mode','auto');form.set('language_hint','auto');$('confirmImport').disabled=true;
+ if(!importBlob)return;await flush();const form=new FormData();form.set('file',importBlob);form.set('reconstruction',$('rebuildMode').value);form.set('processing_mode','auto');form.set('language_hint',$('importOCRLanguage').value);$('confirmImport').disabled=true;
  try{const result=await api('/api/studio/import','POST',form);const id=result.resume_id||result.id||result.document_id;await refreshLibrary(id);await openDocument(id);$('importDialog').close();if(result.extraction?.ocr_used)chatMessage('استخدم النظام OCR خارجيًا للصفحات التي احتاجت إليه.'+(result.usage?.charged?' قد تُحتسب المعالجة ضمن الميزانية.':''));const notes=result.warnings||result.extraction?.warnings||[];if(notes.length)showImportWarnings([...(doc.warnings||[]),...notes]);else notify('اكتملت إعادة البناء. راجع النص والحقائق قبل الاستخدام.');}finally{$('confirmImport').disabled=false;}
 }
 async function openSource(){
@@ -276,6 +290,9 @@ function bind(){
  document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='s'){event.preventDefault();task(flush);}if(event.key==='Escape')hideSelectionMenu();if((event.ctrlKey||event.metaKey)&&event.key==='z'&&!event.target.closest('input,textarea')){event.preventDefault();$(event.shiftKey?'redoButton':'undoButton').click();}});
 }
 bind();
+canonicalView=mountCanonical({api,getDoc:()=>doc,getId:()=>currentId,isDirty:()=>!!(pending.length||saving||saveFailure),isPreview:()=>previewing});
+document.addEventListener('pointerdown',event=>{if(event.target.closest('.document-element'))canonicalView.invalidate('تحرير مؤقت · المعاينة قيد التحديث');});
+document.addEventListener('pointerup',()=>canonicalView.schedule());
 closure=mountClosure({api,task,notify,esc,getDoc:()=>doc,getPending:()=>clone(pending),execute,flush,openDocument});
 workspace=mountWorkspace({api,task,notify,esc,getDoc:()=>doc,getTemplates:()=>templates,execute,select:selectElement,send:sendAgent,openVariant:async id=>{await refreshLibrary(id);await openDocument(id);},flush,selectParagraph:id=>{const el=doc.elements.find(e=>e.id===id);if(el?.text){selection={element_id:id,start:0,end:Array.from(el.text).length,text:el.text};updateSelectionBadge();}}});
 builder=mountBuilder({api,task,notify,esc,templates:()=>templates,beforeOpen:flush,open:async id=>{await refreshLibrary(id);await openDocument(id);}});

@@ -67,7 +67,7 @@ block("اللغات المطلوبة", "language")
 with_sql = archive._connect() if hasattr(archive, "_connect") else None
 if with_sql is not None:
     rows = with_sql.execute(
-        """SELECT city, COUNT(*) n FROM jobs WHERE city <> '' GROUP BY city ORDER BY n DESC LIMIT 10"""
+        """SELECT city, COUNT(*) n FROM jobs WHERE city <> '' AND COALESCE(is_duplicate,0)=0 GROUP BY city ORDER BY n DESC LIMIT 10"""
     ).fetchall()
     if rows:
         print("\n  أكثر المدن في الإعلانات (السعودية)")

@@ -207,7 +207,8 @@ class ResumeStoreTests(unittest.TestCase):
         saved = self.a.update(item["id"], changed, 1)
         evidence = {e["field_path"]: e for e in saved["document"]["evidence"]}
         self.assertEqual(evidence["basics.name"]["status"], "verified")
-        self.assertEqual(evidence["basics.summary"]["status"], "user_supplied")
+        self.assertEqual(evidence["basics.summary"]["status"], "extracted_unconfirmed")
+        self.assertTrue(saved["needs_reconfirmation"])
         self.assertEqual(evidence["basics.summary"]["original_text"], "New")
         with self.assertRaises(ResumeError) as invalid_revision:
             self.a.add_export(item["id"], 999, "pdf", b"bad", {"passed": True})

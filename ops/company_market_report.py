@@ -96,7 +96,7 @@ def main() -> int:
     con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
 
     rows = con.execute(
-        "SELECT company, title, skills, portal, country, first_seen_at, url FROM jobs"
+        "SELECT company, title, skills, portal, country, first_seen_at, url FROM jobs WHERE COALESCE(is_duplicate,0)=0"
     ).fetchall()
     total_jobs = len(rows)
     with_company = [r for r in rows if (r[0] or "").strip() and is_real_employer(r[0])]

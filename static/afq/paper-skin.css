@@ -50,3 +50,15 @@ html.dark .text-slate-600,html.dark .text-slate-500{color:#C7BEA9!important}
 html.dark .border-slate-200,html.dark .border-slate-300{border-color:#3A332A!important}
 html.dark .bg-brand-600{background-color:#C9FF4E!important;color:#13100E!important}
 html.dark .text-brand-600,html.dark .text-brand-700{color:#C9FF4E!important}
+
+/* أيقونات التنقّل: حبر واضح على الورق */
+#sectionNav .tab-btn i, #mainTabs .tab-btn i{color:#13100E!important;opacity:1!important}
+#sectionNav .tab-btn.active i, #mainTabs .tab-btn.active i{color:#13100E!important}
+#sectionNav .tab-btn{color:#4A4238!important}
+
+/* الشريط الجانبي: زر مربّع وأيقونة في الوسط، بلا نص يزاحم */
+#sectionNav .tab-btn{width:52px!important;height:52px!important;padding:0!important;display:grid!important;
+  place-items:center!important;margin-inline:auto!important;border-radius:13px!important}
+#sectionNav .tab-btn>span{display:none!important}
+#sectionNav .tab-btn i{font-size:18px!important;color:#13100E!important;opacity:1!important;line-height:1}
+#sectionNav .tab-btn.active{background:#C9FF4E!important;border:2px solid #13100E!important;box-shadow:3px 3px 0 #13100E!important}

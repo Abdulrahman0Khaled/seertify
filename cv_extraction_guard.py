@@ -28,7 +28,7 @@ def extract_text(path):
     reservation = None
     try:
         try:
-            reservation = reserve(setting("CV_PARSE_MEMORY_MB", 128, 64, 1024))
+            reservation = reserve(setting("CV_PARSE_MEMORY_MB", 512, 128, 1024))
         except CapacityError:
             raise CVExtractionLimit("CV_EXTRACTION_BUSY", "Document processing is currently busy.") from None
         process = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), str(path)],

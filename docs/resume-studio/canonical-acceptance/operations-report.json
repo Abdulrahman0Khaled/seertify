@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "status_command": true,
+  "worker_configuration": true,
+  "independent_scheduler_sigterm_clean_exit": true,
+  "production_changed": false
+}

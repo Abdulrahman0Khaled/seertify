@@ -4514,7 +4514,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <link rel="stylesheet" href="/static/afq/tokens.css?v={{ asset_version }}">
   <link rel="stylesheet" href="/static/afq/app.css?v={{ asset_version }}">
   <link rel="stylesheet" href="/static/afq/paper-skin.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/afq/tour.css?v={{ asset_version }}">
   <script src="/static/afq/enhance.js?v={{ asset_version }}" defer></script>
+  <script src="/static/afq/tour.js?v={{ asset_version }}" defer></script>
 </head>
 <body data-workspace-tab="{{ orbit_preview_page or 'search' }}" class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 

@@ -174,7 +174,7 @@ def make_evidence(data, status="user_supplied", source_type="user", source_id=""
     def visit(value, path):
         if isinstance(value, dict):
             for key, item in value.items():
-                if key in {"evidence", "schema_version", "language", "section_order"}:
+                if not path and key in {"evidence", "schema_version", "language", "section_order"}:
                     continue
                 visit(item, f"{path}.{key}" if path else key)
         elif isinstance(value, list):

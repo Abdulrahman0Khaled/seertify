@@ -77,6 +77,7 @@ class ResumeOCRTransportTests(unittest.TestCase):
             def __init__(self, *, api_key, http_options):
                 captured["client"] = {"api_key": api_key, "http_options": http_options}
                 self.interactions = self
+                self.sdk_configuration = SimpleNamespace(retry_config=object())
             def __enter__(self): return self
             def __exit__(self, *_args): return False
             def create(self, **kwargs):
@@ -108,7 +109,9 @@ class ResumeOCRTransportTests(unittest.TestCase):
 
     def _call_with_interaction(self, interaction, **cfg):
         class FakeClient:
-            def __init__(self, **_kwargs): self.interactions = self
+            def __init__(self, **_kwargs):
+                self.interactions = self
+                self.sdk_configuration = SimpleNamespace(retry_config=object())
             def __enter__(self): return self
             def __exit__(self, *_args): return False
             def create(self, **_kwargs): return interaction
@@ -153,7 +156,9 @@ class ResumeOCRTransportTests(unittest.TestCase):
         class Unauthorized(Exception):
             status_code = 401
         class ErrorClient:
-            def __init__(self, **_kwargs): self.interactions = self
+            def __init__(self, **_kwargs):
+                self.interactions = self
+                self.sdk_configuration = SimpleNamespace(retry_config=object())
             def __enter__(self): return self
             def __exit__(self, *_args): return False
             def create(self, **_kwargs): raise Unauthorized("remote response must not be forwarded")
@@ -203,6 +208,19 @@ class ResumeOCRTransportTests(unittest.TestCase):
         self.assertIsNotNone(document_part)
         self.assertEqual(document_part["mime_type"], "application/pdf")
         self.assertEqual(document_part["data"], base64.b64encode(PDF).decode())
+
+    @unittest.skipUnless(HAS_GEMINI_SDK, "Install requirements-ocr.txt for direct Gemini tests")
+    def test_installed_sdk_does_not_retry_billable_document_attempt(self):
+        for status in (429, 500, 503):
+            calls = []
+            def send(_client, request, **_kwargs):
+                calls.append(1)
+                return Response(status, request=request, headers={"content-type":"application/json"},
+                                json={"error":{"code":status,"message":"synthetic"}})
+            with self.subTest(status=status), patch("httpx.Client.send", send):
+                with self.assertRaises(ai_service.AIError):
+                    transport.gemini_document_call(config(), "s", "p", SCHEMA, PDF, 100)
+                self.assertEqual(len(calls), 1)
 
 
 if __name__ == "__main__":

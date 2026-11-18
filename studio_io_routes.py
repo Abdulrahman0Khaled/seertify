@@ -30,7 +30,11 @@ def register_studio_io_routes(app, *, login_required, workspace, ai_service):
                 body={"error":str(exc),"code":exc.code}
                 if isinstance(getattr(exc,"usage",None),dict):
                     body["usage"]=exc.usage
-                return jsonify(body),exc.status
+                response=jsonify(body)
+                response.status_code=exc.status
+                if exc.status in {429,503}:
+                    response.headers["Retry-After"]="2"
+                return response
             except (ValidationError,ValueError,TypeError,KeyError):
                 return jsonify(error="Invalid document data.",code="INVALID_DOCUMENT"),422
             except (OSError,sqlite3.Error):
@@ -54,12 +58,13 @@ def register_studio_io_routes(app, *, login_required, workspace, ai_service):
     @login_required
     @guard
     def io_capabilities(user):
+        from studio_render_routes import canonical_enabled
         status=ai_service(user).resume_ocr_status()
         return jsonify(import_formats=["pdf","docx","png","jpg","jpeg","webp","txt","json"],
             export_formats=["pdf","docx","html","json","png"],
             local_ocr=bool(shutil.which("tesseract") and importlib.util.find_spec("pytesseract")),
             pdf_renderer=bool(importlib.util.find_spec("weasyprint")),external_ocr=status,
-            max_source_bytes=5*1024*1024)
+            max_source_bytes=5*1024*1024,canonical_rendering=canonical_enabled())
 
     @bp.post("/api/studio/import")
     @login_required
@@ -72,7 +77,8 @@ def register_studio_io_routes(app, *, login_required, workspace, ai_service):
         blob=upload.read(5*1024*1024+1)
         result=import_studio_document(blob,upload.filename or "upload",processing_mode=processing,
             ocr_service=ai_service(user) if processing!="local" else None,user_id=user["id"],
-            reconstruction=request.form.get("reconstruction","professional"))
+            reconstruction=request.form.get("reconstruction","professional"),
+            language_hint=request.form.get("language_hint","auto"))
         canonical=ResumeStore(workspace(user),user["id"])
         # Preserve unclassified OCR/native lines in the professional content
         # before its first revision, so the visual editor and canonical API agree.
@@ -98,6 +104,9 @@ def register_studio_io_routes(app, *, login_required, workspace, ai_service):
         if type(data.get("version_id")) is not int or data["version_id"]!=doc["version_id"]:
             raise ResumeError("The document changed. Save and export the current version.",409,"VERSION_CONFLICT")
         export_format=data.get("format","pdf")
+        from studio_render_routes import canonical_enabled, canonical_legacy_export
+        if export_format in {"pdf","png"} and canonical_enabled():
+            return canonical_legacy_export(workspace,user,doc,export_format)
         artifact=render_studio_document(doc,export_format)
         response=send_file(io.BytesIO(artifact["blob"]),mimetype=artifact["mime"],as_attachment=True,
             download_name=artifact["filename"],max_age=0)
@@ -107,4 +116,6 @@ def register_studio_io_routes(app, *, login_required, workspace, ai_service):
         response.headers["X-Studio-Reflowed"]="false"
         return response
 
+    from studio_render_routes import attach_canonical_routes
+    attach_canonical_routes(bp,login_required=login_required,guard=guard,workspace=workspace)
     app.register_blueprint(bp)

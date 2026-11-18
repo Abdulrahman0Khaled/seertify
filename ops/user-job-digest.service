@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily opt-in user Telegram job digest
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/ai-job-search
+ExecStart=/usr/bin/python3 /home/ubuntu/ai-job-search/tools/daily_user_job_digest.py
+UMask=0077
+TimeoutStartSec=45min

@@ -20,7 +20,7 @@ class LiveAuditRemediationTests(unittest.TestCase):
         for guard in (
             patch.object(web_app, "USER_SPACES", self.root / "users"),
             patch.object(web_app, "get_current_user", return_value=self.user),
-            patch.object(web_app, "_job_archive"),
+            patch.object(web_app, "_job_archive", **{"return_value.search_flags.return_value": {}}),
         ):
             guard.start()
             self.addCleanup(guard.stop)

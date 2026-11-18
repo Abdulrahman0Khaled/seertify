@@ -49,10 +49,11 @@ Follow these steps **in order**.
 
 Canonical spellings for the tracker CSV `status` column (underscores, never spaces):
 
-`drafted` | `applied` | `interview` | `offer` | `hired` | `rejected` | `no_response` | `offer_declined` | `withdrawn`
+`drafted` | `submitted` | `applied` | `interview` | `offer` | `hired` | `rejected` | `no_response` | `offer_declined` | `withdrawn`
 
 - **Final** (application closed): `hired`, `rejected`, `no_response`, `offer_declined`, `withdrawn`
 - **Open**: everything else, `drafted` included — a row is active until its status is one of the **Final** values.
+- **`submitted`** records an explicit submission; `submitted_at` is the actual sending date and `follow_up_at` is seven days later. Treat it like `applied` in all outcome readers. `drafted_at` retains the draft date; never use it as the submission clock.
 - **`drafted`** is open but distinct — nothing was sent, so no follow-up is ever due.
 - Readers must also accept the legacy space spellings `no response` and `offer declined` on read, so that existing trackers keep working without a migration. Never write them — they are the same values as `no_response` and `offer_declined`, not separate statuses, equally **Final**, and every rule that names one applies to the other.
 

@@ -111,8 +111,8 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
         query = str(request.args.get("q", ""))[:100]
         with archive()._connect() as connection:
             rows = connection.execute(
-                "SELECT job_id,title,company,location FROM jobs WHERE title LIKE ? "
-                "OR company LIKE ? ORDER BY last_seen_at DESC LIMIT 50",
+                "SELECT job_id,title,company,location FROM jobs WHERE COALESCE(is_duplicate,0)=0 AND (title LIKE ? "
+                "OR company LIKE ?) ORDER BY last_seen_at DESC LIMIT 50",
                 ("%" + query + "%", "%" + query + "%")).fetchall()
         return jsonify(jobs=[dict(row) for row in rows])
 
@@ -344,8 +344,11 @@ def register_resume_routes(app, *, login_required, workspace, profile, archive, 
         current = service.get(resume_id)
         if revision(data) != current["revision"]:
             raise ResumeError("Resume changed; reload before tailoring.", 409, "REVISION_CONFLICT")
+        if current.get("confirmation_status") != "confirmed":
+            raise ResumeError("Review and confirm this resume revision before tailoring.", 422, "CV_CONFIRMATION_REQUIRED")
         job = target(data)
         document, changes = tailor_document(current["document"], job)
+        job = {**job, "source_cv_id": resume_id, "source_cv_revision": current["revision"]}
         item = service.create(document, title=data.get("title") or f"{current['title']} · {job['title']}",
                               parent_id=resume_id, job_target=job,
                               idempotency_key=request.headers.get("Idempotency-Key", ""))

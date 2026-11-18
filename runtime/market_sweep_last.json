@@ -1,63 +1,89 @@
 {
-  "ran_at": "2026-10-19T09:48:12+00:00",
+  "ran_at": "2026-11-18T02:07:52+00:00",
   "fields": {
-    "accounting": 55,
-    "software": 54,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 11
+    "ai": 136,
+    "software": 137,
+    "data": 107,
+    "design": 108,
+    "marketing": 102,
+    "accounting": 141,
+    "hr": 110,
+    "sales": 153,
+    "admin": 120,
+    "customer-service": 135,
+    "health": 107,
+    "education": 112,
+    "engineering": 159,
+    "legal": 92,
+    "logistics": 120,
+    "project-management": 99,
+    "hospitality": 142,
+    "retail": 104,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1204
   },
-  "queries": 41,
-  "written": 120,
-  "failures": 1,
-  "archive_total": 3448,
+  "queries": 449,
+  "written": 3388,
+  "failures": 2,
+  "archive_total": 7432,
   "state": "degraded",
-  "found": 120,
-  "successful": 40,
+  "found": 3388,
+  "successful": 447,
   "storage_failures": 0,
-  "attempted": 41,
-  "skipped": 9,
+  "attempted": 449,
+  "skipped": 111,
   "sources": {
-    "tanqeeb": {
-      "attempted": 10,
-      "successful": 10,
-      "found": 16,
+    "freehire": {
+      "attempted": 112,
+      "successful": 112,
+      "found": 1892,
       "failures": 0,
-      "skipped": 0
+      "skipped": 0,
+      "state": "ok",
+      "reason": ""
     },
-    "jadarat": {
-      "attempted": 10,
-      "successful": 10,
-      "found": 7,
+    "linkedin": {
+      "attempted": 112,
+      "successful": 112,
+      "found": 1120,
       "failures": 0,
-      "skipped": 0
+      "skipped": 0,
+      "state": "ok",
+      "reason": ""
+    },
+    "tanqeeb": {
+      "attempted": 112,
+      "successful": 111,
+      "found": 307,
+      "failures": 1,
+      "skipped": 0,
+      "state": "degraded",
+      "reason": "SOURCE_TIMEOUT"
     },
     "bayt": {
       "attempted": 1,
       "successful": 0,
       "found": 0,
       "failures": 1,
-      "skipped": 9
+      "skipped": 111,
+      "state": "failed",
+      "reason": "SOURCE_CONFIGURATION"
     },
-    "freehire": {
-      "attempted": 10,
-      "successful": 10,
-      "found": 47,
+    "jadarat": {
+      "attempted": 112,
+      "successful": 112,
+      "found": 69,
       "failures": 0,
-      "skipped": 0
-    },
-    "linkedin": {
-      "attempted": 10,
-      "successful": 10,
-      "found": 50,
-      "failures": 0,
-      "skipped": 0
+      "skipped": 0,
+      "state": "ok",
+      "reason": ""
     }
   },
   "blocked_providers": {
     "bayt": {
-      "code": "SOURCE_FORBIDDEN",
-      "status": 403
+      "code": "SOURCE_CONFIGURATION",
+      "status": 503
     }
   },
-  "completed_at": "2026-10-19T09:49:31+00:00",
-  "last_success": 1792403371.055744
+  "completed_at": "2026-11-18T02:31:26+00:00",
+  "last_success": 1794969086.443412
 }

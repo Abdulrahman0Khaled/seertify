@@ -239,10 +239,13 @@ def _run() -> int:
         pass
     attempted = successful = found_count = storage_failures = skipped = 0
     blocked_providers = {}
-    sources = {portal: {"attempted": 0, "successful": 0, "found": 0, "failures": 0, "skipped": 0}
+    sources = {portal: {"attempted": 0, "successful": 0, "found": 0, "failures": 0, "skipped": 0, "state": "ok", "reason": ""}
                for portal in portals}
 
     def heartbeat(state="running"):
+        for source in sources.values():
+            source["state"] = ("failed" if source["failures"] and not source["successful"]
+                               else "degraded" if source["failures"] or source["skipped"] else "ok")
         monitor.heartbeat("market_sweep", {"state": state, "started": started.timestamp(),
             "attempted": attempted, "successful": successful, "found": found_count,
             "failures": failures, "storage_failures": storage_failures, "last_success": last_success,
@@ -268,7 +271,9 @@ def _run() -> int:
                 sources[portal]["attempted"] += 1
                 heartbeat()
                 try:
-                    if portal in DIRECT_PORTALS:
+                    if portal == "bayt":
+                        raw, _warnings, _cache = bayt_search.search_index([query], limit=args.limit, country_filter=not args.worldwide)
+                    elif portal in DIRECT_PORTALS:
                         raw, _warnings, _cache = search_source(portal, [query], limit=args.limit)
                     else:
                         commands = ss.build_commands(ROOT, portal, [query], locations, "", "",
@@ -277,10 +282,12 @@ def _run() -> int:
                 except Exception as exc:  # noqa: BLE001 - مصدر واحد لا يُسقط الجولة
                     failures += 1
                     sources[portal]["failures"] += 1
+                    sources[portal]["reason"] = type(exc).__name__
                     monitor.event("sweep.source_failure", source=portal, code="SWEEP_SOURCE_FAILED", problem=True,
                         impact="مصدر واحد في الجولة اليومية", action="راجع المصدر والاتصال؛ تستمر الجولة مع البوابات الأخرى.",
                         data={"operation": "market_sweep", "exception_type": type(exc).__name__})
-                    print(f"  ⚠️ {field}/{query}/{portal}: {type(exc).__name__}")
+                    if portal != "bayt":
+                        print(f"  ⚠️ {field}/{query}/{portal}: {type(exc).__name__}")
                     heartbeat()
                     continue
                 if _warnings:
@@ -288,6 +295,7 @@ def _run() -> int:
                     sources[portal]["failures"] += 1
                     for warning in _warnings:
                         diagnostic = source_warning(warning, portal)
+                        sources[portal]["reason"] = diagnostic["code"]
                         if diagnostic.get("status") in (401, 402, 403) or diagnostic["code"] in (
                                 "SOURCE_CONFIGURATION", "SOURCE_PROXY_UNAVAILABLE", "SOURCE_ROBOTS_UNCONFIRMED"):
                             blocked_providers[provider] = {"code": diagnostic["code"], "status": diagnostic.get("status")}
@@ -346,7 +354,8 @@ def _run() -> int:
                   "source_failures": failures, "storage_failures": storage_failures, "found": found_count,
                   "skipped": skipped, "sources": sources, "blocked_providers": blocked_providers})
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text(json.dumps({
+    temporary_report = report.with_suffix(".json.tmp")
+    temporary_report.write_text(json.dumps({
         "ran_at": started.isoformat(timespec="seconds"), "fields": per_field,
         "queries": total_queries, "written": total_written, "failures": failures,
         "archive_total": stats["total_jobs"],
@@ -354,6 +363,7 @@ def _run() -> int:
         "attempted": attempted, "skipped": skipped, "sources": sources, "blocked_providers": blocked_providers,
         "completed_at": completed.isoformat(timespec="seconds"), "last_success": last_success,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary_report.replace(report)
     return 1 if state == "failed" else 0
 
 

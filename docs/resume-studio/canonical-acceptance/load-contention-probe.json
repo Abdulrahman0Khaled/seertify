@@ -1,0 +1,115 @@
+{
+  "status": "interrupted",
+  "fixture_policy": "synthetic isolated temporary data only",
+  "host": {
+    "logical_cpus": 1,
+    "affinity_cpus": 1,
+    "mem_available_start_bytes": 1273061376,
+    "python": "3.12.3"
+  },
+  "configuration": {
+    "workers": 2,
+    "tiers": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "page_counts": [
+      1,
+      5,
+      15
+    ],
+    "job_timeout_seconds": 120,
+    "tier_deadline_seconds": 300,
+    "memory_stop_available_bytes": 167772160
+  },
+  "tiers": [
+    {
+      "concurrent_users": 1,
+      "pages_per_document": 1,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 2.8773892801254988,
+          "queue_seconds": 0.00574803352355957,
+          "render_seconds": 2.575592517852783,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 2.977880209684372,
+      "throughput_success_jobs_per_second": 0.3358093440924512,
+      "latency_seconds": {
+        "p50": 2.8773892801254988,
+        "p95": 2.8773892801254988,
+        "max": 2.8773892801254988
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 2.5460000000000003,
+      "peak_tree_rss_bytes": 188538880,
+      "peak_process_count": 3,
+      "minimum_available_memory_bytes": 1194778624,
+      "queue_metrics": {
+        "counts": {
+          "ready": 1
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 0.00574803352355957,
+        "mean_render_seconds": 2.575592517852783
+      }
+    },
+    {
+      "concurrent_users": 2,
+      "pages_per_document": 1,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 9.080257443711162,
+          "queue_seconds": 0.0066149234771728516,
+          "render_seconds": 9.055421113967896,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 9.07164080440998,
+          "queue_seconds": 0.011297464370727539,
+          "render_seconds": 9.021767377853394,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 9.234513533301651,
+      "throughput_success_jobs_per_second": 0.2165788152009922,
+      "latency_seconds": {
+        "p50": 9.07164080440998,
+        "p95": 9.07164080440998,
+        "max": 9.080257443711162
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 5.551697999999999,
+      "peak_tree_rss_bytes": 320524288,
+      "peak_process_count": 5,
+      "minimum_available_memory_bytes": 1047556096,
+      "queue_metrics": {
+        "counts": {
+          "ready": 3
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 0.007886807123819986,
+        "mean_render_seconds": 6.884260336558024
+      }
+    }
+  ],
+  "limitations": [
+    "This measures the current host, not a production SLO or a promised user capacity.",
+    "RSS is sampled every 100ms; short peaks can be missed.",
+    "CPU seconds includes the test process and reaped child renderers; external host activity is excluded."
+  ],
+  "stopped_reason": "Benchmark deliberately stopped because independent verification workloads were running on the same host; excluded from capacity acceptance."
+}

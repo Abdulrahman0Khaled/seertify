@@ -131,7 +131,11 @@ class ResumeStore:
 
     @staticmethod
     def _aggregate(row):
-        return {"id": row["id"], "title": row["title"], "revision": row["revision"],
+        evidence = json.loads(row["document"]).get("evidence", [])
+        pending = any(e.get("status") not in {"verified", "user_supplied"} for e in evidence)
+        return {"confirmation_status": "pending_confirmation" if pending else "confirmed",
+                "needs_reconfirmation": pending and row["revision"] > 1,
+                "id": row["id"], "title": row["title"], "revision": row["revision"],
                 "document": json.loads(row["document"]), "created_at": row["created_at"],
                 "updated_at": row["updated_at"], "parent_id": row["parent_id"],
                 "job_target": json.loads(row["job_target"]), "sources": []}
@@ -263,7 +267,7 @@ class ResumeStore:
         def walk(value, path=""):
             if isinstance(value, dict):
                 for key, item in value.items():
-                    if key in {"evidence", "schema_version", "language", "section_order"}:
+                    if not path and key in {"evidence", "schema_version", "language", "section_order"}:
                         continue
                     walk(item, f"{path}.{key}" if path else key)
             elif isinstance(value, list):
@@ -287,8 +291,16 @@ class ResumeStore:
             if isinstance(value, str) and value:
                 evidence.append({"id": "ev-edit-" + uuid.uuid4().hex[:16], "field_path": path,
                                  "source_type": "user", "source_id": source_id,
-                                 "original_text": value, "status": "user_supplied", "confidence": 0.5,
+                                 "original_text": value, "status": "extracted_unconfirmed", "confidence": 0.5,
                                  "location": "", "updated_at": now})
+        if changed:
+            # A removed fact has no new leaf to attach evidence to. Keep a review
+            # marker so deleting facts also invalidates the revision confirmation.
+            evidence = [item for item in evidence if item.get("field_path") != "confirmation_revision"]
+            evidence.insert(0, {"id": "ev-review-" + uuid.uuid4().hex[:16],
+                "field_path": "confirmation_revision", "source_type": "user", "source_id": source_id,
+                "original_text": "Facts changed; review this revision.", "status": "extracted_unconfirmed",
+                "confidence": 0.0, "location": "", "updated_at": now})
         new_doc["evidence"] = evidence[:1500]
 
     @staticmethod

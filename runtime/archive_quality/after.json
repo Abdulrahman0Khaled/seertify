@@ -1,0 +1,14 @@
+{
+  "total": 7678,
+  "fresh7d_calendar": 3562,
+  "visible": 7051,
+  "visible_fresh7d_calendar": 3201,
+  "missing_city_with_location": 1424,
+  "missing_company": 277,
+  "duplicate_groups": 505,
+  "marked_duplicates": 627,
+  "history_unchanged": true,
+  "history_sha256": "88937a01785b12d2acaa55f4ca155ef8abe4c4acde29cc6c5223dfa882b89cc1",
+  "integrity_check": "ok",
+  "dangling_duplicate_references": 0
+}

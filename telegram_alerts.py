@@ -17,10 +17,10 @@ class TelegramDeliveryError(Exception):
         self.wait = wait
 
 
-def bot_request(method, payload, *, send=None):
+def bot_request(method, payload, *, send=None, token=None):
     if method not in ("getMe", "getWebhookInfo", "getUpdates", "sendMessage"):
         raise ValueError("Unsupported Telegram method")
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip() if token is None else token
     if not token:
         raise TelegramDeliveryError(401)
     try:

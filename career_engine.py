@@ -1151,6 +1151,7 @@ def diagnose_application_outcomes(
     status_counts = {"applied": 0, "interviewing": 0, "offered": 0, "rejected": 0, "withdrawn": 0}
     status_map = {
         "applied": "applied",
+        "submitted": "applied",
         "interview": "interviewing",
         "interviewing": "interviewing",
         "offer": "offered",

@@ -107,6 +107,17 @@ QUERIES = [
     ("design", "en", "ux designer remote", {"remote": True}),
 ]
 
+# طبقة المرادفات/النقل الصوتي — بديل Hybrid بلا نماذج ولا تكلفة
+ALIASES = {
+    "ديفوبس": ["devops"], "باك": ["backend"], "اند": ["end"], "فرونت": ["frontend"],
+    "اندرويد": ["android"], "جافاسكربت": ["javascript"], "سحابة": ["cloud", "aws", "kubernetes"],
+    "سيبراني": ["cyber", "security"], "امن": ["security"], "تسويق": ["marketing"],
+    "رقمي": ["digital"], "محاسب": ["accountant"], "مراجع": ["auditor"],
+    "موارد": ["resources"], "بشرية": ["human"], "مشاريع": ["projects"],
+    "منتجات": ["product"], "منتج": ["product"], "تصميم": ["design"],
+    "واجهات": ["frontend", "ui"], "بيانات": ["data"], "دعم": ["support"], "فني": ["technical"],
+}
+
 AR_DIACRITICS = re.compile(r"[\u0617-\u061A\u064B-\u0652\u0670\u0640]")
 ALEF = re.compile("[إأآا]")
 YA = re.compile("[ىي]")
@@ -192,6 +203,10 @@ def run():
     for qid, (family, lang, text, extra) in enumerate(QUERIES):
         toks = [t for t in norm(text).split() if len(t) > 1]
         expr = " OR ".join(f'"{t}"*' for t in toks)
+        expanded = list(toks)
+        for t in toks:
+            expanded.extend(ALIASES.get(t, []))
+        expr_alias = " OR ".join(f'"{t}"*' for t in dict.fromkeys(expanded))
 
         t0 = time.perf_counter()
         fts_hits = [r[0] for r in db.execute(
@@ -216,6 +231,10 @@ def run():
         cur_ms = (time.perf_counter() - t0) * 1000
         cur_top = [c for _, c in sorted(scored, key=lambda x: -x[0])[:10]]
         fts_top = [meta[i - 1] for i in fts_hits[:10]]
+
+        alias_hits = [r[0] for r in db.execute(
+            "SELECT rowid FROM jobs WHERE jobs MATCH ? ORDER BY bm25(jobs) LIMIT 200", (expr_alias,))]
+        alias_top = [meta[i - 1] for i in alias_hits[:10]]
 
         # الذراع الثالث: FTS + بوابة أهلية (الموقع/عن بُعد) — كما في التصميم
         gated = []
@@ -254,6 +273,7 @@ def run():
         results.append({
             "id": qid, "family": family, "lang": lang, "query": text, "filters": extra,
             "current": metrics(cur_top), "fts": metrics(fts_top), "fts_gate": metrics(fts_gate_top),
+            "fts_alias": metrics(alias_top),
             "latency": {"fts_ms": round(fts_ms, 2), "current_rank_ms": round(cur_ms, 1),
                         "candidates": len(candidates)},
         })
@@ -267,6 +287,7 @@ def run():
         "current": {k: agg("current", k) for k in ("recall10", "precision10", "ndcg10", "mrr", "eligibility_errors")},
         "fts": {k: agg("fts", k) for k in ("recall10", "precision10", "ndcg10", "mrr", "eligibility_errors")},
         "fts_gate": {k: agg("fts_gate", k) for k in ("recall10", "precision10", "ndcg10", "mrr", "eligibility_errors")},
+        "fts_alias": {k: agg("fts_alias", k) for k in ("recall10", "precision10", "ndcg10", "mrr", "eligibility_errors")},
         "latency": {
             "fts_p50": round(statistics.median([r["latency"]["fts_ms"] for r in results]), 2),
             "fts_p95": round(sorted(r["latency"]["fts_ms"] for r in results)[-4], 2),

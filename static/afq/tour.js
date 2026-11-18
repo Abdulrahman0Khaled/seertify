@@ -142,13 +142,33 @@
     show(next);
   }
 
-  function start(force) {
-    // التهيئة الأولى تسبق الجولة؛ لا نعرض فوقها.
+  async function start(force) {
+    // التهيئة الأولى تسبق الجولة: نتحقق منها قبل الظهور.
     if (document.getElementById('sftOnb')) return;
-    try {
-      if (!force && localStorage.getItem(KEY) === 'done') return;
-    } catch (e) { /* تجاهل */ }
+    if (!force) {
+      try {
+        if (localStorage.getItem(KEY) === 'done') return;
+        const res = await fetch('/api/onboarding', { headers: { Accept: 'application/json' } });
+        if (res.status === 401 || res.status === 403) return;   // غير مسجّل: لا جولة
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.done === false) return;              // التهيئة أولاً
+        }
+      } catch (e) { /* بلا شبكة: نكمل */ }
+    }
+    start_();
+  }
+
+  function start_( ) {
+    if (document.getElementById('sftOnb')) return;
+    const overlay = document.getElementById('loginOverlay');
+    if (overlay && getComputedStyle(overlay).display !== 'none') return;
     show(0);
+  }
+
+  function startLegacy(force) {
+    if (!force && localStorage.getItem('tour') === 'done') return;
+    start_();
   }
 
   function init() {
@@ -194,6 +214,8 @@
       setTimeout(() => start(false), 1200);
     }
   }
+
+  window.__sftStartTour = () => start(false);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

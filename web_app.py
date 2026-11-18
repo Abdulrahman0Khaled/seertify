@@ -1541,6 +1541,7 @@ def api_onboarding(user):
                 str(data.get("goal", "")),
                 data.get("target_titles") if isinstance(data.get("target_titles"), list) else None,
                 data.get("target_location") if isinstance(data.get("target_location"), str) else None,
+                data.get("work_mode") if isinstance(data.get("work_mode"), str) else None,
             )
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
@@ -1548,6 +1549,7 @@ def api_onboarding(user):
     state = store.career()
     state["target_titles"] = store.setting("target_titles", [])
     state["target_location"] = store.setting("target_location", "")
+    state["work_mode"] = store.setting("work_mode", "")
     return jsonify(state)
 
 

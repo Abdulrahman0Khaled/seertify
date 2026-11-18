@@ -145,11 +145,15 @@ class PreferenceStore:
         """مرحلة المستخدم وهدفه — تُستخدم في الترشيح والصياغة."""
         stage = self.setting("career_stage")
         goal = self.setting("goal_type")
+        work_mode = self.setting("work_mode")
         return {"stage": stage if stage in self.STAGES else None,
+                "work_mode": work_mode if work_mode in self.WORK_MODES else None,
                 "goal": goal if goal in self.GOALS else None,
                 "done": bool(self.setting("onboarding_done", False))}
 
-    def set_career(self, stage, goal, target_titles=None, target_location=None):
+    WORK_MODES = {"full_time", "part_time", "remote", "hybrid"}
+
+    def set_career(self, stage, goal, target_titles=None, target_location=None, work_mode=None):
         if stage not in self.STAGES:
             raise ValueError("مرحلة غير معروفة")
         if goal not in self.GOALS:
@@ -160,6 +164,8 @@ class PreferenceStore:
             titles = [str(t).strip()[:80] for t in target_titles if str(t).strip()][:4]
             if titles:
                 self.set_setting("target_titles", titles)
+        if work_mode in self.WORK_MODES:
+            self.set_setting("work_mode", work_mode)
         if isinstance(target_location, str) and target_location.strip():
             self.set_setting("target_location", target_location.strip()[:80])
         self.set_setting("onboarding_done", True)

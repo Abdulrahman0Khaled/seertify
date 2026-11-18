@@ -64,6 +64,11 @@ FIELDS: dict[str, list[str]] = {
     "health": ["nurse", "pharmacist", "medical laboratory technician", "ممرض"],
     "education": ["teacher", "instructor", "curriculum developer", "معلم"],
     "engineering": ["civil engineer", "mechanical engineer", "electrical engineer", "مهندس مدني"],
+    # مجالات كانت غائبة عن الجولة، وهي الأضعف في تقييم البحث
+    "devops": ["devops engineer", "cloud engineer", "site reliability engineer",
+               "مهندس ديفوبس", "مهندس سحابة", "مهندس عمليات"],
+    "security": ["security analyst", "cybersecurity specialist", "soc analyst",
+                 "أخصائي أمن معلومات", "أمن سيبراني", "محلل أمن"],
     "legal": ["legal counsel", "compliance officer", "paralegal", "مستشار قانوني"],
     "logistics": ["supply chain specialist", "logistics coordinator", "procurement officer", "مشتريات"],
     "project-management": ["project manager", "program manager", "مدير مشاريع"],

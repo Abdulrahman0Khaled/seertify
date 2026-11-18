@@ -116,7 +116,9 @@ def _structured(value, known_ids) -> dict:
             raise ValueError("Invalid draft section items")
         normalized.append({"heading": _text(section.get("heading"), 200, required=True),
                            "items": [_claim(item, known_ids) for item in items]})
+    target = _text(value.get("target", ""), 200)
     return {"headline": _text(value.get("headline", ""), 300),
+            **({"target": target} if target else {}),
             "summary": _claim(value.get("summary", {"text": "", "evidence_ids": []}), known_ids),
             "skills": _strings(value.get("skills", []), 60, 150),
             "sections": normalized,
@@ -128,6 +130,9 @@ def _markdown(data: dict, language: str) -> str:
     parts = []
     if data["headline"]:
         parts.append("# " + data["headline"])
+    target = data.get("target") or ""
+    if target:
+        parts.append(("**الهدف:** " if language.split("-")[0] == "ar" else "**Target:** ") + target)
     if data["summary"]["text"]:
         parts.append(data["summary"]["text"])
     if data["skills"]:
@@ -478,7 +483,7 @@ class CVDraftStore:
             raise KeyError("Resume draft not found")
         return json.loads(row["data"])
 
-    def create(self, data, job=None, language="en", evidence=None, identity=None, target_pathway: str = "", target_role: str = "", recommendation_basis=None, source_cv_id="", source_cv_name="") -> dict:
+    def create(self, data, job=None, language="en", evidence=None, identity=None, target_pathway: str = "", target_role: str = "", recommendation_basis=None, source_cv_id="", source_cv_name="", source_cv_revision=None) -> dict:
         if not isinstance(language, str) or not _LANGUAGE.fullmatch(language.lower()):
             raise ValueError("Invalid draft language")
         language = language.lower()
@@ -515,6 +520,7 @@ class CVDraftStore:
         if source_cv_id:
             record["source_cv_id"] = _text(source_cv_id, 150)
             record["source_cv_name"] = _text(source_cv_name, 300)
+            record["source_cv_revision"] = source_cv_revision
         encoded = _json(record)
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -540,6 +546,7 @@ class CVDraftStore:
             preview["target_pathway"] = record.get("target_pathway", "current_fit")
             if record.get("source_cv_id"):
                 preview["source_cv_id"] = record["source_cv_id"]
+                preview["source_cv_revision"] = record.get("source_cv_revision")
                 preview["source_cv_name"] = record.get("source_cv_name", "")
             preview["headline"] = record["data"]["headline"]
             preview["preview"] = record["body_markdown"][:180]

@@ -583,19 +583,24 @@ function applyTracks(d){
   var sel=document.getElementById("subs");
   (d.subtitles||[]).forEach(function(s,i){
     var o=document.createElement("option");
-    o.value=s.url; o.textContent=(s.language||"؟")+(s.title?(" — "+s.title):"");
+    o.value=s.url; o.dataset.code=s.code||""; o.textContent=(s.language||"؟")+(s.title?(" — "+s.title):"");
     sel.append(o);
   });
   sel.onchange=function(){
     v.querySelectorAll("track").forEach(t=>t.remove());
+    var opt=sel.options[sel.selectedIndex];
+    if(opt){ try{ localStorage.setItem("flixy_sub", opt.dataset.code||opt.value); }catch(e){} }
     if(!sel.value) return;
     var t=document.createElement("track");
-    t.kind="subtitles"; t.label="عربي"; t.srclang="ar"; t.src=sel.value; t.default=true;
+    t.kind="subtitles"; t.label=(opt&&opt.textContent)||"ترجمة"; t.srclang=(opt&&opt.dataset.code)||""; t.src=sel.value; t.default=true;
     v.appendChild(t); setTimeout(function(){ if(v.textTracks[0]) v.textTracks[0].mode="showing"; },300);
   };
-  // اختر العربية تلقائياً إن وُجدت
-  var ar=[...sel.options].find(o=>/ar|عرب/.test(o.textContent));
-  if(ar){ sel.value=ar.value; sel.onchange(); }
+  // طبّق التفضيل المحفوظ، وإلا العربية
+  var saved=null; try{ saved=localStorage.getItem("flixy_sub"); }catch(e){}
+  var pick=null;
+  if(saved){ pick=[...sel.options].find(o=>(o.dataset.code||o.value)===saved); }
+  if(!pick){ pick=[...sel.options].find(o=>/ar|عرب/.test(o.textContent)); }
+  if(pick){ sel.value=pick.value; sel.onchange(); }
 }
 function fallback(){
   if(v.videoWidth>0) return;

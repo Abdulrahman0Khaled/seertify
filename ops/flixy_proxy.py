@@ -699,7 +699,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
 
         if method == "GET" and parsed.path.startswith("/flixy/"):
-            if not self._session_ok():
+            PUBLIC = ("/flixy/tracks", "/flixy/stream", "/flixy/sub", "/flixy/episodes",
+                      "/flixy/resolve", "/flixy/series")
+            if parsed.path not in PUBLIC and not self._session_ok():
                 self._json({"error": "auth"}, 401)
                 return
             if parsed.path == "/flixy/resolve":

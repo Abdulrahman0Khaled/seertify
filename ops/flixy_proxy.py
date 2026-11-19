@@ -144,7 +144,7 @@ def filter_future(payload) -> None:
             continue
         date = item.get("releaseDate") or item.get("firstAirDate") or ""
         if date and date[:10] > today:
-            continue
+            item["_comingSoon"] = True
         title = (item.get("title") or item.get("name") or "").strip().lower()
         if title.startswith("untitled") or title.startswith("tba"):
             continue
@@ -307,6 +307,7 @@ LABEL_SCRIPT = """
 
   // ── رصد توفر الصوت العربي ────────────────────────────────
   var ITEMS={};              // posterPath -> {kind,id}
+  var COMING={};             // posterPath -> لم يصدر بعد
   var AR={};                 // kind:id -> bool
   var Q=[], RUN=0;
   try{ AR=JSON.parse(localStorage.getItem("flixy_ar")||"{}"); }catch(e){ AR={}; }
@@ -317,6 +318,7 @@ LABEL_SCRIPT = """
     var id=obj.id, kind=obj.mediaType||obj.media_type, poster=obj.posterPath||obj.poster_path;
     if(id && poster && (kind==="movie"||kind==="tv")){
       ITEMS[poster]={kind:kind, id:id};
+      if(obj._comingSoon) COMING[poster]=true;
       if(Array.isArray(obj.spokenLanguages)){
         AR[kind+":"+id]=obj.spokenLanguages.some(function(l){ return l.iso_639_1==="ar"; });
         save();
@@ -361,6 +363,15 @@ LABEL_SCRIPT = """
       var card=img.closest('[role="link"]') || img.parentElement.parentElement;
       if(!card || card.querySelector(".flixy-ar-warn")) continue;
       if(AR[key]===undefined){ if(Q.length<40) Q.push(it); continue; }
+      if(COMING[poster] && !card.querySelector(".flixy-soon")){
+        var p2=getComputedStyle(card).position;
+        if(p2==="static") card.style.position="relative";
+        var sn=document.createElement("div");
+        sn.className="flixy-soon";
+        sn.textContent="قريباً";
+        sn.style.cssText="position:absolute;z-index:41;inset-inline-end:6px;top:6px;background:#F0B429;color:#13100E;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;pointer-events:none";
+        card.appendChild(sn);
+      }
       if(AR[key]===false){
         var pos=getComputedStyle(card).position;
         if(pos==="static") card.style.position="relative";
@@ -451,7 +462,35 @@ LABEL_SCRIPT = """
         }
       }).catch(function(){});
   }
+  function comingChip(){
+    var md=location.pathname.match(/^\/(movie|tv)\/(\d+)/);
+    if(!md || document.getElementById("flixy-soon-chip")) return;
+    fetch("/flixy/release?kind="+md[1]+"&tmdb="+md[2],{credentials:"include"})
+      .then(function(r){ return r.ok? r.json(): null; })
+      .then(function(d){
+        if(!d || !d.coming) return;
+        var chip=document.createElement("div");
+        chip.id="flixy-soon-chip";
+        chip.textContent="قريباً · موعد الإصدار "+(d.date||"غير محدد")+" — لا يمكن تجهيزه الآن";
+        chip.style.cssText="margin:10px 0;padding:8px 14px;border-radius:10px;background:#F0B429;color:#13100E;font-size:13px;font-weight:700;display:inline-block";
+        var main=document.querySelector("main")||document.body;
+        main.insertBefore(chip, main.firstElementChild);
+        [].slice.call(document.querySelectorAll("button,a")).forEach(function(b){
+          if((b.textContent||"").trim()==="تجهيز"){ b.style.pointerEvents="none"; b.style.opacity=".45"; b.textContent="لم يصدر بعد"; }
+        });
+      }).catch(function(){});
+  }
   function widgetTick(){
+    var md=location.pathname.match(/^\/(movie|tv)\/(\d+)/);
+    if(md){
+      fetch("/flixy/release?kind="+md[1]+"&tmdb="+md[2],{credentials:"include"})
+        .then(function(r){ return r.ok? r.json(): null; })
+        .then(function(d){
+          if(!d || !d.coming) return;
+          var h=document.getElementById("flixy-progress");
+          if(h){ h.innerHTML='<div style="font-size:13px;opacity:.8">لم يصدر بعد · '+d.date+'</div>'; }
+        }).catch(function(){});
+    }
     var md=location.pathname.match(/^\/(movie|tv)\/(\d+)/);
     if(!md){ var h=document.getElementById("flixy-progress"); if(h) h.remove(); return; }
     widget(md);
@@ -560,7 +599,7 @@ LABEL_SCRIPT = """
       ms.forEach(function(m){ m.addedNodes.forEach(function(n){ fix(n); dirty=true; }); });
       if(dirty){ scan(); }
     }).observe(document.body,{childList:true,subtree:true});
-    scan(); widgetTick();
+    scan(); widgetTick(); comingChip();
     setInterval(function(){ scan(); widgetTick(); }, 5000);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
@@ -695,8 +734,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         parsed = urllib.parse.urlsplit(self.path)
         body = None
         if method in ("POST", "PUT", "PATCH"):
-            length = int(self.headers.get("Content-Length") or 0)
-            body = self.rfile.read(length) if length else b""
+            prefetched = getattr(self, "_prefetched_body", None)
+            if prefetched is not None:
+                body = prefetched
+                self._prefetched_body = None
+            else:
+                length = int(self.headers.get("Content-Length") or 0)
+                body = self.rfile.read(length) if length else b""
 
         if method == "GET" and parsed.path == "/flixy/filters.js":
             try:
@@ -732,7 +776,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         if method == "GET" and parsed.path.startswith("/flixy/"):
             PUBLIC = ("/flixy/tracks", "/flixy/stream", "/flixy/sub", "/flixy/episodes",
-                      "/flixy/resolve", "/flixy/series")
+                      "/flixy/resolve", "/flixy/series", "/flixy/release")
             if parsed.path not in PUBLIC and not self._session_ok():
                 self._json({"error": "auth"}, 401)
                 return
@@ -771,6 +815,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if parsed.path == "/flixy/episodes":
                 q = (urllib.parse.parse_qs(parsed.query).get("q") or [""])[0]
                 self._json(fx.series_episodes(q) if q else {"episodes": []})
+                return
+            if parsed.path == "/flixy/release":
+                _p = urllib.parse.parse_qs(parsed.query)
+                self._json(fx.release_info((_p.get("kind") or ["movie"])[0], (_p.get("tmdb") or [""])[0]))
                 return
             if parsed.path == "/flixy/tracks":
                 params = urllib.parse.parse_qs(parsed.query)
@@ -953,8 +1001,40 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self._proxy("GET")
 
+    def _future_block(self, body: bytes) -> bool:
+        try:
+            payload = json.loads(body.decode() or "{}")
+            media_type = payload.get("mediaType")
+            media_id = payload.get("mediaId")
+            if media_type in ("movie", "tv") and media_id:
+                _key = ""
+                try:
+                    _key = json.load(open("/opt/media-stack/config/jellyseerr/settings.json"))["main"]["apiKey"]
+                except Exception:
+                    _key = ""
+                with urllib.request.urlopen(
+                        urllib.request.Request(f"{UPSTREAM}/api/v1/{media_type}/{media_id}",
+                                               headers={"X-Api-Key": _key}), timeout=20) as resp:
+                    detail = json.loads(resp.read())
+                date = (detail.get("releaseDate") or detail.get("firstAirDate") or "")[:10]
+                import datetime as _dt
+                if date and date > _dt.date.today().isoformat():
+                    self._json({"message": f"لم يصدر بعد — موعد الإصدار {date}"}, 409)
+                    return True
+        except Exception:
+            return False
+        return False
+
     def do_POST(self):
         parsed = urllib.parse.urlsplit(self.path)
+        if parsed.path == "/api/v1/request":
+            length = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(length) if length else b""
+            if self._future_block(body):
+                return
+            self._prefetched_body = body
+            self._proxy("POST")
+            return
         if parsed.path == "/flixy/remove":
             if not self._session_ok():
                 self._json({"error": "auth"}, 401)

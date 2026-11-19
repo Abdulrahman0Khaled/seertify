@@ -878,3 +878,23 @@ def local_subtitle_text(item_id: str, code: str) -> str | None:
     import re as _re
     text = _re.sub(r"(\d\d:\d\d:\d\d),(\d\d\d)", r"\1.\2", text)
     return "WEBVTT\n\n" + text
+
+
+def _seerr_key() -> str:
+    try:
+        return json.load(open("/opt/media-stack/config/jellyseerr/settings.json"))["main"]["apiKey"]
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def release_info(kind: str, tmdb: str) -> dict:
+    try:
+        with urllib.request.urlopen(
+                urllib.request.Request(f"{SEERR}/api/v1/{kind}/{tmdb}",
+                                       headers={"X-Api-Key": _seerr_key()}), timeout=20) as resp:
+            data = json.loads(resp.read())
+        date = (data.get("releaseDate") or data.get("firstAirDate") or "")[:10]
+        import datetime as _dt
+        return {"date": date, "coming": bool(date and date > _dt.date.today().isoformat())}
+    except Exception:  # noqa: BLE001
+        return {"date": "", "coming": False}

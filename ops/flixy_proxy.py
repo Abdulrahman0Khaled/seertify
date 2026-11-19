@@ -654,6 +654,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass
 
 
+
+    def _user_email(self) -> str:
+        cookie = self.headers.get("Cookie") or ""
+        if not cookie:
+            return "anon"
+        try:
+            req = urllib.request.Request(f"{UPSTREAM}/api/v1/auth/me",
+                                         headers={"Cookie": cookie, "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = json.loads(resp.read())
+            return data.get("email") or data.get("displayName") or "anon"
+        except Exception:
+            return "anon"
+
     def _session_ok(self) -> bool:
         cookie = self.headers.get("Cookie") or ""
         return bool(cookie) and fx._seerr_session(cookie) is not None
@@ -815,7 +829,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         if method == "GET" and parsed.path.startswith("/flixy/"):
             PUBLIC = ("/flixy/tracks", "/flixy/stream", "/flixy/sub", "/flixy/episodes",
-                      "/flixy/resolve", "/flixy/series", "/flixy/release")
+                      "/flixy/resolve", "/flixy/series", "/flixy/release", "/flixy/pget", "/flixy/pall")
             if parsed.path not in PUBLIC and not self._session_ok():
                 self._json({"error": "auth"}, 401)
                 return
@@ -854,6 +868,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if parsed.path == "/flixy/episodes":
                 q = (urllib.parse.parse_qs(parsed.query).get("q") or [""])[0]
                 self._json(fx.series_episodes(q) if q else {"episodes": []})
+                return
+            if parsed.path == "/flixy/pget":
+                params = urllib.parse.parse_qs(parsed.query)
+                item = (params.get("item") or [""])[0]
+                self._json(fx.progress_get(self._user_email(), item))
+                return
+            if parsed.path == "/flixy/pall":
+                self._json(fx.progress_all(self._user_email()))
                 return
             if parsed.path == "/flixy/release":
                 _p = urllib.parse.parse_qs(parsed.query)
@@ -1073,6 +1095,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return
             self._prefetched_body = body
             self._proxy("POST")
+            return
+        if parsed.path == "/flixy/psave":
+            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                payload = json.loads((self.rfile.read(length) if length else b"{}").decode() or "{}")
+                fx.progress_set(self._user_email(), str(payload.get("item", "")),
+                                float(payload.get("pos") or 0), float(payload.get("dur") or 0))
+                self._json({"ok": True})
+            except Exception:
+                self._json({"ok": False}, 400)
             return
         if parsed.path == "/flixy/remove":
             if not self._session_ok():

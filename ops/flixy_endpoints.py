@@ -565,12 +565,16 @@ select,button{background:#1c1916;color:var(--paper);border:1px solid #332e29;bor
     <button id="plus">+0.5 ث</button>
     <button id="reset">تصفير</button>
     <span id="off" style="font-size:12px;opacity:.8">0.0 ث</span>
+    <button id="prev">⟶ الحلقة السابقة</button>
+    <button id="next">الحلقة التالية ⟵</button>
     <button id="dl">تحميل على جهازي</button>
+    <div id="resume" style="font-size:12px;opacity:.7;margin-top:6px"></div>
   </div>
 </div>
 <script>
 var q=new URLSearchParams(location.search), item=q.get("item")||"", title=q.get("q")||"";
 var v=document.getElementById("v");
+var curItem="";
 if(title) document.getElementById("ttl").textContent=title;
 document.title=(title||"تشغيل")+" — Flixy";
 function startStream(it){
@@ -658,7 +662,60 @@ function fallback(){
   b.onclick=function(){ v.src="/flixy/tstream?item="+encodeURIComponent(curItem)+"&h=720"; v.play(); b.remove(); };
   document.querySelector(".ctrl").appendChild(b);
 }
-var curItem="";
+// ── حفظ التقدم واستئناف المشاهدة ──
+var saving=false;
+function saveProgress(){
+  if(!curItem || !v.duration) return;
+  saving=true;
+  fetch("/flixy/psave",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({item:curItem,pos:v.currentTime,dur:v.duration})})
+    .catch(function(){}).then(function(){ saving=false; });
+}
+setInterval(function(){ if(!v.paused) saveProgress(); }, 5000);
+window.addEventListener("beforeunload", saveProgress);
+v.addEventListener("pause", saveProgress);
+v.addEventListener("ended", function(){ fetch("/flixy/psave",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({item:curItem,pos:v.duration,dur:v.duration})}); });
+
+function fmt(t){ var m=Math.floor(t/60), s=Math.floor(t%60); return m+":"+String(s).padStart(2,"0"); }
+function resumeFrom(){
+  if(!curItem) return;
+  fetch("/flixy/pget?item="+encodeURIComponent(curItem),{credentials:"include"})
+    .then(function(r){ return r.ok? r.json(): null; })
+    .then(function(d){
+      if(!d || !d.pos || d.pos<15) return;
+      if(!v.duration || d.pos >= v.duration-20) return;
+      window.__resumePos=d.pos;
+      function applyResume(){
+        if(!window.__resumePos) return;
+        try{ v.currentTime=window.__resumePos; }catch(e){}
+        var el=document.getElementById("resume");
+        if(el) el.textContent="تم الاستئناف من "+fmt(window.__resumePos);
+        window.__resumePos=null;
+      }
+      if(v.readyState>=2) applyResume(); else v.addEventListener("canplay", applyResume, {once:true});
+    }).catch(function(){});
+}
+v.addEventListener("loadedmetadata", resumeFrom);
+setTimeout(resumeFrom, 2500);
+
+// ── التنقل بين الحلقات ──
+function seriesCtx(){
+  var m=(title||"").match(/^(.*?)\s*-\s*الحلقة\s*(\d+)/);
+  return m ? {name:m[1], num:parseInt(m[2])} : null;
+}
+function goEpisode(delta){
+  var ctx=seriesCtx(); if(!ctx) return;
+  fetch("/flixy/episodes?q="+encodeURIComponent(ctx.name),{credentials:"include"})
+    .then(function(r){ return r.ok? r.json(): null; })
+    .then(function(d){
+      var eps=(d&&d.episodes)||[];
+      var target=eps.find(function(e){ return e.number===ctx.num+delta; });
+      if(target) location.href="/flixy/play?item="+encodeURIComponent(target.id)+"&q="+encodeURIComponent(ctx.name+" - الحلقة "+target.number);
+    });
+}
+document.getElementById("prev").onclick=function(){ goEpisode(-1); };
+document.getElementById("next").onclick=function(){ goEpisode(1); };
+
 document.getElementById("dl").onclick=function(){ location.href="/flixy/dlq?q="+encodeURIComponent(title); };
 </script></body></html>"""
 
@@ -771,18 +828,37 @@ h1{font-size:20px;margin:0}
 var q=new URLSearchParams(location.search).get("q")||"";
 document.getElementById("ttl").textContent=q||"الحلقات";
 document.title=(q||"الحلقات")+" — Flixy";
-fetch("/flixy/episodes?q="+encodeURIComponent(q),{credentials:"include"})
- .then(r=>r.ok?r.json():{episodes:[]})
- .then(function(d){
+Promise.all([
+  fetch("/flixy/episodes?q="+encodeURIComponent(q),{credentials:"include"}).then(r=>r.ok?r.json():{episodes:[]}),
+  fetch("/flixy/pall",{credentials:"include"}).then(r=>r.ok?r.json():{}).catch(()=>({}))
+]).then(function(res){
+   var d=res[0], prog=res[1]||{};
    var g=document.getElementById("g");
+   var lastWatched=null;
    (d.episodes||[]).forEach(function(e){
      var a=document.createElement("a");
      a.className="ep";
      a.href="/flixy/play?item="+encodeURIComponent(e.id)+"&q="+encodeURIComponent(q+" - الحلقة "+e.number);
-     a.innerHTML='<span class="num">'+e.number+'</span><div><div>'+(e.name||("الحلقة "+e.number))+'</div>'+
-       '<div class="meta">'+(e.hasSubs?"عربي متوفر":"")+'</div></div>';
+     var p=prog[e.id]||null, pct=p&&p.dur?Math.min(100,Math.round(p.pos/p.dur*100)):0;
+     var extra="";
+     if(pct>0 && pct<97){
+       extra='<div style="height:4px;background:#2a2521;border-radius:99px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:#C9FF4E"></div></div>'
+             +'<div class="meta">متابعة من '+(Math.floor(p.pos/60))+':'+String(Math.floor(p.pos%60)).padStart(2,"0")+'</div>';
+       if(!lastWatched || p.ts>lastWatched.ts) lastWatched={id:e.id,num:e.number,ts:p.ts};
+     } else if(pct>=97){
+       extra='<div class="meta" style="color:#C9FF4E">تمت المشاهدة ✓</div>';
+     } else {
+       extra='<div class="meta">'+(e.hasSubs?"عربي متوفر":"")+'</div>';
+     }
+     a.innerHTML='<span class="num">'+e.number+'</span><div style="flex:1"><div>'+(e.name||("الحلقة "+e.number))+'</div>'+extra+'</div>';
      g.appendChild(a);
    });
+   if(lastWatched){
+     var bar=document.createElement("div");
+     bar.style.cssText="grid-column:1/-1;padding:6px 2px";
+     bar.innerHTML='<a href="/flixy/play?item='+encodeURIComponent(lastWatched.id)+'&q='+encodeURIComponent(q+" - الحلقة "+lastWatched.num)+'" style="display:inline-flex;align-items:center;gap:10px;background:#C9FF4E;color:#13100E;font-weight:700;padding:12px 20px;border-radius:12px;text-decoration:none">▶ متابعة الحلقة '+lastWatched.num+'</a>';
+     g.insertBefore(bar, g.firstChild);
+   }
    if(!(d.episodes||[]).length) g.innerHTML='<div style="padding:20px;opacity:.6">لا حلقات.</div>';
  });
 </script></body></html>"""
@@ -898,3 +974,39 @@ def release_info(kind: str, tmdb: str) -> dict:
         return {"date": date, "coming": bool(date and date > _dt.date.today().isoformat())}
     except Exception:  # noqa: BLE001
         return {"date": "", "coming": False}
+
+
+# ── حفظ التقدم ومتابعة المشاهدة ────────────────────────────────
+PROGRESS_FILE = Path("/home/ubuntu/flixy-progress.json")
+
+
+def _load_progress() -> dict:
+    try:
+        return json.loads(PROGRESS_FILE.read_text())
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _save_progress_file(data: dict) -> None:
+    try:
+        PROGRESS_FILE.write_text(json.dumps(data, ensure_ascii=False))
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def progress_set(user: str, item: str, position: float, duration: float) -> None:
+    data = _load_progress()
+    bucket = data.setdefault(user or "anon", {})
+    if duration and position > duration - 20:
+        bucket.pop(item, None)          # اكتمل
+    else:
+        bucket[item] = {"pos": round(position, 1), "dur": round(duration, 1), "ts": int(__import__("time").time())}
+    _save_progress_file(data)
+
+
+def progress_get(user: str, item: str) -> dict:
+    return _load_progress().get(user or "anon", {}).get(item, {})
+
+
+def progress_all(user: str) -> dict:
+    return _load_progress().get(user or "anon", {})

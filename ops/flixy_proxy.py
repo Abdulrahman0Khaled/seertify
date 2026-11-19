@@ -72,9 +72,13 @@ def call_upstream(path: str, headers: dict | None = None) -> dict | None:
         return None
 
 
-def rank_key(item: dict, query: str):
+def rank_key(item: dict, query: str, alias: str = ""):
     titles = [item.get("title") or item.get("name") or "", item.get("originalTitle") or item.get("originalName") or ""]
     q = norm(query)
+    if alias:
+        for title in titles:
+            if norm(title) == norm(alias):
+                return 1
     for title in titles:
         if norm(title) == q:
             return 0
@@ -126,15 +130,17 @@ def smart_search(path: str, query: str, headers: dict | None = None) -> dict:
     results = list(first.get("results") or [])
     seen = {(r.get("mediaType"), r.get("id")) for r in results}
 
+    key = query.strip()
+    extra = []
+    if key in ALIASES:
+        extra.append(ALIASES[key])
     if len(results) < 5:
-        extra = []
-        key = query.strip()
-        if key in ALIASES:
-            extra.append(ALIASES[key])
         latin = translit(key)
         if latin and latin.lower() != key.lower():
             extra.append(latin)
-        for variant in extra + variants(query):
+        extra = extra + variants(query)
+    if extra:
+        for variant in extra:
             data = call_upstream(
                 f"/api/v1/search?query={urllib.parse.quote(variant, safe='')}&page=1", headers
             )
@@ -144,9 +150,15 @@ def smart_search(path: str, query: str, headers: dict | None = None) -> dict:
                     continue
                 seen.add(key)
                 item["_via"] = variant
+                item["_alias"] = 1
                 results.append(item)
 
-    results.sort(key=lambda item: (rank_key(item, query), 0 if "_via" not in item else 1))
+    alias_text = ALIASES.get(query.strip(), "")
+    results.sort(key=lambda item: (
+        rank_key(item, query, alias_text),
+        0 if (alias_text and item.get("mediaType") == "tv") else 1,
+        0 if item.get("_alias") else 1,
+    ))
     return {**first, "results": results[:40], "totalResults": max(first.get("totalResults") or 0, len(results))}
 
 

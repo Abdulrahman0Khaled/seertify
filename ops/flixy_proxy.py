@@ -288,7 +288,7 @@ LABEL_SCRIPT = """
           host.innerHTML='<div style="display:flex;align-items:center;justify-content:center;padding:6px 0 12px">'
             +'<a href="https://watchflixy.qutb.dev/web/#/search?query=' + encodeURIComponent(d.title||"") + '" target="_blank" rel="noopener" '
             +'style="width:84px;height:84px;border-radius:50%;background:#C9FF4E;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.55)">'
-            +'<i style="width:0;height:0;border-inline-start:24px solid #13100E;border-top:15px solid transparent;border-bottom:15px solid transparent;display:block;margin-inline-start:7px"></i></a></div>'
+            +'<i style="width:0;height:0;border-left:24px solid #13100E;border-top:15px solid transparent;border-bottom:15px solid transparent;display:block;margin-left:7px;direction:ltr"></i></a></div>'
             +'<div style="text-align:center;font-size:12px;opacity:.7;margin-bottom:10px">جاهز — اضغط للتشغيل</div>'
             +'<div style="display:flex;gap:8px;justify-content:center">'
             +'<a href="/flixy/dl?kind='+md[1]+'&tmdb='+md[2]+'" style="font-size:11px;padding:6px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.25);color:#F5F0E4;text-decoration:none">تحميل</a>'

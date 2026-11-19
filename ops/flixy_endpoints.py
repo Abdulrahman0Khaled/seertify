@@ -194,3 +194,51 @@ self.addEventListener("fetch", e=>{
   e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||caches.match("/flixy/offline"))));
 });
 """
+
+
+# ── التحميل بجودة مناسبة للجوال (تحويل على الخادم) ──────────────
+_JF = {"token": "", "at": 0.0}
+JELLYFIN = "http://127.0.0.1:8096"
+
+
+def jf_token(force: bool = False) -> str:
+    import time as _t
+    if not force and _JF["token"] and _t.time() - _JF["at"] < 1800:
+        return _JF["token"]
+    body = json.dumps({
+        "Username": ENV.get("JELLYFIN_ADMIN_USER", "admin"),
+        "Pw": ENV.get("JELLYFIN_ADMIN_PASS", ""),
+    }).encode()
+    req = urllib.request.Request(
+        f"{JELLYFIN}/Users/AuthenticateByName", data=body, method="POST",
+        headers={"Content-Type": "application/json",
+                 "Authorization": 'MediaBrowser Client="flixy", Device="proxy", DeviceId="flixy-proxy", Version="1.0"'},
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        token = json.loads(resp.read())["AccessToken"]
+    _JF.update(token=token, at=_t.time())
+    return token
+
+
+def jf_find_item(title: str) -> str | None:
+    """يبحث عن معرّف العنصر في Jellyfin بعنوان الفيلم."""
+    token = jf_token()
+    clean = re.sub(r"\(\d{4}\)", "", title or "").strip()
+    term = urllib.parse.quote(clean[:60])
+    req = urllib.request.Request(
+        f"{JELLYFIN}/Items?Recursive=true&IncludeItemTypes=Movie,Episode&Limit=3&SearchTerm={term}",
+        headers={"Authorization": f'MediaBrowser Client="flixy", Device="proxy", Version="1.0", Token="{token}"'},
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        items = json.loads(resp.read()).get("Items", [])
+    return items[0]["Id"] if items else None
+
+
+def transcode_url(item_id: str, quality: str) -> str:
+    height = "720" if quality == "720" else "1080"
+    bitrate = "1800000" if quality == "720" else "4000000"
+    token = jf_token()
+    return (
+        f"{JELLYFIN}/videos/{item_id}/stream.mp4?static=false&videoCodec=h264&audioCodec=aac"
+        f"&maxHeight={height}&videoBitrate={bitrate}&audioBitrate=128000&api_key={token}"
+    )

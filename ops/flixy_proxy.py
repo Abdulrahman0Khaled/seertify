@@ -140,7 +140,7 @@ JF_SCRIPT = """
 LABEL_SCRIPT = """
 <script>
 (function(){
-  var EXACT={"طلب":"تجهيز","طلبات":"تجهيزات","الطلبات":"التجهيزات","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"تجهيزاتي"};
+  var EXACT={"طلب":"تجهيز","طلبات":"المكتبة","الطلبات":"المكتبة","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"مكتبتي","التجهيزات":"المكتبة"};
   var SUBS=[["Jellyseerr","Flixy"],["Jellyfin","Flixy"],["jellyseerr","Flixy"],["jellyfin","Flixy"],["Seerr","Flixy"],["seerr","Flixy"]];
   function fix(node){
     if(node.nodeType===3){
@@ -277,7 +277,8 @@ LABEL_SCRIPT = """
           host.innerHTML='<div style="font-size:13px;opacity:.8;margin-bottom:8px">جاهز للمشاهدة</div>'
             +'<a href="https://watchflixy.qutb.dev/web/#/details?id=&search=' + encodeURIComponent(d.title||"") + '" target="_blank" rel="noopener" '
             +'style="display:inline-block;background:#C9FF4E;color:#13100E;font-weight:700;padding:8px 16px;border-radius:10px;text-decoration:none;margin-inline-end:8px">تشغيل</a>'
-            +'<a href="/flixy/dl?kind='+md[1]+'&tmdb='+md[2]+'" style="display:inline-block;border:1px solid rgba(255,255,255,.25);color:#F5F0E4;padding:8px 16px;border-radius:10px;text-decoration:none">تحميل للجهاز</a>';
+            +'<a href="/flixy/dl?kind='+md[1]+'&tmdb='+md[2]+'" style="display:inline-block;border:1px solid rgba(255,255,255,.25);color:#F5F0E4;padding:8px 16px;border-radius:10px;text-decoration:none;margin-inline-end:8px">تحميل للجهاز</a>'
+            +'<a href="/flixy/dl?kind='+md[1]+'&tmdb='+md[2]+'&q=1080" style="display:inline-block;border:1px solid rgba(255,255,255,.25);color:#F5F0E4;padding:8px 16px;border-radius:10px;text-decoration:none">تحميل 1080p للجوال</a>';
         } else {
           host.innerHTML='<div style="font-size:13px;opacity:.6">لم يبدأ التجهيز بعد — اضغط «تجهيز».</div>';
         }
@@ -344,6 +345,27 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
+    def _stream_url(self, url: str, filename: str):
+        req = urllib.request.Request(url)
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                self.send_response(200)
+                self.send_header("Content-Type", resp.headers.get("Content-Type", "video/mp4"))
+                self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+                length = resp.headers.get("Content-Length")
+                if length:
+                    self.send_header("Content-Length", length)
+                self.end_headers()
+                while True:
+                    chunk = resp.read(262144)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except Exception:
+            self._json({"error": "transcode-failed"}, 502)
 
     def _serve_range(self, path: str, filename: str):
         size = os.path.getsize(path)
@@ -414,6 +436,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return
             if parsed.path == "/flixy/dl":
                 kind, tmdb = fx._tmdb_param(parsed.query)
+                params = urllib.parse.parse_qs(parsed.query)
+                quality = (params.get("q") or [""])[0]
+                if quality in ("720", "1080"):
+                    payload = fx.progress_payload(kind, tmdb)
+                    item_id = fx.jf_find_item(payload.get("title") or "")
+                    if not item_id:
+                        self._json({"error": "not-indexed-yet"}, 404)
+                        return
+                    name = f"Flixy-{tmdb}-{quality}p.mp4"
+                    self._stream_url(fx.transcode_url(item_id, quality), name)
+                    return
                 path = fx.file_path(kind, tmdb)
                 if not path or not os.path.exists(path):
                     self._json({"error": "not-ready"}, 404)

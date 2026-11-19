@@ -2,8 +2,8 @@
 """حارس مساحة Flixy — يحرّر القرص بحذف الأقدم استخداماً أولاً.
 
 السياسة (بترتيب صارم):
-  1. إذا كانت المساحة الحرة أعلى من الحد الآمن → لا شيء.
-  2. إذا امتلأ التخزين → احذف المحتوى الذي شاهده أحدهم، الأقدم مشاهدةً أولاً.
+  1. إذا كان المستخدم أقل من الحصة (100 GB) → لا شيء إطلاقاً.
+  2. عند بلوغ الحصة → احذف المحتوى الذي شاهده أحدهم، الأقدم مشاهدةً أولاً.
   3. إذا لم يوجد محتوى مشاهَد → احذف الأقدم إضافةً (تاريخ الإضافة).
 يتوقف فوراً عند بلوغ المساحة المستهدفة، ويكتب كل عملية في سجل.
 
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 import urllib.request
@@ -24,8 +25,8 @@ ENV_PATH = Path("/opt/media-stack/.env")
 LOG_PATH = Path("/home/ubuntu/logs/flixy-cleanup.log")
 MEDIA_ROOT = Path("/opt/media-stack/data/media")
 
-FREE_FLOOR_GB = 25      # ابدأ التنظيف تحت هذا الحد
-FREE_TARGET_GB = 40     # توقف عند بلوغ هذا الحد
+QUOTA_GB = float(os.environ.get("FLIXY_QUOTA_GB", "100"))   # المساحة المخصصة لهذا النظام
+TARGET_GB = QUOTA_GB * 0.88                                 # عند بلوغ الحصة، احذف حتى تنزل لهذا الحد
 MAX_DELETIONS = 5       # سقف لكل تشغيل (حماية من الحذف الجماعي)
 
 
@@ -88,6 +89,17 @@ def jellyfin_played() -> dict[str, str]:
     return out
 
 
+def dir_size_gb(root: Path) -> float:
+    total = 0
+    for dirpath, _dirnames, filenames in os.walk(root):
+        for name in filenames:
+            try:
+                total += os.path.getsize(os.path.join(dirpath, name))
+            except OSError:
+                pass
+    return total / 1024 ** 3
+
+
 def candidates(creds: dict[str, str]) -> list[dict]:
     played = {}
     try:
@@ -133,12 +145,12 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true", help="حذف فعلي (بدونها: محاكاة)")
     args = parser.parse_args()
 
-    usage = shutil.disk_usage(MEDIA_ROOT)
-    free_gb = usage.free / 1024**3
-    log(f"start free={free_gb:.1f}GB apply={args.apply}")
+    used_gb = dir_size_gb(MEDIA_ROOT)
+    free_gb = shutil.disk_usage(MEDIA_ROOT).free / 1024**3
+    log(f"start used={used_gb:.1f}GB/{QUOTA_GB}GB free_host={free_gb:.1f}GB apply={args.apply}")
 
-    if free_gb >= FREE_FLOOR_GB:
-        log("no-action space-ok")
+    if used_gb < QUOTA_GB:
+        log("no-action quota-ok")
         return 0
 
     creds = env()
@@ -150,7 +162,7 @@ def main() -> int:
     freed = 0.0
     deleted = 0
     for row in rows:
-        if free_gb + freed >= FREE_TARGET_GB or deleted >= MAX_DELETIONS:
+        if used_gb - freed <= TARGET_GB or deleted >= MAX_DELETIONS:
             break
         size_gb = (row["size"] or 0) / 1024**3
         marker = "PLAYED" if row["played"] else "UNSEEN"
@@ -159,9 +171,9 @@ def main() -> int:
         freed += size_gb
         deleted += 1
         if args.apply:
-            free_gb = shutil.disk_usage(MEDIA_ROOT).free / 1024**3
+            used_gb = dir_size_gb(MEDIA_ROOT)
 
-    log(f"done deleted={deleted} freed~{freed:.1f}GB free_now={free_gb:.1f}GB")
+    log(f"done deleted={deleted} freed~{freed:.1f}GB used_now={used_gb:.1f}GB")
     if args.apply and deleted:
         log("note jellyfin-triggers-scan-automatically (Radarr/Sonarr notify it)")
     return 0

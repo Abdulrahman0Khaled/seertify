@@ -115,6 +115,28 @@ LOGO_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160" role
   <text x="10" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="120" font-weight="600" fill="#FFFFFF" letter-spacing="1">Flixy</text>
   <circle cx="352" cy="104" r="16" fill="#C9FF4E"/>
 </svg>"""
+JF_SCRIPT = """
+<script>
+(function(){
+  var EXACT={"Jellyfin":"Flixy","jellyfin":"Flixy","Please sign in":"مرحباً بك في Flixy"};
+  function fix(n){
+    if(n.nodeType===3){
+      var t=n.nodeValue,o=t,k=t.trim();
+      if(EXACT[k]) o=t.replace(k,EXACT[k]);
+      else if(t.indexOf("Jellyfin")>-1) o=t.split("Jellyfin").join("Flixy");
+      if(o!==t) n.nodeValue=o;
+    } else if(n.nodeType===1 && !/^(SCRIPT|STYLE)$/.test(n.tagName)){
+      for(var i=0;i<n.childNodes.length;i++) fix(n.childNodes[i]);
+    }
+  }
+  function boot(){
+    fix(document.body);
+    new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fix);});}).observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
+})();
+</script>
+""".encode("utf-8")
 LABEL_SCRIPT = """
 <script>
 (function(){
@@ -357,6 +379,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return
                 remaining -= len(chunk)
 
+    def _upstream(self) -> tuple[str, bytes]:
+        host = (self.headers.get("Host") or "").lower()
+        if host.startswith("watchflixy") or host.startswith("watch.flixy"):
+            return "http://127.0.0.1:8096", JF_SCRIPT
+        return UPSTREAM, LABEL_SCRIPT
+
     def _proxy(self, method: str):
         parsed = urllib.parse.urlsplit(self.path)
         body = None
@@ -425,24 +453,42 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.wfile.write(data)
                 return
 
-        req = urllib.request.Request(UPSTREAM + self.path, data=body, method=method)
+        upstream, script = self._upstream()
+        req = urllib.request.Request(upstream + self.path, data=body, method=method)
         for key, value in self.headers.items():
             # لا نطلب ضغطاً من الخلف: نحتاج جسم HTML صريحاً لحقن سكربت التسمية
             if key.lower() not in HOP | {"accept-encoding"}:
                 req.add_header(key, value)
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                content = resp.read()
+            with urllib.request.urlopen(req, timeout=120) as resp:
                 ctype = resp.headers.get("Content-Type", "")
                 if method == "GET" and "text/html" in ctype:
-                    content = content.replace(b"</body>", LABEL_SCRIPT + b"</body>", 1)
-                self.send_response(resp.status)
-                for key, value in resp.headers.items():
-                    if key.lower() not in HOP:
-                        self.send_header(key, value)
-                self.send_header("Content-Length", str(len(content)))
-                self.end_headers()
-                self.wfile.write(content)
+                    content = resp.read().replace(b"</body>", script + b"</body>", 1)
+                    self.send_response(resp.status)
+                    for key, value in resp.headers.items():
+                        if key.lower() not in HOP:
+                            self.send_header(key, value)
+                    self.send_header("Content-Length", str(len(content)))
+                    self.end_headers()
+                    self.wfile.write(content)
+                else:
+                    # بث مباشر للفيديو والملفات الكبيرة بدل تحميلها كاملة في الذاكرة
+                    self.send_response(resp.status)
+                    for key, value in resp.headers.items():
+                        if key.lower() not in HOP:
+                            self.send_header(key, value)
+                    length = resp.headers.get("Content-Length")
+                    if length:
+                        self.send_header("Content-Length", length)
+                    self.end_headers()
+                    try:
+                        while True:
+                            chunk = resp.read(262144)
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                    except (BrokenPipeError, ConnectionResetError):
+                        return
         except urllib.error.HTTPError as exc:
             content = exc.read()
             self.send_response(exc.code)

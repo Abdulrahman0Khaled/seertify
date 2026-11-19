@@ -619,7 +619,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", "video/mp4")
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(length))
-        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        import urllib.parse as _up
+        ascii_name = (filename.encode("ascii", "ignore").decode() or "flixy-download").replace('"', "")
+        self.send_header(
+            "Content-Disposition",
+            f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{_up.quote(filename)}",
+        )
         if partial:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         self.end_headers()
@@ -726,11 +731,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return
             if parsed.path == "/flixy/dlq":
                 q = (urllib.parse.parse_qs(parsed.query).get("q") or [""])[0]
-                url = fx.jf_original_file(q)
-                if not url:
+                path = fx.jf_item_file(q)
+                if not path or not os.path.exists(path):
                     self._json({"error": "not-found"}, 404)
                     return
-                self._relay(url, attachment=(q or "flixy") + ".mkv")
+                safe = (q or "flixy") + os.path.splitext(path)[1]
+                self._serve_range(path, safe)
                 return
             if parsed.path == "/flixy/progress":
                 kind, tmdb = fx._tmdb_param(parsed.query)

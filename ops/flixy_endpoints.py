@@ -628,8 +628,30 @@ def jf_subtitle_url(item_id: str, msid: str, index: str) -> str:
     return f"{JELLYFIN}/Videos/{item_id}/{msid}/Subtitles/{index}/Stream.vtt?api_key={token}"
 
 
-def jf_original_file(title: str) -> str | None:
+def jf_item_file(title: str) -> str | None:
+    """مسار الملف على قرص السيرفر عبر Jellyfin PlaybackInfo."""
     item_id = jf_find_item(title)
     if not item_id:
         return None
-    return jf_item_stream(item_id)
+    token = jf_token()
+    uid = _jf_user_id(token)
+    req = urllib.request.Request(
+        f"{JELLYFIN}/Items/{item_id}/PlaybackInfo?UserId={uid}",
+        headers={"Authorization": f'MediaBrowser Client="flixy", Device="proxy", Version="1.0", Token="{token}"'},
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        info = json.loads(resp.read())
+    sources = info.get("MediaSources") or []
+    if not sources:
+        return None
+    path = sources[0].get("Path") or ""
+    return host_path(path) if path else None
+
+
+def jf_original_file(title: str) -> str | None:
+    """رابط تنزيل أصلي (attachment) من Jellyfin للعنوان المطلوب."""
+    item_id = jf_find_item(title)
+    if not item_id:
+        return None
+    token = jf_token()
+    return f"{PUBLIC_JF}/Items/{item_id}/Download?api_key={token}"

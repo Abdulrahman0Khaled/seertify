@@ -123,6 +123,35 @@ def translit(text: str) -> str:
     return " ".join("".join(out).split())
 
 
+
+def _today_iso() -> str:
+    import datetime as _dt
+    return _dt.date.today().isoformat()
+
+
+def filter_future(payload) -> None:
+    """يحذف الأعمال التي لم تصدر بعد من نتائج الاكتشاف والبحث."""
+    if not isinstance(payload, dict):
+        return
+    results = payload.get("results")
+    if not isinstance(results, list):
+        return
+    today = _today_iso()
+    kept = []
+    for item in results:
+        if not isinstance(item, dict):
+            kept.append(item)
+            continue
+        date = item.get("releaseDate") or item.get("firstAirDate") or ""
+        if date and date[:10] > today:
+            continue
+        title = (item.get("title") or item.get("name") or "").strip().lower()
+        if title.startswith("untitled") or title.startswith("tba"):
+            continue
+        kept.append(item)
+    payload["results"] = kept
+
+
 def smart_search(path: str, query: str, headers: dict | None = None) -> dict:
     first = call_upstream(path, headers)
     if not first:
@@ -153,13 +182,16 @@ def smart_search(path: str, query: str, headers: dict | None = None) -> dict:
                 item["_alias"] = 1
                 results.append(item)
 
+    filter_future(first)
     alias_text = ALIASES.get(query.strip(), "")
     results.sort(key=lambda item: (
         rank_key(item, query, alias_text),
         0 if (alias_text and item.get("mediaType") == "tv") else 1,
         0 if item.get("_alias") else 1,
     ))
-    return {**first, "results": results[:40], "totalResults": max(first.get("totalResults") or 0, len(results))}
+    final = {**first, "results": results[:40], "totalResults": max(first.get("totalResults") or 0, len(results))}
+    filter_future(final)
+    return final
 
 
 LOGO_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160" role="img" aria-label="Flixy">
@@ -864,7 +896,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
                 ctype = resp.headers.get("Content-Type", "")
-                if method == "GET" and "text/html" in ctype:
+                if method == "GET" and ("application/json" in ctype) and ("/api/v1/" in parsed.path):
+                    content = resp.read()
+                    try:
+                        payload = json.loads(content.decode())
+                        filter_future(payload)
+                        content = json.dumps(payload, ensure_ascii=False).encode()
+                    except Exception:
+                        pass
+                    self.send_response(resp.status)
+                    for key, value in resp.headers.items():
+                        if key.lower() not in HOP:
+                            self.send_header(key, value)
+                    self.send_header("Content-Length", str(len(content)))
+                    self.end_headers()
+                    self.wfile.write(content)
+                elif method == "GET" and "text/html" in ctype:
                     content = resp.read().replace(b"</body>", script + b"</body>", 1)
                     self.send_response(resp.status)
                     for key, value in resp.headers.items():

@@ -87,6 +87,38 @@ def rank_key(item: dict, query: str):
     return 3
 
 
+
+# مرادفات عربية شائعة للعناوين (كما يكتبها المستخدم) -> الاسم الرسمي
+ALIASES = {
+    "بليشت": "Peaky Blinders", "بيكي بلايندرز": "Peaky Blinders", "بيكي بلايندر": "Peaky Blinders",
+    "بليتش": "Bleach", "المنتقمون": "Avengers", "بين النجوم": "Interstellar",
+    "حرب النجوم": "Star Wars", "العراب": "The Godfather", "لعبة الحبار": "Squid Game",
+    "بيت التنين": "House of the Dragon", "صراع العروش": "Game of Thrones",
+    "بريكينغ باد": "Breaking Bad", "بريكنغ باد": "Breaking Bad", "الطبيب المعجزة": "The Good Doctor",
+    "الموتى السائرون": "The Walking Dead", "غريب": "Stranger Things", "شيرنوبل": "Chernobyl",
+    "الفيلم": "The Movie", "سبايدرمان": "Spider-Man", "باتمان": "Batman", "سوبرمان": "Superman",
+    "فينوم": "Venom", "جوكر": "Joker", "افاتار": "Avatar", "أفاتار": "Avatar",
+}
+
+AR2LAT = {"ا": "a", "أ": "a", "إ": "a", "آ": "a", "ب": "b", "ت": "t", "ث": "th", "ج": "j",
+          "ح": "h", "خ": "kh", "د": "d", "ذ": "dh", "ر": "r", "ز": "z", "س": "s", "ش": "sh",
+          "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "", "غ": "gh", "ف": "f", "ق": "q",
+          "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "و": "w", "ي": "y", "ى": "a",
+          "ة": "a", "ء": "", "ئ": "e", "ؤ": "o"}
+
+
+def translit(text: str) -> str:
+    out = []
+    for ch in text:
+        if ch in AR2LAT:
+            out.append(AR2LAT[ch])
+        elif ch.isalnum() or ch in " -'":
+            out.append(ch)
+        else:
+            out.append("")
+    return " ".join("".join(out).split())
+
+
 def smart_search(path: str, query: str, headers: dict | None = None) -> dict:
     first = call_upstream(path, headers)
     if not first:
@@ -95,7 +127,14 @@ def smart_search(path: str, query: str, headers: dict | None = None) -> dict:
     seen = {(r.get("mediaType"), r.get("id")) for r in results}
 
     if len(results) < 5:
-        for variant in variants(query):
+        extra = []
+        key = query.strip()
+        if key in ALIASES:
+            extra.append(ALIASES[key])
+        latin = translit(key)
+        if latin and latin.lower() != key.lower():
+            extra.append(latin)
+        for variant in extra + variants(query):
             data = call_upstream(
                 f"/api/v1/search?query={urllib.parse.quote(variant, safe='')}&page=1", headers
             )

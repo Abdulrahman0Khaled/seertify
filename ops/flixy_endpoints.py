@@ -106,6 +106,17 @@ def progress_payload(kind: str, tmdb: int) -> dict:
     return result
 
 
+MOUNTS = {"/data/media": "/opt/media-stack/data/media", "/data/torrents": "/opt/media-stack/data/torrents"}
+
+
+def host_path(path: str) -> str:
+    """يحوّل مسار الحاوية إلى مسار السيرفر الحقيقي."""
+    for inside, outside in MOUNTS.items():
+        if path.startswith(inside):
+            return outside + path[len(inside):]
+    return path
+
+
 def file_path(kind: str, tmdb: int) -> str | None:
     base, key = _arr(kind)
     headers = {"X-Api-Key": key}
@@ -116,12 +127,12 @@ def file_path(kind: str, tmdb: int) -> str | None:
                 return None
             movie_id = rows[0]["id"]
             files = _get(f"{base}/api/v3/moviefile?movieId={movie_id}", headers)
-            return files[0].get("path") if files else None
+            return host_path(files[0].get("path")) if files else None
         rows = _get(f"{base}/api/v3/series?tvdbId={tmdb}", headers)
         if not rows:
             return None
         episodes = _get(f"{base}/api/v3/episodefile?seriesId={rows[0]['id']}", headers)
-        return episodes[0].get("path") if episodes else None
+        return host_path(episodes[0].get("path")) if episodes else None
     except Exception:  # noqa: BLE001
         return None
 

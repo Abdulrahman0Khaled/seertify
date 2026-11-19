@@ -1,89 +1,43 @@
 {
-  "ran_at": "2026-11-18T02:07:52+00:00",
+  "ran_at": "2026-11-18T23:42:27+00:00",
   "fields": {
-    "ai": 136,
-    "software": 137,
-    "data": 107,
-    "design": 108,
-    "marketing": 102,
-    "accounting": 141,
-    "hr": 110,
-    "sales": 153,
-    "admin": 120,
-    "customer-service": 135,
-    "health": 107,
-    "education": 112,
-    "engineering": 159,
-    "legal": 92,
-    "logistics": 120,
-    "project-management": 99,
-    "hospitality": 142,
-    "retail": 104,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1204
+    "devops": 9,
+    "security": 6,
+    "data": 11,
+    "software": 4,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 42
   },
-  "queries": 449,
-  "written": 3388,
-  "failures": 2,
-  "archive_total": 7432,
-  "state": "degraded",
-  "found": 3388,
-  "successful": 447,
+  "queries": 122,
+  "written": 72,
+  "failures": 0,
+  "archive_total": 7494,
+  "state": "ok",
+  "found": 72,
+  "successful": 122,
   "storage_failures": 0,
-  "attempted": 449,
-  "skipped": 111,
+  "attempted": 122,
+  "skipped": 0,
   "sources": {
-    "freehire": {
-      "attempted": 112,
-      "successful": 112,
-      "found": 1892,
-      "failures": 0,
-      "skipped": 0,
-      "state": "ok",
-      "reason": ""
-    },
-    "linkedin": {
-      "attempted": 112,
-      "successful": 112,
-      "found": 1120,
+    "jadarat": {
+      "attempted": 61,
+      "successful": 61,
+      "found": 10,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
       "reason": ""
     },
     "tanqeeb": {
-      "attempted": 112,
-      "successful": 111,
-      "found": 307,
-      "failures": 1,
-      "skipped": 0,
-      "state": "degraded",
-      "reason": "SOURCE_TIMEOUT"
-    },
-    "bayt": {
-      "attempted": 1,
-      "successful": 0,
-      "found": 0,
-      "failures": 1,
-      "skipped": 111,
-      "state": "failed",
-      "reason": "SOURCE_CONFIGURATION"
-    },
-    "jadarat": {
-      "attempted": 112,
-      "successful": 112,
-      "found": 69,
+      "attempted": 61,
+      "successful": 61,
+      "found": 62,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
       "reason": ""
     }
   },
-  "blocked_providers": {
-    "bayt": {
-      "code": "SOURCE_CONFIGURATION",
-      "status": 503
-    }
-  },
-  "completed_at": "2026-11-18T02:31:26+00:00",
-  "last_success": 1794969086.443412
+  "blocked_providers": {},
+  "completed_at": "2026-11-18T23:48:03+00:00",
+  "last_success": 1795045683.197741
 }

@@ -141,7 +141,7 @@ LABEL_SCRIPT = """
 <script>
 (function(){
   var EXACT={"طلب":"تجهيز","طلبات":"المكتبة","الطلبات":"المكتبة","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"مكتبتي","التجهيزات":"المكتبة"};
-  var SUBS=[["Jellyseerr","Flixy"],["Jellyfin","Flixy"],["jellyseerr","Flixy"],["jellyfin","Flixy"],["Seerr","Flixy"],["seerr","Flixy"]];
+  var SUBS=[["نسخة مستقرة","Flixy"],["النسخة المستقرة","Flixy"],["الإصدار المستقر","Flixy"],["Jellyseerr","Flixy"],["Jellyfin","Flixy"],["jellyseerr","Flixy"],["jellyfin","Flixy"],["Seerr","Flixy"],["seerr","Flixy"]];
   function fix(node){
     if(node.nodeType===3){
       var t=node.nodeValue, out=t, k=t.trim();
@@ -229,9 +229,14 @@ LABEL_SCRIPT = """
     if(AR[key]!==false) return;
     if(document.querySelector(".flixy-ar-detail")) return;
     var host=document.querySelector("main")||document.body;
-    var d=note("هذا المحتوى لا يوفر صوتاً عربياً — الترجمة العربية تُجلب تلقائياً عند التجهيز");
+    if(localStorage.getItem("flixy_ar_hide")==="1") return;
+    var d=note("بدون صوت عربي · الترجمة العربية تُضاف تلقائياً");
     d.className="flixy-ar-warn flixy-ar-detail";
-    d.style.position="static"; d.style.display="inline-block"; d.style.margin="8px 0";
+    d.style.position="static"; d.style.display="inline-flex"; d.style.alignItems="center"; d.style.gap="8px";
+    d.style.margin="6px 0"; d.style.fontSize="12px"; d.style.opacity=".9"; d.style.pointerEvents="auto";
+    var x=document.createElement("span"); x.textContent="✕"; x.style.cssText="cursor:pointer;opacity:.7";
+    x.onclick=function(e){ e.stopPropagation(); localStorage.setItem("flixy_ar_hide","1"); d.remove(); };
+    d.appendChild(x);
     host.insertBefore(d, host.firstChild);
   }
   function prefetch(){
@@ -261,18 +266,24 @@ LABEL_SCRIPT = """
     if(!host){
       host=document.createElement("div");
       host.id="flixy-progress";
-      host.style.cssText="margin:14px 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);max-width:520px";
-      var anchor=document.querySelector("main")||document.body;
-      anchor.insertBefore(host, anchor.firstChild ? anchor.firstChild.nextSibling : null);
+      host.style.cssText="margin:16px 0;padding:16px 18px;border-radius:16px;background:#171412;border:1px solid #2b2622;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:520px;position:relative;z-index:5";
+      var main=document.querySelector("main")||document.body;
+      var heads=[].slice.call(main.querySelectorAll("h2,h3,div,span")).filter(function(e){
+        return (e.textContent||"").trim()==="نظرة عامة" && e.children.length===0;
+      });
+      if(heads.length){ heads[0].parentElement.insertBefore(host, heads[0]); }
+      else { main.insertBefore(host, main.firstElementChild); }
     }
     fetch("/flixy/progress?kind="+md[1]+"&tmdb="+md[2],{credentials:"include"})
       .then(function(r){ return r.ok? r.json(): null; })
       .then(function(d){
         if(!d) return;
         if(d.status==="downloading"){
-          host.innerHTML='<div style="font-size:13px;opacity:.75;margin-bottom:6px">جاري التجهيز · '+d.percent+'% · متبقٍ '+fmtEta(d.eta)+'</div>'
-            +'<div style="height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+d.percent+'%;background:#C9FF4E"></div></div>'
-            +'<div style="font-size:12px;opacity:.55;margin-top:6px">المتبقي '+fmtGB(d.sizeLeft)+'</div>';
+          host.innerHTML='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">'
+            +'<span style="font-size:13px;opacity:.75">جاري التجهيز</span>'
+            +'<span style="font-size:22px;font-weight:700;color:#C9FF4E">'+d.percent+'%</span></div>'
+            +'<div style="height:10px;background:#2c2824;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+d.percent+'%;background:#C9FF4E;border-radius:99px"></div></div>'
+            +'<div style="display:flex;justify-content:space-between;font-size:12px;opacity:.7;margin-top:8px"><span>متبقٍ '+fmtEta(d.eta)+'</span><span>'+fmtGB(d.sizeLeft)+'</span></div>';
         } else if(d.status==="available"){
           host.innerHTML='<div style="font-size:13px;opacity:.8;margin-bottom:8px">جاهز للمشاهدة</div>'
             +'<a href="https://watchflixy.qutb.dev/web/#/details?id=&search=' + encodeURIComponent(d.title||"") + '" target="_blank" rel="noopener" '
@@ -291,6 +302,21 @@ LABEL_SCRIPT = """
   }
 
   // رابط الوصول إلى منصة الأوفلاين
+  var libTries=0;
+  function routeLibrary(){
+    if(document.getElementById("flixy-lib-routed")) return;
+    var links=[].slice.call(document.querySelectorAll("a[href]"));
+    for(var i=0;i<links.length;i++){
+      var txt=(links[i].textContent||"").trim(), href=links[i].getAttribute("href")||"";
+      if(txt==="المكتبة" || href==="/requests"){
+        links[i].setAttribute("href","/flixy/library");
+        links[i].addEventListener("click",function(e){ e.preventDefault(); location.href="/flixy/library"; });
+        var d=document.createElement("span"); d.id="flixy-lib-routed"; document.body.appendChild(d);
+        return;
+      }
+    }
+    if(libTries++<12) setTimeout(routeLibrary,1000);
+  }
   function offlineLink(){
     if(document.getElementById("flixy-offline-link")) return;
     var a=document.createElement("a");
@@ -300,17 +326,29 @@ LABEL_SCRIPT = """
     a.style.cssText="position:fixed;inset-inline-start:16px;bottom:16px;z-index:60;background:#13100E;color:#C9FF4E;border:1px solid rgba(201,255,78,.45);padding:9px 14px;border-radius:999px;font-size:13px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35)";
     document.body.appendChild(a);
   }
+  function loadFilters(){
+    if(!/^\/(movies|tv)?\/?$/.test(location.pathname)) return;
+    if(document.getElementById("flixy-filters-js")) return;
+    fetch("/api/v1/auth/me",{credentials:"include"}).then(function(r){
+      if(!r.ok) return;
+      var s=document.createElement("script");
+      s.id="flixy-filters-js"; s.src="/flixy/filters.js";
+      document.body.appendChild(s);
+    }).catch(function(){});
+  }
   function boot(){
     fix(document.body);
     offlineLink();
+    routeLibrary();
+    loadFilters();
     prefetch();
     new MutationObserver(function(ms){
       var dirty=false;
       ms.forEach(function(m){ m.addedNodes.forEach(function(n){ fix(n); dirty=true; }); });
-      if(dirty){ scan(); detailNotice(); }
+      if(dirty){ scan(); }
     }).observe(document.body,{childList:true,subtree:true});
-    scan(); detailNotice(); widgetTick();
-    setInterval(function(){ scan(); detailNotice(); widgetTick(); }, 5000);
+    scan(); widgetTick();
+    setInterval(function(){ scan(); widgetTick(); }, 5000);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
 })();
@@ -414,6 +452,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(length) if length else b""
 
+        if method == "GET" and parsed.path == "/flixy/filters.js":
+            try:
+                with open("/home/ubuntu/ai-job-search/ops/flixy_filters.js", "rb") as handle:
+                    data = handle.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            except OSError:
+                self._json({"error": "missing"}, 404)
+            return
+
         if method == "GET" and parsed.path.startswith("/flixy/"):
             if not self._session_ok():
                 self._json({"error": "auth"}, 401)
@@ -427,6 +478,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     except Exception:
                         seerr_key = ""
                 self._json(payload)
+                return
+            if parsed.path == "/flixy/library.json":
+                self._json(fx.library_payload())
+                return
+            if parsed.path == "/flixy/library":
+                self._text(fx.LIBRARY_HTML)
                 return
             if parsed.path == "/flixy/offline":
                 self._text(fx.OFFLINE_HTML)

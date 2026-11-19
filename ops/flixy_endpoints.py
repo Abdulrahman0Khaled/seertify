@@ -242,3 +242,119 @@ def transcode_url(item_id: str, quality: str) -> str:
         f"{JELLYFIN}/videos/{item_id}/stream.mp4?static=false&videoCodec=h264&audioCodec=aac"
         f"&maxHeight={height}&videoBitrate={bitrate}&audioBitrate=128000&api_key={token}"
     )
+
+
+# ── المكتبة: تجهيز + جاهز، مع التقدم لكل عنصر ─────────────────
+def library_payload() -> list[dict]:
+    out: list[dict] = []
+    # قيد التنزيل
+    for kind, base, key_name in (("movie", RADARR, "RADARR_API_KEY"), ("tv", SONARR, "SONARR_API_KEY")):
+        key = ENV.get(key_name, "")
+        if not key:
+            continue
+        headers = {"X-Api-Key": key}
+        try:
+            queue = _get(f"{base}/api/v3/queue?pageSize=100&includeMovie=true&includeSeries=true", headers)
+        except Exception:  # noqa: BLE001
+            queue = {"records": []}
+        for record in queue.get("records", []):
+            media = record.get("movie") or record.get("series") or {}
+            size = record.get("size") or 0
+            left = record.get("sizeleft") or 0
+            out.append({
+                "kind": kind,
+                "title": media.get("title") or record.get("title", ""),
+                "year": media.get("year"),
+                "tmdb": media.get("tmdbId"),
+                "status": "downloading",
+                "percent": round((1 - left / size) * 100, 1) if size else 0,
+                "eta": record.get("timeleft") or "",
+                "sizeLeft": left,
+                "poster": ((media.get("images") or [{}])[0].get("remoteUrl") or ""),
+                "sizeonDisk": 0,
+            })
+        # الجاهز
+        try:
+            items = _get(f"{base}/api/v3/movie" if kind == "movie" else f"{base}/api/v3/series", headers) or []
+        except Exception:  # noqa: BLE001
+            items = []
+        for item in items:
+            if not item.get("hasFile"):
+                continue
+            out.append({
+                "kind": kind,
+                "title": item.get("title", ""),
+                "year": item.get("year"),
+                "tmdb": item.get("tmdbId") or item.get("tvdbId"),
+                "status": "available",
+                "percent": 100,
+                "eta": "",
+                "sizeLeft": 0,
+                "poster": ((item.get("images") or [{}])[0].get("remoteUrl") or ""),
+                "sizeonDisk": item.get("sizeOnDisk") or 0,
+            })
+    return out
+
+
+LIBRARY_HTML = r"""<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المكتبة — Flixy</title>
+<style>
+:root{--lemon:#C9FF4E;--paper:#F5F0E4;--ink:#13100E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+header{padding:18px;border-bottom:1px solid #2a2622;display:flex;gap:10px;align-items:center}
+h1{font-size:20px;margin:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--lemon)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:18px}
+.card{background:#1b1815;border:1px solid #2a2622;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.poster{width:100%;aspect-ratio:16/9;object-fit:cover;background:#111}
+.body{padding:12px;display:flex;flex-direction:column;gap:8px}
+.title{font-weight:600;font-size:14px}
+.meta{font-size:12px;opacity:.65}
+.bar{height:8px;background:#2c2824;border-radius:99px;overflow:hidden}
+.fill{height:100%;background:var(--lemon)}
+.row{display:flex;justify-content:space-between;font-size:12px;opacity:.85}
+.btns{display:flex;gap:8px;margin-top:4px}
+a.btn,button.btn{flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:8px;font-size:12px;font-weight:700;cursor:pointer;border:0}
+.play{background:var(--lemon);color:var(--ink)}
+.dl{background:transparent;color:var(--paper);border:1px solid #3a3531}
+.empty{padding:60px 20px;text-align:center;opacity:.6}
+</style></head>
+<body>
+<header><span class="dot"></span><h1>المكتبة</h1></header>
+<div class="grid" id="grid"></div>
+<p class="empty" id="empty" hidden>لا يوجد محتوى بعد — ابدأ بالتجهيز من صفحة الاستكشاف.</p>
+<script>
+function fmtEta(t){ if(!t) return ""; var m=t.match(/(?:(\d+)\.)?(\d{2}):(\d{2}):(\d{2})/); if(!m) return t;
+  var d=+(m[1]||0),h=+m[2],mi=+m[3],o=[]; if(d)o.push(d+" يوم"); if(h)o.push(h+" ساعة"); if(mi)o.push(mi+" دقيقة"); return o.join(" و ")||"أقل من دقيقة"; }
+function gb(b){ return (b/1073741824).toFixed(1)+" جيجا"; }
+async function load(){
+  const r=await fetch('/flixy/library.json',{credentials:'include'});
+  if(!r.ok){ document.getElementById('empty').hidden=false; return; }
+  const items=await r.json(); const g=document.getElementById('grid');
+  g.innerHTML='';
+  document.getElementById('empty').hidden = items.length>0;
+  items.forEach(it=>{
+    const c=document.createElement('div'); c.className='card';
+    const poster=it.poster? '<img class="poster" src="'+it.poster+'" alt="">':'';
+    let inner='';
+    if(it.status==='downloading'){
+      inner='<div class="row"><span>جاري التجهيز</span><span>'+it.percent+'%</span></div>'+
+            '<div class="bar"><div class="fill" style="width:'+it.percent+'%"></div></div>'+
+            '<div class="meta">متبقٍ '+fmtEta(it.eta)+' · '+gb(it.sizeLeft)+'</div>';
+    } else {
+      inner='<div class="row"><span>جاهز</span><span>'+gb(it.sizeonDisk||0)+'</span></div>'+
+            '<div class="btns">'+
+              '<a class="btn play" target="_blank" href="https://watchflixy.qutb.dev/web/#/search?query='+encodeURIComponent(it.title)+'">تشغيل</a>'+
+              '<a class="btn dl" href="/flixy/dl?kind='+it.kind+'&tmdb='+it.tmdb+'">تحميل</a>'+
+              '<a class="btn dl" href="/flixy/dl?kind='+it.kind+'&tmdb='+it.tmdb+'&q=1080">1080p</a>'+
+            '</div>';
+    }
+    c.innerHTML=poster+'<div class="body"><div class="title">'+it.title+(it.year?' ('+it.year+')':'')+'</div>'+inner+'</div>';
+    g.append(c);
+  });
+}
+load(); setInterval(load, 10000);
+</script></body></html>"""

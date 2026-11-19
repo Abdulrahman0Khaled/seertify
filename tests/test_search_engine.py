@@ -36,9 +36,10 @@ class EligibilityTests(unittest.TestCase):
         self.assertFalse(se.location_matches("Jeddah", ["الرياض"]))
 
     def test_unknown_job_survives_ranking(self):
-        out = se.rank(JOBS, ["backend developer"], locations=["الرياض"])
-        self.assertIn("3", [j["id"] for j in out])
-        self.assertEqual(next(j for j in out if j["id"] == "3")["eligibility"], "unknown")
+        # وظيفة ذات صلة لكن موقعها غير معروف: تُعرض بوسم unknown ولا تُستبعد.
+        jobs = JOBS + [dict(JOBS[0], id="9", location="", company="Unknown Co")]
+        out = se.rank(jobs, ["backend developer"], locations=["الرياض"])
+        self.assertEqual(next(j for j in out if j["id"] == "9")["eligibility"], "unknown")
 
 
 class RankingTests(unittest.TestCase):

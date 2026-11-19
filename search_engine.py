@@ -77,6 +77,29 @@ ROLE_MAP = {
 }
 
 
+# استثناءات دلالية: «أمن معلومات» ليس «حارس أمن».
+ROLE_NEGATIVES = {
+    "security": re.compile(r"حارس|حراس|أمن المنشآت|امن المنشات|security guard|\bguard\b", re.I),
+    "data": re.compile(r"data entry|إدخال بيانات", re.I),
+    "design": re.compile(r"interior designer|مصمم داخلي", re.I),
+}
+
+
+ROLE_OF_PHRASE = {
+    "امن سيبراني": "security", "اخصائي امن معلومات": "security", "محلل امن": "security",
+    "مهندس بيانات": "data", "عالم بيانات": "data", "محلل بيانات": "data",
+    "مصمم جرافيك": "design", "مطور واجهات": "design",
+}
+
+
+def _role_of(queries: list[str]) -> str | None:
+    text = normalize(" ".join(queries))
+    for phrase, role in ROLE_OF_PHRASE.items():
+        if phrase in text:
+            return role
+    return None
+
+
 def expand_roles(queries: list[str]) -> list[str]:
     """يضيف المكافئ الإنجليزي للمصطلح العربي — إضافة لا استبدال."""
     extra = []
@@ -210,6 +233,7 @@ def rank(jobs: list[dict], queries: list[str], *, locations: list[str] | None = 
         blended = w_lex * bm + (1 - w_lex) * (fit / 100.0) + max(-5.0, min(5.0, boost)) / 100.0
         job = dict(job)
         job["search_score"] = round(max(0.0, min(100.0, blended * 100)), 1)
+        job["lexical_score"] = round(bm, 3)
         job["eligibility"] = "match" if loc_state else ("unknown" if loc_state is None else "mismatch")
         reasons = []
         if bm >= 0.6:
@@ -223,6 +247,15 @@ def rank(jobs: list[dict], queries: list[str], *, locations: list[str] | None = 
         job["rank_reason"] = " · ".join(reasons) or "لا تتوفر حقائق كافية — لم تُستبعد"
         ranked.append(job)
 
+    # أرضية صلة: إذا وُجد تطابق لفظي لبعض الوظائف، فلا نعرض وظيفة بلا تطابق
+    # لفظي وملاءمة ضعيفة (ضجيج «أخصائي تخاطب» لاستعلام أمني).
+    if any(j.get("lexical_score", 0) > 0 for j in ranked):
+        ranked = [j for j in ranked
+                  if j.get("lexical_score", 0) > 0 or j["search_score"] >= 55]
+    role = _role_of(queries)
+    if role and role in ROLE_NEGATIVES:
+        pattern = ROLE_NEGATIVES[role]
+        ranked = [j for j in ranked if not pattern.search(j.get("title") or "")]
     ranked.sort(key=lambda j: (-j["search_score"], j.get("title") or ""))
     # Deduplicate identical title+company (different portals repost the same job).
     seen, unique = set(), []

@@ -560,6 +560,11 @@ select,button{background:#1c1916;color:var(--paper);border:1px solid #332e29;bor
   <div class="ctrl">
     <label style="font-size:12px;opacity:.6">الترجمة</label>
     <select id="subs"><option value="">بدون</option></select>
+    <span style="font-size:12px;opacity:.65">تزامن النص</span>
+    <button id="minus">−0.5 ث</button>
+    <button id="plus">+0.5 ث</button>
+    <button id="reset">تصفير</button>
+    <span id="off" style="font-size:12px;opacity:.8">0.0 ث</span>
     <button id="dl">تحميل على جهازي</button>
   </div>
 </div>
@@ -586,15 +591,56 @@ function applyTracks(d){
     o.value=s.url; o.dataset.code=s.code||""; o.textContent=(s.language||"؟")+(s.title?(" — "+s.title):"");
     sel.append(o);
   });
-  sel.onchange=function(){
+  // ── مزامنة النص: إزاحة زمنية محفوظة ──
+  var seriesKey="flixy_off_"+(title.split(" - الحلقة")[0]||"general");
+  var offset=0;
+  try{ offset=parseFloat(localStorage.getItem(seriesKey)||localStorage.getItem("flixy_off")||"0")||0; }catch(e){}
+  var currentUrl="";
+  function shiftVtt(text, seconds){
+    if(!seconds) return text;
+    function pad(n,w){ n=Math.max(0,n); return String(Math.floor(n)).padStart(w,"0"); }
+    function shift(ts){
+      var m=ts.match(/(\d+):(\d+):(\d+)[.,](\d+)/); if(!m) return ts;
+      var total=(+m[1])*3600+(+m[2])*60+(+m[3])+(+m[4])/1000 + seconds;
+      if(total<0) total=0;
+      var h=Math.floor(total/3600), mi=Math.floor((total%3600)/60), s=Math.floor(total%60), ms=Math.round((total-Math.floor(total))*1000);
+      return pad(h,2)+":"+pad(mi,2)+":"+pad(s,2)+"."+pad(ms,3);
+    }
+    return text.replace(/(\d\d:\d\d:\d\d[.,]\d\d\d)\s*-->\s*(\d\d:\d\d:\d\d[.,]\d\d\d)/g, function(_,a,b){
+      return shift(a)+" --> "+shift(b);
+    });
+  }
+  function applySub(){
     v.querySelectorAll("track").forEach(t=>t.remove());
+    if(!currentUrl) return;
+    fetch(currentUrl,{credentials:"include"}).then(r=>r.text()).then(function(txt){
+      var shifted=shiftVtt(txt, offset);
+      var blob=new Blob([shifted],{type:"text/vtt;charset=utf-8"});
+      var t=document.createElement("track");
+      t.kind="subtitles"; t.label="ترجمة"; t.srclang="ar"; t.src=URL.createObjectURL(blob); t.default=true;
+      v.appendChild(t);
+      setTimeout(function(){ if(v.textTracks[0]) v.textTracks[0].mode="showing"; },200);
+    }).catch(function(){});
+  }
+  function renderOffset(){
+    var el=document.getElementById("off");
+    if(el) el.textContent=(offset>0?"+":"")+offset.toFixed(1)+" ث";
+  }
+  function setOffset(delta){
+    offset=Math.round((offset+delta)*10)/10;
+    try{ localStorage.setItem(seriesKey,String(offset)); localStorage.setItem("flixy_off",String(offset)); }catch(e){}
+    renderOffset(); applySub();
+  }
+  sel.onchange=function(){
     var opt=sel.options[sel.selectedIndex];
     if(opt){ try{ localStorage.setItem("flixy_sub", opt.dataset.code||opt.value); }catch(e){} }
-    if(!sel.value) return;
-    var t=document.createElement("track");
-    t.kind="subtitles"; t.label=(opt&&opt.textContent)||"ترجمة"; t.srclang=(opt&&opt.dataset.code)||""; t.src=sel.value; t.default=true;
-    v.appendChild(t); setTimeout(function(){ if(v.textTracks[0]) v.textTracks[0].mode="showing"; },300);
+    currentUrl=sel.value||"";
+    applySub();
   };
+  document.getElementById("minus").onclick=function(){ setOffset(-0.5); };
+  document.getElementById("plus").onclick=function(){ setOffset(0.5); };
+  document.getElementById("reset").onclick=function(){ offset=0; try{ localStorage.setItem(seriesKey,"0"); }catch(e){} renderOffset(); applySub(); };
+  renderOffset();
   // طبّق التفضيل المحفوظ، وإلا العربية
   var saved=null; try{ saved=localStorage.getItem("flixy_sub"); }catch(e){}
   var pick=null;
@@ -778,3 +824,57 @@ def series_episodes(title: str) -> dict:
         })
     episodes.sort(key=lambda e: e["number"])
     return {"episodes": episodes}
+
+
+LANG_NAMES = {"ar": "العربية", "en": "English", "fr": "Français"}
+
+
+def local_subtitles(item_id: str) -> list[dict]:
+    """ترجماتنا الجانبية المحفوظة بجانب الملف (سريعة ومضمونة)."""
+    token = jf_token()
+    uid = _jf_user_id(token)
+    req = urllib.request.Request(
+        f"{JELLYFIN}/Items/{item_id}/PlaybackInfo?UserId={uid}",
+        headers={"Authorization": f'MediaBrowser Client="flixy", Device="proxy", Version="1.0", Token="{token}"'},
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        info = json.loads(resp.read())
+    sources = info.get("MediaSources") or []
+    if not sources:
+        return []
+    path = Path(host_path(sources[0].get("Path") or ""))
+    out = []
+    if not path.name:
+        return out
+    for candidate in sorted(path.parent.glob(path.stem + ".*.srt")):
+        code = candidate.name[len(path.stem) + 1:-4].lower()
+        out.append({
+            "language": LANG_NAMES.get(code, code),
+            "title": "",
+            "code": code,
+            "url": f"/flixy/sub?item={item_id}&code={code}",
+        })
+    return out
+
+
+def local_subtitle_text(item_id: str, code: str) -> str | None:
+    token = jf_token()
+    uid = _jf_user_id(token)
+    req = urllib.request.Request(
+        f"{JELLYFIN}/Items/{item_id}/PlaybackInfo?UserId={uid}",
+        headers={"Authorization": f'MediaBrowser Client="flixy", Device="proxy", Version="1.0", Token="{token}"'},
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        info = json.loads(resp.read())
+    sources = info.get("MediaSources") or []
+    if not sources:
+        return None
+    path = Path(host_path(sources[0].get("Path") or ""))
+    srt = path.parent / f"{path.stem}.{code}.srt"
+    if not srt.exists():
+        return None
+    text = srt.read_text(encoding="utf-8", errors="ignore")
+    text = text.replace("\r\n", "\n")
+    import re as _re
+    text = _re.sub(r"(\d\d:\d\d:\d\d),(\d\d\d)", r"\1.\2", text)
+    return "WEBVTT\n\n" + text

@@ -741,8 +741,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._json(fx.series_episodes(q) if q else {"episodes": []})
                 return
             if parsed.path == "/flixy/tracks":
-                item = (urllib.parse.parse_qs(parsed.query).get("item") or [""])[0]
-                self._json(fx.jf_tracks(item) if item else {"subtitles": []})
+                params = urllib.parse.parse_qs(parsed.query)
+                item = (params.get("item") or [""])[0]
+                subs = []
+                if item:
+                    try:
+                        subs = fx.local_subtitles(item)
+                    except Exception:
+                        subs = []
+                self._json({"subtitles": subs})
                 return
             if parsed.path == "/flixy/stream":
                 item = (urllib.parse.parse_qs(parsed.query).get("item") or [""])[0]
@@ -758,9 +765,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if parsed.path == "/flixy/sub":
                 params = urllib.parse.parse_qs(parsed.query)
                 item = (params.get("item") or [""])[0]
-                ms = (params.get("ms") or [""])[0]
-                idx = (params.get("index") or [""])[0]
-                self._relay(fx.jf_subtitle_url(item, ms, idx))
+                code = (params.get("code") or [""])[0]
+                try:
+                    text = fx.local_subtitle_text(item, code or "ar")
+                except Exception:
+                    text = None
+                if not text:
+                    self.send_error(404)
+                    return
+                body = text.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/vtt; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
                 return
             if parsed.path == "/flixy/dlq":
                 q = (urllib.parse.parse_qs(parsed.query).get("q") or [""])[0]

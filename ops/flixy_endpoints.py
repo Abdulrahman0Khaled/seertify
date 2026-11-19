@@ -560,7 +560,7 @@ select,button{background:#1c1916;color:var(--paper);border:1px solid #332e29;bor
   <div class="ctrl">
     <label style="font-size:12px;opacity:.6">الترجمة</label>
     <select id="subs"><option value="">بدون</option></select>
-    <button id="dl">تحميل الفيلم على جهازي</button>
+    <button id="dl">تحميل على جهازي</button>
   </div>
 </div>
 <script>

@@ -340,7 +340,7 @@ def library_payload() -> list[dict]:
 LIBRARY_HTML = r"""<!doctype html>
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>التنزيلات — Flixy</title>
+<title>المكتبة — Flixy</title>
 <style>
 :root{--lemon:#C9FF4E;--paper:#F5F0E4;--ink:#13100E}
 *{box-sizing:border-box}
@@ -371,7 +371,7 @@ h1{font-size:21px;margin:0;font-weight:600}
 .empty{padding:70px 20px;text-align:center;opacity:.6}
 </style></head>
 <body>
-<header><h1><span class="dot"></span>التنزيلات</h1>
+<header><h1><span class="dot"></span>المكتبة</h1><span style="font-size:12px;opacity:.6;margin-inline-start:10px">كل ما هو متاح للجميع</span>
 <div style="display:flex;gap:10px;align-items:center">
   <span class="offline" id="off">أوفلاين — تعرض ما هو محمّل على جهازك</span>
   <input id="pick" type="file" accept="video/*" hidden>

@@ -140,7 +140,7 @@ JF_SCRIPT = """
 LABEL_SCRIPT = """
 <script>
 (function(){
-  var EXACT={"طلب":"تجهيز","طلبات":"التنزيلات","الطلبات":"التنزيلات","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"تنزيلاتي","التجهيزات":"التنزيلات","المكتبة":"التنزيلات"};
+  var EXACT={"طلب":"تجهيز","طلبات":"المكتبة","الطلبات":"المكتبة","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"مكتبتي","التجهيزات":"المكتبة"};
   var SUBS=[["نسخة مستقرة","Flixy"],["النسخة المستقرة","Flixy"],["الإصدار المستقر","Flixy"],["Jellyseerr","Flixy"],["Jellyfin","Flixy"],["jellyseerr","Flixy"],["jellyfin","Flixy"],["Seerr","Flixy"],["seerr","Flixy"]];
   function fix(node){
     if(node.nodeType===3){
@@ -285,11 +285,14 @@ LABEL_SCRIPT = """
             +'<div style="height:10px;background:#2c2824;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+d.percent+'%;background:#C9FF4E;border-radius:99px"></div></div>'
             +'<div style="display:flex;justify-content:space-between;font-size:12px;opacity:.7;margin-top:8px"><span>متبقٍ '+fmtEta(d.eta)+'</span><span>'+fmtGB(d.sizeLeft)+'</span></div>';
         } else if(d.status==="available"){
-          host.innerHTML='<div style="font-size:13px;opacity:.8;margin-bottom:8px">جاهز للمشاهدة</div>'
-            +'<a href="https://watchflixy.qutb.dev/web/#/details?id=&search=' + encodeURIComponent(d.title||"") + '" target="_blank" rel="noopener" '
-            +'style="display:inline-block;background:#C9FF4E;color:#13100E;font-weight:700;padding:8px 16px;border-radius:10px;text-decoration:none;margin-inline-end:8px">تشغيل</a>'
-            +'<a href="/flixy/dl?kind='+md[1]+'&tmdb='+md[2]+'" style="display:inline-block;border:1px solid rgba(255,255,255,.25);color:#F5F0E4;padding:8px 16px;border-radius:10px;text-decoration:none;margin-inline-end:8px">تحميل للجهاز</a>'
-            +'<a href="/flixy/dl?kind='+md[1]+'&tmdb='+md[2]+'&q=1080" style="display:inline-block;border:1px solid rgba(255,255,255,.25);color:#F5F0E4;padding:8px 16px;border-radius:10px;text-decoration:none">تحميل 1080p للجوال</a>';
+          host.innerHTML='<div style="display:flex;align-items:center;justify-content:center;padding:6px 0 12px">'
+            +'<a href="https://watchflixy.qutb.dev/web/#/search?query=' + encodeURIComponent(d.title||"") + '" target="_blank" rel="noopener" '
+            +'style="width:84px;height:84px;border-radius:50%;background:#C9FF4E;color:#13100E;display:flex;align-items:center;justify-content:center;font-size:34px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.55)">▶</a></div>'
+            +'<div style="text-align:center;font-size:12px;opacity:.7;margin-bottom:10px">جاهز — اضغط للتشغيل</div>'
+            +'<div style="display:flex;gap:8px;justify-content:center">'
+            +'<a href="/flixy/dl?kind='+md[1]+'&tmdb='+md[2]+'" style="font-size:11px;padding:6px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.25);color:#F5F0E4;text-decoration:none">تحميل</a>'
+            +'<a href="/flixy/dl?kind='+md[1]+'&tmdb='+md[2]+'&q=1080" style="font-size:11px;padding:6px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.25);color:#F5F0E4;text-decoration:none">1080p</a>'
+            +'</div>';
         } else {
           host.innerHTML='<div style="font-size:13px;opacity:.6">لم يبدأ التجهيز بعد — اضغط «تجهيز».</div>';
         }
@@ -303,11 +306,12 @@ LABEL_SCRIPT = """
 
   // رابط الوصول إلى منصة الأوفلاين
   function routeDownloads(){
+    if(location.pathname.indexOf("/requests")===0){ location.replace("/flixy/downloads"); return; }
     var links=[].slice.call(document.querySelectorAll("a[href]"));
     for(var i=0;i<links.length;i++){
       var txt=(links[i].textContent||"").trim(), href=links[i].getAttribute("href")||"";
-      if(txt==="التنزيلات" || href==="/requests"){
-        if(href!=="/flixy/downloads"){
+      if(txt==="المكتبة" || txt==="التنزيلات" || href==="/requests"){
+        if(links[i].getAttribute("href")!=="/flixy/downloads"){
           links[i].setAttribute("href","/flixy/downloads");
           links[i].addEventListener("click",function(e){ e.preventDefault(); location.href="/flixy/downloads"; });
         }

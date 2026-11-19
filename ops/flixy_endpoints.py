@@ -354,6 +354,43 @@ def library_payload() -> list[dict]:
                 "poster": ((item.get("images") or [{}])[0].get("remoteUrl") or ""),
                 "sizeonDisk": item.get("sizeOnDisk") or 0,
             })
+    # أضف ما هو موجود في Jellyfin وليس في Radarr/Sonarr (مكتبة مُدارة يدوياً)
+    try:
+        token = jf_token()
+        req = urllib.request.Request(
+            f"{JELLYFIN}/Items?Recursive=true&IncludeItemTypes=Movie,Series&Fields=Path,ProductionYear&Limit=500",
+            headers={"Authorization": f'MediaBrowser Client="flixy", Device="proxy", Version="1.0", Token="{token}"'},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            items = json.loads(resp.read()).get("Items", [])
+        known = {(row["title"] or "").lower() for row in out}
+        arr_folders = []
+        for row in out:
+            folder = (row.get("title") or "").lower()
+            if folder:
+                arr_folders.append(folder)
+        for item in items:
+            title = item.get("Name") or ""
+            path = (item.get("Path") or "").lower()
+            if title.lower() in known:
+                continue
+            # تجاهل العنصر إن كان مجلد Radarr/Sonarr نفسه (نفس المحتوى باسم عربي)
+            if any(f and f in path for f in arr_folders):
+                continue
+            out.append({
+                "kind": "tv" if item.get("Type") == "Series" else "movie",
+                "title": title,
+                "year": item.get("ProductionYear"),
+                "tmdb": 0,
+                "status": "available",
+                "percent": 100,
+                "eta": "",
+                "sizeLeft": 0,
+                "poster": "",
+                "sizeonDisk": 0,
+            })
+    except Exception:  # noqa: BLE001
+        pass
     return out
 
 
@@ -419,7 +456,7 @@ function render(items, cached){
         '<div class="info"><div class="title">'+it.title+(it.year?' ('+it.year+')':'')+'</div>'+
         '<div class="sub">'+gb(it.sizeonDisk||0)+' · اضغط للتشغيل</div></div></div>'+
         '<div class="actions">'+
-          '<a class="mini" href="/flixy/dl?kind='+it.kind+'&tmdb='+it.tmdb+'" onclick="event.stopPropagation()">تحميل</a>'+
+          '<a class="mini" href="'+(it.tmdb? "/flixy/dl?kind="+it.kind+"&tmdb="+it.tmdb : "/flixy/play?q="+encodeURIComponent(it.title))+'">'+(it.tmdb?"تحميل":"تشغيل")+'</a>'+
           '<a class="mini" href="/flixy/dl?kind='+it.kind+'&tmdb='+it.tmdb+'&q=1080" onclick="event.stopPropagation()">1080p</a>'+
           '<span class="mini danger" onclick="event.stopPropagation();remove('+it.kind+','+it.tmdb+',this)">حذف</span>'+
         '</div>';

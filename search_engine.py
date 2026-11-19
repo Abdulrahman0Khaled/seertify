@@ -267,11 +267,14 @@ def rank(jobs: list[dict], queries: list[str], *, locations: list[str] | None = 
     # Deduplicate identical title+company (different portals repost the same job).
     seen, unique = set(), []
     for job in ranked:
+        # مفتاح قانوني: العنوان + الشركة + أول مقطع من المدينة.
+        # «Riyadh» و«Riyadh, Saudi Arabia» وظيفة واحدة، وكذلك نفس الإعلان
+        # من مصدرين مختلفين برابطين مختلفين.
+        city = normalize(job.get("location") or "").split(",")[0].strip()
         key = (
             normalize(job.get("title") or ""),
             normalize(job.get("company") or ""),
-            normalize(job.get("location") or ""),
-            normalize(job.get("url") or ""),
+            city,
         )
         if key in seen:
             continue

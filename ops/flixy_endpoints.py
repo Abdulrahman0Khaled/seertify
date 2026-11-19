@@ -275,6 +275,15 @@ def jf_find_item(title: str) -> str | None:
     return items[0]["Id"] if items else None
 
 
+def transcode_public(item_id: str, height: str = "720") -> str:
+    token = jf_token()
+    bitrate = "1800000" if height == "720" else "4000000"
+    return (
+        f"{PUBLIC_JF}/videos/{item_id}/stream.mp4?static=false&videoCodec=h264&audioCodec=aac"
+        f"&maxHeight={height}&videoBitrate={bitrate}&audioBitrate=128000&api_key={token}"
+    )
+
+
 def transcode_url(item_id: str, quality: str) -> str:
     height = "720" if quality == "720" else "1080"
     bitrate = "1800000" if quality == "720" else "4000000"
@@ -475,3 +484,141 @@ precache();
 load(); setInterval(load, 12000);
 window.addEventListener("online", load);
 </script></body></html>"""
+
+
+# ── مشغّل Flixy: تشغيل داخل المنصة (لا تحويل لمنصة أخرى) ─────────
+PLAY_HTML = r"""<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تشغيل — Flixy</title>
+<style>
+:root{--lemon:#C9FF4E;--paper:#F5F0E4;--ink:#13100E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+.top{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #26221f}
+.top a{color:var(--paper);text-decoration:none;opacity:.7;font-size:14px}
+.wrap{padding:16px}
+video{width:100%;max-height:78vh;background:#000;border-radius:14px;display:block}
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+select,button{background:#1c1916;color:var(--paper);border:1px solid #332e29;border-radius:10px;padding:8px 12px;font-size:13px}
+.err{padding:40px;text-align:center;opacity:.7}
+</style></head>
+<body>
+<div class="top"><a href="/flixy/downloads">→ المكتبة</a><strong id="ttl">تشغيل</strong></div>
+<div class="wrap">
+  <video id="v" controls playsinline crossorigin="anonymous"></video>
+  <div class="ctrl">
+    <label style="font-size:12px;opacity:.6">الترجمة</label>
+    <select id="subs"><option value="">بدون</option></select>
+    <button id="dl">تحميل الفيلم على جهازي</button>
+  </div>
+</div>
+<script>
+var q=new URLSearchParams(location.search), item=q.get("item")||"", title=q.get("q")||"";
+var v=document.getElementById("v");
+if(title) document.getElementById("ttl").textContent=title;
+document.title=(title||"تشغيل")+" — Flixy";
+function startStream(it){
+  curItem=it;
+  v.src="/flixy/stream?item="+encodeURIComponent(it);
+  setTimeout(fallback, 7000);
+  loadTracks(it);
+}
+function loadTracks(it){
+  fetch("/flixy/tracks?item="+encodeURIComponent(it),{credentials:"include"}).then(r=>r.json()).then(applyTracks).catch(function(){});
+}
+if(item){ startStream(item); }
+else if(title){ fetch("/flixy/resolve?q="+encodeURIComponent(title),{credentials:"include"}).then(r=>r.json()).then(function(d){ if(d.item) startStream(d.item); }); }
+function applyTracks(d){
+  var sel=document.getElementById("subs");
+  (d.subtitles||[]).forEach(function(s,i){
+    var o=document.createElement("option");
+    o.value=s.url; o.textContent=(s.language||"؟")+(s.title?(" — "+s.title):"");
+    sel.append(o);
+  });
+  sel.onchange=function(){
+    v.querySelectorAll("track").forEach(t=>t.remove());
+    if(!sel.value) return;
+    var t=document.createElement("track");
+    t.kind="subtitles"; t.label="عربي"; t.srclang="ar"; t.src=sel.value; t.default=true;
+    v.appendChild(t); setTimeout(function(){ if(v.textTracks[0]) v.textTracks[0].mode="showing"; },300);
+  };
+  // اختر العربية تلقائياً إن وُجدت
+  var ar=[...sel.options].find(o=>/ar|عرب/.test(o.textContent));
+  if(ar){ sel.value=ar.value; sel.onchange(); }
+}
+function fallback(){
+  if(v.videoWidth>0) return;
+  var b=document.getElementById("fb");
+  if(b) return;
+  b=document.createElement("button");
+  b.id="fb"; b.textContent="تشغيل بنسخة متوافقة (تحويل)";
+  b.style.cssText="margin-top:10px";
+  b.onclick=function(){ v.src="/flixy/tstream?item="+encodeURIComponent(curItem)+"&h=720"; v.play(); b.remove(); };
+  document.querySelector(".ctrl").appendChild(b);
+}
+var curItem="";
+document.getElementById("dl").onclick=function(){ location.href="/flixy/dlq?q="+encodeURIComponent(title); };
+</script></body></html>"""
+
+
+PUBLIC_JF = "https://watchflixy.qutb.dev"
+
+
+def jf_item_stream(item_id: str, public: bool = True) -> str:
+    token = jf_token()
+    base = PUBLIC_JF if public else JELLYFIN
+    return f"{base}/Videos/{item_id}/stream?static=true&api_key={token}"
+
+
+def jf_tracks(item_id: str) -> dict:
+    token = jf_token()
+    req = urllib.request.Request(
+        f"{JELLYFIN}/Items/{item_id}/PlaybackInfo?UserId=" + _jf_user_id(token),
+        headers={"Authorization": f'MediaBrowser Client="flixy", Device="proxy", Version="1.0", Token="{token}"'},
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        info = json.loads(resp.read())
+    sources = info.get("MediaSources") or []
+    subs = []
+    if sources:
+        source = sources[0]
+        msid = source.get("Id")
+        for stream in source.get("MediaStreams", []):
+            if stream.get("Type") != "Subtitle":
+                continue
+            index = stream.get("Index")
+            lang = stream.get("Language") or ""
+            subs.append({
+                "language": "العربية" if lang.startswith("ar") else (stream.get("DisplayLanguage") or lang),
+                "title": stream.get("Title") or stream.get("DisplayTitle") or "",
+                "url": f"/flixy/sub?item={item_id}&ms={msid}&index={index}",
+                "code": lang,
+            })
+    return {"subtitles": subs}
+
+
+_JF_UID = {"id": ""}
+
+
+def _jf_user_id(token: str) -> str:
+    if _JF_UID["id"]:
+        return _JF_UID["id"]
+    req = urllib.request.Request(f"{JELLYFIN}/Users", headers={"Authorization": f'MediaBrowser Client="flixy", Version="1.0", Token="{token}"'})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        users = json.loads(resp.read())
+    admin = next((u for u in users if u.get("Policy", {}).get("IsAdministrator")), users[0] if users else None)
+    _JF_UID["id"] = admin["Id"] if admin else ""
+    return _JF_UID["id"]
+
+
+def jf_subtitle_url(item_id: str, msid: str, index: str) -> str:
+    token = jf_token()
+    return f"{JELLYFIN}/Videos/{item_id}/{msid}/Subtitles/{index}/Stream.vtt?api_key={token}"
+
+
+def jf_original_file(title: str) -> str | None:
+    item_id = jf_find_item(title)
+    if not item_id:
+        return None
+    return jf_item_stream(item_id)

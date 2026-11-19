@@ -129,6 +129,67 @@ JF_SCRIPT = """
       for(var i=0;i<n.childNodes.length;i++) fix(n.childNodes[i]);
     }
   }
+
+  // ── أزرار التشغيل والتحميل داخل بطاقات المكتبة ───────────────
+  function libButtons(){
+    if(location.pathname.indexOf("/requests")!==0) return;
+    // اجعل فلتر الحالة "الكل" افتراضياً
+    var sels=[].slice.call(document.querySelectorAll("select"));
+    var st=sels.filter(function(s){ return [].some.call(s.options,function(o){return o.value==="pending";}); })[0];
+    if(st && st.value==="pending"){
+      var setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set;
+      setter.call(st,"all");
+      st.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+    var imgs=[].slice.call(document.querySelectorAll('img[src*="image.tmdb.org"]'));
+    imgs.forEach(function(img){
+      var row=img;
+      for(var i=0;i<6 && row;i++){
+        if(row.querySelector && row.offsetHeight>90 && row.offsetHeight<260) break;
+        row=row.parentElement;
+      }
+      if(!row || row.querySelector(".flixy-row-actions")) return;
+      var title="";
+      var strongs=[].slice.call(row.querySelectorAll("strong,b,h3,h4,a,span"));
+      for(var j=0;j<strongs.length;j++){
+        var t=(strongs[j].textContent||"").trim();
+        if(t && t.length>1 && t.length<60 && !/admin|متوفر|تم طلبه|TRaSH|Radarr|طلب|حذف/i.test(t)){ title=t; break; }
+      }
+      if(!title) return;
+      var box=document.createElement("div");
+      box.className="flixy-row-actions";
+      box.style.cssText="display:flex;gap:8px;align-items:center;margin-inline-end:10px";
+      var play=document.createElement("a");
+      play.href="/flixy/play?q="+encodeURIComponent(title);
+      play.style.cssText="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#C9FF4E;text-decoration:none";
+      play.innerHTML='<i style="width:0;height:0;border-left:13px solid #13100E;border-top:8px solid transparent;border-bottom:8px solid transparent;display:block;margin-left:4px;direction:ltr"></i>';
+      var dl=document.createElement("a");
+      dl.href="/flixy/dlq?q="+encodeURIComponent(title);
+      dl.textContent="تحميل";
+      dl.style.cssText="font-size:12px;padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.28);color:#F5F0E4;text-decoration:none";
+      box.append(play,dl);
+      var delBtn=[].slice.call(row.querySelectorAll("button")).filter(function(b){
+        return (b.textContent||"").indexOf("حذف")>-1;
+      })[0];
+      // طبقة تشغيل فوق البوستر
+      var cover=img.parentElement;
+      if(cover){
+        cover.style.position="relative";
+        var scrim=document.createElement("div");
+        scrim.style.cssText="position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.65));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:5;border-radius:10px";
+        play.style.cssText="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#C9FF4E;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.5)";
+        dl.textContent="تحميل";
+        dl.style.cssText="font-size:11px;padding:4px 10px;border-radius:8px;background:rgba(19,16,14,.8);border:1px solid rgba(201,255,78,.5);color:#C9FF4E;text-decoration:none";
+        scrim.append(play,dl);
+        cover.appendChild(scrim);
+      } else { row.appendChild(box); }
+      row.style.cursor="pointer";
+      row.addEventListener("click", function(e){
+        if(e.target.closest(".flixy-row-actions")) return;
+        location.href="/flixy/play?q="+encodeURIComponent(title);
+      });
+    });
+  }
   function boot(){
     fix(document.body);
     new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(fix);});}).observe(document.body,{childList:true,subtree:true});
@@ -140,15 +201,23 @@ JF_SCRIPT = """
 LABEL_SCRIPT = """
 <script>
 (function(){
-  var EXACT={"طلب":"تجهيز","طلبات":"المكتبة","الطلبات":"المكتبة","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"مكتبتي","التجهيزات":"المكتبة"};
-  var SUBS=[["نسخة مستقرة","Flixy"],["النسخة المستقرة","Flixy"],["الإصدار المستقر","Flixy"],["Jellyseerr","Flixy"],["Jellyfin","Flixy"],["jellyseerr","Flixy"],["jellyfin","Flixy"],["Seerr","Flixy"],["seerr","Flixy"]];
+  var EXACT={"حذف الطلب":"إزالة الطلب فقط","إزالة من Radarr":"حذف الفيلم وملفه","طلب":"تجهيز","طلبات":"المكتبة","الطلبات":"المكتبة","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"مكتبتي","التجهيزات":"المكتبة"};
+  var HIDE=["الملف الشخصي","TRaSH","WEB-DL 1080p"];
+  var SUBS=[["نسخة مستقرة من ",""],["نسخة مستقرة",""],["النسخة المستقرة",""],["الإصدار المستقر",""],["Overseerr",""],["أوفرسيرر",""],["Jellyseerr","Flixy"],["Jellyfin","Flixy"],["jellyseerr","Flixy"],["jellyfin","Flixy"],["Seerr","Flixy"],["seerr","Flixy"]];
   function fix(node){
     if(node.nodeType===3){
       var t=node.nodeValue, out=t, k=t.trim();
+      if(k==='""' || k==="''"){ node.nodeValue=""; return; }
       if(EXACT[k]) out=t.replace(k, EXACT[k]);
       SUBS.forEach(function(p){ if(out.indexOf(p[0])>-1) out=out.split(p[0]).join(p[1]); });
       if(out!==t) node.nodeValue=out;
     } else if(node.nodeType===1 && !/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(node.tagName)){
+      var txt=(node.textContent||"");
+      if(node.children.length===0 && txt.length<80){
+        for(var h=0;h<HIDE.length;h++){
+          if(txt.indexOf(HIDE[h])>-1){ node.style.display="none"; return; }
+        }
+      }
       for(var i=0;i<node.childNodes.length;i++) fix(node.childNodes[i]);
     }
   }
@@ -307,14 +376,12 @@ LABEL_SCRIPT = """
 
   // رابط الوصول إلى منصة الأوفلاين
   function routeDownloads(){
-    if(location.pathname.indexOf("/requests")===0){ location.replace("/flixy/downloads"); return; }
     var links=[].slice.call(document.querySelectorAll("a[href]"));
     for(var i=0;i<links.length;i++){
       var txt=(links[i].textContent||"").trim(), href=links[i].getAttribute("href")||"";
-      if(txt==="المكتبة" || txt==="التنزيلات" || href==="/requests"){
-        if(links[i].getAttribute("href")!=="/flixy/downloads"){
-          links[i].setAttribute("href","/flixy/downloads");
-          links[i].addEventListener("click",function(e){ e.preventDefault(); location.href="/flixy/downloads"; });
+      if(txt==="المكتبة" || href==="/requests"){
+        if(links[i].getAttribute("href")!=="/requests"){
+          links[i].setAttribute("href","/requests");
         }
       }
     }
@@ -338,9 +405,71 @@ LABEL_SCRIPT = """
       document.body.appendChild(s);
     }).catch(function(){});
   }
+
+  // ── أزرار التشغيل والتحميل داخل بطاقات المكتبة ───────────────
+  function libButtons(){
+    if(location.pathname.indexOf("/requests")!==0) return;
+    // اجعل فلتر الحالة "الكل" افتراضياً
+    var sels=[].slice.call(document.querySelectorAll("select"));
+    var st=sels.filter(function(s){ return [].some.call(s.options,function(o){return o.value==="pending";}); })[0];
+    if(st && st.value==="pending"){
+      var setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set;
+      setter.call(st,"all");
+      st.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+    var imgs=[].slice.call(document.querySelectorAll('img[src*="image.tmdb.org"]'));
+    imgs.forEach(function(img){
+      var row=img;
+      for(var i=0;i<6 && row;i++){
+        if(row.querySelector && row.offsetHeight>90 && row.offsetHeight<260) break;
+        row=row.parentElement;
+      }
+      if(!row || row.querySelector(".flixy-row-actions")) return;
+      var title="";
+      var strongs=[].slice.call(row.querySelectorAll("strong,b,h3,h4,a,span"));
+      for(var j=0;j<strongs.length;j++){
+        var t=(strongs[j].textContent||"").trim();
+        if(t && t.length>1 && t.length<60 && !/admin|متوفر|تم طلبه|TRaSH|Radarr|طلب|حذف/i.test(t)){ title=t; break; }
+      }
+      if(!title) return;
+      var box=document.createElement("div");
+      box.className="flixy-row-actions";
+      box.style.cssText="display:flex;gap:8px;align-items:center;margin-inline-end:10px";
+      var play=document.createElement("a");
+      play.href="/flixy/play?q="+encodeURIComponent(title);
+      play.style.cssText="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#C9FF4E;text-decoration:none";
+      play.innerHTML='<i style="width:0;height:0;border-left:13px solid #13100E;border-top:8px solid transparent;border-bottom:8px solid transparent;display:block;margin-left:4px;direction:ltr"></i>';
+      var dl=document.createElement("a");
+      dl.href="/flixy/dlq?q="+encodeURIComponent(title);
+      dl.textContent="تحميل";
+      dl.style.cssText="font-size:12px;padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.28);color:#F5F0E4;text-decoration:none";
+      box.append(play,dl);
+      var delBtn=[].slice.call(row.querySelectorAll("button")).filter(function(b){
+        return (b.textContent||"").indexOf("حذف")>-1;
+      })[0];
+      // طبقة تشغيل فوق البوستر
+      var cover=img.parentElement;
+      if(cover){
+        cover.style.position="relative";
+        var scrim=document.createElement("div");
+        scrim.style.cssText="position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.65));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:5;border-radius:10px";
+        play.style.cssText="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#C9FF4E;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.5)";
+        dl.textContent="تحميل";
+        dl.style.cssText="font-size:11px;padding:4px 10px;border-radius:8px;background:rgba(19,16,14,.8);border:1px solid rgba(201,255,78,.5);color:#C9FF4E;text-decoration:none";
+        scrim.append(play,dl);
+        cover.appendChild(scrim);
+      } else { row.appendChild(box); }
+      row.style.cursor="pointer";
+      row.addEventListener("click", function(e){
+        if(e.target.closest(".flixy-row-actions")) return;
+        location.href="/flixy/play?q="+encodeURIComponent(title);
+      });
+    });
+  }
   function boot(){
     fix(document.body);
     routeDownloads(); setInterval(routeDownloads, 2500);
+    libButtons(); setInterval(libButtons, 3000);
     loadFilters();
     prefetch();
     new MutationObserver(function(ms){
@@ -406,6 +535,34 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except Exception:
             self._json({"error": "transcode-failed"}, 502)
 
+
+    def _relay(self, url: str, attachment: str | None = None):
+        headers = {}
+        rng = self.headers.get("Range")
+        if rng:
+            headers["Range"] = rng
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                self.send_response(resp.status)
+                for key, value in resp.headers.items():
+                    if key.lower() not in HOP:
+                        self.send_header(key, value)
+                if attachment:
+                    self.send_header("Content-Disposition", f'attachment; filename="{attachment}"')
+                self.end_headers()
+                while True:
+                    chunk = resp.read(262144)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except urllib.error.HTTPError as exc:
+            self.send_error(exc.code)
+        except Exception:
+            self.send_error(502)
+
     def _serve_range(self, path: str, filename: str):
         size = os.path.getsize(path)
         start, end = 0, size - 1
@@ -466,6 +623,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._json({"error": "missing"}, 404)
             return
 
+        if method == "GET" and parsed.path == "/flixy/play":
+            self._text(fx.PLAY_HTML)
+            return
+
         if method == "GET" and parsed.path in ("/flixy/downloads", "/flixy/library", "/flixy/offline"):
             self._text(fx.LIBRARY_HTML if parsed.path != "/flixy/offline" else fx.OFFLINE_HTML)
             return
@@ -484,6 +645,53 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if method == "GET" and parsed.path.startswith("/flixy/"):
             if not self._session_ok():
                 self._json({"error": "auth"}, 401)
+                return
+            if parsed.path == "/flixy/resolve":
+                q = (urllib.parse.parse_qs(parsed.query).get("q") or [""])[0]
+                item = fx.jf_find_item(q) if q else None
+                self._json({"item": item or ""})
+                return
+            if parsed.path == "/flixy/tstream":
+                params = urllib.parse.parse_qs(parsed.query)
+                item = (params.get("item") or [""])[0]
+                h = (params.get("h") or ["720"])[0]
+                if not item:
+                    self._json({"error": "no-item"}, 400)
+                    return
+                self.send_response(302)
+                self.send_header("Location", fx.transcode_public(item, h))
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if parsed.path == "/flixy/tracks":
+                item = (urllib.parse.parse_qs(parsed.query).get("item") or [""])[0]
+                self._json(fx.jf_tracks(item) if item else {"subtitles": []})
+                return
+            if parsed.path == "/flixy/stream":
+                item = (urllib.parse.parse_qs(parsed.query).get("item") or [""])[0]
+                if not item:
+                    self._json({"error": "no-item"}, 400)
+                    return
+                # إعادة توجيه إلى بث Jellyfin مباشرة: أسرع بكثير ويدعم Range بلا وسيط
+                self.send_response(302)
+                self.send_header("Location", fx.jf_item_stream(item))
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if parsed.path == "/flixy/sub":
+                params = urllib.parse.parse_qs(parsed.query)
+                item = (params.get("item") or [""])[0]
+                ms = (params.get("ms") or [""])[0]
+                idx = (params.get("index") or [""])[0]
+                self._relay(fx.jf_subtitle_url(item, ms, idx))
+                return
+            if parsed.path == "/flixy/dlq":
+                q = (urllib.parse.parse_qs(parsed.query).get("q") or [""])[0]
+                url = fx.jf_original_file(q)
+                if not url:
+                    self._json({"error": "not-found"}, 404)
+                    return
+                self._relay(url, attachment=(q or "flixy") + ".mkv")
                 return
             if parsed.path == "/flixy/progress":
                 kind, tmdb = fx._tmdb_param(parsed.query)

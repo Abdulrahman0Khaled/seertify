@@ -174,6 +174,10 @@ async function render(){
     li.append(box); list.append(li);
   });
 }
+document.getElementById("pick").onchange=function(e){
+  var f=e.target.files[0]; if(!f) return;
+  openDB().then(function(db){ var tx=db.transaction("files","readwrite"); tx.objectStore("files").put(f,f.name); tx.oncomplete=function(){ load(); }; });
+};
 if("serviceWorker" in navigator){navigator.serviceWorker.register("/flixy/sw.js").catch(()=>{});}
 document.getElementById("add").onclick=async()=>{
   const f=document.getElementById("pick").files[0]; if(!f) return;
@@ -186,14 +190,51 @@ render();
 </body>
 </html>"""
 
-SW_JS = r"""const CACHE="flixy-offline-v1";
-self.addEventListener("install", e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["/flixy/offline"]))); self.skipWaiting(); });
-self.addEventListener("activate", e=>self.clients.claim());
+SW_JS = r"""const CACHE="flixy-offline-v2";
+const SHELL=["/flixy/downloads","/flixy/offline"];
+self.addEventListener("install", e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))); self.skipWaiting(); });
+self.addEventListener("activate", e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e=>{
   if(e.request.method!=="GET") return;
-  e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||caches.match("/flixy/offline"))));
+  const u=new URL(e.request.url);
+  if(u.pathname==="/flixy/library.json"){
+    // شبكة أولاً، ومن ثم نسخة مخزّنة
+    e.respondWith(fetch(e.request).then(r=>{ const cp=r.clone(); caches.open(CACHE).then(c=>c.put(e.request,cp)); return r; })
+      .catch(()=>caches.match(e.request)));
+    return;
+  }
+  if(SHELL.indexOf(u.pathname)>-1){
+    e.respondWith(fetch(e.request).catch(()=>caches.match(u.pathname)));
+  }
 });
 """
+
+
+def remove_item(kind: str, tmdb: int) -> bool:
+    base, key = _arr(kind)
+    headers = {"X-Api-Key": key}
+    try:
+        if kind == "movie":
+            rows = _get(f"{base}/api/v3/movie?tmdbId={tmdb}", headers)
+            if not rows:
+                return False
+            req = urllib.request.Request(
+                f"{base}/api/v3/movie/{rows[0]['id']}?deleteFiles=true&addImportExclusion=false",
+                method="DELETE", headers=headers,
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.status < 300
+        rows = _get(f"{base}/api/v3/series?tvdbId={tmdb}", headers)
+        if not rows:
+            return False
+        req = urllib.request.Request(
+            f"{base}/api/v3/series/{rows[0]['id']}?deleteFiles=true&addImportExclusion=false",
+            method="DELETE", headers=headers,
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.status < 300
+    except Exception:  # noqa: BLE001
+        return False
 
 
 # ── التحميل بجودة مناسبة للجوال (تحويل على الخادم) ──────────────
@@ -299,62 +340,138 @@ def library_payload() -> list[dict]:
 LIBRARY_HTML = r"""<!doctype html>
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>المكتبة — Flixy</title>
+<title>التنزيلات — Flixy</title>
 <style>
 :root{--lemon:#C9FF4E;--paper:#F5F0E4;--ink:#13100E}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ink);color:var(--paper);font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
-header{padding:18px;border-bottom:1px solid #2a2622;display:flex;gap:10px;align-items:center}
-h1{font-size:20px;margin:0}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--lemon)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:18px}
-.card{background:#1b1815;border:1px solid #2a2622;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.poster{width:100%;aspect-ratio:16/9;object-fit:cover;background:#111}
-.body{padding:12px;display:flex;flex-direction:column;gap:8px}
-.title{font-weight:600;font-size:14px}
-.meta{font-size:12px;opacity:.65}
-.bar{height:8px;background:#2c2824;border-radius:99px;overflow:hidden}
+header{padding:20px;border-bottom:1px solid #26221f;display:flex;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:21px;margin:0;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--lemon);display:inline-block;margin-inline-end:10px}
+.offline{font-size:12px;background:#3a2a12;color:#ffd591;padding:6px 12px;border-radius:999px;display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:20px}
+.card{position:relative;border-radius:18px;overflow:hidden;background:#1a1714;border:1px solid #2a2521;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.cover{position:relative;aspect-ratio:16/9;background:#111}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(10,8,7,.92))}
+.playbig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3}
+.playbig span{width:74px;height:74px;border-radius:50%;background:var(--lemon);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.info{position:absolute;inset-inline:0;bottom:0;padding:14px;z-index:4}
+.title{font-weight:700;font-size:15px}
+.sub{font-size:12px;opacity:.75;margin-top:3px}
+.progress{padding:14px}
+.bar{height:8px;background:#2c2824;border-radius:99px;overflow:hidden;margin:8px 0}
 .fill{height:100%;background:var(--lemon)}
-.row{display:flex;justify-content:space-between;font-size:12px;opacity:.85}
-.btns{display:flex;gap:8px;margin-top:4px}
-a.btn,button.btn{flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:8px;font-size:12px;font-weight:700;cursor:pointer;border:0}
-.play{background:var(--lemon);color:var(--ink)}
-.dl{background:transparent;color:var(--paper);border:1px solid #3a3531}
-.empty{padding:60px 20px;text-align:center;opacity:.6}
+.row{display:flex;justify-content:space-between;font-size:12px;opacity:.8}
+.actions{display:flex;gap:8px;padding:0 14px 14px}
+.mini{font-size:11px;padding:5px 10px;border-radius:8px;border:1px solid #3a3430;background:transparent;color:#cfc8bd;cursor:pointer;text-decoration:none}
+.mini.danger{color:#ff8f8f;border-color:#5a2d2d}
+.empty{padding:70px 20px;text-align:center;opacity:.6}
 </style></head>
 <body>
-<header><span class="dot"></span><h1>المكتبة</h1></header>
+<header><h1><span class="dot"></span>التنزيلات</h1>
+<div style="display:flex;gap:10px;align-items:center">
+  <span class="offline" id="off">أوفلاين — تعرض ما هو محمّل على جهازك</span>
+  <input id="pick" type="file" accept="video/*" hidden>
+  <button class="mini" onclick="document.getElementById('pick').click()">إضافة ملف من الجهاز</button>
+</div></header>
 <div class="grid" id="grid"></div>
 <p class="empty" id="empty" hidden>لا يوجد محتوى بعد — ابدأ بالتجهيز من صفحة الاستكشاف.</p>
 <script>
-function fmtEta(t){ if(!t) return ""; var m=t.match(/(?:(\d+)\.)?(\d{2}):(\d{2}):(\d{2})/); if(!m) return t;
-  var d=+(m[1]||0),h=+m[2],mi=+m[3],o=[]; if(d)o.push(d+" يوم"); if(h)o.push(h+" ساعة"); if(mi)o.push(mi+" دقيقة"); return o.join(" و ")||"أقل من دقيقة"; }
+var CACHE_KEY="flixy_library_cache";
 function gb(b){ return (b/1073741824).toFixed(1)+" جيجا"; }
-async function load(){
-  const r=await fetch('/flixy/library.json',{credentials:'include'});
-  if(!r.ok){ document.getElementById('empty').hidden=false; return; }
-  const items=await r.json(); const g=document.getElementById('grid');
-  g.innerHTML='';
-  document.getElementById('empty').hidden = items.length>0;
-  items.forEach(it=>{
-    const c=document.createElement('div'); c.className='card';
-    const poster=it.poster? '<img class="poster" src="'+it.poster+'" alt="">':'';
-    let inner='';
-    if(it.status==='downloading'){
-      inner='<div class="row"><span>جاري التجهيز</span><span>'+it.percent+'%</span></div>'+
-            '<div class="bar"><div class="fill" style="width:'+it.percent+'%"></div></div>'+
-            '<div class="meta">متبقٍ '+fmtEta(it.eta)+' · '+gb(it.sizeLeft)+'</div>';
+function fmtEta(t){ if(!t) return ""; var m=t.match(/(?:(\d+)\.)?(\d{2}):(\d{2}):(\d{2})/); if(!m) return t;
+  var h=+m[2], mi=+m[3]; return (h?h+" ساعة ":"")+(mi?mi+" دقيقة":"")||"أقل من دقيقة"; }
+function playUrl(t){ return "https://watchflixy.qutb.dev/web/#/search?query="+encodeURIComponent(t); }
+function render(items, cached){
+  var g=document.getElementById("grid"); g.innerHTML="";
+  document.getElementById("empty").hidden = items.length>0;
+  document.getElementById("off").style.display = navigator.onLine? "none":"inline-block";
+  items.forEach(function(it){
+    var c=document.createElement("div"); c.className="card";
+    var ready = it.status==="available";
+    if(ready){
+      c.onclick=function(){ location.href=playUrl(it.title); };
+      c.innerHTML='<div class="cover">'+(it.poster?'<img src="'+it.poster+'" alt="">':'')+
+        '<div class="playbig"><span>▶</span></div>'+
+        '<div class="info"><div class="title">'+it.title+(it.year?' ('+it.year+')':'')+'</div>'+
+        '<div class="sub">'+gb(it.sizeonDisk||0)+' · اضغط للتشغيل</div></div></div>'+
+        '<div class="actions">'+
+          '<a class="mini" href="/flixy/dl?kind='+it.kind+'&tmdb='+it.tmdb+'" onclick="event.stopPropagation()">تحميل</a>'+
+          '<a class="mini" href="/flixy/dl?kind='+it.kind+'&tmdb='+it.tmdb+'&q=1080" onclick="event.stopPropagation()">1080p</a>'+
+          '<span class="mini danger" onclick="event.stopPropagation();remove('+it.kind+','+it.tmdb+',this)">حذف</span>'+
+        '</div>';
     } else {
-      inner='<div class="row"><span>جاهز</span><span>'+gb(it.sizeonDisk||0)+'</span></div>'+
-            '<div class="btns">'+
-              '<a class="btn play" target="_blank" href="https://watchflixy.qutb.dev/web/#/search?query='+encodeURIComponent(it.title)+'">تشغيل</a>'+
-              '<a class="btn dl" href="/flixy/dl?kind='+it.kind+'&tmdb='+it.tmdb+'">تحميل</a>'+
-              '<a class="btn dl" href="/flixy/dl?kind='+it.kind+'&tmdb='+it.tmdb+'&q=1080">1080p</a>'+
-            '</div>';
+      c.innerHTML='<div class="cover">'+(it.poster?'<img src="'+it.poster+'" alt="">':'')+
+        '<div class="info"><div class="title">'+it.title+(it.year?' ('+it.year+')':'')+'</div></div></div>'+
+        '<div class="progress"><div class="row"><span>جاري التجهيز</span><strong>'+it.percent+'%</strong></div>'+
+        '<div class="bar"><div class="fill" style="width:'+it.percent+'%"></div></div>'+
+        '<div class="row"><span>متبقٍ '+fmtEta(it.eta)+'</span><span>'+gb(it.sizeLeft)+'</span></div></div>';
     }
-    c.innerHTML=poster+'<div class="body"><div class="title">'+it.title+(it.year?' ('+it.year+')':'')+'</div>'+inner+'</div>';
     g.append(c);
   });
 }
-load(); setInterval(load, 10000);
+function remove(kind,tmdb,el){
+  if(!confirm("حذف هذا المحتوى من الخادم؟")) return;
+  fetch("/flixy/remove?kind="+kind+"&tmdb="+tmdb,{method:"POST",credentials:"include"})
+    .then(function(r){ if(r.ok){ el.closest(".card").remove(); } else { alert("تعذّر الحذف"); } });
+}
+// ── ملفات محمّلة على هذا الجهاز (تعمل بلا إنترنت) ──
+function openDB(){return new Promise(function(res,rej){var r=indexedDB.open("flixy-offline",1);r.onupgradeneeded=function(){r.result.createObjectStore("files");};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function localFiles(){
+  return openDB().then(function(db){return new Promise(function(res){
+    var tx=db.transaction("files","readonly"), store=tx.objectStore("files"), out=[];
+    var rq=store.openCursor();
+    rq.onsuccess=function(e){var cur=e.target.result; if(cur){out.push({key:cur.key,blob:cur.value}); cur.continue();} else {res(out);}};
+    rq.onerror=function(){res([]);};
+  });}).catch(function(){return [];});
+}
+function playLocal(blob){
+  var v=document.getElementById("localplayer");
+  if(!v){ v=document.createElement("video"); v.id="localplayer"; v.controls=true; v.style.cssText="position:fixed;inset:0;width:100%;height:100%;background:#000;z-index:99";
+    v.onclick=function(e){ if(e.target===v){ v.pause(); v.remove(); } }; document.body.appendChild(v); }
+  v.src=URL.createObjectURL(blob); v.play();
+}
+function renderLocal(files){
+  if(!files.length) return;
+  var g=document.getElementById("grid");
+  var h=document.createElement("div"); h.style.cssText="grid-column:1/-1;padding:6px 2px;font-size:13px;opacity:.65"; h.textContent="على هذا الجهاز"; 
+  g.appendChild(h);
+  files.forEach(function(f){
+    var c=document.createElement("div"); c.className="card";
+    c.onclick=function(){ playLocal(f.blob); };
+    c.innerHTML='<div class="cover"><div class="playbig"><span>▶</span></div>'+
+      '<div class="info"><div class="title">'+f.key+'</div><div class="sub">'+(f.blob.size/1073741824).toFixed(2)+' جيجا · يعمل بدون إنترنت</div></div></div>';
+    g.appendChild(c);
+  });
+}
+function load(){
+  fetch("/flixy/library.json",{credentials:"include",cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("auth"); return r.json(); })
+    .then(function(items){ try{localStorage.setItem(CACHE_KEY,JSON.stringify(items));}catch(e){} render(items,false); return localFiles().then(renderLocal); })
+    .catch(function(){
+      var cached=[]; try{ cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"[]"); }catch(e){}
+      render(cached,true); localFiles().then(renderLocal);
+    });
+}
+function precache(){
+  if(!("caches" in window)) return;
+  caches.open("flixy-offline-v2").then(function(c){
+    c.add("/flixy/downloads").catch(function(){});
+    c.add("/flixy/library.json").catch(function(){});
+  });
+}
+document.getElementById("pick").onchange=function(e){
+  var f=e.target.files[0]; if(!f) return;
+  openDB().then(function(db){ var tx=db.transaction("files","readwrite"); tx.objectStore("files").put(f,f.name); tx.oncomplete=function(){ load(); }; });
+};
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("/flixy/sw.js",{scope:"/flixy/"}).then(function(r){ r.update(); }).catch(function(){});
+  navigator.serviceWorker.ready.then(precache).catch(function(){});
+}
+precache();
+load(); setInterval(load, 12000);
+window.addEventListener("online", load);
 </script></body></html>"""

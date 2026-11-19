@@ -140,7 +140,7 @@ JF_SCRIPT = """
 LABEL_SCRIPT = """
 <script>
 (function(){
-  var EXACT={"طلب":"تجهيز","طلبات":"المكتبة","الطلبات":"المكتبة","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"مكتبتي","التجهيزات":"المكتبة"};
+  var EXACT={"طلب":"تجهيز","طلبات":"التنزيلات","الطلبات":"التنزيلات","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"تنزيلاتي","التجهيزات":"التنزيلات","المكتبة":"التنزيلات"};
   var SUBS=[["نسخة مستقرة","Flixy"],["النسخة المستقرة","Flixy"],["الإصدار المستقر","Flixy"],["Jellyseerr","Flixy"],["Jellyfin","Flixy"],["jellyseerr","Flixy"],["jellyfin","Flixy"],["Seerr","Flixy"],["seerr","Flixy"]];
   function fix(node){
     if(node.nodeType===3){
@@ -302,20 +302,17 @@ LABEL_SCRIPT = """
   }
 
   // رابط الوصول إلى منصة الأوفلاين
-  var libTries=0;
-  function routeLibrary(){
-    if(document.getElementById("flixy-lib-routed")) return;
+  function routeDownloads(){
     var links=[].slice.call(document.querySelectorAll("a[href]"));
     for(var i=0;i<links.length;i++){
       var txt=(links[i].textContent||"").trim(), href=links[i].getAttribute("href")||"";
-      if(txt==="المكتبة" || href==="/requests"){
-        links[i].setAttribute("href","/flixy/library");
-        links[i].addEventListener("click",function(e){ e.preventDefault(); location.href="/flixy/library"; });
-        var d=document.createElement("span"); d.id="flixy-lib-routed"; document.body.appendChild(d);
-        return;
+      if(txt==="التنزيلات" || href==="/requests"){
+        if(href!=="/flixy/downloads"){
+          links[i].setAttribute("href","/flixy/downloads");
+          links[i].addEventListener("click",function(e){ e.preventDefault(); location.href="/flixy/downloads"; });
+        }
       }
     }
-    if(libTries++<12) setTimeout(routeLibrary,1000);
   }
   function offlineLink(){
     if(document.getElementById("flixy-offline-link")) return;
@@ -338,8 +335,7 @@ LABEL_SCRIPT = """
   }
   function boot(){
     fix(document.body);
-    offlineLink();
-    routeLibrary();
+    routeDownloads(); setInterval(routeDownloads, 2500);
     loadFilters();
     prefetch();
     new MutationObserver(function(ms){
@@ -465,6 +461,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._json({"error": "missing"}, 404)
             return
 
+        if method == "GET" and parsed.path in ("/flixy/downloads", "/flixy/library", "/flixy/offline"):
+            self._text(fx.LIBRARY_HTML if parsed.path != "/flixy/offline" else fx.OFFLINE_HTML)
+            return
+
+        if method == "GET" and parsed.path == "/flixy/sw.js":
+            data = fx.SW_JS.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
+            self.send_header("Cache-Control", "no-store, max-age=0")
+            self.send_header("Service-Worker-Allowed", "/flixy/")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if method == "GET" and parsed.path.startswith("/flixy/"):
             if not self._session_ok():
                 self._json({"error": "auth"}, 401)
@@ -481,15 +492,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return
             if parsed.path == "/flixy/library.json":
                 self._json(fx.library_payload())
-                return
-            if parsed.path == "/flixy/library":
-                self._text(fx.LIBRARY_HTML)
-                return
-            if parsed.path == "/flixy/offline":
-                self._text(fx.OFFLINE_HTML)
-                return
-            if parsed.path == "/flixy/sw.js":
-                self._text(fx.SW_JS, "application/javascript; charset=utf-8")
                 return
             if parsed.path == "/flixy/dl":
                 kind, tmdb = fx._tmdb_param(parsed.query)
@@ -595,6 +597,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self._proxy("GET")
 
     def do_POST(self):
+        parsed = urllib.parse.urlsplit(self.path)
+        if parsed.path == "/flixy/remove":
+            if not self._session_ok():
+                self._json({"error": "auth"}, 401)
+                return
+            kind, tmdb = fx._tmdb_param(parsed.query)
+            ok = fx.remove_item(kind, tmdb)
+            self._json({"removed": ok}, 200 if ok else 404)
+            return
         self._proxy("POST")
 
     def do_PUT(self):

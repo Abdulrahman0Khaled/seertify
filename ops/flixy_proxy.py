@@ -719,6 +719,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
+            if parsed.path == "/flixy/series":
+                self._text(fx.SERIES_HTML)
+                return
+            if parsed.path == "/flixy/episodes":
+                q = (urllib.parse.parse_qs(parsed.query).get("q") or [""])[0]
+                self._json(fx.series_episodes(q) if q else {"episodes": []})
+                return
             if parsed.path == "/flixy/tracks":
                 item = (urllib.parse.parse_qs(parsed.query).get("item") or [""])[0]
                 self._json(fx.jf_tracks(item) if item else {"subtitles": []})

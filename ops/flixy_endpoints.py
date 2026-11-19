@@ -450,7 +450,9 @@ function render(items, cached){
     var c=document.createElement("div"); c.className="card";
     var ready = it.status==="available";
     if(ready){
-      c.onclick=function(){ location.href=playUrl(it.title); };
+      c.onclick=function(){ location.href = (it.kind==="tv")
+        ? "/flixy/series?q="+encodeURIComponent(it.title)
+        : playUrl(it.title); };
       c.innerHTML='<div class="cover">'+(it.poster?'<img src="'+it.poster+'" alt="">':'')+
         '<div class="playbig"><span><i style="width:0;height:0;border-left:20px solid #13100E;border-top:13px solid transparent;border-bottom:13px solid transparent;display:block;margin-left:6px;direction:ltr"></i></span></div>'+
         '<div class="info"><div class="title">'+it.title+(it.year?' ('+it.year+')':'')+'</div>'+
@@ -692,3 +694,82 @@ def jf_original_file(title: str) -> str | None:
         return None
     token = jf_token()
     return f"{PUBLIC_JF}/Items/{item_id}/Download?api_key={token}"
+
+
+SERIES_HTML = r"""<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الحلقات — Flixy</title>
+<style>
+:root{--lemon:#C9FF4E;--paper:#F5F0E4;--ink:#13100E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+header{padding:18px 20px;border-bottom:1px solid #26221f;display:flex;gap:12px;align-items:center}
+header a{color:var(--paper);text-decoration:none;opacity:.7;font-size:14px}
+h1{font-size:20px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;padding:18px}
+.ep{background:#1a1714;border:1px solid #2a2521;border-radius:12px;padding:14px;cursor:pointer;text-decoration:none;color:var(--paper);display:flex;align-items:center;gap:10px;transition:border-color .15s}
+.ep:hover{border-color:var(--lemon)}
+.num{width:42px;height:42px;border-radius:50%;background:#2a2521;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--lemon);flex:0 0 auto}
+.meta{font-size:12px;opacity:.65}
+</style></head>
+<body>
+<header><a href="/flixy/downloads">→ المكتبة</a><h1 id="ttl">الحلقات</h1></header>
+<div class="grid" id="g"></div>
+<script>
+var q=new URLSearchParams(location.search).get("q")||"";
+document.getElementById("ttl").textContent=q||"الحلقات";
+document.title=(q||"الحلقات")+" — Flixy";
+fetch("/flixy/episodes?q="+encodeURIComponent(q),{credentials:"include"})
+ .then(r=>r.ok?r.json():{episodes:[]})
+ .then(function(d){
+   var g=document.getElementById("g");
+   (d.episodes||[]).forEach(function(e){
+     var a=document.createElement("a");
+     a.className="ep";
+     a.href="/flixy/play?item="+encodeURIComponent(e.id)+"&q="+encodeURIComponent(q+" - الحلقة "+e.number);
+     a.innerHTML='<span class="num">'+e.number+'</span><div><div>'+(e.name||("الحلقة "+e.number))+'</div>'+
+       '<div class="meta">'+(e.hasSubs?"عربي متوفر":"")+'</div></div>';
+     g.appendChild(a);
+   });
+   if(!(d.episodes||[]).length) g.innerHTML='<div style="padding:20px;opacity:.6">لا حلقات.</div>';
+ });
+</script></body></html>"""
+
+
+def jf_find_series(title: str) -> str | None:
+    token = jf_token()
+    term = urllib.parse.quote((title or "")[:60])
+    req = urllib.request.Request(
+        f"{JELLYFIN}/Items?Recursive=true&IncludeItemTypes=Series&Limit=3&SearchTerm={term}",
+        headers={"Authorization": f'MediaBrowser Client="flixy", Device="proxy", Version="1.0", Token="{token}"'},
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        items = json.loads(resp.read()).get("Items", [])
+    return items[0]["Id"] if items else None
+
+
+def series_episodes(title: str) -> dict:
+    item_id = jf_find_series(title)
+    if not item_id:
+        return {"episodes": []}
+    token = jf_token()
+    uid = _jf_user_id(token)
+    req = urllib.request.Request(
+        f"{JELLYFIN}/Shows/{item_id}/Episodes?UserId={uid}&Fields=MediaStreams&Limit=500",
+        headers={"Authorization": f'MediaBrowser Client="flixy", Device="proxy", Version="1.0", Token="{token}"'},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read())
+    episodes = []
+    for ep in data.get("Items", []):
+        streams = ep.get("MediaStreams") or []
+        has_ar = any((s.get("Language") or "").startswith("ar") for s in streams if s.get("Type") == "Subtitle")
+        episodes.append({
+            "id": ep["Id"],
+            "number": ep.get("IndexNumber") or 0,
+            "name": ep.get("Name"),
+            "hasSubs": has_ar,
+        })
+    episodes.sort(key=lambda e: e["number"])
+    return {"episodes": episodes}

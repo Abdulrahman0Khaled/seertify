@@ -425,6 +425,11 @@ LABEL_SCRIPT = """
   }
   function fmtGB(b){ return (b/1073741824).toFixed(1)+" GB"; }
   function widget(md){
+    if(window.__flixySoon){
+      var h0=document.getElementById("flixy-progress");
+      if(h0){ h0.innerHTML='<div style="font-size:13px;opacity:.85">لم يصدر بعد · <span dir="ltr">'+window.__flixySoon+'</span></div>'; }
+      return;
+    }
     var host=document.getElementById("flixy-progress");
     if(!host){
       host=document.createElement("div");
@@ -462,22 +467,35 @@ LABEL_SCRIPT = """
         }
       }).catch(function(){});
   }
+  var SOON=null;
+  function applySoonButtons(){
+    if(!SOON) return;
+    [].slice.call(document.querySelectorAll("button,a,span")).forEach(function(b){
+      var t=(b.textContent||"").trim();
+      if(t && /^(تجهيز|طلب|Request)$/.test(t) && b.children.length===0){
+        b.style.pointerEvents="none"; b.style.opacity=".35";
+        b.style.background="#4a443c"; b.style.color="#cfc8bd";
+        b.textContent="قريباً"; b.setAttribute("aria-disabled","true");
+      }
+    });
+  }
   function comingChip(){
     var md=location.pathname.match(/^\/(movie|tv)\/(\d+)/);
-    if(!md || document.getElementById("flixy-soon-chip")) return;
+    if(!md) return;
+    if(SOON){ applySoonButtons(); return; }
+    if(document.getElementById("flixy-soon-chip")) return;
     fetch("/flixy/release?kind="+md[1]+"&tmdb="+md[2],{credentials:"include"})
       .then(function(r){ return r.ok? r.json(): null; })
       .then(function(d){
         if(!d || !d.coming) return;
+        SOON={date:d.date}; window.__flixySoon=d.date;
         var chip=document.createElement("div");
         chip.id="flixy-soon-chip";
-        chip.textContent="قريباً · موعد الإصدار "+(d.date||"غير محدد")+" — لا يمكن تجهيزه الآن";
-        chip.style.cssText="margin:10px 0;padding:8px 14px;border-radius:10px;background:#F0B429;color:#13100E;font-size:13px;font-weight:700;display:inline-block";
+        chip.innerHTML='قريباً · يُتاح للتجهيز في <span dir="ltr">'+(d.date||"غير معلن")+'</span>';
+        chip.style.cssText="margin:10px 0;padding:10px 16px;border-radius:10px;background:#F0B429;color:#13100E;font-size:14px;font-weight:700;display:inline-block";
         var main=document.querySelector("main")||document.body;
         main.insertBefore(chip, main.firstElementChild);
-        [].slice.call(document.querySelectorAll("button,a")).forEach(function(b){
-          if((b.textContent||"").trim()==="تجهيز"){ b.style.pointerEvents="none"; b.style.opacity=".45"; b.textContent="لم يصدر بعد"; }
-        });
+        applySoonButtons();
       }).catch(function(){});
   }
   function widgetTick(){
@@ -600,7 +618,7 @@ LABEL_SCRIPT = """
       if(dirty){ scan(); }
     }).observe(document.body,{childList:true,subtree:true});
     scan(); widgetTick(); comingChip();
-    setInterval(function(){ scan(); widgetTick(); }, 5000);
+    setInterval(function(){ scan(); widgetTick(); comingChip(); }, 5000);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
 })();
@@ -1019,7 +1037,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 date = (detail.get("releaseDate") or detail.get("firstAirDate") or "")[:10]
                 import datetime as _dt
                 if date and date > _dt.date.today().isoformat():
-                    self._json({"message": f"لم يصدر بعد — موعد الإصدار {date}"}, 409)
+                    self._json({"message": f"هذا العمل لم يصدر بعد. سيُتاح للتجهيز في {date}."}, 409)
                     return True
         except Exception:
             return False

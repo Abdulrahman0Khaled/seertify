@@ -22,6 +22,10 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import flixy_endpoints as fx
 
 UPSTREAM = "http://127.0.0.1:5056"
 LISTEN = ("127.0.0.1", 5057)
@@ -107,26 +111,183 @@ def smart_search(path: str, query: str, headers: dict | None = None) -> dict:
     return {**first, "results": results[:40], "totalResults": max(first.get("totalResults") or 0, len(results))}
 
 
+LOGO_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160" role="img" aria-label="Flixy">
+  <text x="10" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="120" font-weight="600" fill="#FFFFFF" letter-spacing="1">Flixy</text>
+  <circle cx="352" cy="104" r="16" fill="#C9FF4E"/>
+</svg>"""
 LABEL_SCRIPT = """
 <script>
 (function(){
-  // استبدال دقيق للنص الظاهر فقط (وليس داخل الكلمات) — لا يمس أي محتوى آخر.
-  var MAP={"طلب":"تجهيز","طلبات":"تجهيزات","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"تجهيزاتي"};
+  var EXACT={"طلب":"تجهيز","طلبات":"تجهيزات","الطلبات":"التجهيزات","طلب المزيد":"تجهيز المزيد","الطلب":"التجهيز","طلباتي":"تجهيزاتي"};
+  var SUBS=[["Jellyseerr","Flixy"],["Jellyfin","Flixy"],["jellyseerr","Flixy"],["jellyfin","Flixy"],["Seerr","Flixy"],["seerr","Flixy"]];
   function fix(node){
     if(node.nodeType===3){
-      var t=node.nodeValue, k=t.trim();
-      if(MAP[k]){
-        node.nodeValue = t.replace(k, MAP[k]);
-      }
+      var t=node.nodeValue, out=t, k=t.trim();
+      if(EXACT[k]) out=t.replace(k, EXACT[k]);
+      SUBS.forEach(function(p){ if(out.indexOf(p[0])>-1) out=out.split(p[0]).join(p[1]); });
+      if(out!==t) node.nodeValue=out;
     } else if(node.nodeType===1 && !/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(node.tagName)){
       for(var i=0;i<node.childNodes.length;i++) fix(node.childNodes[i]);
     }
   }
+
+  // ── رصد توفر الصوت العربي ────────────────────────────────
+  var ITEMS={};              // posterPath -> {kind,id}
+  var AR={};                 // kind:id -> bool
+  var Q=[], RUN=0;
+  try{ AR=JSON.parse(localStorage.getItem("flixy_ar")||"{}"); }catch(e){ AR={}; }
+  function save(){ try{ localStorage.setItem("flixy_ar", JSON.stringify(AR)); }catch(e){} }
+  function harvest(obj){
+    if(!obj || typeof obj!=="object") return;
+    if(Array.isArray(obj)){ obj.forEach(harvest); return; }
+    var id=obj.id, kind=obj.mediaType||obj.media_type, poster=obj.posterPath||obj.poster_path;
+    if(id && poster && (kind==="movie"||kind==="tv")){
+      ITEMS[poster]={kind:kind, id:id};
+      if(Array.isArray(obj.spokenLanguages)){
+        AR[kind+":"+id]=obj.spokenLanguages.some(function(l){ return l.iso_639_1==="ar"; });
+        save();
+      }
+    }
+    for(var k in obj){ if(obj[k] && typeof obj[k]==="object") harvest(obj[k]); }
+  }
+  var of=window.fetch;
+  window.fetch=function(){
+    return of.apply(this, arguments).then(function(res){
+      try{
+        var u=(res.url||"");
+        if(u.indexOf("/api/v1/")>-1 && u.indexOf("/movie/")===-1 && u.indexOf("/tv/")===-1){
+          res.clone().json().then(harvest).catch(function(){});
+        }
+      }catch(e){}
+      return res;
+    });
+  };
+  function pump(){
+    while(RUN<3 && Q.length){ var t=Q.shift(); (function(it){
+      RUN++;
+      fetch("/api/v1/"+it.kind+"/"+it.id,{credentials:"include"}).then(function(r){ return r.ok?r.json():null; })
+        .then(function(d){ if(d){ var l=(d.spokenLanguages||[]).map(function(x){return x.iso_639_1;}); AR[it.kind+":"+it.id]=l.indexOf("ar")>-1; save(); scan(); } })
+        .catch(function(){}).then(function(){ RUN--; pump(); });
+    })(t); }
+  }
+  function note(text){
+    var d=document.createElement("div");
+    d.className="flixy-ar-warn";
+    d.textContent=text;
+    d.style.cssText="position:absolute;z-index:40;inset-inline-start:6px;top:6px;background:rgba(19,16,14,.88);color:#C9FF4E;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:999px;border:1px solid rgba(201,255,78,.45);pointer-events:none";
+    return d;
+  }
+  function scan(){
+    var imgs=document.querySelectorAll('img[src*="image.tmdb.org"]');
+    for(var i=0;i<imgs.length;i++){
+      var img=imgs[i], src=img.getAttribute("src")||"";
+      var m=src.match(/image\\.tmdb\\.org\\/t\\/p\\/[^/]+(\\/[^?]+)/); if(!m) continue;
+      var poster=m[1], it=ITEMS[poster]; if(!it) continue;
+      var key=it.kind+":"+it.id;
+      var card=img.closest('[role="link"]') || img.parentElement.parentElement;
+      if(!card || card.querySelector(".flixy-ar-warn")) continue;
+      if(AR[key]===undefined){ if(Q.length<40) Q.push(it); continue; }
+      if(AR[key]===false){
+        var pos=getComputedStyle(card).position;
+        if(pos==="static") card.style.position="relative";
+        card.appendChild(note("بدون صوت عربي"));
+      }
+    }
+    pump();
+  }
+  // إشعار داخل صفحة المحتوى
+  function detailNotice(){
+    var md=location.pathname.match(/^\\/(movie|tv)\\/(\\d+)/); if(!md) return;
+    var key=md[1]+":"+md[2];
+    if(AR[key]===undefined){
+      fetch("/api/v1/"+md[1]+"/"+md[2],{credentials:"include"}).then(function(r){return r.ok?r.json():null;})
+        .then(function(d){ if(d){ var l=(d.spokenLanguages||[]).map(function(x){return x.iso_639_1;}); AR[key]=l.indexOf("ar")>-1; save(); setTimeout(detailNotice,200); } }).catch(function(){});
+      return;
+    }
+    if(AR[key]!==false) return;
+    if(document.querySelector(".flixy-ar-detail")) return;
+    var host=document.querySelector("main")||document.body;
+    var d=note("هذا المحتوى لا يوفر صوتاً عربياً — الترجمة العربية تُجلب تلقائياً عند التجهيز");
+    d.className="flixy-ar-warn flixy-ar-detail";
+    d.style.position="static"; d.style.display="inline-block"; d.style.margin="8px 0";
+    host.insertBefore(d, host.firstChild);
+  }
+  function prefetch(){
+    ["/api/v1/discover/movies?page=1","/api/v1/discover/tv?page=1","/api/v1/discover/movies?page=2"].forEach(function(u){
+      fetch(u,{credentials:"include"}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+        if(d){ harvest(d); window.__flixyItems=Object.keys(ITEMS).length; scan(); }
+      }).catch(function(){});
+    });
+  }
+
+  // ── حالة التجهيز + التشغيل + التحميل للجهاز ───────────────
+  var timer=null;
+  function fmtEta(t){
+    if(!t) return "";
+    var m=t.match(/(?:(\d+)\.)?(\d{2}):(\d{2}):(\d{2})/);
+    if(!m) return t;
+    var d=parseInt(m[1]||"0"), h=parseInt(m[2]), mi=parseInt(m[3]);
+    var out=[];
+    if(d) out.push(d+" يوم");
+    if(h) out.push(h+" ساعة");
+    if(mi) out.push(mi+" دقيقة");
+    return out.join(" و ") || "أقل من دقيقة";
+  }
+  function fmtGB(b){ return (b/1073741824).toFixed(1)+" GB"; }
+  function widget(md){
+    var host=document.getElementById("flixy-progress");
+    if(!host){
+      host=document.createElement("div");
+      host.id="flixy-progress";
+      host.style.cssText="margin:14px 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);max-width:520px";
+      var anchor=document.querySelector("main")||document.body;
+      anchor.insertBefore(host, anchor.firstChild ? anchor.firstChild.nextSibling : null);
+    }
+    fetch("/flixy/progress?kind="+md[1]+"&tmdb="+md[2],{credentials:"include"})
+      .then(function(r){ return r.ok? r.json(): null; })
+      .then(function(d){
+        if(!d) return;
+        if(d.status==="downloading"){
+          host.innerHTML='<div style="font-size:13px;opacity:.75;margin-bottom:6px">جاري التجهيز · '+d.percent+'% · متبقٍ '+fmtEta(d.eta)+'</div>'
+            +'<div style="height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+d.percent+'%;background:#C9FF4E"></div></div>'
+            +'<div style="font-size:12px;opacity:.55;margin-top:6px">المتبقي '+fmtGB(d.sizeLeft)+'</div>';
+        } else if(d.status==="available"){
+          host.innerHTML='<div style="font-size:13px;opacity:.8;margin-bottom:8px">جاهز للمشاهدة</div>'
+            +'<a href="https://watchflixy.qutb.dev/web/#/details?id=&search=' + encodeURIComponent(d.title||"") + '" target="_blank" rel="noopener" '
+            +'style="display:inline-block;background:#C9FF4E;color:#13100E;font-weight:700;padding:8px 16px;border-radius:10px;text-decoration:none;margin-inline-end:8px">تشغيل</a>'
+            +'<a href="/flixy/dl?kind='+md[1]+'&tmdb='+md[2]+'" style="display:inline-block;border:1px solid rgba(255,255,255,.25);color:#F5F0E4;padding:8px 16px;border-radius:10px;text-decoration:none">تحميل للجهاز</a>';
+        } else {
+          host.innerHTML='<div style="font-size:13px;opacity:.6">لم يبدأ التجهيز بعد — اضغط «تجهيز».</div>';
+        }
+      }).catch(function(){});
+  }
+  function widgetTick(){
+    var md=location.pathname.match(/^\/(movie|tv)\/(\d+)/);
+    if(!md){ var h=document.getElementById("flixy-progress"); if(h) h.remove(); return; }
+    widget(md);
+  }
+
+  // رابط الوصول إلى منصة الأوفلاين
+  function offlineLink(){
+    if(document.getElementById("flixy-offline-link")) return;
+    var a=document.createElement("a");
+    a.id="flixy-offline-link";
+    a.href="/flixy/offline";
+    a.textContent="مشاهدة أوفلاين";
+    a.style.cssText="position:fixed;inset-inline-start:16px;bottom:16px;z-index:60;background:#13100E;color:#C9FF4E;border:1px solid rgba(201,255,78,.45);padding:9px 14px;border-radius:999px;font-size:13px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35)";
+    document.body.appendChild(a);
+  }
   function boot(){
     fix(document.body);
+    offlineLink();
+    prefetch();
     new MutationObserver(function(ms){
-      ms.forEach(function(m){ m.addedNodes.forEach(fix); });
+      var dirty=false;
+      ms.forEach(function(m){ m.addedNodes.forEach(function(n){ fix(n); dirty=true; }); });
+      if(dirty){ scan(); detailNotice(); }
     }).observe(document.body,{childList:true,subtree:true});
+    scan(); detailNotice(); widgetTick();
+    setInterval(function(){ scan(); detailNotice(); widgetTick(); }, 5000);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
 })();
@@ -140,12 +301,110 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):  # noqa: D401 - صامت
         pass
 
+
+    def _session_ok(self) -> bool:
+        cookie = self.headers.get("Cookie") or ""
+        return bool(cookie) and fx._seerr_session(cookie) is not None
+
+    def _json(self, payload, status=200):
+        data = json.dumps(payload, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _text(self, text, ctype="text/html; charset=utf-8", status=200):
+        data = text.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _serve_range(self, path: str, filename: str):
+        size = os.path.getsize(path)
+        start, end = 0, size - 1
+        header = self.headers.get("Range") or ""
+        match = re.match(r"bytes=(\d*)-(\d*)", header)
+        partial = False
+        if match:
+            partial = True
+            if match.group(1):
+                start = int(match.group(1))
+            if match.group(2):
+                end = min(int(match.group(2)), size - 1)
+        length = end - start + 1
+        self.send_response(206 if partial else 200)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(length))
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        if partial:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        with open(path, "rb") as handle:
+            handle.seek(start)
+            remaining = length
+            while remaining > 0:
+                chunk = handle.read(min(1024 * 512, remaining))
+                if not chunk:
+                    break
+                try:
+                    self.wfile.write(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+                remaining -= len(chunk)
+
     def _proxy(self, method: str):
         parsed = urllib.parse.urlsplit(self.path)
         body = None
         if method in ("POST", "PUT", "PATCH"):
             length = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(length) if length else b""
+
+        if method == "GET" and parsed.path.startswith("/flixy/"):
+            if not self._session_ok():
+                self._json({"error": "auth"}, 401)
+                return
+            if parsed.path == "/flixy/progress":
+                kind, tmdb = fx._tmdb_param(parsed.query)
+                payload = fx.progress_payload(kind, tmdb)
+                if payload.get("status") != "available":
+                    try:
+                        seerr_key = fx.ENV.get("SEERR_KEY", "")
+                    except Exception:
+                        seerr_key = ""
+                self._json(payload)
+                return
+            if parsed.path == "/flixy/offline":
+                self._text(fx.OFFLINE_HTML)
+                return
+            if parsed.path == "/flixy/sw.js":
+                self._text(fx.SW_JS, "application/javascript; charset=utf-8")
+                return
+            if parsed.path == "/flixy/dl":
+                kind, tmdb = fx._tmdb_param(parsed.query)
+                path = fx.file_path(kind, tmdb)
+                if not path or not os.path.exists(path):
+                    self._json({"error": "not-ready"}, 404)
+                    return
+                name = os.path.basename(path).replace('"', "")
+                self._serve_range(path, name)
+                return
+            self._json({"error": "not-found"}, 404)
+            return
+
+        if method == "GET" and parsed.path in ("/logo_stacked.svg", "/logo_full.svg"):
+            data = LOGO_SVG.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            self.wfile.write(data)
+            return
 
         if method == "GET" and parsed.path == "/api/v1/search":
             params = urllib.parse.parse_qs(parsed.query)

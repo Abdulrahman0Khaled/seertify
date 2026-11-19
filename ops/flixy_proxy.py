@@ -470,14 +470,34 @@ LABEL_SCRIPT = """
   var SOON=null;
   function applySoonButtons(){
     if(!SOON) return;
-    [].slice.call(document.querySelectorAll("button,a,span")).forEach(function(b){
+    [].slice.call(document.querySelectorAll("button,a")).forEach(function(b){
+      if(b.dataset.flixySoonDone) return;
       var t=(b.textContent||"").trim();
-      if(t && /^(تجهيز|طلب|Request)$/.test(t) && b.children.length===0){
-        b.style.pointerEvents="none"; b.style.opacity=".35";
-        b.style.background="#4a443c"; b.style.color="#cfc8bd";
-        b.textContent="قريباً"; b.setAttribute("aria-disabled","true");
-      }
+      if(!/^(تجهيز|طلب|Request)$/.test(t)) return;
+      b.dataset.flixySoonDone="1";
+      var clone=document.createElement("span");
+      clone.className=b.className;
+      clone.textContent="قريباً";
+      clone.style.cssText += ";pointer-events:none;opacity:.42;filter:grayscale(1);cursor:not-allowed;display:inline-flex;align-items:center;justify-content:center";
+      b.parentElement.insertBefore(clone, b);
+      b.style.display="none";
     });
+  }
+  // حارس: أي نقرة على زر طلب/تجهيز تُلغى entirely
+  if(!window.__flixySoonGuard){
+    window.__flixySoonGuard=1;
+    document.addEventListener("click", function(e){
+      if(!SOON) return;
+      var el=e.target;
+      for(var i=0;i<4 && el;i++){
+        var t=(el.textContent||"").trim();
+        if(t && /^(تجهيز|طلب|Request)$/.test(t) && !el.dataset.flixySoonDone){
+          e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+          return false;
+        }
+        el=el.parentElement;
+      }
+    }, true);
   }
   function comingChip(){
     var md=location.pathname.match(/^\/(movie|tv)\/(\d+)/);
@@ -491,7 +511,8 @@ LABEL_SCRIPT = """
         SOON={date:d.date}; window.__flixySoon=d.date;
         var chip=document.createElement("div");
         chip.id="flixy-soon-chip";
-        chip.innerHTML='قريباً · يُتاح للتجهيز في <span dir="ltr">'+(d.date||"غير معلن")+'</span>';
+        chip.innerHTML='قريباً · يُتاح للتجهيز في <span dir="ltr" style="unicode-bidi:isolate">'+(d.date||"غير معلن")+'</span>';
+        chip.style.direction="rtl";
         chip.style.cssText="margin:10px 0;padding:10px 16px;border-radius:10px;background:#F0B429;color:#13100E;font-size:14px;font-weight:700;display:inline-block";
         var main=document.querySelector("main")||document.body;
         main.insertBefore(chip, main.firstElementChild);

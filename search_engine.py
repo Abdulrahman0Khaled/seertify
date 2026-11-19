@@ -79,7 +79,7 @@ ROLE_MAP = {
 
 # استثناءات دلالية: «أمن معلومات» ليس «حارس أمن».
 ROLE_NEGATIVES = {
-    "security": re.compile(r"حارس|حراس|أمن المنشآت|امن المنشات|security guard|\bguard\b", re.I),
+    "security": re.compile(r"(^|\s)(حارس|حراس)(\s|$)|أمن المنشآت|امن المنشات|security guard", re.I),
     "data": re.compile(r"data entry|إدخال بيانات", re.I),
     "design": re.compile(r"interior designer|مصمم داخلي", re.I),
 }
@@ -93,7 +93,14 @@ ROLE_OF_PHRASE = {
 
 
 def _role_of(queries: list[str]) -> str | None:
-    text = normalize(" ".join(queries))
+    """الدور يُستنتج فقط عندما يكون الاستعلام نية واحدة.
+
+    استعلام مركّب مثل [«مهندس بيانات», «data entry»] لا يجوز أن يُطبَّق عليه
+    استثناء «إدخال بيانات» فيحذف ما طلبه المستخدم صراحةً.
+    """
+    if len(queries) != 1:
+        return None
+    text = normalize(queries[0])
     for phrase, role in ROLE_OF_PHRASE.items():
         if phrase in text:
             return role

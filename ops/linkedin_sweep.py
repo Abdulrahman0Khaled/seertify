@@ -59,7 +59,10 @@ def fresh(job):
         posted = datetime.strptime(str(job.get("date"))[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except Exception:  # noqa: BLE001
         return False
-    return datetime.now(timezone.utc) - posted <= timedelta(days=MAX_AGE_DAYS)
+    age = datetime.now(timezone.utc) - posted
+    if age < timedelta(days=-1):
+        return False  # تاريخ مستقبلي: غير موثوق
+    return age <= timedelta(days=MAX_AGE_DAYS)
 
 
 def main():
@@ -68,7 +71,15 @@ def main():
     args = parser.parse_args()
 
     total = len(QUERIES) * len(CITIES)
-    index = args.slice if args.slice is not None else datetime.now(timezone.utc).hour // 6 % total
+    if args.slice is not None:
+        index = args.slice
+    else:
+        cursor = ROOT / ".runtime" / "linkedin_cursor.txt"
+        try:
+            index = int(cursor.read_text().strip())
+        except Exception:  # noqa: BLE001
+            index = 0
+        cursor.write_text(str((index + 1) % total))
     query = QUERIES[index % len(QUERIES)]
     city = CITIES[(index // len(QUERIES)) % len(CITIES)]
 

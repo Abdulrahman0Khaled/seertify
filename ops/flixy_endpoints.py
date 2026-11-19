@@ -395,7 +395,7 @@ function render(items, cached){
     if(ready){
       c.onclick=function(){ location.href=playUrl(it.title); };
       c.innerHTML='<div class="cover">'+(it.poster?'<img src="'+it.poster+'" alt="">':'')+
-        '<div class="playbig"><span><i style="width:0;height:0;border-inline-start:20px solid #13100E;border-top:13px solid transparent;border-bottom:13px solid transparent;display:block;margin-inline-start:6px"></i></span></div>'+
+        '<div class="playbig"><span><i style="width:0;height:0;border-left:20px solid #13100E;border-top:13px solid transparent;border-bottom:13px solid transparent;display:block;margin-left:6px;direction:ltr"></i></span></div>'+
         '<div class="info"><div class="title">'+it.title+(it.year?' ('+it.year+')':'')+'</div>'+
         '<div class="sub">'+gb(it.sizeonDisk||0)+' · اضغط للتشغيل</div></div></div>'+
         '<div class="actions">'+
@@ -442,7 +442,7 @@ function renderLocal(files){
   files.forEach(function(f){
     var c=document.createElement("div"); c.className="card";
     c.onclick=function(){ playLocal(f.blob); };
-    c.innerHTML='<div class="cover"><div class="playbig"><span><i style="width:0;height:0;border-inline-start:20px solid #13100E;border-top:13px solid transparent;border-bottom:13px solid transparent;display:block;margin-inline-start:6px"></i></span></div>'+
+    c.innerHTML='<div class="cover"><div class="playbig"><span><i style="width:0;height:0;border-left:20px solid #13100E;border-top:13px solid transparent;border-bottom:13px solid transparent;display:block;margin-left:6px;direction:ltr"></i></span></div>'+
       '<div class="info"><div class="title">'+f.key+'</div><div class="sub">'+(f.blob.size/1073741824).toFixed(2)+' جيجا · يعمل بدون إنترنت</div></div></div>';
     g.appendChild(c);
   });

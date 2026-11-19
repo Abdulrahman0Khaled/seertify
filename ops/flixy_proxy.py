@@ -406,8 +406,8 @@ LABEL_SCRIPT = """
             +'<div style="display:flex;justify-content:space-between;font-size:12px;opacity:.7;margin-top:8px"><span>متبقٍ '+fmtEta(d.eta)+'</span><span>'+fmtGB(d.sizeLeft)+'</span></div>';
         } else if(d.status==="available"){
           host.innerHTML='<div style="display:flex;align-items:center;justify-content:center;padding:6px 0 12px">'
-            +'<a href="https://watchflixy.qutb.dev/web/#/search?query=' + encodeURIComponent(d.title||"") + '" target="_blank" rel="noopener" '
-            +'style="width:84px;height:84px;border-radius:50%;background:#C9FF4E;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.55)">'
+            +'<a href="/flixy/play?q=' + encodeURIComponent(d.title||"") + '" '
+                        +'style="width:84px;height:84px;border-radius:50%;background:#C9FF4E;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.55)">' 
             +'<i style="width:0;height:0;border-left:24px solid #13100E;border-top:15px solid transparent;border-bottom:15px solid transparent;display:block;margin-left:7px;direction:ltr"></i></a></div>'
             +'<div style="text-align:center;font-size:12px;opacity:.7;margin-bottom:10px">جاهز — اضغط للتشغيل</div>'
             +'<div style="display:flex;gap:8px;justify-content:center">'
@@ -703,8 +703,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._json({"error": "auth"}, 401)
                 return
             if parsed.path == "/flixy/resolve":
-                q = (urllib.parse.parse_qs(parsed.query).get("q") or [""])[0]
-                item = fx.jf_find_item(q) if q else None
+                params = urllib.parse.parse_qs(parsed.query)
+                q = (params.get("q") or [""])[0]
+                tmdb = (params.get("tmdb") or [""])[0]
+                item = None
+                if tmdb:
+                    try:
+                        base, key = fx._arr("movie")
+                        rows = fx._get(f"{base}/api/v3/movie?tmdbId={tmdb}", {"X-Api-Key": key}) or []
+                        if rows:
+                            item = fx.jf_find_item(rows[0].get("title") or "")
+                    except Exception:
+                        item = None
+                if not item and q:
+                    item = fx.jf_find_item(q)
                 self._json({"item": item or ""})
                 return
             if parsed.path == "/flixy/tstream":

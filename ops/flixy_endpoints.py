@@ -452,7 +452,7 @@ function render(items, cached){
     if(ready){
       c.onclick=function(){ location.href = (it.kind==="tv")
         ? "/flixy/series?q="+encodeURIComponent(it.title)
-        : playUrl(it.title); };
+        : "/flixy/play?q="+encodeURIComponent(it.title)+(it.tmdb?("&tmdb="+it.tmdb):""); };
       c.innerHTML='<div class="cover">'+(it.poster?'<img src="'+it.poster+'" alt="">':'')+
         '<div class="playbig"><span><i style="width:0;height:0;border-left:20px solid #13100E;border-top:13px solid transparent;border-bottom:13px solid transparent;display:block;margin-left:6px;direction:ltr"></i></span></div>'+
         '<div class="info"><div class="title">'+it.title+(it.year?' ('+it.year+')':'')+'</div>'+
@@ -571,14 +571,14 @@ document.title=(title||"تشغيل")+" — Flixy";
 function startStream(it){
   curItem=it;
   v.src="/flixy/stream?item="+encodeURIComponent(it);
-  setTimeout(fallback, 7000);
+  setTimeout(function(){ if(v.videoWidth===0 && !v.getAttribute("data-fb")){ v.setAttribute("data-fb","1"); v.src="/flixy/tstream?item="+encodeURIComponent(curItem)+"&h=720"; v.play().catch(function(){}); } }, 6000);
   loadTracks(it);
 }
 function loadTracks(it){
   fetch("/flixy/tracks?item="+encodeURIComponent(it),{credentials:"include"}).then(r=>r.json()).then(applyTracks).catch(function(){});
 }
-if(item){ startStream(item); }
-else if(title){ fetch("/flixy/resolve?q="+encodeURIComponent(title),{credentials:"include"}).then(r=>r.json()).then(function(d){ if(d.item) startStream(d.item); }); }
+if(item){ startStream(item); v.muted=false; setTimeout(function(){ v.play().catch(function(){}); }, 600); }
+else if(title){ fetch("/flixy/resolve?q="+encodeURIComponent(title)+(q.get("tmdb")?("&tmdb="+q.get("tmdb")):""),{credentials:"include"}).then(r=>r.json()).then(function(d){ if(d.item) startStream(d.item); }); }
 function applyTracks(d){
   var sel=document.getElementById("subs");
   (d.subtitles||[]).forEach(function(s,i){

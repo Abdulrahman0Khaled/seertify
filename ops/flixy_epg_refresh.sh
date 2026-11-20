@@ -5,7 +5,7 @@ set -euo pipefail
 WORK=/tmp/epg-work
 REPO=/tmp/epg-repo
 OUT=/opt/media-stack/data/media/epg.xml
-LOG=/home/ubuntu/ai-job-search/ops/flixy_epg_refresh.log
+LOG=/home/ubuntu/.hermes/scripts/flixy_epg_refresh.log
 
 mkdir -p "$WORK"
 

@@ -1,35 +1,35 @@
 {
-  "ran_at": "2026-11-22T02:00:34+00:00",
+  "ran_at": "2026-11-23T02:02:33+00:00",
   "fields": {
     "ai": 135,
     "software": 136,
-    "data": 110,
-    "design": 110,
+    "data": 111,
+    "design": 109,
     "marketing": 102,
-    "accounting": 136,
-    "hr": 104,
-    "sales": 127,
-    "admin": 103,
-    "customer-service": 125,
-    "health": 103,
-    "education": 107,
-    "engineering": 158,
-    "devops": 162,
-    "security": 158,
+    "accounting": 134,
+    "hr": 112,
+    "sales": 169,
+    "admin": 117,
+    "customer-service": 141,
+    "health": 105,
+    "education": 112,
+    "engineering": 153,
+    "devops": 160,
+    "security": 159,
     "legal": 92,
-    "logistics": 109,
-    "project-management": 101,
-    "hospitality": 137,
+    "logistics": 121,
+    "project-management": 102,
+    "hospitality": 138,
     "retail": 103,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1184
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1188
   },
   "queries": 497,
-  "written": 3602,
-  "failures": 2,
-  "archive_total": 8516,
+  "written": 3699,
+  "failures": 1,
+  "archive_total": 8730,
   "state": "degraded",
-  "found": 3602,
-  "successful": 495,
+  "found": 3699,
+  "successful": 496,
   "storage_failures": 0,
   "attempted": 497,
   "skipped": 123,
@@ -37,7 +37,7 @@
     "freehire": {
       "attempted": 124,
       "successful": 124,
-      "found": 2075,
+      "found": 2087,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -54,12 +54,12 @@
     },
     "tanqeeb": {
       "attempted": 124,
-      "successful": 123,
-      "found": 215,
-      "failures": 1,
+      "successful": 124,
+      "found": 296,
+      "failures": 0,
       "skipped": 0,
-      "state": "degraded",
-      "reason": "SOURCE_TIMEOUT"
+      "state": "ok",
+      "reason": ""
     },
     "bayt": {
       "attempted": 1,
@@ -73,7 +73,7 @@
     "jadarat": {
       "attempted": 124,
       "successful": 124,
-      "found": 72,
+      "found": 76,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -86,6 +86,6 @@
       "status": 503
     }
   },
-  "completed_at": "2026-11-22T02:27:34+00:00",
-  "last_success": 1795314454.269098
+  "completed_at": "2026-11-23T02:28:35+00:00",
+  "last_success": 1795400915.414675
 }

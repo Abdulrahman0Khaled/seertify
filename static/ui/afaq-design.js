@@ -8,7 +8,6 @@
   let motion = !reduced.matches;
   try { motion = motion && sessionStorage.getItem('afaq_motion_preference') !== 'paused'; } catch (_) { /* Motion remains optional. */ }
   const arabic = () => root.lang !== 'en';
-  const emblem = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="m8 29 8-18m-1 18 8-18m-1 18 8-18"/></svg>';
   let preference;
   try { preference = localStorage.getItem('ai_job_search_theme'); } catch (_) { /* Appearance is optional. */ }
   root.classList.toggle('dark', (preference || 'dark') === 'dark');
@@ -159,10 +158,6 @@
         if (node instanceof Element) cleanDecorations(node);
       }
     }).observe(document.body, {childList:true,subtree:true});
-    for (const mark of document.querySelectorAll('.horizon-brand-icon,.horizon-arrow,.brand-icon,.brand-mark')) {
-      mark.classList.add('afaq-emblem');
-      mark.innerHTML = emblem;
-    }
     document.addEventListener('click', event => {
       if (event.target.closest('[data-afaq-motion-toggle]')) setMotion(!motion);
     });

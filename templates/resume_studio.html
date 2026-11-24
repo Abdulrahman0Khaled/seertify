@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Resume Intelligence Studio · Seertify</title>
-  <link rel="icon" href="/static/favicon.svg?v={{ asset_version }}">
+  <link rel="icon" type="image/svg+xml" href="/static/seertify/app-icon.svg?v={{ asset_version }}">
   <link rel="stylesheet" href="/static/ui/resume-studio.css?v={{ asset_version }}">
   <script src="/static/ui/resume-studio.js?v={{ asset_version }}" defer></script>
   {% if orbit_design %}
@@ -13,11 +13,12 @@
   <link rel="stylesheet" href="/static/ui/afaq-studios.css?v={{ asset_version }}">
   <script src="/static/ui/afaq-design.js?v={{ asset_version }}" defer></script>
   {% endif %}
+  <link rel="stylesheet" href="/static/afq/seertify-logo.css?v={{ asset_version }}">
 </head>
 <body>
   <a class="skip" href="#editor" data-ar="انتقل إلى المحرر" data-en="Skip to editor">انتقل إلى المحرر</a>
   <header class="topbar">
-    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">↗</span><span>سيرتيفاي <small>RESUME INTELLIGENCE STUDIO</small></span></a>
+    <a class="brand" href="/" aria-label="سيرتيفاي | Seertify"><span class="seertify-logo seertify-studio-logo" aria-hidden="true"><span class="seertify-logo__wordmark"></span></span></a>
     <nav aria-label="Navigation"><a href="/resume-studio/visual">المحرر البصري · Visual editor</a><a href="/" data-ar="العودة إلى مساحتي" data-en="Back to workspace">العودة إلى مساحتي</a><button id="toggleLocale" type="button">English</button></nav>
   </header>
   <main>

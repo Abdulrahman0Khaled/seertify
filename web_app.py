@@ -39,7 +39,7 @@ from functools import wraps
 import requests
 import jwt
 from jwt import PyJWKClient
-from flask import Flask, request, jsonify, render_template_string, session, g, Response, send_file
+from flask import Flask, abort, request, jsonify, render_template_string, session, g, Response, send_file
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
 from typing import Any, Dict, List, Optional
@@ -90,6 +90,13 @@ from job_clouds import cloud_for_job
 load_environment(Path(__file__).resolve().parent / ".env")
 
 ROOT = Path(__file__).resolve().parent
+BRAND_ASSETS = {
+    "app-icon.svg": ROOT / "logo" / "seertify-app-icon.svg",
+    "primary.svg": ROOT / "logo" / "seertify-primary.svg",
+    "symbol.svg": ROOT / "logo" / "SVG" / "seertify-symbol.svg",
+    "wordmark.svg": ROOT / "logo" / "SVG" / "seertify-wordmark.svg",
+    "wordmark-white.svg": ROOT / "logo" / "SVG" / "seertify-wordmark-white.svg",
+}
 APP_STARTED_AT = datetime.now(timezone.utc).isoformat(timespec="seconds")
 def _build_identity():
     try:
@@ -103,6 +110,7 @@ def _build_identity():
     # Tie server code, templates and shipped UI assets to the same release.
     # Dependencies and user data must never enter this public fingerprint.
     sources = list(ROOT.glob("*.py")) + list((ROOT / "templates").glob("*.html"))
+    sources.extend(BRAND_ASSETS.values())
     sources += [p for p in (ROOT / "static").rglob("*")
                 if p.suffix in {".js", ".css"} and
                 not {"node_modules", "vendor", "src"}.intersection(p.relative_to(ROOT).parts)]
@@ -650,6 +658,8 @@ def _apply_performance_and_security_headers(response):
     if request.path.startswith("/api/auth/") or request.path == "/api/signup":
         response.headers["Cache-Control"] = "no-store"
         response.headers["Pragma"] = "no-cache"
+    elif request.endpoint in {"brand_asset", "favicon"}:
+        response.headers["Cache-Control"] = "no-cache" if response.status_code < 400 else "no-store"
     elif request.path.startswith("/static/"):
         query = request.query_string.decode("utf-8", errors="ignore")
         if "v=" in query or request.path.endswith((".woff2", ".woff", ".ttf", ".svg", ".png", ".jpg", ".ico")):
@@ -4506,12 +4516,18 @@ def api_salary(user):
         return jsonify({"error": INTERNAL_ERROR}), 500
 
 
+@app.get("/static/seertify/<name>")
+def brand_asset(name):
+    asset = BRAND_ASSETS.get(name)
+    if asset is None:
+        abort(404)
+    return send_file(asset, mimetype="image/svg+xml")
+
+
 @app.get("/favicon.ico")
+@app.get("/static/favicon.svg")
 def favicon():
-    response = app.send_static_file("favicon.svg")
-    response.cache_control.public = True
-    response.cache_control.max_age = 86400
-    return response
+    return brand_asset("app-icon.svg")
 
 
 @app.route("/")
@@ -4528,7 +4544,7 @@ def index(page=None):
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="ar" dir="rtl" class="dark{% if orbit_preview_page %} afaq-design{% endif %}">
 <head>
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{ asset_version }}">
+  <link rel="icon" type="image/svg+xml" href="/static/seertify/app-icon.svg?v={{ asset_version }}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>سيرتيفاي | Seertify</title>
@@ -4666,6 +4682,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <link rel="stylesheet" href="/static/afq/tour.css?v={{ asset_version }}">
   <link rel="stylesheet" href="/static/afq/onboarding.css?v={{ asset_version }}">
   <link rel="stylesheet" href="/static/afq/auth.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/afq/seertify-logo.css?v={{ asset_version }}">
   <script src="/static/afq/enhance.js?v={{ asset_version }}" defer></script>
   <script src="/static/afq/tour.js?v={{ asset_version }}" defer></script>
   <script src="/static/afq/account.js?v={{ asset_version }}" defer></script>
@@ -4683,9 +4700,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="sft-auth__card">
 
       <aside class="sft-auth__aside" aria-hidden="true">
-        <div class="sft-auth__brand">
-          <span class="sft-auth__mark">س</span>
-          <span>سيرتيفاي <small style="opacity:.6;font-weight:600;font-size:11px;letter-spacing:1px;">SEERTIFY</small></span>
+        <div class="sft-auth__brand seertify-logo seertify-logo--inverse">
+          <span class="seertify-logo__wordmark"></span>
         </div>
         <div class="sft-auth__pitch">
           <h3>مسارك المهني،<br><em>بذكاء.</em></h3>
@@ -4791,11 +4807,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16">
         <div class="flex items-center space-x-3 space-x-reverse">
-          <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md">
-            <span class="horizon-arrow" aria-hidden="true">↗</span>
-          </div>
+          <img class="seertify-nav-logo" src="/static/seertify/primary.svg?v={{ asset_version }}" width="114" height="40" alt="سيرتيفاي | Seertify">
           <div>
-            <span class="horizon-header-brand">سيرتيفاي <small>SEERTIFY</small></span>
             <span id="aiStatusBadge" class="hidden sm:inline-flex text-xs px-2 py-0.5 ml-1 bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-full font-medium" role="status">جاهز للبحث</span>
           </div>
         </div>
@@ -4827,7 +4840,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="horizon-breadcrumb"><span data-i18n="horizonWorkspace">مساحتك المهنية</span><span aria-hidden="true"> / </span><span id="horizonBreadcrumb">اكتشف الفرص</span></div>
     <!-- Sub-Nav Tabs -->
     <div id="sectionNav">
-      <div class="horizon-sidebar-brand"><span class="horizon-brand-icon" aria-hidden="true">↗</span><div>سيرتيفاي <small>SEERTIFY</small></div></div>
+      <div class="horizon-sidebar-brand seertify-logo" role="img" aria-label="سيرتيفاي | Seertify"><div class="seertify-logo__wordmark"></div></div>
       <p class="horizon-sidebar-label" data-i18n="horizonWorkspace">مساحتك المهنية</p>
       <div id="mainTabs" role="tablist" aria-label="أقسام المنصة" data-i18n-label="navigationSections" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2">
         <div class="afq-nav-group" role="presentation"><span class="afq-group-label" data-afq-ar="رئيسي" data-afq-en="Main">رئيسي</span>

@@ -68,8 +68,9 @@ html.afq-force-dark .afq-stat>i{color:var(--afq-mint)}
 .afq-link{min-height:44px;color:var(--afq-teal);font-weight:600}
 html.afq-force-dark .afq-link{color:var(--afq-mint)}
 .afq-tasks .afq-card-heading { margin-bottom: 10px; }
+html.afq-paper .afq-tasks { --next-step-ink: var(--afq-ink); --next-step-muted: #4A4238; }
 #sftNextPercent {
-  color: var(--ink);
+  color: var(--next-step-ink, var(--ink));
   font-size: 25px;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -88,7 +89,7 @@ html.afq-force-dark .afq-link{color:var(--afq-mint)}
 #sftNextProgress::-webkit-progress-bar { background: #E4DCC9; }
 #sftNextProgress::-webkit-progress-value { background: #13100E; }
 #sftNextProgress::-moz-progress-bar { background: #13100E; }
-#sftNextCount { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
+#sftNextCount { color: var(--next-step-muted, var(--muted)); font-size: 13px; margin: 6px 0 12px; }
 .afq-step-list { list-style: none; padding: 0; margin: 0; }
 .afq-task {
   display: grid;
@@ -106,7 +107,7 @@ html.afq-force-dark .afq-link{color:var(--afq-mint)}
   margin: 0 0 4px;
   overflow-wrap: anywhere;
 }
-.afq-step-status {
+#mainContent .afq-tasks .afq-step-status {
   display: inline-block;
   border: 1px solid #C7BEA9;
   border-radius: 6px;
@@ -116,13 +117,13 @@ html.afq-force-dark .afq-link{color:var(--afq-mint)}
   font-size: 11px;
   font-weight: 600;
 }
-.afq-task[data-done=true] .afq-step-status {
+#mainContent .afq-task[data-done=true] .afq-step-status {
   border-color: #9BB095;
   background: #E7F3E2;
   color: #235520;
 }
 #sftNextAssessment { margin-top: 5px; }
-#sftNextAssessment p { color: var(--ink); font-size: 12px; line-height: 1.5; }
+#sftNextAssessment p { color: var(--next-step-ink, var(--ink)); font-size: 12px; line-height: 1.5; }
 #sftNextScore { display: inline-block; }
 #mainContent .afq-step-action {
   min-height: 48px;

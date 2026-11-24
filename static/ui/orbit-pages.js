@@ -33,7 +33,7 @@
     document.querySelectorAll('[data-orbit-ar]').forEach(element => {
       element.textContent = arabic() ? element.dataset.orbitAr : element.dataset.orbitEn;
     });
-    if (title) document.title = `${title.textContent.replace(/\s+/g,' ')} · أفق`;
+    if (title) document.title = `${title.textContent.replace(/\s+/g,' ')} · سيرتيفاي`;
     const replay = document.getElementById('replay');
     if (replay) replay.setAttribute('aria-label', arabic() ? 'إعادة مشهد الحروف' : 'Replay the letter scene');
     window.AfaqDesign?.labels();

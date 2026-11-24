@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AI Job Search - Multi-User Web Application with Keycloak Authentication
+Seertify - Multi-User Web Application with Keycloak Authentication
 Features:
   - Keycloak OpenID Connect authentication & role-based access
   - Public registration via a restricted Keycloak service account
@@ -4827,7 +4827,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="horizon-breadcrumb"><span data-i18n="horizonWorkspace">مساحتك المهنية</span><span aria-hidden="true"> / </span><span id="horizonBreadcrumb">اكتشف الفرص</span></div>
     <!-- Sub-Nav Tabs -->
     <div id="sectionNav">
-      <div class="horizon-sidebar-brand"><span class="horizon-brand-icon" aria-hidden="true">↗</span><div>أفق <small>AI JOB SEARCH</small></div></div>
+      <div class="horizon-sidebar-brand"><span class="horizon-brand-icon" aria-hidden="true">↗</span><div>سيرتيفاي <small>SEERTIFY</small></div></div>
       <p class="horizon-sidebar-label" data-i18n="horizonWorkspace">مساحتك المهنية</p>
       <div id="mainTabs" role="tablist" aria-label="أقسام المنصة" data-i18n-label="navigationSections" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 space-x-reverse overflow-x-auto py-2">
         <div class="afq-nav-group" role="presentation"><span class="afq-group-label" data-afq-ar="رئيسي" data-afq-en="Main">رئيسي</span>
@@ -6188,7 +6188,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </section>
 
-    <footer class="horizon-footer"><span data-i18n="horizonFooter">أفق · مساحة لمستقبلك المهني</span><span>NEXT CHAPTER ↗</span></footer>
+    <footer class="horizon-footer"><span data-i18n="horizonFooter">سيرتيفاي · مساحة لمستقبلك المهني</span><span>NEXT CHAPTER ↗</span></footer>
   </main>
 
   <!-- Job Details Modal -->
@@ -6443,7 +6443,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       adminAIEngineTitle: ['محرك الذكاء الاصطناعي (AI Provider API)', 'AI Engine (AI Provider API)'],
       adminAIEngineDesc: ['التبديل بين API الجديد (Google Gemini 3.8 Flash) والمزود السابق (OpenRouter DeepSeek). التحكم متاح حصرياً للمشرف: Abdulrahman4Khaled@gmail.com', 'Switch between the new Google Gemini 3.8 Flash API and OpenRouter DeepSeek. Restricted to admin: Abdulrahman4Khaled@gmail.com'],
       adminUsersDesc: ['أنت المسؤول الوحيد المخول بإنشاء وإدارة الحسابات. التسجيل العام معطل بالكامل.', 'You are the only administrator authorized to create and manage accounts. Public registration is disabled.'],
-      horizonWorkspace: ['مساحتك المهنية','Your workspace'], horizonKicker: ['مساحة لخطوتك القادمة','SPACE FOR YOUR NEXT CHAPTER'], horizonHeadingFoot: ['بحث أذكى. قرارات مدروسة.','Search thoughtfully. Choose confidently.'], horizonSidebarNote: ['خطوتك القادمة، أكثر وضوحاً.','Your next step. A clearer direction.'], horizonSidebarFoot: ['ابحث بوعي. اختر بثقة.','Search thoughtfully. Choose confidently.'], horizonCompassLabel: ['بوصلة مسارك','Your career compass'], horizonCompassTitle: ['اختر خطوتك بثقة.','Choose your next chapter.'], horizonCompassHelp: ['التوافق بداية القرار، والتفاصيل تكمله.','Match scores start the conversation. Details complete it.'], horizonCompassBottom: ['مساحتك تجمع البحث والمقارنة والتقديم.','Search, compare, and move forward in one place.'], horizonSavedLabel: ['فرص محفوظة','Saved opportunities'], horizonTrackedLabel: ['طلبات تتابعها','Applications tracked'], horizonFooter: ['أفق · مساحة لمستقبلك المهني','Horizon · Space for your career'],
+      horizonWorkspace: ['مساحتك المهنية','Your workspace'], horizonKicker: ['مساحة لخطوتك القادمة','SPACE FOR YOUR NEXT CHAPTER'], horizonHeadingFoot: ['بحث أذكى. قرارات مدروسة.','Search thoughtfully. Choose confidently.'], horizonSidebarNote: ['خطوتك القادمة، أكثر وضوحاً.','Your next step. A clearer direction.'], horizonSidebarFoot: ['ابحث بوعي. اختر بثقة.','Search thoughtfully. Choose confidently.'], horizonCompassLabel: ['بوصلة مسارك','Your career compass'], horizonCompassTitle: ['اختر خطوتك بثقة.','Choose your next chapter.'], horizonCompassHelp: ['التوافق بداية القرار، والتفاصيل تكمله.','Match scores start the conversation. Details complete it.'], horizonCompassBottom: ['مساحتك تجمع البحث والمقارنة والتقديم.','Search, compare, and move forward in one place.'], horizonSavedLabel: ['فرص محفوظة','Saved opportunities'], horizonTrackedLabel: ['طلبات تتابعها','Applications tracked'], horizonFooter: ['سيرتيفاي · مساحة لمستقبلك المهني','Seertify · Space for your career'],
       cvAssistant: ['مساعد السيرة الذاتية', 'CV assistant'], cvTargetSelected: ['خصص للوظيفة الموجودة في التقييم', 'Tailor to the job in the evaluator'], reviewCV: ['راجع سيرتي واقترح تحسينات', 'Review my CV and suggest improvements'], generateCV: ['أنشئ مسودة سيرة من معلوماتي', 'Create a CV draft from my information'], cvDraftHelp: ['المسودة تستخدم معلوماتك المثبتة وتحتاج مراجعتك. تبقى السيرة الأصلية محفوظة، وتظهر المعلومات الناقصة لتكملها.', 'Drafts use your recorded information and need your review. Your original CV is preserved; missing details are listed for you to add.'], savedCVDrafts: ['مسودات سيرتي المحفوظة', 'My saved CV drafts'], refreshDrafts: ['تحديث', 'Refresh'], editCVDraft: ['راجع المسودة وعدّلها قبل استخدامها', 'Review and edit the draft before using it'], saveDraft: ['احفظ تعديلاتي', 'Save my edits'], noDrafts: ['لا توجد مسودات محفوظة بعد', 'No saved drafts yet'], cvGeneralTarget: ['المراجعة والمسودة اعتماداً على سيرتك وملفك المحفوظين.', 'Review and draft use your saved CV and profile.'], cvChooseJob: ['اختر وظيفة في التقييم أولاً، أو ألغِ التخصيص.', 'Select a job in the evaluator first, or turn tailoring off.'], draftUnsaved: ['لديك تعديلات غير محفوظة.', 'You have unsaved edits.'], draftSaved: ['تم حفظ تعديلاتك. راجع الحقائق قبل إرسال السيرة.', 'Edits saved. Review the facts before sending your CV.'], keywordCoverage: ['تغطية الكلمات المطلوبة', 'Required keyword coverage'], coveredKeywords: ['مغطاة', 'Covered'], missingKeywords: ['غير مثبتة في ملفك', 'Not evidenced in your profile'], evidenceLabel: ['مرجع المعلومات', 'Information source'],
       notEvaluated: ['لم يتم التقييم', 'Not evaluated'],
       rolesLimit: ['يمكنك اختيار حتى 4 مسميات في البحث الواحد. احذف مسمى لإضافة آخر.', 'Choose up to 4 titles per search. Remove a title to add another.'],
@@ -9967,5 +9967,5 @@ install_observability(app, owner_email=lambda: os.environ.get("PLATFORM_OWNER_EM
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    print(f"Starting Multi-User AI Job Search Web Interface on http://0.0.0.0:{port}")
+    print(f"Starting Seertify Web Interface on http://0.0.0.0:{port}")
     app.run(host="0.0.0.0", port=port, debug=False)

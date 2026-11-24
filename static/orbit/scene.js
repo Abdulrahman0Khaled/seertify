@@ -10,7 +10,7 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const compact=matchMedia('(max-width: 650px), (pointer: coarse)');
   const buttons=[...document.querySelectorAll('[data-orbit]')];
-  const copy=[['أفق','من خبرتك تبدأ الاحتمالات.'],['فرص','مسارات جديدة، في متناول بحثك.'],['أثر','مكان لخبرتك، ومساحة لأثرك.']];
+  const copy=[['سيرتيفاي','من خبرتك تبدأ الاحتمالات.'],['فرص','مسارات جديدة، في متناول بحثك.'],['أثر','مكان لخبرتك، ومساحة لأثرك.']];
   let motion=integrated?window.AfaqDesign.motion:!reduced.matches, inView=true, ready=false, raf=0, last=0, lastPaint=0;
   let elapsed=0, chosenAt=0, selected=0, network=false, W=1,H=1,DPR=1,particles=[],dust=[];
   let points=[],nodes=[],atlas=null,sprites=[],palette=[],area={x:0,y:0,w:1,h:1};
@@ -164,7 +164,7 @@
   if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('before');io.unobserve(e.target);}}),{threshold:.08});document.querySelectorAll('.section-heading,.field-notes,.preparation-grid').forEach(el=>{el.classList.add('reveal');if(motion)el.classList.add('before');io.observe(el);});}
   // Font requests settle even if the optional display face fails; Plex remains
   // a readable fallback, and controls/search never depend on the effect.
-  Promise.allSettled([document.fonts.load('700 160px Ruqaa','أفق فرص أثر'),document.fonts.load('600 20px Plex')]).then(()=>{
+  Promise.allSettled([document.fonts.load('700 160px Ruqaa','سيرتيفاي فرص أثر'),document.fonts.load('600 20px Plex')]).then(()=>{
     if(!ctx)return;ready=true;paintAtlas();resize();stage.classList.add('canvas-ready');document.querySelector('.hero').classList.add('has-canvas');sync();
   });
 })();

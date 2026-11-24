@@ -124,7 +124,7 @@ function show(view,{replace=false,resetHistory=false}={}){
 function focusDialog(){const title=$('#dialog-title');title?.setAttribute('tabindex','-1');title?.focus({preventScroll:true});dialog.scrollTop=0;}
 function renderDialog(){
  dialog.classList.toggle('wide-dialog',['catalog','compare','guide','builder'].includes(current.type));
- $('#dialog-back').hidden=!history.length;$('#dialog-breadcrumb').textContent=current.type==='catalog'?'أدوات المنصة':current.type==='guide'?'خطوات البداية':'مساحتك المهنية / أفق';
+ $('#dialog-back').hidden=!history.length;$('#dialog-breadcrumb').textContent=current.type==='catalog'?'أدوات المنصة':current.type==='guide'?'خطوات البداية':'مساحتك المهنية / سيرتيفاي';
  if(current.type==='builder')renderBuilder();else if(current.type==='catalog')renderCatalog();else if(current.type==='guide')renderGuide();else if(current.type==='job')renderJob();else if(current.type==='compare')renderComparison();else if(current.type==='help')renderHelp();else renderFeature();
 }
 function back(){if(history.length){current=history.pop();renderDialog();focusDialog();}}

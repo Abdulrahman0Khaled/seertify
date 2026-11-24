@@ -2,7 +2,7 @@
 framework_version: 1.0.0
 ---
 
-# Agent Guidelines: AI Job Search
+# Agent Guidelines: Seertify
 
 This workspace is structured to manage job search activities, scraper tools, CVs, cover letters, and interview preparation.
 

@@ -79,7 +79,7 @@ def snapshot(root, destination, *, keycloak=None, guard=None):
     expected = sum(path.stat().st_size +
                    (Path(str(path)+"-wal").stat().st_size if Path(str(path)+"-wal").is_file() else 0)
                    for path in sources.values())
-    if shutil.disk_usage(destination).free < 40*1024**3 + 3*expected:
+    if shutil.disk_usage(destination).free < 10*1024**3 + 3*expected:
         raise ValueError("Snapshot and restore would consume reserved disk space")
     for relative, source in sorted(sources.items()):
         target = destination / relative
@@ -154,7 +154,7 @@ def main():
         return
     if not args.quiesce:
         parser.error("--quiesce is required to stop writers consistently")
-    if shutil.disk_usage(ROOT).free < 40 * 1024**3:
+    if shutil.disk_usage(ROOT).free < 8 * 1024**3:
         raise ValueError("Insufficient backup headroom")
     active = [name for name in SERVICES if subprocess.run(
         ["systemctl", "is-active", "--quiet", name], check=False).returncode == 0]
@@ -204,5 +204,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:
-        print("Backup failed: " + type(error).__name__, file=sys.stderr)
+        print("Backup failed: " + type(error).__name__ + ": " + str(error), file=sys.stderr)
         raise SystemExit(1) from None

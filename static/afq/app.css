@@ -89,6 +89,7 @@ html.afq-paper .afq-tasks { --next-step-ink: var(--afq-ink); --next-step-muted: 
 #sftNextProgress::-webkit-progress-bar { background: #E4DCC9; }
 #sftNextProgress::-webkit-progress-value { background: #13100E; }
 #sftNextProgress::-moz-progress-bar { background: #13100E; }
+#sftNextProgress[hidden], .afq-task .afq-step-action[hidden] { display: none; }
 #sftNextCount { color: var(--next-step-muted, var(--muted)); font-size: 13px; margin: 6px 0 12px; }
 .afq-step-list { list-style: none; padding: 0; margin: 0; }
 .afq-task {
@@ -100,6 +101,27 @@ html.afq-paper .afq-tasks { --next-step-ink: var(--afq-ink); --next-step-muted: 
   padding-block: 12px;
 }
 .afq-task:last-child { padding-block-end: 0; }
+.afq-step-actions {
+  display: grid;
+  gap: 3px;
+}
+#mainContent .afq-step-ignore {
+  justify-self: center;
+  min-height: 28px;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: #8A3C16;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+#mainContent .afq-step-ignore:hover { text-decoration-thickness: 2px; }
+#mainContent .afq-step-ignore:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#mainContent .afq-step-ignore[aria-disabled=true] { cursor: wait; }
 .afq-task h3 {
   color: var(--ink);
   font-size: 14px;

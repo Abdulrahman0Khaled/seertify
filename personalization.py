@@ -126,6 +126,7 @@ class PreferenceStore:
     # مراحل المستخدم: طالب/متدرّب، خريج جديد، ذو خبرة.
     STAGES = {"student", "graduate", "experienced"}
     GOALS = {"training", "tamheer", "first_job", "better_job", "growth"}
+    NEXT_STEPS = ("cv", "profile", "target")
 
     def setting(self, key, default=None):
         with self._db() as db:
@@ -149,7 +150,7 @@ class PreferenceStore:
                 """SELECT key, value FROM settings WHERE key IN (
                     'career_stage', 'goal_type', 'goal_types', 'other_goal', 'onboarding_done',
                     'target_titles', 'target_location', 'target_locations', 'work_mode', 'work_modes'
-                )"""
+                ) OR key GLOB 'next-step-ignored:*'"""
             ):
                 try:
                     saved[key] = json.loads(value)
@@ -170,7 +171,13 @@ class PreferenceStore:
             "work_modes": saved.get("work_modes", [mode] if mode in self.WORK_MODES else sorted(self.WORK_MODES)),
             "work_mode": mode if mode in self.WORK_MODES else None,
             "done": bool(saved.get("onboarding_done", False)),
+            "ignored_next_steps": [step for step in self.NEXT_STEPS if saved.get(f"next-step-ignored:{step}") is True],
         }
+
+    def set_next_step_ignored(self, step, ignored):
+        if step not in self.NEXT_STEPS or not isinstance(ignored, bool):
+            raise ValueError("Invalid next-step preference")
+        self.set_setting(f"next-step-ignored:{step}", ignored)
 
     WORK_MODES = {"full_time", "part_time", "remote", "hybrid"}
 

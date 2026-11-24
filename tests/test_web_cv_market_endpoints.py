@@ -145,6 +145,18 @@ class WebCVMarketEndpointsTests(unittest.TestCase):
         self.assertEqual(self.client.delete(f"/api/cvs/{cv['id']}").status_code, 200)
         self.assertNotIn("assessment", self.client.get("/api/onboarding").get_json())
 
+    def test_next_steps_can_be_ignored_and_restored_independently(self):
+        self.assertEqual(self.client.get("/api/onboarding").get_json()["ignored_next_steps"], [])
+        self.assertEqual(self.client.put("/api/next-steps/cv", json={"ignored": True}).status_code, 200)
+        self.assertEqual(self.client.put("/api/next-steps/target", json={"ignored": True}).status_code, 200)
+        self.assertEqual(self.client.put("/api/next-steps/unknown", json={"ignored": True}).status_code, 400)
+        self.assertEqual(self.client.put("/api/next-steps/cv", json={"ignored": "false"}).status_code, 400)
+        state = self.client.get("/api/onboarding").get_json()
+        self.assertFalse(state["done"])
+        self.assertEqual(state["ignored_next_steps"], ["cv", "target"])
+        self.assertEqual(self.client.put("/api/next-steps/cv", json={"ignored": False}).status_code, 200)
+        self.assertEqual(self.client.get("/api/onboarding").get_json()["ignored_next_steps"], ["target"])
+
     def test_market_insights_endpoint(self):
         # Record sample jobs first
         corpus = web_app._market_corpus()

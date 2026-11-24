@@ -1661,6 +1661,19 @@ def api_onboarding(user):
     return jsonify(state)
 
 
+@app.route("/api/next-steps/<step>", methods=["PUT"])
+@login_required
+def api_next_step(user, step):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid next-step preference"}), 400
+    try:
+        _preference_store(user).set_next_step_ignored(step, data.get("ignored"))
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    return jsonify({"ignored": data["ignored"]})
+
+
 @app.route("/api/account/deletion", methods=["GET", "POST", "DELETE"])
 @login_required
 def api_account_deletion(user):
@@ -4951,21 +4964,30 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <p id="sftNextHint"></p>
               </div>
             </div>
-            <button type="button" id="sftNextImprove" class="afq-step-action">ارفع سيرتك</button>
+            <div class="afq-step-actions">
+              <button type="button" id="sftNextImprove" class="afq-step-action">ارفع سيرتك</button>
+              <button type="button" class="afq-step-ignore" disabled>تجاهل</button>
+            </div>
           </li>
           <li class="afq-task" data-next-step="profile">
             <div>
               <h3 data-afq-ar="الخبرة والمهارات" data-afq-en="Experience and skills">الخبرة والمهارات</h3>
               <span class="afq-step-status">غير مكتملة</span>
             </div>
-            <button type="button" class="afq-step-action" data-afq-profile="profSkills">أضف بياناتك</button>
+            <div class="afq-step-actions">
+              <button type="button" class="afq-step-action" data-afq-profile="profSkills">أضف بياناتك</button>
+              <button type="button" class="afq-step-ignore" disabled>تجاهل</button>
+            </div>
           </li>
           <li class="afq-task" data-next-step="target">
             <div>
               <h3 data-afq-ar="المسمى والموقع المفضّل" data-afq-en="Target role and preferred location">المسمى والموقع المفضّل</h3>
               <span class="afq-step-status">غير مكتملة</span>
             </div>
-            <button type="button" class="afq-step-action" data-afq-profile="profTargetRoles">حدّد هدفك</button>
+            <div class="afq-step-actions">
+              <button type="button" class="afq-step-action" data-afq-profile="profTargetRoles">حدّد هدفك</button>
+              <button type="button" class="afq-step-ignore" disabled>تجاهل</button>
+            </div>
           </li>
         </ul>
       </article>

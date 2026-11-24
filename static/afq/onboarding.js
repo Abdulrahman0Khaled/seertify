@@ -31,6 +31,8 @@
   let profile = null;
   let activeCV = null;
   let assessment = null;
+  let ignoredSteps = null;
+  const pendingSteps = new Set();
   let state;
 
   function chip(attr, id, label, selected) {
@@ -258,12 +260,14 @@
       if (!box.isConnected) return;
       saved = updated;
       assessment = updated.assessment || null;
+      ignoredSteps = new Set(updated.ignored_next_steps);
       renderNextStep();
       close();
       window.switchTab?.('search');
       await window.loadProfile?.();
       if (!editing && !assessment) window.__sftStartTour?.();
-      (assessment ? get('sftNextImprove') : get('tab-search'))?.focus();
+      const improve = get('sftNextImprove');
+      (assessment && !improve.hidden ? improve : get('tab-search'))?.focus();
     } catch (error) {
       if (!box.isConnected) return;
       get('sftOnbErr').textContent = error.message || 'تعذّر الحفظ. تحقق من الاتصال.';
@@ -409,25 +413,41 @@
         action: ['حدّد هدفك', 'Set target'], edit: ['عدّل هدفك', 'Edit target']},
     };
     const entries = Object.entries(steps);
-    const completed = entries.filter(([, step]) => step.done).length;
-    const next = entries.find(([, step]) => !step.done)?.[0] || 'cv';
+    const included = entries.filter(([id]) => !ignoredSteps?.has(id));
+    const total = included.length;
+    const completed = included.filter(([, step]) => step.done).length;
+    const next = included.find(([, step]) => !step.done)?.[0] || included[0]?.[0];
     const lang = ar() ? 0 : 1;
     for (const [id, step] of entries) {
       const row = document.querySelector(`[data-next-step="${id}"]`);
-      row.dataset.done = step.done;
+      const ignored = Boolean(ignoredSteps?.has(id));
+      row.dataset.done = step.done && !ignored;
       row.dataset.next = id === next;
-      row.querySelector('.afq-step-status').textContent = step.done
-        ? ['مكتملة', 'Complete'][lang] : ['غير مكتملة', 'Incomplete'][lang];
-      row.querySelector('.afq-step-action').textContent = (step.done && step.edit ? step.edit : step.action)[lang];
+      row.querySelector('.afq-step-status').textContent = ignored ? ['تم التجاهل', 'Ignored'][lang]
+        : step.done ? ['مكتملة', 'Complete'][lang] : ['غير مكتملة', 'Incomplete'][lang];
+      const action = row.querySelector('.afq-step-action');
+      action.hidden = ignored;
+      action.textContent = (step.done && step.edit ? step.edit : step.action)[lang];
+      const toggle = row.querySelector('.afq-step-ignore');
+      const label = ignored ? ['تراجع عن التجاهل', 'Undo ignore'][lang] : ['تجاهل', 'Ignore'][lang];
+      const heading = row.querySelector('h3');
+      toggle.textContent = label;
+      toggle.setAttribute('aria-label', `${label} — ${ar() ? heading.dataset.afqAr : heading.dataset.afqEn}`);
+      toggle.disabled = !ignoredSteps;
+      toggle.setAttribute('aria-disabled', pendingSteps.has(id));
     }
+    progress.hidden = total === 0;
+    progress.max = total || 1;
     progress.value = completed;
-    get('sftNextPercent').textContent = new Intl.NumberFormat(locale, {style:'percent'}).format(completed / progress.max);
-    const count = ar()
-      ? `${number.format(completed)} من ${number.format(progress.max)} خطوات مكتملة`
-      : `${completed} of ${progress.max} steps complete`;
+    const percent = get('sftNextPercent');
+    percent.hidden = total === 0;
+    if (total) percent.textContent = new Intl.NumberFormat(locale, {style:'percent'}).format(completed / total);
+    const count = total === 0 ? ['تم تجاهل كل الخطوات', 'All steps ignored'][lang] : ar()
+      ? `${number.format(completed)} من ${number.format(total)} خطوات مكتملة`
+      : `${completed} of ${total} steps complete`;
     if (get('sftNextCount').textContent !== count) get('sftNextCount').textContent = count;
 
-    get('sftNextAssessment').hidden = !assessment;
+    get('sftNextAssessment').hidden = !assessment || Boolean(ignoredSteps?.has('cv'));
     if (assessment) {
       get('sftNextScore').textContent = `${number.format(assessment.score)} / ${number.format(assessment.maximum)}`;
       get('sftNextHint').textContent = assessment.has_issues
@@ -447,6 +467,7 @@
       if (accountId !== id) return;
       saved = data;
       assessment = data.assessment || assessment;
+      ignoredSteps = new Set(data.ignored_next_steps);
       renderNextStep();
       if (!data.done) open(data, false, activeCV);
     } catch (_) {
@@ -460,6 +481,8 @@
     profile = null;
     activeCV = null;
     assessment = null;
+    ignoredSteps = null;
+    pendingSteps.clear();
     close();
     get('sftImproveDialog')?.close();
     renderNextStep();
@@ -472,6 +495,30 @@
     }
     get('sftImproveStudio').href = `/resume-studio/visual?cv_id=${encodeURIComponent(assessment.cv_id)}`;
     get('sftImproveDialog').showModal();
+  });
+  document.querySelectorAll('.afq-step-ignore').forEach(button => {
+    const id = button.closest('[data-next-step]').dataset.nextStep;
+    button.addEventListener('click', async () => {
+      if (!ignoredSteps || pendingSteps.has(id)) return;
+      const account = accountId;
+      pendingSteps.add(id);
+      renderNextStep();
+      try {
+        const options = post({ignored: !ignoredSteps.has(id)});
+        const result = await request(`/api/next-steps/${id}`, {...options, method:'PUT'});
+        if (accountId !== account || !ignoredSteps) return;
+        if (result.ignored) ignoredSteps.add(id);
+        else ignoredSteps.delete(id);
+      } catch (_) {
+        if (accountId === account) window.showToast?.(
+          ar() ? 'تعذّر حفظ اختيارك. حاول مرة أخرى.' : 'Could not save your choice. Try again.', 'error');
+      } finally {
+        if (accountId === account) {
+          pendingSteps.delete(id);
+          renderNextStep();
+        }
+      }
+    });
   });
   get('sftImproveQuick')?.addEventListener('click', () => {
     if (!assessment) return;

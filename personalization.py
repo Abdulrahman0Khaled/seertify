@@ -143,32 +143,79 @@ class PreferenceStore:
 
     def career(self):
         """مرحلة المستخدم وهدفه — تُستخدم في الترشيح والصياغة."""
-        stage = self.setting("career_stage")
-        goal = self.setting("goal_type")
-        work_mode = self.setting("work_mode")
-        return {"stage": stage if stage in self.STAGES else None,
-                "work_mode": work_mode if work_mode in self.WORK_MODES else None,
-                "goal": goal if goal in self.GOALS else None,
-                "done": bool(self.setting("onboarding_done", False))}
+        saved = {}
+        with self._db() as db:
+            for key, value in db.execute(
+                """SELECT key, value FROM settings WHERE key IN (
+                    'career_stage', 'goal_type', 'goal_types', 'other_goal', 'onboarding_done',
+                    'target_titles', 'target_location', 'target_locations', 'work_mode', 'work_modes'
+                )"""
+            ):
+                try:
+                    saved[key] = json.loads(value)
+                except ValueError:
+                    continue
+        stage = saved.get("career_stage")
+        goal = saved.get("goal_type")
+        location = saved.get("target_location", "")
+        mode = saved.get("work_mode")
+        return {
+            "stage": stage if stage in self.STAGES else None,
+            "goal": goal if goal in self.GOALS else None,
+            "goals": saved.get("goal_types", [goal] if goal in self.GOALS else []),
+            "other_goal": saved.get("other_goal", ""),
+            "target_titles": saved.get("target_titles", []),
+            "target_locations": saved.get("target_locations", [location] if location else []),
+            "target_location": location,
+            "work_modes": saved.get("work_modes", [mode] if mode in self.WORK_MODES else sorted(self.WORK_MODES)),
+            "work_mode": mode if mode in self.WORK_MODES else None,
+            "done": bool(saved.get("onboarding_done", False)),
+        }
 
     WORK_MODES = {"full_time", "part_time", "remote", "hybrid"}
 
-    def set_career(self, stage, goal, target_titles=None, target_location=None, work_mode=None):
+    def set_career(self, stage, goal=None, target_titles=None, target_location=None, work_mode=None,
+                   *, goals=None, other_goal="", target_locations=None, work_modes=None):
         if stage not in self.STAGES:
             raise ValueError("مرحلة غير معروفة")
-        if goal not in self.GOALS:
+        if goals is None:
+            goals = [goal] if goal else []
+        if not isinstance(goals, list) or any(not isinstance(item, str) or item not in self.GOALS for item in goals):
             raise ValueError("هدف غير معروف")
-        self.set_setting("career_stage", stage)
-        self.set_setting("goal_type", goal)
-        if isinstance(target_titles, list):
-            titles = [str(t).strip()[:80] for t in target_titles if str(t).strip()][:4]
-            if titles:
-                self.set_setting("target_titles", titles)
-        if work_mode in self.WORK_MODES:
-            self.set_setting("work_mode", work_mode)
-        if isinstance(target_location, str) and target_location.strip():
-            self.set_setting("target_location", target_location.strip()[:80])
-        self.set_setting("onboarding_done", True)
+        if not isinstance(other_goal, str) or len(other_goal.strip()) > 240:
+            raise ValueError("اكتب هدفاً آخر لا يتجاوز ٢٤٠ حرفاً")
+        other_goal = other_goal.strip()
+        if not goals and not other_goal:
+            raise ValueError("اختر هدفاً أو اكتب هدفك")
+        goals = list(dict.fromkeys(goals))
+        updates = {"career_stage": stage, "goal_types": goals, "other_goal": other_goal,
+                   "goal_type": goals[0] if goals else None, "onboarding_done": True}
+        if target_titles is not None:
+            updates["target_titles"] = normalize_queries(target_titles)
+        if target_locations is None and isinstance(target_location, str):
+            target_locations = [target_location]
+        if target_locations is not None:
+            if (not isinstance(target_locations, list) or len(target_locations) > 20 or
+                    any(not isinstance(item, str) or len(item.strip()) > 120 for item in target_locations)):
+                raise ValueError("اختر حتى ٢٠ موقعاً، بحد أقصى ١٢٠ حرفاً لكل موقع")
+            locations = {}
+            for item in target_locations:
+                item = item.strip()
+                if item:
+                    locations.setdefault(item.casefold(), item)
+            locations = list(locations.values())
+            updates.update(target_locations=locations, target_location=locations[0] if locations else "")
+        if work_modes is None and work_mode in self.WORK_MODES:
+            work_modes = [work_mode]
+        if work_modes is not None:
+            if (not isinstance(work_modes, list) or
+                    any(not isinstance(item, str) or item not in self.WORK_MODES for item in work_modes)):
+                raise ValueError("نمط عمل غير معروف")
+            modes = list(dict.fromkeys(work_modes))
+            updates.update(work_modes=modes, work_mode=modes[0] if modes else None)
+        with self._db() as db:
+            db.executemany("INSERT OR REPLACE INTO settings VALUES (?, ?)",
+                           [(key, json.dumps(value, ensure_ascii=False)) for key, value in updates.items()])
 
     def update(self, data):
         if "personalization_enabled" in data and not isinstance(data["personalization_enabled"], bool):

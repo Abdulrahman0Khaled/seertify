@@ -1,11 +1,9 @@
-/* سيرتيفاي — تهيئة أول استخدام (٣ خطوات).
-   المرحلة ← البيانات (رفع سيرة أو إدخال يدوي) ← الهدف الوظيفي. */
+/* سيرتيفاي — تهيئة أول استخدام ونتيجة السيرة في الصفحة الرئيسية. */
 (() => {
   'use strict';
 
   const API = '/api/onboarding';
   const PREVIEW = new URLSearchParams(location.search).get('onboarding') === 'preview';
-
   const STAGES = [
     { id: 'student', title: 'طالب أو متدرّب', note: 'أبحث عن تدريب أو تأسيس مهني',
       goals: [['training', 'تدريب صيفي'], ['tamheer', 'تمهير'], ['growth', 'تأسيس مهني']] },
@@ -14,305 +12,443 @@
     { id: 'experienced', title: 'ذو خبرة', note: 'أبحث عن فرصة أفضل أو تطور أكبر',
       goals: [['better_job', 'وظيفة أفضل'], ['growth', 'تطور مهني أكبر']] },
   ];
+  const MODES = [
+    ['full_time', 'دوام كامل'], ['part_time', 'دوام جزئي'], ['remote', 'عن بُعد'], ['hybrid', 'هجين'],
+  ];
+  const locations = new Map([...document.querySelectorAll('.location-checkbox')]
+    .map(({value, dataset}) => [value, dataset.label || value]));
+  const get = id => document.getElementById(id);
+  const ar = () => document.documentElement.lang !== 'en';
+  const request = async (path, options) => (await window.apiFetch(path, options)).json();
+  const post = body => ({
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
+  });
+  const titleFrom = cv => [cv?.parsed?.title, ...(cv?.parsed?.titles || [])]
+    .find(title => typeof title === 'string' && title.trim())?.trim().slice(0, 120) || '';
 
-  const state = { step: 0, stage: null, goal: null, titles: [], location: '', workMode: '' };
+  let accountId = null;
+  let saved = {};
+  let assessment = null;
+  let state;
 
-  const node = (html) => {
-    const box = document.createElement('div');
-    box.innerHTML = html.trim();
-    return box.firstElementChild;
-  };
-
-  function stageMarkup() {
-    return STAGES.map((s) => `
-      <button type="button" class="opt ${state.stage === s.id ? 'on' : ''}" data-stage="${s.id}">
-        <b>${s.title}</b><small>${s.note}</small>
-      </button>`).join('');
+  function chip(attr, id, label, selected) {
+    return `<button type="button" class="chip" data-${attr}="${id}" aria-pressed="${selected}">${label}</button>`;
   }
 
-  function goalMarkup() {
-    const stage = STAGES.find((s) => s.id === state.stage);
-    if (!stage) return '<p class="hint">اختر مرحلتك أولاً.</p>';
-    return stage.goals.map(([id, label]) =>
-      `<button type="button" class="chip ${state.goal === id ? 'on' : ''}" data-goal="${id}">${label}</button>`).join('');
+  function goalsMarkup() {
+    const stage = STAGES.find(item => item.id === state.stage);
+    if (!stage) return '';
+    return `
+      <fieldset class="field">
+        <legend>ما أهدافك؟ اختر كل ما يناسبك</legend>
+        <div class="chips">
+          ${stage.goals.map(([id, label]) => chip('goal', id, label, state.goals.has(id))).join('')}
+          ${chip('goal', 'other', 'أخرى', state.otherSelected)}
+        </div>
+      </fieldset>
+      <label class="field" id="sftOnbOtherField" ${state.otherSelected ? '' : 'hidden'}>
+        <span>اكتب هدفك الآخر</span>
+        <input type="text" id="sftOnbOther" maxlength="240" dir="auto" placeholder="مثال: الانتقال إلى مجال جديد">
+      </label>`;
   }
 
   function stepMarkup() {
     if (state.step === 0) {
       return `
-        <h3>أين أنت الآن؟</h3>
-        <p class="hint">نختار لك الفرص واللغة المناسبة لمرحلتك — لا نطلب أكثر مما يلزم.</p>
-        <div class="cards">${stageMarkup()}</div>
-        <div class="chips">${goalMarkup()}</div>`;
+        <h3 id="sftOnbHeading" tabindex="-1">أين أنت الآن؟</h3>
+        <p class="hint">اختر مرحلتك حتى نعرف كيف نساعدك.</p>
+        <div class="cards">${STAGES.map(({id, title, note}) => `
+          <button type="button" class="opt" data-stage="${id}" aria-pressed="${state.stage === id}">
+            <b>${title}</b><small>${note}</small>
+          </button>`).join('')}</div>
+        <div id="sftOnbGoals">${goalsMarkup()}</div>`;
     }
     if (state.step === 1) {
       return `
-        <h3>بياناتك المهنية</h3>
-        <p class="hint">ارفع سيرتك الحالية لنقرأها، أو ابدأ بإدخال بياناتك يدوياً.</p>
-        <label class="drop" for="sftOnbFile">
-          <b>اسحب ملف السيرة هنا أو اضغط للاختيار</b>
-          <small>PDF أو Word · حتى ١٠ ميجابايت</small>
-          <input id="sftOnbFile" type="file" accept=".pdf,.doc,.docx" style="display:none">
+        <h3 id="sftOnbHeading" tabindex="-1">بياناتك المهنية</h3>
+        <p class="hint">ارفع سيرتك لتقييمها وملء المسمى الوظيفي، أو اضغط «التالي» للإدخال يدوياً.</p>
+        <label class="drop" for="sftOnbFile" ${state.busy ? 'hidden' : ''}>
+          <b>${state.cv ? 'اختر ملف سيرة آخر' : 'اسحب ملف السيرة هنا أو اضغط للاختيار'}</b>
+          <small>PDF أو DOCX أو ملف نصي · حتى ٥ ميجابايت</small>
+          <input id="sftOnbFile" type="file" accept=".pdf,.docx,.txt,.md,.tex">
         </label>
-        <div class="err" id="sftOnbErr"></div>`;
+        <div id="sftOnbResult" role="status" aria-live="polite"></div>`;
     }
     return `
-      <h3>هدفك الوظيفي</h3>
-      <p class="hint">سطران يكفيان لنرشّح بدقة بدل مئات الإعلانات.</p>
+      <h3 id="sftOnbHeading" tabindex="-1">تفضيلات البحث</h3>
       <label class="field"><span>المسمّى الوظيفي</span>
-        <input type="text" id="sftOnbTitle" placeholder="مثال: مهندس DevOps" value="${state.titles[0] || ''}" style="background:#fff!important;color:#13100E!important;border:2px solid #13100E!important"></label>
-      <label class="field"><span>المدينة</span>
-        <input type="text" id="sftOnbCity" placeholder="مثال: الرياض" value="${state.location || ''}" style="background:#fff!important;color:#13100E!important;border:2px solid #13100E!important"></label>
-      <div class="field"><span>نمط العمل</span>
-        <div class="chips" id="sftOnbModes">
-          ${[['full_time','دوام كامل'],['part_time','دوام جزئي'],['remote','عن بُعد'],['hybrid','هجين']]
-            .map(([id,label]) => `<button type="button" class="chip ${state.workMode===id?'on':''}" data-mode="${id}">${label}</button>`).join('')}
+        <input type="text" id="sftOnbTitle" maxlength="120" dir="auto" placeholder="مثال: مهندس DevOps" aria-describedby="sftOnbTitleHint">
+      </label>
+      <p class="hint" id="sftOnbTitleHint"></p>
+      <fieldset class="field">
+        <legend>الموقع (اختياري)</legend>
+        <p class="hint">اختر أي عدد من المدن أو الدول حتى ٢٠ موقعاً، أو اتركه فارغاً.</p>
+        <select id="sftOnbLocation" aria-label="اختر مدينة أو دولة">
+          <option value="">اختر مدينة أو دولة كاملة</option>
+        </select>
+        <div class="location-entry">
+          <input type="text" id="sftOnbCustomLocation" maxlength="120" dir="auto" aria-label="موقع آخر" placeholder="اكتب موقعاً آخر">
+          <button type="button" class="chip" data-add-location>أضف</button>
         </div>
-        <small class="hint" style="display:block;margin-top:8px">اختياري — يمكنك تغييره لاحقاً من ملفك.</small>
-      </div>
-      <div class="err" id="sftOnbErr"></div>`;
+        <div class="chips" id="sftOnbLocations" aria-label="المواقع المختارة"></div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>نمط العمل</legend>
+        <div class="chips">${MODES.map(([id, label]) => chip('mode', id, label, state.workModes.has(id))).join('')}</div>
+        <p class="hint">كل الأنماط محددة في البداية. أزل اختيار أي نمط لا يناسبك.</p>
+      </fieldset>`;
   }
 
-  function render() {
-    const shell = document.querySelector('#sftOnb .shell');
-    if (!shell) return;
-    shell.querySelector('.steps').innerHTML = [0, 1, 2]
-      .map((i) => `<i class="${i <= state.step ? 'on' : ''}"></i>`).join('');
-    shell.querySelector('.body').innerHTML = stepMarkup();
-    const next = shell.querySelector('[data-act="next"]');
-    next.textContent = state.step === 2 ? 'ابدأ الاستخدام' : 'التالي';
-    next.disabled = state.step === 0 ? !(state.stage && state.goal) : false;
-    const shellBody = shell.querySelector('.body');
-    if (shellBody) shellBody.dataset.step = String(state.step);
-    shell.querySelector('[data-act="back"]').style.visibility = state.step === 0 ? 'hidden' : 'visible';
-    bindBody();
+  function shell() {
+    return get('sftOnb');
   }
 
-  function bindBody() {
-    const shell = document.querySelector('#sftOnb .shell');
-    shell.querySelectorAll('[data-stage]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.stage = btn.dataset.stage;
-        state.goal = null;
-        render();
-      });
-    });
-    shell.querySelectorAll('[data-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => { state.workMode = btn.dataset.mode; render(); });
-    });
-    shell.querySelectorAll('[data-goal]').forEach((btn) => {
-      btn.addEventListener('click', () => { state.goal = btn.dataset.goal; render(); });
-    });
-    const file = shell.querySelector('#sftOnbFile');
-    if (file) {
-      file.addEventListener('change', async () => {
-        const picked = file.files && file.files[0];
-        if (!picked) return;
-        const form = new FormData();
-        form.append('cv', picked);
-        const err = shell.querySelector('#sftOnbErr');
-        err.textContent = 'جارٍ قراءة السيرة…';
-        try {
-          const response = await fetch('/api/cv', { method: 'POST', body: form });
-          if (!response.ok) {
-            const data = await response.json().catch(() => ({}));
-            err.textContent = data.error || 'تعذّرت قراءة الملف. جرّب PDF أو Word.';
-            return;
-          }
-          err.textContent = '';
-          await showAssessment(picked.name);
-        } catch (e) {
-          err.textContent = 'تعذّر الاتصال. حاول مرة أخرى.';
-        }
-      });
+  function hasGoals() {
+    return state.stage && (state.goals.size || (state.otherSelected && state.otherGoal.trim()));
+  }
+
+  function syncControls() {
+    const box = shell();
+    box.querySelector('[data-act="next"]').disabled = state.busy || state.saving || (state.step === 0 && !hasGoals());
+    box.querySelector('[data-act="back"]').disabled = state.busy || state.saving;
+    box.querySelector('[data-act="skip"]').disabled = state.busy || state.saving;
+  }
+
+  function renderResult() {
+    const result = get('sftOnbResult');
+    if (!result) return;
+    if (state.busy) {
+      result.innerHTML = `
+        <div class="analysis-status">
+          <span class="analysis-spinner" aria-hidden="true"></span>
+          <div><strong>جارٍ تحليل سيرتك الذاتية</strong><p>نقرأ محتوى الملف ونحسب درجة اكتمال السيرة.</p></div>
+        </div>`;
+      return;
+    }
+    if (state.result) {
+      result.innerHTML = `
+        <div class="analysis-status">
+          <strong class="analysis-score" dir="ltr"></strong>
+          <div><strong>درجة اكتمال السيرة</strong><p>يمكنك المتابعة لإكمال الاستبيان.</p></div>
+        </div>`;
+      result.querySelector('.analysis-score').textContent = `${state.result.score} / ${state.result.maximum}`;
+    } else if (state.cv) {
+      result.textContent = 'تم رفع السيرة. تعذّر حساب الدرجة الآن ويمكنك المتابعة.';
     }
   }
 
-
-  async function showAssessment(fileName) {
-    const shell = document.querySelector('#sftOnb .shell');
-    const body = shell.querySelector('.body');
-    body.innerHTML = `
-      <h3>سيرتك — تقييم فوري</h3>
-      <p class="hint">قرأنا «${fileName}». هذا تقييم محلي لمحتوى النص، وليس احتمال قبول.</p>
-      <div id="sftOnbAssess"><p class="hint">جارٍ التقييم…</p></div>
-      <div id="sftOnbAssessActions" style="display:none;gap:10px;flex-wrap:wrap;margin-top:14px">
-        <button type="button" class="btn" data-quick>تحسين سريع</button>
-        <button type="button" class="linkbtn" data-detail>تحسين تفصيلي في الاستوديو</button>
-      </div>
-      <div class="err" id="sftOnbErr"></div>`;
-
-    let data = null;
-    try {
-      const res = await fetch('/api/cv/assess', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      if (res.ok) data = (await res.json()).data;
-    } catch (e) { /* تجاهل */ }
-
-    const box = document.getElementById('sftOnbAssess');
-    if (!data) {
-      box.innerHTML = '<p class="hint">تعذّر التقييم الآن. يمكنك المتابعة، والتقييم متاح في صفحة سيرتي.</p>';
-    } else {
-      const score = typeof data.score === 'number' ? data.score : 0;
-      const dims = (data.dimensions || []).slice(0, 3);
-      const issues = (data.issues || []).slice(0, 3);
-      box.innerHTML = `
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-          <span style="font-size:34px;font-weight:800;line-height:1">${score}<span style="font-size:14px;opacity:.55">/100</span></span>
-          <span style="font-size:12.5px;color:#4A4238">درجة جودة المحتوى (محلية، بلا نموذج)</span>
-        </div>
-        ${dims.map((d) => `<div style="border-top:1.5px dashed #CFC7B4;padding:8px 0;font-size:12.5px;color:#3A332A">
-            <b style="color:#13100E">${d.label}: ${d.score}/${d.maximum}</b><br>${d.finding}</div>`).join('')}
-        ${issues.length ? `<div style="margin-top:12px"><b style="font-size:13px">نقاط التحسين</b>
-          <ul style="margin:8px 0 0;padding-inline-start:18px;font-size:12.5px;color:#3A332A">
-            ${issues.map((i) => `<li>${typeof i === 'string' ? i : (i.issue || '')}</li>`).join('')}</ul></div>` : ''}`;
-      document.getElementById('sftOnbAssessActions').style.display = 'flex';
-
-      body.querySelector('[data-detail]').addEventListener('click', () => {
-        window.open('/resume-studio/visual', '_blank');
-      });
-      body.querySelector('[data-quick]').addEventListener('click', async (event) => {
-        const btn = event.currentTarget;
-        btn.disabled = true;
-        btn.textContent = 'جارٍ التحسين…';
-        try {
-          const res = await fetch('/api/cv/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-          const payload = res.ok ? await res.json() : null;
-          const suggestions = (payload && (payload.data ? payload.data.issues : payload.issues)) || [];
-          if (!suggestions.length) {
-            document.getElementById('sftOnbErr').textContent = 'لا توجد تحسينات مقترحة الآن.';
-            btn.disabled = false;
-            btn.textContent = 'تحسين سريع';
-            return;
-          }
-          const list = suggestions.slice(0, 3).map((item) => `<li style="margin-bottom:8px"><b>${item.issue || ''}</b><br>${item.suggestion || ''}</li>`).join('');
-          document.getElementById('sftOnbAssess').insertAdjacentHTML('beforeend',
-            `<div style="margin-top:14px;border:2px solid #13100E;border-radius:12px;background:#fff;padding:12px">
-               <b style="font-size:13px">مقترحات التحسين (لن نغيّر أي شيء تلقائياً)</b>
-               <ul style="margin:8px 0 10px;padding-inline-start:18px;font-size:12.5px;color:#3A332A">${list}</ul>
-               <button type="button" class="linkbtn" data-detail2>افتح الاستوديو لتطبيقها</button>
-             </div>`);
-          document.querySelector('[data-detail2]').addEventListener('click', () => window.open('/resume-studio/visual', '_blank'));
-        } catch (e) {
-          document.getElementById('sftOnbErr').textContent = 'تعذّر التوصية الآن. جرّب من صفحة سيرتي.';
-        }
-        btn.disabled = false;
-        btn.textContent = 'تحسين سريع';
-      });
-    }
-
-    const next = shell.querySelector('[data-act="next"]');
-    next.textContent = 'التالي';
-    next.disabled = false;
+  function renderLocationChips() {
+    get('sftOnbLocations').replaceChildren(...state.locations.map(location => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chip';
+      button.dataset.removeLocation = location;
+      const label = locations.get(location) || location;
+      button.setAttribute('aria-label', `إزالة ${label}`);
+      button.textContent = `${label} ×`;
+      return button;
+    }));
   }
 
-  async function finish(shell) {
-    const title = shell.querySelector('#sftOnbTitle');
-    const city = shell.querySelector('#sftOnbCity');
-    const err = shell.querySelector('#sftOnbErr');
-    state.titles = title && title.value.trim() ? [title.value.trim()] : state.titles;
-    state.location = city ? city.value.trim() : state.location;
-    const next = shell.querySelector('[data-act="next"]');
-    next.disabled = true;
+  function render({focus = false} = {}) {
+    const box = shell();
+    box.querySelector('.steps').innerHTML = [0, 1, 2]
+      .map(i => `<i class="${i <= state.step ? 'on' : ''}"></i>`).join('');
+    box.querySelector('.body').innerHTML = stepMarkup();
+    box.querySelector('[data-act="next"]').textContent = state.step === 2 ? 'ابدأ الاستخدام' : 'التالي';
+    box.querySelector('[data-act="back"]').style.visibility = state.step === 0 ? 'hidden' : 'visible';
+    get('sftOnbErr').textContent = '';
+    if (state.step === 0 && get('sftOnbOther')) get('sftOnbOther').value = state.otherGoal;
+    if (state.step === 1) renderResult();
+    if (state.step === 2) {
+      get('sftOnbTitle').value = state.title;
+      get('sftOnbTitleHint').textContent = state.titleFromCV
+        ? 'ملأنا المسمى من سيرتك. يمكنك تعديله أو تركه فارغاً.' : 'اكتب المسمى الذي تبحث عنه أو اتركه فارغاً.';
+      get('sftOnbCustomLocation').value = state.customLocation;
+      for (const [value, label] of locations) get('sftOnbLocation').add(new Option(label, value));
+      renderLocationChips();
+    }
+    syncControls();
+    if (focus) get('sftOnbHeading').focus();
+  }
+
+  function addLocation(value) {
+    const location = value.trim();
+    if (!location) return true;
+    if (location.length > 120 || (state.locations.length >= 20 &&
+        !state.locations.some(item => item.toLowerCase() === location.toLowerCase()))) {
+      get('sftOnbErr').textContent = 'اختر حتى ٢٠ موقعاً، بحد أقصى ١٢٠ حرفاً لكل موقع.';
+      return false;
+    }
+    if (!state.locations.some(item => item.toLowerCase() === location.toLowerCase())) {
+      state.locations.push(location);
+      renderLocationChips();
+    }
+    get('sftOnbErr').textContent = '';
+    return true;
+  }
+
+  function addCustomLocation() {
+    if (!addLocation(state.customLocation)) return false;
+    state.customLocation = '';
+    get('sftOnbCustomLocation').value = '';
+    return true;
+  }
+
+  async function upload(file, box) {
+    if (!file || state.busy || state.saving) return;
+    state.busy = true;
+    get('sftOnbErr').textContent = '';
+    box.querySelector('.drop').hidden = true;
+    syncControls();
+    renderResult();
+    get('sftOnbResult').tabIndex = -1;
+    get('sftOnbResult').focus();
+    const form = new FormData();
+    form.append('cv', file);
+    let error = '';
+    let uploaded = false;
     try {
-      const response = await fetch(API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage: state.stage, goal: state.goal, work_mode: state.workMode,
-          target_titles: state.titles, target_location: state.location }),
-      });
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        if (err) err.textContent = data.error || 'تعذّر الحفظ.';
-        next.disabled = false;
-        return;
+      const payload = await request('/api/cv', {method: 'POST', body: form});
+      if (!box.isConnected) return;
+      state.cv = payload.cv;
+      uploaded = true;
+      state.result = null;
+      if (!state.titleEdited) {
+        state.title = titleFrom(state.cv);
+        state.titleFromCV = Boolean(state.title);
       }
-      close();
-      if (typeof window.switchTab === 'function') window.switchTab('search');
-      setTimeout(() => { if (typeof window.__sftStartTour === 'function') window.__sftStartTour(); }, 700);
-    } catch (e) {
-      if (err) err.textContent = 'تعذّر الحفظ. تحقق من الاتصال.';
-      next.disabled = false;
+      const {data} = await request('/api/cv/assess', post({cv_id: state.cv.id, onboarding: true}));
+      if (!box.isConnected) return;
+      if (Number.isFinite(data?.score)) state.result = data;
+    } catch (_) {
+      if (!uploaded) {
+        error = 'تعذّرت قراءة الملف. اختر ملفاً مدعوماً يحتوي على نص قابل للقراءة وحجمه حتى ٥ ميجابايت.';
+      }
+    } finally {
+      if (box.isConnected) {
+        state.busy = false;
+        render({focus: true});
+        get('sftOnbErr').textContent = error;
+      }
     }
   }
 
-  let tourGuard = null;
-
-  function open() {
-    const tour = document.getElementById('sftTour');
-    if (tour) tour.remove();
-    // أثناء التهيئة: أي جولة تُضاف تُزال فوراً (تسبق الجولة دائماً).
-    tourGuard = new MutationObserver((records) => {
-      records.forEach((record) => record.addedNodes.forEach((node) => {
-        if (node.nodeType === 1 && node.id === 'sftTour') node.remove();
-      }));
+  async function finish(box) {
+    if (state.saving || state.busy || !hasGoals()) return;
+    const editing = state.editing;
+    const inPreferences = state.step === 2;
+    if (inPreferences && !addCustomLocation()) return;
+    const options = {
+      stage: state.stage, goals: [...state.goals],
+      other_goal: state.otherSelected ? state.otherGoal : '',
+    };
+    if (inPreferences) Object.assign(options, {
+      target_titles: state.title.trim() ? [state.title.trim()] : [],
+      target_locations: state.locations, work_modes: [...state.workModes],
     });
-    tourGuard.observe(document.body, { childList: true });
-    const box = node(`
-      <div id="sftOnb" role="dialog" aria-modal="true" aria-label="تهيئة الحساب">
-        <div class="shell">
-          <div class="top">
-            <div class="mark">س</div>
-            <button type="button" class="linkbtn" data-act="skip">تخطّي الآن</button>
-          </div>
-          <div class="steps"></div>
-          <div class="body"></div>
-          <div class="foot">
-            <button type="button" class="linkbtn" data-act="back">السابق</button>
-            <button type="button" class="btn" data-act="next">التالي</button>
-          </div>
-        </div>
-      </div>`);
-    document.body.appendChild(box);
-    box.classList.add('on');
-    document.body.style.overflow = 'hidden';
-
-    box.querySelector('[data-act="skip"]').addEventListener('click', () => {
-      if (state.stage && state.goal) { finish(box.querySelector('.shell')); return; }
+    state.saving = true;
+    const fields = box.querySelectorAll('.body :is(input,button,select)');
+    fields.forEach(field => { field.disabled = true; });
+    syncControls();
+    try {
+      const updated = await request(API, post(options));
+      if (!box.isConnected) return;
+      saved = updated;
+      assessment = updated.assessment || null;
+      renderNextStep();
       close();
-    });
-    box.querySelector('[data-act="back"]').addEventListener('click', () => {
-      state.step = Math.max(0, state.step - 1); render();
-    });
-    box.querySelector('[data-act="next"]').addEventListener('click', () => {
-      if (state.step === 0 && !(state.stage && state.goal)) return;
-      if (state.step === 2) { finish(box.querySelector('.shell')); return; }
-      state.step += 1; render();
-    });
-    render();
+      window.switchTab?.('search');
+      await window.loadProfile?.();
+      if (!editing && !assessment) window.__sftStartTour?.();
+      (assessment ? get('sftNextImprove') : get('tab-search'))?.focus();
+    } catch (error) {
+      if (!box.isConnected) return;
+      get('sftOnbErr').textContent = error.message || 'تعذّر الحفظ. تحقق من الاتصال.';
+      state.saving = false;
+      fields.forEach(field => { field.disabled = false; });
+      syncControls();
+    }
+  }
+
+  function handleClick(event, box) {
+    const button = event.target.closest('button');
+    if (!button || state.busy || state.saving) return;
+    const {stage, goal, mode, act, removeLocation} = button.dataset;
+    if (stage && stage !== state.stage) {
+      state.stage = stage;
+      const allowed = STAGES.find(item => item.id === stage).goals.map(([id]) => id);
+      state.goals = new Set([...state.goals].filter(id => allowed.includes(id)));
+      box.querySelectorAll('[data-stage]').forEach(item => item.setAttribute('aria-pressed', item === button));
+      get('sftOnbGoals').innerHTML = goalsMarkup();
+      get('sftOnbOther').value = state.otherGoal;
+      syncControls();
+    } else if (goal === 'other') {
+      state.otherSelected = !state.otherSelected;
+      button.setAttribute('aria-pressed', state.otherSelected);
+      get('sftOnbOtherField').hidden = !state.otherSelected;
+      if (state.otherSelected) get('sftOnbOther').focus();
+      syncControls();
+    } else if (goal || mode) {
+      const values = goal ? state.goals : state.workModes;
+      const value = goal || mode;
+      if (!values.delete(value)) values.add(value);
+      button.setAttribute('aria-pressed', values.has(value));
+      syncControls();
+    } else if (removeLocation) {
+      state.locations = state.locations.filter(value => value !== removeLocation);
+      renderLocationChips();
+      (get('sftOnbLocations').querySelector('button') || get('sftOnbLocation')).focus();
+    } else if (button.hasAttribute('data-add-location')) {
+      if (addCustomLocation()) get('sftOnbCustomLocation').focus();
+    } else if (act === 'skip') {
+      if (!state.editing && hasGoals()) finish(box);
+      else close();
+    } else if (act === 'back') {
+      state.step -= 1;
+      render({focus: true});
+    } else if (act === 'next') {
+      if (state.step === 2) finish(box);
+      else {
+        state.step += 1;
+        render({focus: true});
+      }
+    }
   }
 
   function close() {
-    const box = document.getElementById('sftOnb');
-    if (box) box.remove();
-    document.body.style.overflow = '';
-    if (tourGuard) { tourGuard.disconnect(); tourGuard = null; }
+    const box = shell();
+    box?.close();
+    box?.remove();
   }
 
-  async function boot(attempt = 0) {
+  function open(initial = {}, editing = false, activeCV = null) {
+    if (shell()) return;
+    const suggestedTitle = !editing && !initial.target_titles?.length ? titleFrom(activeCV) : '';
+    state = {
+      step: 0, stage: initial.stage, goals: new Set(initial.goals || []), otherGoal: initial.other_goal || '',
+      otherSelected: Boolean(initial.other_goal), title: initial.target_titles?.[0] || suggestedTitle,
+      titleEdited: Boolean(initial.target_titles?.length), titleFromCV: Boolean(suggestedTitle),
+      locations: [...(initial.target_locations || [])],
+      customLocation: '', workModes: new Set(initial.work_modes || MODES.map(([id]) => id)),
+      cv: null, busy: false, saving: false, result: null, editing,
+    };
+    const box = document.createElement('dialog');
+    box.id = 'sftOnb';
+    box.dir = 'rtl';
+    box.setAttribute('aria-labelledby', 'sftOnbHeading');
+    box.innerHTML = `
+      <div class="shell">
+        <div class="top"><div class="mark" aria-hidden="true">س</div>
+          <button type="button" class="linkbtn" data-act="skip">${editing ? 'إلغاء' : 'تخطّي الآن'}</button></div>
+        <div class="steps" aria-hidden="true"></div>
+        <div class="body"></div>
+        <p class="err" id="sftOnbErr" role="alert"></p>
+        <div class="foot">
+          <button type="button" class="linkbtn" data-act="back">السابق</button>
+          <button type="button" class="btn" data-act="next">التالي</button>
+        </div>
+      </div>`;
+    box.addEventListener('click', event => handleClick(event, box));
+    box.addEventListener('input', ({target}) => {
+      if (target.id === 'sftOnbOther') { state.otherGoal = target.value; syncControls(); }
+      if (target.id === 'sftOnbTitle') { state.title = target.value; state.titleEdited = true; }
+      if (target.id === 'sftOnbCustomLocation') state.customLocation = target.value;
+    });
+    box.addEventListener('change', ({target}) => {
+      if (target.id === 'sftOnbFile') upload(target.files[0], box);
+      if (target.id === 'sftOnbLocation' && target.value) {
+        addLocation(target.value);
+        target.value = '';
+      }
+    });
+    box.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing && event.target.id === 'sftOnbCustomLocation') {
+        event.preventDefault();
+        addCustomLocation();
+      }
+    });
+    box.addEventListener('dragover', event => {
+      if (event.target.closest('.drop')) event.preventDefault();
+    });
+    box.addEventListener('drop', event => {
+      if (!event.target.closest('.drop')) return;
+      event.preventDefault();
+      upload(event.dataTransfer.files[0], box);
+    });
+    box.addEventListener('cancel', event => {
+      event.preventDefault();
+      if (!state.busy && !state.saving) close();
+    });
+    document.body.appendChild(box);
+    render();
+    box.showModal();
+    get('sftOnbHeading').focus();
+  }
+
+  function renderNextStep() {
+    const card = get('sftNextAssessment');
+    if (!card) return;
+    card.hidden = !assessment;
+    if (!assessment) return;
+    const format = new Intl.NumberFormat(ar() ? 'ar' : 'en');
+    const score = `${format.format(assessment.score)} / ${format.format(assessment.maximum)}`;
+    get('sftNextScore').textContent = score;
+    get('sftNextHint').textContent = assessment.has_issues
+      ? (ar() ? 'وجدنا نقاطاً يمكنك تطويرها في سيرتك.' : 'We found areas where you can improve your CV.')
+      : (ar() ? 'يمكنك مراجعة سيرتك وتخصيصها لهدفك القادم.' : 'Review your CV and tailor it to your next goal.');
+  }
+
+  async function start(id, activeCV) {
     if (PREVIEW) { open(); return; }
-    if (document.getElementById('sftOnb')) return;
+    if (accountId === id) return;
+    reset();
+    accountId = id;
     try {
       const response = await fetch(API);
-      if (response.status === 401 || response.status === 403) {
-        // قد يكون المستخدم في نافذة الدخول الآن؛ نعيد المحاولة بعد الدخول.
-        if (attempt < 15) setTimeout(() => boot(attempt + 1), 2000);
-        return;
-      }
-      if (!response.ok) return;
+      if (!response.ok) throw new Error('Could not load onboarding');
       const data = await response.json();
-      if (data.done) { if (typeof window.__sftStartTour === 'function') window.__sftStartTour(); return; }
-      if (data.stage) state.stage = data.stage;
-      if (data.goal) state.goal = data.goal;
-      open();
-    } catch (e) { /* تجاهل */ }
+      if (accountId !== id) return;
+      saved = data;
+      assessment = data.assessment || null;
+      renderNextStep();
+      if (!data.done) open(data, false, activeCV);
+    } catch (_) {
+      if (accountId === id) accountId = null;
+    }
   }
 
-  // حرية التغيير: يمكن للمستخدم إعادة فتح التهيئة لتعديل مرحلته أو هدفه.
-  window.__sftReopenOnboarding = () => {
-    const existing = document.getElementById('sftOnb');
-    if (existing) existing.remove();
-    open();
-  };
+  function reset() {
+    accountId = null;
+    saved = {};
+    assessment = null;
+    close();
+    get('sftImproveDialog')?.close();
+    renderNextStep();
+  }
 
-  setTimeout(() => boot(0), 900);
+  get('sftNextImprove')?.addEventListener('click', () => {
+    if (!assessment) return;
+    get('sftImproveStudio').href = `/resume-studio/visual?cv_id=${encodeURIComponent(assessment.cv_id)}`;
+    get('sftImproveDialog').showModal();
+  });
+  get('sftImproveQuick')?.addEventListener('click', () => {
+    if (!assessment) return;
+    get('sftImproveDialog').close();
+    window.openOnboardingCVReview?.(assessment.cv_id);
+  });
+  new MutationObserver(renderNextStep).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+
+  window.SeertifyOnboarding = {
+    start, reset() { if (!PREVIEW) reset(); },
+    updateCVs(cvs) {
+      const summary = saved.assessment;
+      if (!summary) return;
+      assessment = cvs.some(cv => cv.is_active && cv.id === summary.cv_id && cv.revision === summary.revision)
+        ? summary : null;
+      renderNextStep();
+    },
+  };
+  window.__sftReopenOnboarding = () => open(saved, Boolean(saved.done));
+  if (PREVIEW) open();
 })();

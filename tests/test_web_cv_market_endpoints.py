@@ -93,6 +93,56 @@ class WebCVMarketEndpointsTests(unittest.TestCase):
         self.assertIn("score", data["data"])
         self.assertIn("dimensions", data["data"])
 
+    def test_onboarding_saves_multiple_choices_and_clears_optional_preferences(self):
+        initial = self.client.get("/api/onboarding").get_json()
+        self.assertFalse(initial["done"])
+        self.assertEqual(set(initial["work_modes"]), {"full_time", "part_time", "remote", "hybrid"})
+        choices = {
+            "stage": "graduate",
+            "goals": ["first_job", "training"],
+            "other_goal": "انتقال مهني",
+            "target_titles": ["Software Developer"],
+            "target_locations": ["Saudi Arabia", "Riyadh", "حي الأعمال"],
+            "work_modes": ["remote", "full_time"],
+        }
+        self.assertEqual(self.client.post("/api/onboarding", json=choices).status_code, 200)
+        saved = self.client.get("/api/onboarding").get_json()
+        for key, value in choices.items():
+            self.assertEqual(saved[key], value)
+        profile = self.client.get("/api/profile").get_json()
+        self.assertEqual(profile["target_roles"], choices["target_titles"])
+        self.assertEqual(profile["desired_locations"], choices["target_locations"])
+
+        invalid = {**choices, "work_modes": ["unknown"], "target_locations": []}
+        self.assertEqual(self.client.post("/api/onboarding", json=invalid).status_code, 400)
+        self.assertEqual(self.client.get("/api/onboarding").get_json(), saved)
+
+        cleared = {**choices, "goals": [], "target_titles": [], "target_locations": [], "work_modes": []}
+        self.assertEqual(self.client.post("/api/onboarding", json=cleared).status_code, 200)
+        saved = self.client.get("/api/onboarding").get_json()
+        for key, value in cleared.items():
+            self.assertEqual(saved[key], value)
+        profile = self.client.get("/api/profile").get_json()
+        self.assertEqual(profile["target_roles"], [])
+        self.assertEqual(profile["desired_locations"], [])
+
+    def test_onboarding_assessment_appears_after_completion_and_follows_active_cv(self):
+        text = b"Jane Doe\nSoftware Developer\nSummary: 3 years building web APIs.\nExperience:\nDeveloper at Acme (2022-Present)\nSkills: Python, Docker, SQL"
+        upload = self.client.post("/api/cv", data={"cv": (io.BytesIO(text), "resume.txt")})
+        cv = upload.get_json()["cv"]
+        assessed = self.client.post("/api/cv/assess", json={"cv_id": cv["id"], "onboarding": True})
+        self.assertEqual(assessed.status_code, 200)
+        self.assertNotIn("assessment", self.client.get("/api/onboarding").get_json())
+
+        completed = self.client.post("/api/onboarding", json={"stage": "experienced", "goal": "growth"})
+        self.assertEqual(completed.status_code, 200)
+        result = completed.get_json()["assessment"]
+        self.assertEqual(result["cv_id"], cv["id"])
+        self.assertEqual(result["score"], assessed.get_json()["data"]["score"])
+        self.assertEqual(self.client.get("/api/onboarding").get_json()["assessment"], result)
+        self.assertEqual(self.client.delete(f"/api/cvs/{cv['id']}").status_code, 200)
+        self.assertNotIn("assessment", self.client.get("/api/onboarding").get_json())
+
     def test_market_insights_endpoint(self):
         # Record sample jobs first
         corpus = web_app._market_corpus()

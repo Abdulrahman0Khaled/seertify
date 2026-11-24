@@ -152,7 +152,7 @@
         if (res.status === 401 || res.status === 403) return;   // غير مسجّل: لا جولة
         if (res.ok) {
           const data = await res.json();
-          if (data && data.done === false) return;              // التهيئة أولاً
+          if (data && (data.done === false || data.assessment)) return;
         }
       } catch (e) { /* بلا شبكة: نكمل */ }
     }

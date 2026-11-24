@@ -1624,17 +1624,30 @@ def api_onboarding(user):
             store.set_career(
                 str(data.get("stage", "")),
                 str(data.get("goal", "")),
-                data.get("target_titles") if isinstance(data.get("target_titles"), list) else None,
-                data.get("target_location") if isinstance(data.get("target_location"), str) else None,
-                data.get("work_mode") if isinstance(data.get("work_mode"), str) else None,
+                target_titles=data.get("target_titles"),
+                target_location=data.get("target_location"),
+                work_mode=str(data.get("work_mode", "")),
+                goals=data.get("goals"),
+                other_goal=data.get("other_goal", ""),
+                target_locations=data.get("target_locations"),
+                work_modes=data.get("work_modes"),
             )
         except ValueError as error:
             return jsonify({"error": str(error)}), 400
-        return jsonify(store.career())
     state = store.career()
-    state["target_titles"] = store.setting("target_titles", [])
-    state["target_location"] = store.setting("target_location", "")
-    state["work_mode"] = store.setting("work_mode", "")
+    if request.method == "POST":
+        profile_updates = {}
+        if data.get("target_titles") is not None:
+            profile_updates["target_roles"] = state["target_titles"]
+        if data.get("target_locations") is not None or isinstance(data.get("target_location"), str):
+            profile_updates["desired_locations"] = state["target_locations"]
+        if profile_updates:
+            save_profile(user, {**load_profile(user), **profile_updates})
+    assessment = store.setting("onboarding_assessment") if state["done"] else None
+    if assessment:
+        cv = _cv_library(user).get()
+        if cv and cv["id"] == assessment["cv_id"] and cv["revision"] == assessment["revision"]:
+            state["assessment"] = assessment
     return jsonify(state)
 
 
@@ -3377,6 +3390,11 @@ def api_cv_assess(user):
     # a CV has no target roles made this button exceed the proxy deadline.
     # Market analysis remains available through /api/market/insights.
     evaluation = resume_evaluation(profile, parsed, raw_text, target_job=target_job)
+    if payload.get("onboarding") is True and not target_job and evaluation["score"] is not None:
+        _preference_store(user).set_setting("onboarding_assessment", {
+            "cv_id": cv_id, "revision": cv["revision"], "score": evaluation["score"],
+            "maximum": evaluation["maximum"], "has_issues": bool(evaluation["issues"]),
+        })
     return jsonify({
         "ok": True,
         "data": evaluation,
@@ -4904,11 +4922,30 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </article>
       <article class="afq-card afq-tasks">
         <div class="afq-card-heading"><h2 data-afq-ar="خطوتك القادمة" data-afq-en="Your next step">خطوتك القادمة</h2><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
+        <div id="sftNextAssessment" hidden>
+          <div>
+            <p><span data-afq-ar="درجة اكتمال سيرتك" data-afq-en="CV completeness score">درجة اكتمال سيرتك</span> <strong id="sftNextScore" dir="ltr"></strong></p>
+            <p id="sftNextHint"></p>
+          </div>
+          <button type="button" id="sftNextImprove" class="sft-cv-action" data-afq-ar="طوّر سيرتك" data-afq-en="Improve your CV">طوّر سيرتك</button>
+        </div>
         <p data-afq-task-copy>ابدأ بملف واضح ليصبح اختيار الفرصة أسهل.</p>
         <a class="afq-task" href="#content-profile" data-afq-profile><span>01</span><span data-afq-ar="حدّث خبراتك ومهاراتك" data-afq-en="Update your experience and skills">حدّث خبراتك ومهاراتك</span><span aria-hidden="true">↗</span></a>
         <button type="button" class="afq-task" data-afq-search><span>02</span><span data-afq-ar="اختر المسمى والموقع المستهدف" data-afq-en="Choose a target role and location">اختر المسمى والموقع المستهدف</span><span aria-hidden="true">↗</span></button>
       </article>
     </div>
+    <dialog id="sftImproveDialog" aria-labelledby="sftImproveHeading">
+      <h2 id="sftImproveHeading" data-afq-ar="كيف تريد تطوير سيرتك؟" data-afq-en="How would you like to improve your CV?">كيف تريد تطوير سيرتك؟</h2>
+      <button type="button" id="sftImproveQuick" class="sft-cv-choice">
+        <strong data-afq-ar="تحسين سريع" data-afq-en="Quick improvement">تحسين سريع</strong>
+        <span data-afq-ar="احصل على مقترحات بعد مراجعة معلومات السيرة وتأكيدها." data-afq-en="Get suggestions after reviewing and confirming your CV details.">احصل على مقترحات بعد مراجعة معلومات السيرة وتأكيدها.</span>
+      </button>
+      <a id="sftImproveStudio" class="sft-cv-choice" href="/resume-studio/visual">
+        <strong data-afq-ar="تعديل مخصّص" data-afq-en="Custom editing">تعديل مخصّص</strong>
+        <span data-afq-ar="افتح سيرتك في الاستوديو وعدّل المحتوى والتصميم." data-afq-en="Open your CV in the studio to edit its content and design.">افتح سيرتك في الاستوديو وعدّل المحتوى والتصميم.</span>
+      </a>
+      <form method="dialog"><button data-afq-ar="إغلاق" data-afq-en="Close">إغلاق</button></form>
+    </dialog>
 
     {% if orbit_preview_page %}<div class="orbit-utility-bar" id="orbitUtilityBar"></div>{% endif %}
     <div id="sessionStatus" class="hidden mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-sm" role="status"></div>
@@ -6715,6 +6752,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         if (!restored) renderSearchResults([], {initial:true});
         window.OrbitPages?.restore();
         applyLanguage();
+        window.SeertifyOnboarding?.start(currentUser?.id, userCvData);
       } finally {
         document.getElementById('workspaceLoading').classList.add('hidden');
       }
@@ -6766,7 +6804,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (restoreFocus && target?.isConnected && target.tabIndex >= 0 && target.getClientRects().length && !target.closest('[inert]')) target.focus();
       else if (restoreFocus) document.getElementById(`tab-${activeTab}`)?.focus();
     }
-    function showLoginOverlay() { showDialog('loginOverlay', 'loginEmail'); }
+    function showLoginOverlay() {
+      window.SeertifyOnboarding?.reset();
+      showDialog('loginOverlay', 'loginEmail');
+    }
     function hideLoginOverlay() { hideDialog('loginOverlay'); }
     function toggleSignup(show = document.getElementById('signupForm').classList.contains('hidden')) {
       document.getElementById('signupForm').classList.toggle('hidden', !show);
@@ -8253,13 +8294,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     let cvReviewSnapshot = null;
-    async function reviewSelectedCV() {
+    async function reviewSelectedCV(reviewAfterConfirmation = false) {
       if (!selectedCVId) return;
+      const scope = aiWorkflowScope();
       try {
         const response = await apiFetch(`/api/cvs/${encodeURIComponent(selectedCVId)}/confirm`);
         const data = await response.json();
+        if (scope !== aiWorkflowScope()) return;
         if (!response.ok) throw new Error(data.error);
-        cvReviewSnapshot = {id:data.cv.id,revision:data.cv.revision};
+        cvReviewSnapshot = {id:data.cv.id,revision:data.cv.revision,reviewAfterConfirmation};
         const facts = {...data.document}; delete facts.evidence;
         document.getElementById('cvConfirmationFacts').textContent = JSON.stringify(facts,null,2);
         document.getElementById('cvConfirmationDialog').showModal();
@@ -8267,13 +8310,43 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     async function confirmSelectedCV() {
       if (!cvReviewSnapshot) return;
+      const {id, revision, reviewAfterConfirmation} = cvReviewSnapshot;
       try {
-        const response = await apiFetch(`/api/cvs/${encodeURIComponent(cvReviewSnapshot.id)}/confirm`,{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({confirmed:true,revision:cvReviewSnapshot.revision})});
+        const response = await apiFetch(`/api/cvs/${encodeURIComponent(id)}/confirm`,{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({confirmed:true,revision})});
         const data = await response.json();
         if (!response.ok) throw new Error(data.error);
         document.getElementById('cvConfirmationDialog').close(); cvReviewSnapshot = null;
         await loadProfile(); await loadCVStatus();
+        if (reviewAfterConfirmation && selectedCVId === id) await showQuickCVReview();
       } catch(error) { showToast(error.message,'error'); }
+    }
+    async function showQuickCVReview() {
+      const button = document.getElementById('reviewCVBtn');
+      if (!(aiStatus.configured ?? aiStatus.enabled)) {
+        await assessCV();
+        const assessment = document.getElementById('cvAssessmentBox');
+        if (!assessment.classList.contains('hidden')) assessment.scrollIntoView({block:'start'});
+        return;
+      }
+      button.scrollIntoView({block:'center'});
+      if (button.disabled) return;
+      button.focus();
+      await reviewCV();
+      const results = document.getElementById('cvReviewBox');
+      if (!results.classList.contains('hidden')) results.scrollIntoView({block:'start'});
+    }
+    async function openOnboardingCVReview(cvId) {
+      const userId = currentUser?.id;
+      if (!userId) return;
+      await loadCVStatus();
+      if (currentUser?.id !== userId) return;
+      switchTab('profile');
+      if (cvLibrary.some(cv => cv.id === cvId) && selectedCVId !== cvId) await selectCV(cvId);
+      if (currentUser?.id !== userId || selectedCVId !== cvId) return;
+      document.getElementById('cvUseSelectedJob').checked = false;
+      renderCVTarget();
+      if (userCvData?.confirmation_status === 'confirmed') await showQuickCVReview();
+      else await reviewSelectedCV(true);
     }
     function selectedCVName() { return userCvData?.name || userCvData?.filename || t('noSourceCV'); }
     function renderCVSelectors() {
@@ -8350,6 +8423,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const previousId = selectedCVId;
         selectedCVId = data.active_cv_id || data.cv?.id || null;
         cvLibrary = Array.isArray(data.cvs) ? data.cvs : data.has_cv && data.cv?.id ? [data.cv] : [];
+        window.SeertifyOnboarding?.updateCVs(cvLibrary);
         if (previousId && previousId !== selectedCVId) clearCVAnalysis();
         const box = document.getElementById('cvActiveStatusBox');
 

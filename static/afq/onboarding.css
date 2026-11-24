@@ -103,31 +103,6 @@ body:has(#sftOnb[open], #sftImproveDialog[open]) { overflow: hidden; }
   #sftOnb .field :is(input,select) { font-size: 16px; }
 }
 
-#sftNextAssessment {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  border: 1px solid #C7BEA9;
-  border-radius: 12px;
-  background: #F4F8E6;
-  margin: 12px 0;
-  padding: 12px;
-}
-#sftNextAssessment[hidden] { display: none; }
-#sftNextAssessment > div { flex: 1 1 145px; }
-#mainContent #sftNextAssessment p { color: #13100E; margin: 0; }
-#sftNextScore { display: inline-block; }
-#mainContent .sft-cv-action {
-  background: #C9FF4E;
-  color: #13100E;
-  border: 1px solid #13100E;
-  border-radius: 8px;
-  padding: 7px 12px;
-  min-height: 40px;
-  font-size: 13px;
-  font-weight: 700;
-}
 #sftImproveDialog { width: min(480px, calc(100vw - 28px)); }
 #sftImproveDialog h2 { color: #13100E; font-size: 20px; margin-bottom: 14px; }
 #sftImproveDialog .sft-cv-choice {

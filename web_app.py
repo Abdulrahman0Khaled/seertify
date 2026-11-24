@@ -1266,13 +1266,24 @@ def api_profile(user):
 _CV_MAGIC = {".pdf": b"%PDF", ".docx": b"PK"}
 
 
+def _active_cv_assessment(store, cv):
+    if not cv:
+        return None
+    summaries = [store.setting("cv_assessment")]
+    if store.setting("onboarding_done", False):
+        summaries.append(store.setting("onboarding_assessment"))
+    return next((summary for summary in summaries if summary and
+                 summary["cv_id"] == cv["id"] and summary["revision"] == cv["revision"]), None)
+
+
 @app.route("/api/cv", methods=["GET"])
 @login_required
 def api_cv_get(user):
     library = _cv_library(user)
     status = library.listing()
     cv = next((item for item in status["cvs"] if item["id"] == status["active_cv_id"]), None)
-    return jsonify({"has_cv": bool(cv), "cv": cv, **status})
+    assessment = _active_cv_assessment(_preference_store(user), cv) if cv else None
+    return jsonify({"has_cv": bool(cv), "cv": cv, "assessment": assessment, **status})
 
 
 @app.route("/api/cvs", methods=["GET"])
@@ -1643,10 +1654,9 @@ def api_onboarding(user):
             profile_updates["desired_locations"] = state["target_locations"]
         if profile_updates:
             save_profile(user, {**load_profile(user), **profile_updates})
-    assessment = store.setting("onboarding_assessment") if state["done"] else None
-    if assessment:
-        cv = _cv_library(user).get()
-        if cv and cv["id"] == assessment["cv_id"] and cv["revision"] == assessment["revision"]:
+    if state["done"]:
+        assessment = _active_cv_assessment(store, _cv_library(user).get())
+        if assessment:
             state["assessment"] = assessment
     return jsonify(state)
 
@@ -3390,15 +3400,19 @@ def api_cv_assess(user):
     # a CV has no target roles made this button exceed the proxy deadline.
     # Market analysis remains available through /api/market/insights.
     evaluation = resume_evaluation(profile, parsed, raw_text, target_job=target_job)
-    if payload.get("onboarding") is True and not target_job and evaluation["score"] is not None:
-        _preference_store(user).set_setting("onboarding_assessment", {
+    summary = None
+    if not target_job and evaluation["score"] is not None:
+        summary = {
             "cv_id": cv_id, "revision": cv["revision"], "score": evaluation["score"],
             "maximum": evaluation["maximum"], "has_issues": bool(evaluation["issues"]),
-        })
+        }
+        key = "onboarding_assessment" if payload.get("onboarding") is True else "cv_assessment"
+        _preference_store(user).set_setting(key, summary)
     return jsonify({
         "ok": True,
         "data": evaluation,
-        "cv": cv
+        "cv": cv,
+        "assessment": summary,
     })
 
 
@@ -4920,18 +4934,40 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="afq-empty"><span class="afq-empty-icon" aria-hidden="true">↗</span><div><h3 data-afq-activity-title>ابدأ بفرصة تستحق اهتمامك</h3><p data-afq-activity-copy>ابحث عن مسمى يناسب خبرتك، ثم احفظ الفرص الواعدة. ستجد حصيلة الحفظ والمتابعة هنا.</p></div></div>
         <button type="button" class="afq-link" data-afq-search data-afq-ar="اكتشف الفرص ←" data-afq-en="Explore opportunities →">اكتشف الفرص ←</button>
       </article>
-      <article class="afq-card afq-tasks">
-        <div class="afq-card-heading"><h2 data-afq-ar="خطوتك القادمة" data-afq-en="Your next step">خطوتك القادمة</h2><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
-        <div id="sftNextAssessment" hidden>
-          <div>
-            <p><span data-afq-ar="درجة اكتمال سيرتك" data-afq-en="CV completeness score">درجة اكتمال سيرتك</span> <strong id="sftNextScore" dir="ltr"></strong></p>
-            <p id="sftNextHint"></p>
-          </div>
-          <button type="button" id="sftNextImprove" class="sft-cv-action" data-afq-ar="طوّر سيرتك" data-afq-en="Improve your CV">طوّر سيرتك</button>
+      <article class="afq-card afq-tasks" aria-labelledby="sftNextTitle">
+        <div class="afq-card-heading">
+          <h2 id="sftNextTitle" data-afq-ar="خطوتك القادمة" data-afq-en="Your next step">خطوتك القادمة</h2>
+          <strong id="sftNextPercent" dir="auto">٠٪</strong>
         </div>
-        <p data-afq-task-copy>ابدأ بملف واضح ليصبح اختيار الفرصة أسهل.</p>
-        <a class="afq-task" href="#content-profile" data-afq-profile><span>01</span><span data-afq-ar="حدّث خبراتك ومهاراتك" data-afq-en="Update your experience and skills">حدّث خبراتك ومهاراتك</span><span aria-hidden="true">↗</span></a>
-        <button type="button" class="afq-task" data-afq-search><span>02</span><span data-afq-ar="اختر المسمى والموقع المستهدف" data-afq-en="Choose a target role and location">اختر المسمى والموقع المستهدف</span><span aria-hidden="true">↗</span></button>
+        <progress id="sftNextProgress" max="3" value="0" aria-labelledby="sftNextTitle"></progress>
+        <p id="sftNextCount" role="status">٠ من ٣ خطوات مكتملة</p>
+        <ul class="afq-step-list">
+          <li class="afq-task" data-next-step="cv">
+            <div>
+              <h3 data-afq-ar="تقييم السيرة الذاتية" data-afq-en="CV assessment">تقييم السيرة الذاتية</h3>
+              <span class="afq-step-status">غير مكتملة</span>
+              <div id="sftNextAssessment" hidden>
+                <p><span data-afq-ar="درجة السيرة" data-afq-en="CV score">درجة السيرة</span> <strong id="sftNextScore" dir="ltr"></strong></p>
+                <p id="sftNextHint"></p>
+              </div>
+            </div>
+            <button type="button" id="sftNextImprove" class="afq-step-action">ارفع سيرتك</button>
+          </li>
+          <li class="afq-task" data-next-step="profile">
+            <div>
+              <h3 data-afq-ar="الخبرة والمهارات" data-afq-en="Experience and skills">الخبرة والمهارات</h3>
+              <span class="afq-step-status">غير مكتملة</span>
+            </div>
+            <button type="button" class="afq-step-action" data-afq-profile="profSkills">أضف بياناتك</button>
+          </li>
+          <li class="afq-task" data-next-step="target">
+            <div>
+              <h3 data-afq-ar="المسمى والموقع المفضّل" data-afq-en="Target role and preferred location">المسمى والموقع المفضّل</h3>
+              <span class="afq-step-status">غير مكتملة</span>
+            </div>
+            <button type="button" class="afq-step-action" data-afq-profile="profTargetRoles">حدّد هدفك</button>
+          </li>
+        </ul>
       </article>
     </div>
     <dialog id="sftImproveDialog" aria-labelledby="sftImproveHeading">
@@ -6718,6 +6754,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     async function initializeUser() {
       document.getElementById('workspaceLoading').classList.remove('hidden');
+      window.SeertifyOnboarding?.reset();
       try {
         profileDirtyFields.clear(); profileLoadGeneration++; profileSaving = false;
         document.getElementById('profileForm').reset();
@@ -6752,7 +6789,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         if (!restored) renderSearchResults([], {initial:true});
         window.OrbitPages?.restore();
         applyLanguage();
-        window.SeertifyOnboarding?.start(currentUser?.id, userCvData);
+        if (currentUser) window.SeertifyOnboarding?.start(currentUser.id);
       } finally {
         document.getElementById('workspaceLoading').classList.add('hidden');
       }
@@ -8423,7 +8460,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const previousId = selectedCVId;
         selectedCVId = data.active_cv_id || data.cv?.id || null;
         cvLibrary = Array.isArray(data.cvs) ? data.cvs : data.has_cv && data.cv?.id ? [data.cv] : [];
-        window.SeertifyOnboarding?.updateCVs(cvLibrary);
+        window.SeertifyOnboarding?.updateCV(data.cv, data.assessment);
         if (previousId && previousId !== selectedCVId) clearCVAnalysis();
         const box = document.getElementById('cvActiveStatusBox');
 
@@ -8750,7 +8787,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       content.innerHTML = html;
     }
 
-    async function assessCV() {
+    async function openNextCVStep() {
+      switchTab('profile');
+      const target = document.getElementById(selectedCVId ? 'assessCVBtn' : 'cvFileInput');
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center'});
+      if (!selectedCVId) return;
+      await assessCV({general:true});
+      const results = document.getElementById('cvAssessmentBox');
+      if (!results.classList.contains('hidden')) results.scrollIntoView({block:'start'});
+    }
+
+    async function assessCV({general = false} = {}) {
       if (!selectedCVId || assessmentInFlight || cvContextChanging) return;
       const box = document.getElementById('cvAssessmentBox');
       const content = document.getElementById('cvAssessmentContent');
@@ -8760,7 +8808,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري التقييم...</span>`;
       const scope = aiWorkflowScope();
-      const useJob = document.getElementById('cvUseSelectedJob')?.checked;
+      const useJob = !general && document.getElementById('cvUseSelectedJob')?.checked;
       const job = useJob && window.currentEvaluation?.job ? window.currentEvaluation.job : null;
       try {
         const res = await apiFetch('/api/cv/assess', {
@@ -8779,6 +8827,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         }
         renderCVAssessment(data.data, data.cv);
         box.classList.remove('hidden');
+        if (data.assessment) window.SeertifyOnboarding?.updateCV(data.cv, data.assessment);
       } catch (err) {
         if (scope === aiWorkflowScope()) showToast(t('error') + err.message, 'error');
       } finally {
@@ -9678,6 +9727,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const res = await apiFetch('/api/profile', { headers: getAuthHeaders() });
         const p = await res.json();
         if (currentUser?.id !== userId || generation !== profileLoadGeneration) return;
+        window.SeertifyOnboarding?.updateProfile(p);
         const setField = (id, value) => { if (!profileDirtyFields.has(id)) document.getElementById(id).value = value; };
         setField('profName', p.name || currentUser.name || '');
         setField('profTitle', p.title || '');
@@ -9740,6 +9790,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         if (d.success) {
           profileLoadGeneration++;
           for (const [id, value] of submitted) if (document.getElementById(id).value === value) profileDirtyFields.delete(id);
+          window.SeertifyOnboarding?.updateProfile(d.profile);
+          loadCVStatus();
           showToast(profileDirtyFields.size ? 'تم حفظ القيم المرسلة. توجد تعديلات جديدة لم تُحفظ بعد.' : 'تم حفظ الملف الشخصي في مساحة حسابك بنجاح!', 'success');
           loadPreferences();
         }

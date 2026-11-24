@@ -92,6 +92,8 @@ class WebCVMarketEndpointsTests(unittest.TestCase):
         self.assertTrue(data["ok"])
         self.assertIn("score", data["data"])
         self.assertIn("dimensions", data["data"])
+        self.assertFalse(self.client.get("/api/onboarding").get_json()["done"])
+        self.assertEqual(self.client.get("/api/cv").get_json()["assessment"], data["assessment"])
 
     def test_onboarding_saves_multiple_choices_and_clears_optional_preferences(self):
         initial = self.client.get("/api/onboarding").get_json()

@@ -28,6 +28,8 @@
 
   let accountId = null;
   let saved = {};
+  let profile = null;
+  let activeCV = null;
   let assessment = null;
   let state;
 
@@ -387,22 +389,56 @@
   }
 
   function renderNextStep() {
-    const card = get('sftNextAssessment');
-    if (!card) return;
-    card.hidden = !assessment;
-    if (!assessment) return;
-    const format = new Intl.NumberFormat(ar() ? 'ar' : 'en');
-    const score = `${format.format(assessment.score)} / ${format.format(assessment.maximum)}`;
-    get('sftNextScore').textContent = score;
-    get('sftNextHint').textContent = assessment.has_issues
-      ? (ar() ? 'وجدنا نقاطاً يمكنك تطويرها في سيرتك.' : 'We found areas where you can improve your CV.')
-      : (ar() ? 'يمكنك مراجعة سيرتك وتخصيصها لهدفك القادم.' : 'Review your CV and tailor it to your next goal.');
+    const progress = get('sftNextProgress');
+    if (!progress) return;
+    const locale = ar() ? 'ar' : 'en';
+    const number = new Intl.NumberFormat(locale);
+    const hasExperience = Boolean(
+      profile?.experience?.trim() || profile?.projects?.trim() ||
+      profile?.experience_entries?.length || profile?.structured_projects?.length ||
+      profile?.experience_years > 0 ||
+      (profile?.experience_years === 0 && profile?.user_edited_fields?.includes('experience_years'))
+    );
+    const steps = {
+      cv: {done: Boolean(assessment),
+        action: assessment ? ['طوّر سيرتك', 'Improve CV'] :
+          activeCV ? ['قيّم سيرتك', 'Assess CV'] : ['ارفع سيرتك', 'Upload CV']},
+      profile: {done: Boolean(profile?.skills?.length && hasExperience),
+        action: ['أضف بياناتك', 'Add details'], edit: ['حدّث بياناتك', 'Update details']},
+      target: {done: Boolean(profile?.target_roles?.length),
+        action: ['حدّد هدفك', 'Set target'], edit: ['عدّل هدفك', 'Edit target']},
+    };
+    const entries = Object.entries(steps);
+    const completed = entries.filter(([, step]) => step.done).length;
+    const next = entries.find(([, step]) => !step.done)?.[0] || 'cv';
+    const lang = ar() ? 0 : 1;
+    for (const [id, step] of entries) {
+      const row = document.querySelector(`[data-next-step="${id}"]`);
+      row.dataset.done = step.done;
+      row.dataset.next = id === next;
+      row.querySelector('.afq-step-status').textContent = step.done
+        ? ['مكتملة', 'Complete'][lang] : ['غير مكتملة', 'Incomplete'][lang];
+      row.querySelector('.afq-step-action').textContent = (step.done && step.edit ? step.edit : step.action)[lang];
+    }
+    progress.value = completed;
+    get('sftNextPercent').textContent = new Intl.NumberFormat(locale, {style:'percent'}).format(completed / progress.max);
+    const count = ar()
+      ? `${number.format(completed)} من ${number.format(progress.max)} خطوات مكتملة`
+      : `${completed} of ${progress.max} steps complete`;
+    if (get('sftNextCount').textContent !== count) get('sftNextCount').textContent = count;
+
+    get('sftNextAssessment').hidden = !assessment;
+    if (assessment) {
+      get('sftNextScore').textContent = `${number.format(assessment.score)} / ${number.format(assessment.maximum)}`;
+      get('sftNextHint').textContent = assessment.has_issues
+        ? (ar() ? 'توجد نقاط يمكنك تطويرها.' : 'There are areas you can improve.')
+        : (ar() ? 'يمكنك تخصيص سيرتك لهدفك القادم.' : 'Tailor your CV to your next goal.');
+    }
   }
 
-  async function start(id, activeCV) {
+  async function start(id) {
     if (PREVIEW) { open(); return; }
     if (accountId === id) return;
-    reset();
     accountId = id;
     try {
       const response = await fetch(API);
@@ -410,7 +446,7 @@
       const data = await response.json();
       if (accountId !== id) return;
       saved = data;
-      assessment = data.assessment || null;
+      assessment = data.assessment || assessment;
       renderNextStep();
       if (!data.done) open(data, false, activeCV);
     } catch (_) {
@@ -421,6 +457,8 @@
   function reset() {
     accountId = null;
     saved = {};
+    profile = null;
+    activeCV = null;
     assessment = null;
     close();
     get('sftImproveDialog')?.close();
@@ -428,7 +466,10 @@
   }
 
   get('sftNextImprove')?.addEventListener('click', () => {
-    if (!assessment) return;
+    if (!assessment) {
+      window.openNextCVStep?.();
+      return;
+    }
     get('sftImproveStudio').href = `/resume-studio/visual?cv_id=${encodeURIComponent(assessment.cv_id)}`;
     get('sftImproveDialog').showModal();
   });
@@ -441,11 +482,14 @@
 
   window.SeertifyOnboarding = {
     start, reset() { if (!PREVIEW) reset(); },
-    updateCVs(cvs) {
-      const summary = saved.assessment;
-      if (!summary) return;
-      assessment = cvs.some(cv => cv.is_active && cv.id === summary.cv_id && cv.revision === summary.revision)
-        ? summary : null;
+    updateProfile(data) {
+      profile = data;
+      renderNextStep();
+    },
+    updateCV(cv, summary) {
+      activeCV = cv;
+      const current = summary || assessment;
+      assessment = cv && current?.cv_id === cv.id && current.revision === cv.revision ? current : null;
       renderNextStep();
     },
   };

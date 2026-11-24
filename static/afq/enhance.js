@@ -101,10 +101,13 @@
       window.performSearch?.();
     });
     document.querySelectorAll('[data-afq-search]').forEach(button => button.addEventListener('click', focusSearch));
-    document.querySelector('[data-afq-profile]')?.addEventListener('click', event => {
-      event.preventDefault();
-      window.switchTab?.('profile');
-      document.getElementById('content-profile')?.scrollIntoView({block:'start', behavior:motion.matches ? 'instant' : 'smooth'});
+    document.querySelectorAll('[data-afq-profile]').forEach(button => {
+      button.addEventListener('click', () => {
+        window.switchTab?.('profile');
+        const target = document.getElementById(button.dataset.afqProfile);
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView?.({block:'center', behavior:motion.matches ? 'instant' : 'smooth'});
+      });
     });
     function gradientTitle() {
       const title = document.getElementById('workspaceTitle');
@@ -134,7 +137,6 @@
       set('[data-afq-tracked-hint]', tracked ? (ar ? 'راجع حالة كل طلب وحدّد موعد المتابعة.' : 'Review each application status and plan your follow-up.') : (ar ? 'أضف أول طلب إلى المتابعة لتعرف موعد خطوتك القادمة.' : 'Track your first application to plan your next step.'));
       set('[data-afq-activity-title]', saved || tracked ? (ar ? 'حصيلة مساحتك حتى الآن' : 'Your workspace so far') : (ar ? 'ابدأ بفرصة تستحق اهتمامك' : 'Start with an opportunity worth exploring'));
       set('[data-afq-activity-copy]', saved || tracked ? (ar ? `لديك ${format(saved)} من الفرص المحفوظة و${format(tracked)} من الطلبات في المتابعة. افتح قائمتك من الشريط الجانبي لمراجعة التفاصيل.` : `${format(saved)} saved opportunities and ${format(tracked)} tracked applications. Open your lists from the sidebar to review the details.`) : (ar ? 'ابحث عن مسمى يناسب خبرتك، ثم احفظ الفرص الواعدة. ستجد حصيلة الحفظ والمتابعة هنا.' : 'Search for a role that suits your experience, then save promising opportunities. Your saved and tracked totals will appear here.'));
-      set('[data-afq-task-copy]', ar ? 'ابدأ بملف واضح ليصبح اختيار الفرصة أسهل.' : 'Keep your profile clear to make choosing your next role easier.');
       if (command) {
         command.placeholder = ar ? 'ابحث عن خطوتك القادمة…' : 'Search for your next step…';
         command.setAttribute('aria-label', ar ? 'ابحث عن مسمى وظيفي' : 'Search for a job title');

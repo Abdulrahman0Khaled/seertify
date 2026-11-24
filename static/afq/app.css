@@ -67,9 +67,82 @@ html.afq-force-dark .afq-stat>i{color:var(--afq-mint)}
 .afq-empty-icon{display:grid;place-items:center;width:60px;height:60px;flex-shrink:0;border-radius:var(--afq-radius);font-size:30px;color:var(--afq-mint);background:var(--afq-surface)}
 .afq-link{min-height:44px;color:var(--afq-teal);font-weight:600}
 html.afq-force-dark .afq-link{color:var(--afq-mint)}
-.afq-task{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;width:100%;border-block-start:1px solid var(--line);margin-top:12px;padding-block:12px;text-align:start;color:var(--ink);font-size:13px}
-.afq-task>span:first-child{color:var(--muted);font-variant-numeric:tabular-nums}
-.afq-task>span:nth-child(2){flex:1}
+.afq-tasks .afq-card-heading { margin-bottom: 10px; }
+#sftNextPercent {
+  color: var(--ink);
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+#sftNextProgress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid #8B8170;
+  border-radius: 99px;
+  background: #E4DCC9;
+  color: #13100E;
+}
+#sftNextProgress::-webkit-progress-bar { background: #E4DCC9; }
+#sftNextProgress::-webkit-progress-value { background: #13100E; }
+#sftNextProgress::-moz-progress-bar { background: #13100E; }
+#sftNextCount { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
+.afq-step-list { list-style: none; padding: 0; margin: 0; }
+.afq-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(104px, auto);
+  align-items: center;
+  gap: 12px;
+  border-block-start: 1px solid var(--line);
+  padding-block: 12px;
+}
+.afq-task:last-child { padding-block-end: 0; }
+.afq-task h3 {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.afq-step-status {
+  display: inline-block;
+  border: 1px solid #C7BEA9;
+  border-radius: 6px;
+  padding: 1px 6px;
+  background: #F5F0E4;
+  color: #4A4238;
+  font-size: 11px;
+  font-weight: 600;
+}
+.afq-task[data-done=true] .afq-step-status {
+  border-color: #9BB095;
+  background: #E7F3E2;
+  color: #235520;
+}
+#sftNextAssessment { margin-top: 5px; }
+#sftNextAssessment p { color: var(--ink); font-size: 12px; line-height: 1.5; }
+#sftNextScore { display: inline-block; }
+#mainContent .afq-step-action {
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid #13100E;
+  border-radius: 9px;
+  background: #fff;
+  color: #13100E;
+  box-shadow: 2px 2px 0 #13100E;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+#mainContent :is(.afq-task[data-next=true] .afq-step-action, .afq-task[data-done=true] #sftNextImprove) {
+  background: #C9FF4E;
+}
+#mainContent .afq-step-action:hover { box-shadow: 3px 3px 0 #13100E; }
+#mainContent .afq-step-action:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 /* Preview nodes retain their ids and handlers; the dashboard uses the same bento. */
 #mainContent .afq-bento :is(.orbit-scene-card,.orbit-scene-footer,.orbit-scene-controls){display:contents}
 .afq-bento :is(.orbit-scene-stage,.scene-interface,#orbitMotion,#replay){display:none}

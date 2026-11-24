@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {spawn,execFileSync}=require('node:child_process');
 let playwright;try{playwright=require('playwright');}catch{playwright=require(process.env.RESUME_PLAYWRIGHT_MODULE||'/tmp/ai-job-ui-browser/node_modules/playwright');}
-const root='/home/ubuntu/ai-job-search',python=process.env.RESUME_BROWSER_PYTHON||path.join(root,'.runtime/resume-venv/bin/python');
+const root='/home/ubuntu/seertify',python=process.env.RESUME_BROWSER_PYTHON||path.join(root,'.runtime/resume-venv/bin/python');
 const port=Number(process.env.STUDIO_BROWSER_PORT||5133),base=`http://127.0.0.1:${port}`;
 const out=path.join(root,'docs/comprehensive-product-audit/evidence/studio');fs.mkdirSync(out,{recursive:true});
 execFileSync(python,['-c',`from pathlib import Path

@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "/home/ubuntu/ai-job-search")
+sys.path.insert(0, "/home/ubuntu/seertify")
 import studio_processing as sp  # noqa: E402
 
 OUT = Path("/tmp/table_accuracy.json")

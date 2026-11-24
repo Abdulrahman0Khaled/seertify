@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 BASE = "http://127.0.0.1:5000"
-OPS = "/home/ubuntu/ai-job-search/ops"
+OPS = "/home/ubuntu/seertify/ops"
 USER, EMAIL = "e2e.companyaff", "e2e.companyaff@example.com"
 PW = secrets.token_urlsafe(14)
 COMPANY_UNDER_TEST = "alfanar"
@@ -43,7 +43,7 @@ def call(method, path, payload=None, timeout=240):
 subprocess.run(["/usr/bin/python3", f"{OPS}/kc_admin.py", "create", USER, EMAIL, PW, "admin"], capture_output=True)
 
 # ── ١) اختبارات منطق الأسماء (بلا شبكة) ──
-sys.path.insert(0, "/home/ubuntu/ai-job-search")
+sys.path.insert(0, "/home/ubuntu/seertify")
 import web_app  # noqa: E402
 
 print("═" * 74)
@@ -82,7 +82,7 @@ call("POST", "/api/tracker", {"company": "alfanar Electric", "role": "Visual Des
 
 # نقرأ التقارب من نفس المسار الذي يقرأه البحث: من ملف الحساب المؤقت
 found = None
-for space in Path("/home/ubuntu/ai-job-search/user_spaces").glob("*/profile.json"):
+for space in Path("/home/ubuntu/seertify/user_spaces").glob("*/profile.json"):
     data = json.loads(space.read_text(encoding="utf-8"))
     if str(data.get("email") or "").lower() == EMAIL:
         found = space.parent

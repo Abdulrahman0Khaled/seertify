@@ -27,7 +27,7 @@ AR_CV = """
 """
 
 BROKEN = "Skills: Marketi ng Materials Design | Adobe Afte r Effects | typograph y"
-EN_CV = Path("/home/ubuntu/ai-job-search/user_spaces/f967ad9e-9348-4fcf-ad51-4607ad71c8e0"
+EN_CV = Path("/home/ubuntu/seertify/user_spaces/f967ad9e-9348-4fcf-ad51-4607ad71c8e0"
              "/cv/originals/93f8d25c568a428c858da33dfc4135a7/text.txt")
 
 passed = failed = 0

@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("/home/ubuntu/ai-job-search")
+ROOT = Path("/home/ubuntu/seertify")
 DB = ROOT / ".runtime" / "market_corpus.sqlite3"
 CACHE_DAYS = 7
 

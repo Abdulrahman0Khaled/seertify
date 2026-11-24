@@ -9,7 +9,7 @@ import sqlite3
 import statistics
 import time
 
-CORPUS = "/home/ubuntu/ai-job-search/.runtime/market_corpus.sqlite3"
+CORPUS = "/home/ubuntu/seertify/.runtime/market_corpus.sqlite3"
 OUT = "/tmp/fts_bench.json"
 
 QUERIES = [

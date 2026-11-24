@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-ROOT = Path("/home/ubuntu/ai-job-search")
+ROOT = Path("/home/ubuntu/seertify")
 CORPUS = ROOT / ".runtime" / "market_corpus.sqlite3"
 OUT = Path("/tmp/concurrency.json")
 WORKERS = 8

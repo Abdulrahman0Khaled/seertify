@@ -15,8 +15,8 @@ import urllib.request
 
 BASE = "http://127.0.0.1:5000"
 USER, EMAIL = "e2e.ai.saudi", "e2e.ai.saudi@example.com"
-OPS = "/home/ubuntu/ai-job-search/ops"
-SPACES = "/home/ubuntu/ai-job-search/user_spaces"
+OPS = "/home/ubuntu/seertify/ops"
+SPACES = "/home/ubuntu/seertify/user_spaces"
 PW = secrets.token_urlsafe(16)
 
 cj = http.cookiejar.CookieJar()

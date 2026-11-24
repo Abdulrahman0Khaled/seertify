@@ -10,7 +10,7 @@ import statistics
 import sys
 from datetime import datetime, timezone
 
-ROOT = "/home/ubuntu/ai-job-search"
+ROOT = "/home/ubuntu/seertify"
 sys.path.insert(0, ROOT)
 
 QUERIES = ["data engineer", "محاسب", "مهندس", "مطور برمجيات", "مسؤول موارد بشرية", "أخصائي تسويق"]

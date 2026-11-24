@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path("/home/ubuntu/ai-job-search")
+ROOT = Path("/home/ubuntu/seertify")
 sys.path.insert(0, str(ROOT))
 
 import cv_parser  # noqa: E402

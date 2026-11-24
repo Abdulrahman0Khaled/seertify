@@ -6,8 +6,8 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=ubuntu
-WorkingDirectory=/home/ubuntu/ai-job-search
-ExecStart=/usr/bin/python3 /home/ubuntu/ai-job-search/owner_alerts.py
+WorkingDirectory=/home/ubuntu/seertify
+ExecStart=/usr/bin/python3 /home/ubuntu/seertify/owner_alerts.py
 Restart=always
 RestartSec=5
 UMask=0077

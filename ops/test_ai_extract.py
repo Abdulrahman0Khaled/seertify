@@ -11,7 +11,7 @@ import pathlib
 import sys
 import tempfile
 
-ROOT = pathlib.Path("/home/ubuntu/ai-job-search")
+ROOT = pathlib.Path("/home/ubuntu/seertify")
 sys.path.insert(0, str(ROOT))
 
 # تحميل مفاتيح التطبيق كما تفعل الخدمة (بلا اعتماديات خارجية)

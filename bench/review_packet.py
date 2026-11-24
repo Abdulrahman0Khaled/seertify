@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path("/home/ubuntu/ai-job-search")
+ROOT = Path("/home/ubuntu/seertify")
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "bench"))
 
@@ -17,7 +17,7 @@ from semantic_eval import load_jobs  # noqa: E402
 
 import search_engine  # noqa: E402
 
-OUT = Path("/home/ubuntu/ai-job-search/docs/finops/RELEVANCE_REVIEW_AR.md")
+OUT = Path("/home/ubuntu/seertify/docs/finops/RELEVANCE_REVIEW_AR.md")
 SAMPLE = 20
 
 

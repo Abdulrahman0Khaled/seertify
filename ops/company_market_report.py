@@ -16,7 +16,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ROOT = Path("/home/ubuntu/ai-job-search")
+ROOT = Path("/home/ubuntu/seertify")
 DB = ROOT / "job_archive.sqlite3"
 
 # قطاعات يمكن نسبتها من نصّ الوظيفة (مسمّى + مهارات + وصف مصغّر)

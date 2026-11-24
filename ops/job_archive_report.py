@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path("/home/ubuntu/ai-job-search")
+ROOT = Path("/home/ubuntu/seertify")
 sys.path.insert(0, str(ROOT))
 
 from job_archive import JobArchive  # noqa: E402

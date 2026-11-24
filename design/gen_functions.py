@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROWS = json.load(open("/tmp/routes.json"))
-OUT = Path("/home/ubuntu/ai-job-search/design/FUNCTIONS.md")
+OUT = Path("/home/ubuntu/seertify/design/FUNCTIONS.md")
 
 # name, what it does, how, cost
 SPEC = {

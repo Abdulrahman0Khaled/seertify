@@ -7,7 +7,7 @@ BASE = "http://127.0.0.1:5000"
 USER, EMAIL = "e2e.ai.probe", "e2e.ai.probe@example.com"
 OPS = os.path.dirname(os.path.abspath(__file__))
 PW = secrets.token_urlsafe(16)
-SPACES = "/home/ubuntu/ai-job-search/user_spaces"
+SPACES = "/home/ubuntu/seertify/user_spaces"
 
 cj = http.cookiejar.CookieJar()
 op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))

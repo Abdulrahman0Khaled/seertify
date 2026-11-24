@@ -10,7 +10,7 @@ import urllib.request
 
 BASE = "http://127.0.0.1:5000"
 USER, EMAIL = "e2e.bayt", "e2e.bayt@example.com"
-OPS = "/home/ubuntu/ai-job-search/ops"
+OPS = "/home/ubuntu/seertify/ops"
 PW = secrets.token_urlsafe(14)
 
 cj = http.cookiejar.CookieJar()

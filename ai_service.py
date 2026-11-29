@@ -156,15 +156,11 @@ class AIConfig:
 
     @classmethod
     def from_env(cls, provider: str | None = None):
-        target_provider = provider or os.environ.get("AI_PROVIDER", "").strip().lower()
+        # المزوّد الافتراضي Gemini دائمًا: لا سقوط صامت إلى OpenRouter،
+        # فهو ممنوع في هذا النشر إلّا بتفعيل صريح عبر ALLOW_OPENROUTER=1.
+        target_provider = (provider or os.environ.get("AI_PROVIDER", "")).strip().lower()
         if not target_provider:
-            if os.environ.get("GEMINI_API_KEY", "").strip():
-                target_provider = "gemini"
-            elif os.environ.get("OPENROUTER_API_KEY", "").strip():
-                target_provider = "openrouter"
-            else:
-                target_provider = "gemini"
-
+            target_provider = "gemini"
         if target_provider not in ("gemini", "openrouter"):
             target_provider = "gemini"
 

@@ -10137,7 +10137,21 @@ for register in (register_studio_routes, register_studio_io_routes):
 install_observability(app, owner_email=lambda: os.environ.get("PLATFORM_OWNER_EMAIL", AUTHORIZED_AI_ADMIN),
                       login_required=login_required, storage_directory=lambda: USER_SPACES)
 
+def _warm_market_corpus():
+    """تسخين فهرس السوق خارج مسار الطلب.
+
+    كان أول طلب لـ`/api/career/hub` يدفع ~٢٥ ثانية لتسخين ثمانية أدوار داخل
+    الطلب نفسه (قياس حيّ: 50.3s لأول نداء). التسخين هنا يجعل أول مستخدم
+    لا يدفع ثمن إعداد مشترك.
+    """
+    try:
+        _market_corpus()
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     print(f"Starting Seertify Web Interface on http://0.0.0.0:{port}")
+    threading.Thread(target=_warm_market_corpus, name="warm-market-corpus", daemon=True).start()
     app.run(host="0.0.0.0", port=port, debug=False)

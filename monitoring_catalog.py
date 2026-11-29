@@ -74,7 +74,7 @@ def feature_for(path):
         key = "frontend"
     elif path.startswith(("/api/admin/ai/", "/api/ai/")):
         key = "settings"
-    elif path.startswith(("/api/profile", "/api/preferences", "/api/onboarding")):
+    elif path.startswith(("/api/profile", "/api/preferences", "/api/onboarding", "/api/next-steps")):
         key = "profile"
     elif path.startswith(("/api/resumes", "/api/studio/")):
         key = "resumes"

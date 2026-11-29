@@ -181,6 +181,41 @@ def _mentions(text, pattern):
 from recommendation_support import summarize_support
 
 
+_REPORT_DISK_CACHE_DIR = None
+_REPORT_DISK_CACHE_MAX_BYTES = 5_000_000
+
+
+def _report_disk_cache_path(payload_key: str):
+    """مسار ملف الذاكرة؛ None إن تعذّر استخدام القرص."""
+    global _REPORT_DISK_CACHE_DIR
+    try:
+        if _REPORT_DISK_CACHE_DIR is None:
+            from pathlib import Path as _P
+            base = _P(__file__).resolve().parent / ".runtime" / "report_cache"
+            base.mkdir(parents=True, exist_ok=True, mode=0o700)
+            _REPORT_DISK_CACHE_DIR = base
+        digest = hashlib.sha256(payload_key.encode("utf-8")).hexdigest()[:32]
+        return _REPORT_DISK_CACHE_DIR / f"{digest}.json"
+    except OSError:
+        return None
+
+
+def _prune_report_cache(max_total_bytes=60_000_000):
+    """يبقي مجلد الذاكرة تحت 60MB بحذف الأقدم استخدامًا."""
+    directory = _REPORT_DISK_CACHE_DIR
+    if directory is None:
+        return
+    try:
+        files = sorted((f for f in directory.glob("*.json")), key=lambda f: f.stat().st_mtime)
+        total = sum(f.stat().st_size for f in files)
+        while files and total > max_total_bytes:
+            victim = files.pop(0)
+            total -= victim.stat().st_size
+            victim.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 class MarketCorpus:
     def __init__(self, db_path):
         self.db_path = Path(db_path)
@@ -382,6 +417,50 @@ class MarketCorpus:
 
 
     def report(self, positions=None, locations=None, skills=None, certifications=None, days=90, location_matcher=None, now=None):
+        cached = self._report_from_disk(positions, locations, skills, certifications, days, now, location_matcher)
+        if cached is not None:
+            return cached
+        result = self._report_compute(positions, locations, skills, certifications, days, location_matcher, now)
+        self._report_to_disk(positions, locations, skills, certifications, days, now, result)
+        return result
+
+    def _report_cache_key(self, positions, locations, skills, certifications, days, now):
+        try:
+            stamp = self.db_path.stat().st_mtime_ns
+        except OSError:
+            stamp = 0
+        payload = json.dumps({
+            "db": str(self.db_path), "mtime": stamp,
+            "positions": list(positions or []), "locations": list(locations or []),
+            "skills": list(skills or []), "certs": list(certifications or []),
+            "days": days, "now": str(now or ""),
+        }, sort_keys=True, ensure_ascii=False)
+        return payload
+
+    def _report_from_disk(self, positions, locations, skills, certifications, days, now, location_matcher=None):
+        if location_matcher is not None:
+            return None
+        path = _report_disk_cache_path(self._report_cache_key(positions, locations, skills, certifications, days, now))
+        if not path or not path.is_file():
+            return None
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    def _report_to_disk(self, positions, locations, skills, certifications, days, now, result):
+        path = _report_disk_cache_path(self._report_cache_key(positions, locations, skills, certifications, days, now))
+        if not path:
+            return
+        try:
+            blob = json.dumps(result, ensure_ascii=False)
+            if len(blob.encode("utf-8")) <= _REPORT_DISK_CACHE_MAX_BYTES:
+                path.write_text(blob, encoding="utf-8")
+                _prune_report_cache()
+        except (OSError, ValueError, TypeError):
+            pass
+
+    def _report_compute(self, positions=None, locations=None, skills=None, certifications=None, days=90, location_matcher=None, now=None):
         if type(days) is not int or not 1 <= days <= 365:
             raise ValueError("days must be an integer from 1 to 365")
         current = _utc(now)

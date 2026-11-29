@@ -125,3 +125,8 @@ company_research/*.json
 
 # Local visual editor build dependencies; compiled assets are tracked.
 static/visual-studio/node_modules/
+
+# بيانات تشغيل لا تُنشر: قواعد محلية ومجلد التشغيل
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

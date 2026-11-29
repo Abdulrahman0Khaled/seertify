@@ -1,0 +1,232 @@
+{
+  "fixture_kind": "synthetic_offline",
+  "samples": 12,
+  "cloud_calls": 0,
+  "llm_calls": 0,
+  "versions": {
+    "v1": {
+      "correct": 10,
+      "false_ocr_routes": 2,
+      "missed_corruption": 0,
+      "median_ms_per_text": 0.0373,
+      "results": [
+        {
+          "id": "arabic_plain",
+          "expected_needs_ocr": false,
+          "actual_needs_ocr": false,
+          "reasons": []
+        },
+        {
+          "id": "arabic_diacritics",
+          "expected_needs_ocr": false,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "fragmented_text"
+          ]
+        },
+        {
+          "id": "mixed_diacritics",
+          "expected_needs_ocr": false,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "fragmented_text"
+          ]
+        },
+        {
+          "id": "english",
+          "expected_needs_ocr": false,
+          "actual_needs_ocr": false,
+          "reasons": []
+        },
+        {
+          "id": "english_accents",
+          "expected_needs_ocr": false,
+          "actual_needs_ocr": false,
+          "reasons": []
+        },
+        {
+          "id": "empty",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "no_text"
+          ]
+        },
+        {
+          "id": "arabic_fragmented",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "fragmented_text"
+          ]
+        },
+        {
+          "id": "english_fragmented",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "sparse_text",
+            "fragmented_text"
+          ]
+        },
+        {
+          "id": "cid",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "replacement_or_cid_markers"
+          ]
+        },
+        {
+          "id": "replacement",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "replacement_or_cid_markers"
+          ]
+        },
+        {
+          "id": "control",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "invalid_or_private_glyphs"
+          ]
+        },
+        {
+          "id": "repeated_marked_glyph",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "fragmented_text"
+          ]
+        }
+      ]
+    },
+    "v2": {
+      "correct": 12,
+      "false_ocr_routes": 0,
+      "missed_corruption": 0,
+      "median_ms_per_text": 0.0488,
+      "results": [
+        {
+          "id": "arabic_plain",
+          "expected_needs_ocr": false,
+          "actual_needs_ocr": false,
+          "reasons": []
+        },
+        {
+          "id": "arabic_diacritics",
+          "expected_needs_ocr": false,
+          "actual_needs_ocr": false,
+          "reasons": []
+        },
+        {
+          "id": "mixed_diacritics",
+          "expected_needs_ocr": false,
+          "actual_needs_ocr": false,
+          "reasons": []
+        },
+        {
+          "id": "english",
+          "expected_needs_ocr": false,
+          "actual_needs_ocr": false,
+          "reasons": []
+        },
+        {
+          "id": "english_accents",
+          "expected_needs_ocr": false,
+          "actual_needs_ocr": false,
+          "reasons": []
+        },
+        {
+          "id": "empty",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "no_text"
+          ]
+        },
+        {
+          "id": "arabic_fragmented",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "fragmented_text"
+          ]
+        },
+        {
+          "id": "english_fragmented",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "sparse_text",
+            "fragmented_text"
+          ]
+        },
+        {
+          "id": "cid",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "replacement_or_cid_markers"
+          ]
+        },
+        {
+          "id": "replacement",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "replacement_or_cid_markers"
+          ]
+        },
+        {
+          "id": "control",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "invalid_or_private_glyphs"
+          ]
+        },
+        {
+          "id": "repeated_marked_glyph",
+          "expected_needs_ocr": true,
+          "actual_needs_ocr": true,
+          "reasons": [
+            "repeated_glyphs"
+          ]
+        }
+      ]
+    }
+  },
+  "synthetic_pdf_integration": [
+    {
+      "language": "ar",
+      "version": "v1",
+      "requested_ocr_pages": [],
+      "method": "pdfplumber",
+      "normalized_character_error_rate": 0.8421
+    },
+    {
+      "language": "ar",
+      "version": "v2",
+      "requested_ocr_pages": [],
+      "method": "pypdf",
+      "normalized_character_error_rate": 0.0395
+    },
+    {
+      "language": "en",
+      "version": "v1",
+      "requested_ocr_pages": [],
+      "method": "pypdf",
+      "normalized_character_error_rate": 0.0
+    },
+    {
+      "language": "en",
+      "version": "v2",
+      "requested_ocr_pages": [],
+      "method": "pypdf",
+      "normalized_character_error_rate": 0.0
+    }
+  ]
+}

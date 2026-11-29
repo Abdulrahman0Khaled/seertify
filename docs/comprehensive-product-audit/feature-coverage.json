@@ -1,0 +1,371 @@
+{
+  "definition": "45 product capability groups, not 499 independently tested controls",
+  "counts": {
+    "PASS_SCOPED": 10,
+    "PARTIAL": 22,
+    "FAIL": 5,
+    "NOT_TESTED": 8
+  },
+  "features": [
+    {
+      "id": "F01",
+      "name": "المصادقة والجلسات",
+      "status": "PARTIAL",
+      "scope": "401 تحقق؛ Keycloak وتجديد وانتهاء الجلسة غير منفذة",
+      "components": "web_app.py:login_required",
+      "evidence": "api-results.json"
+    },
+    {
+      "id": "F02",
+      "name": "البحث بالكلمات والمصادر",
+      "status": "PARTIAL",
+      "scope": "رحلة حقيقية؛ الاستحواذ الخارجي اصطناعي",
+      "components": "web_app.py:api_search; search_sources.py",
+      "evidence": "browser-recovery.json"
+    },
+    {
+      "id": "F03",
+      "name": "تصفية المواقع",
+      "status": "PASS_SCOPED",
+      "scope": "API وواجهة الرياض يستبعدان جدة",
+      "components": "web_app.py:check_job_matches_locations",
+      "evidence": "api-results.json; browser-recovery.json"
+    },
+    {
+      "id": "F04",
+      "name": "نمط العمل والأقدمية وكل المرشحات",
+      "status": "NOT_TESTED",
+      "scope": "تغطية وحدات مساندة؛ لم تنفذ رحلة مستقلة لكل فلتر",
+      "components": "web_app.py:api_search",
+      "evidence": "unit-tests.log"
+    },
+    {
+      "id": "F05",
+      "name": "ترتيب البحث العام والمخصص",
+      "status": "PARTIAL",
+      "scope": "ترتيب الدرجة يتجاوز ترتيب التاريخ؛ قرار المنتج مطلوب",
+      "components": "web_app.py:api_search",
+      "evidence": "api-results.json"
+    },
+    {
+      "id": "F06",
+      "name": "إزالة تكرار نتائج البحث",
+      "status": "PASS_SCOPED",
+      "scope": "4 عناصر مصدر تعود 3 هويات",
+      "components": "personalization.py:job_identity",
+      "evidence": "api-results.json"
+    },
+    {
+      "id": "F07",
+      "name": "معالجة الإعلان المنتهي",
+      "status": "FAIL",
+      "scope": "deadline في 2020 لا يمنع عرضه",
+      "components": "web_app.py:api_search",
+      "evidence": "api-results.json"
+    },
+    {
+      "id": "F08",
+      "name": "تفاصيل الوظيفة",
+      "status": "PARTIAL",
+      "scope": "الواجهة تعرض النص؛ جلب المصدر الخارجي اصطناعي",
+      "components": "web_app.py:api_job_detail",
+      "evidence": "browser-recovery.json"
+    },
+    {
+      "id": "F09",
+      "name": "فتح إعلان أصلي والتقديم الخارجي",
+      "status": "NOT_TESTED",
+      "scope": "روابط example.test لا تثبت وجود إعلان حي أو قبول طلب",
+      "components": "web_app.py:safeExternalUrl",
+      "evidence": "dom-inventory.json"
+    },
+    {
+      "id": "F10",
+      "name": "المحفوظات",
+      "status": "PASS_SCOPED",
+      "scope": "إضافة وإزالة وعدم تكرار وإعادة تحميل وعزل مستخدمين",
+      "components": "personalization.py:PreferenceStore",
+      "evidence": "browser-recovery.json; api-results.json"
+    },
+    {
+      "id": "F11",
+      "name": "تتبع الطلبات CRUD",
+      "status": "PASS_SCOPED",
+      "scope": "إنشاء وإعادة تحميل وتغيير حالة وحذف",
+      "components": "tracker_store.py; web_app.py:api_tracker_*",
+      "evidence": "browser-recovery.json"
+    },
+    {
+      "id": "F12",
+      "name": "منع إرسال الطلب مرتين",
+      "status": "FAIL",
+      "scope": "dblclick يسجل صفين مع تأخير 800ms",
+      "components": "web_app.py:submitNewTracker",
+      "evidence": "double-submit.json"
+    },
+    {
+      "id": "F13",
+      "name": "صحة حالات التتبع والإحصاءات",
+      "status": "FAIL",
+      "scope": "حالة غير معروفة محفوظة ومحسوبة rejected",
+      "components": "web_app.py:api_tracker_get; tracker_store.py:_changes",
+      "evidence": "api-results.json"
+    },
+    {
+      "id": "F14",
+      "name": "تعارض تعديل التتبع",
+      "status": "PASS_SCOPED",
+      "scope": "If-Match قديم يرجع409 دون الكتابة",
+      "components": "tracker_store.py:_check_revision",
+      "evidence": "api-results.json; unit-tests.log"
+    },
+    {
+      "id": "F15",
+      "name": "بحث وفرز وتصفية جدول التتبع",
+      "status": "NOT_TESTED",
+      "scope": "لا رحلة مستقلة لكل خيار",
+      "components": "web_app.py:filterTrackerTable",
+      "evidence": "dom-inventory.json"
+    },
+    {
+      "id": "F16",
+      "name": "حفظ الملف الشخصي",
+      "status": "PASS_SCOPED",
+      "scope": "حفظ ثم إعادة تحميل؛ إخفاق503 يبقي المدخل المحلي",
+      "components": "web_app.py:api_profile",
+      "evidence": "browser-results.json; browser-recovery.json"
+    },
+    {
+      "id": "F17",
+      "name": "مكتبة السير واختيار النشطة",
+      "status": "PARTIAL",
+      "scope": "GET فارغ واختبارات خلفية؛ لا رحلة متعددة الملفات مكتملة",
+      "components": "cv_library.py",
+      "evidence": "api-results.json; unit-tests.log"
+    },
+    {
+      "id": "F18",
+      "name": "رفع CV واستخراج البيانات",
+      "status": "PARTIAL",
+      "scope": "اختبارات خلفية؛ لا إثبات جديد لرحلة المكتبة بكل صيغها",
+      "components": "cv_parser.py; resume_ingestion.py",
+      "evidence": "unit-tests.log"
+    },
+    {
+      "id": "F19",
+      "name": "مطابقة الوظيفة محليًا",
+      "status": "PARTIAL",
+      "scope": "درجة وتفسير وconfidence محلي؛ ليست معايرة بشرية",
+      "components": "web_app.py:api_evaluate",
+      "evidence": "api-results.json"
+    },
+    {
+      "id": "F20",
+      "name": "خطاب التقديم بالذكاء الاصطناعي",
+      "status": "PARTIAL",
+      "scope": "مسار عدم التهيئة فقط؛ لا جودة توليد حية",
+      "components": "ai_service.py",
+      "evidence": "api-results.json"
+    },
+    {
+      "id": "F21",
+      "name": "مراجعة السيرة بالذكاء الاصطناعي",
+      "status": "PARTIAL",
+      "scope": "fallback بلا توليد؛ اختبارات fixtures مساندة",
+      "components": "ai_service.py; cv_drafts.py",
+      "evidence": "api-results.json; unit-tests.log"
+    },
+    {
+      "id": "F22",
+      "name": "مركز المسار المهني",
+      "status": "PARTIAL",
+      "scope": "الصفحة وhub يرجعان بيانات؛ لم تصدق التوصيات بشريًا",
+      "components": "career_engine.py; web_app.py:api_career_hub",
+      "evidence": "api-results.json; browser-results.json"
+    },
+    {
+      "id": "F23",
+      "name": "التحليل المهني /career-insights",
+      "status": "FAIL",
+      "scope": "HTTP500 وNameError مثبت",
+      "components": "web_app.py:api_career_insights",
+      "evidence": "career-traceback.txt"
+    },
+    {
+      "id": "F24",
+      "name": "خارطة التطور والمراحل",
+      "status": "PARTIAL",
+      "scope": "GET يولد/يعيد خطة؛ لا رحلة تعديل كاملة",
+      "components": "career_roadmap.py",
+      "evidence": "api-results.json"
+    },
+    {
+      "id": "F25",
+      "name": "محاكاة دور وإعادة صياغة خبرة",
+      "status": "NOT_TESTED",
+      "scope": "لا رحلة كاملة؛ قد تستدعي مزودًا",
+      "components": "web_app.py:api_career_simulate_role",
+      "evidence": "route-map.json"
+    },
+    {
+      "id": "F26",
+      "name": "المستشار المهني الحواري",
+      "status": "NOT_TESTED",
+      "scope": "لا نداء مدفوع مصرح لهذه الجولة",
+      "components": "web_app.py:api_career_advisor_chat",
+      "evidence": "route-map.json"
+    },
+    {
+      "id": "F27",
+      "name": "قبول التوصيات وخطط المهارات",
+      "status": "NOT_TESTED",
+      "scope": "لا رحلة قبول ثم حفظ واسترجاع جديدة",
+      "components": "recommendation_choices.py; career_roadmap.py",
+      "evidence": "route-map.json"
+    },
+    {
+      "id": "F28",
+      "name": "استعلام الرواتب",
+      "status": "PARTIAL",
+      "scope": "بحث معروف ومجهول يعمل؛ المصدر غير موثق في المنتج",
+      "components": "salary_lookup.py; salary_data.json",
+      "evidence": "browser-results.json; api-results.json"
+    },
+    {
+      "id": "F29",
+      "name": "إنشاء سيرة من الملف الشخصي",
+      "status": "FAIL",
+      "scope": "خبرة وتعليم ومشاريع نصية محفوظة تُحذف من الناتج",
+      "components": "resume_model.py:from_profile",
+      "evidence": "profile-mapping.json"
+    },
+    {
+      "id": "F30",
+      "name": "بناء السيرة بأسئلة متدرجة",
+      "status": "PARTIAL",
+      "scope": "إنشاء أول مستند نجح؛ بقية فروع الأسئلة لم تستوف جميعًا",
+      "components": "studio_builder.py",
+      "evidence": "studio-rerun.log"
+    },
+    {
+      "id": "F31",
+      "name": "تحرير نص عربي وتنسيقه وحفظه",
+      "status": "PASS_SCOPED",
+      "scope": "تحرير عربي وmarks وعنوان وautosave في رحلة Chromium",
+      "components": "static/visual-studio; studio_store.py",
+      "evidence": "studio-rerun.log"
+    },
+    {
+      "id": "F32",
+      "name": "تحريك وحجم وأعمدة وعناصر وصفحات",
+      "status": "PARTIAL",
+      "scope": "نجحت خطوات التصميم؛ الطباعة المتقدمة لاحقًا توقفت",
+      "components": "studio_model.py; studio_layout.py",
+      "evidence": "studio-rerun.log"
+    },
+    {
+      "id": "F33",
+      "name": "تراجع وإعادة وقوالب وتاريخ",
+      "status": "PASS_SCOPED",
+      "scope": "خطوات undo/redo/history وحفظ نص القالب نجحت قبل التوقف",
+      "components": "studio_store.py",
+      "evidence": "studio-rerun.log"
+    },
+    {
+      "id": "F34",
+      "name": "استيراد PDF وDOCX ومراجعة المصدر",
+      "status": "PARTIAL",
+      "scope": "نص قابل للتحرير وPDF selection؛ مطابقة كل التصميمات غير مثبتة",
+      "components": "studio_documents.py; studio_processing.py",
+      "evidence": "studio-rerun.log; studio/pdf-selection.png"
+    },
+    {
+      "id": "F35",
+      "name": "استيراد PNG عبر OCR محلي",
+      "status": "PARTIAL",
+      "scope": "منفردًا201 خلال4.4s؛ السلسلة الطويلة تتوقف مرتين بعد30s",
+      "components": "studio_processing.py; studio_io_routes.py",
+      "evidence": "png-journey.json; studio-rerun.log"
+    },
+    {
+      "id": "F36",
+      "name": "تصدير PDF وWord وHTML وJSON وPNG",
+      "status": "PASS_SCOPED",
+      "scope": "5صيغ؛ PDF مرئي؛ Word فُتح وعُدل وحُفظ وأعيد فتحه في Writer",
+      "components": "studio_documents.py",
+      "evidence": "document-operations.json; word-edit-verification.json"
+    },
+    {
+      "id": "F37",
+      "name": "مساعد تحرير السيرة وقبول مقترحاته",
+      "status": "PARTIAL",
+      "scope": "أوامر محلية حتمية نجحت؛ التخطيط اللغوي الحي غير منفذ",
+      "components": "studio_agent.py",
+      "evidence": "studio-rerun.log"
+    },
+    {
+      "id": "F38",
+      "name": "الإدارة والحسابات ومحرك AI",
+      "status": "PARTIAL",
+      "scope": "منع المستخدم العادي403 فقط؛ إدارة فعلية غير مختبرة",
+      "components": "web_app.py:admin_*",
+      "evidence": "api-results.json"
+    },
+    {
+      "id": "F39",
+      "name": "عزل بيانات المستخدمين",
+      "status": "PASS_SCOPED",
+      "scope": "محفوظات وتتبع بين هويتين واختبارات وثائق؛ ليس تدقيق اختراق شامل",
+      "components": "web_app.py:get_user_workspace; resume_store.py",
+      "evidence": "api-results.json; unit-tests.log"
+    },
+    {
+      "id": "F40",
+      "name": "إمكانية الوصول والاستجابة",
+      "status": "PARTIAL",
+      "scope": "70حالة تخطيط؛ أخطاءARIA وlabels؛ لا شهادة امتثال",
+      "components": "static/ui/orbit-pages.js; web_app.py",
+      "evidence": "browser-results.json"
+    },
+    {
+      "id": "F41",
+      "name": "فشل الشبكة والاستعادة",
+      "status": "PARTIAL",
+      "scope": "503 لحفظ الملف؛ لم تختبر كل حالات انقطاع/إغلاق/جلسة",
+      "components": "web_app.py:saveProfile",
+      "evidence": "browser-recovery.json"
+    },
+    {
+      "id": "F42",
+      "name": "المراقبة ولوحة العمليات",
+      "status": "PARTIAL",
+      "scope": "مسار التسجيل قيس وأظهر كلفة؛ لوحة المالك لم تختبر",
+      "components": "web_observability.py; observability.py",
+      "evidence": "tracker-profile.txt"
+    },
+    {
+      "id": "F43",
+      "name": "مسودات موجهة ومقارنة وظائف ونسخ",
+      "status": "NOT_TESTED",
+      "scope": "اختبارات خلفية فقط؛ لا رحلة بصرية جديدة مكتملة",
+      "components": "cv_drafts.py; studio_comparison.py",
+      "evidence": "unit-tests.log; route-map.json"
+    },
+    {
+      "id": "F44",
+      "name": "موصلات مصادر الوظائف التسعة",
+      "status": "NOT_TESTED",
+      "scope": "المصادر الحية لم تستدع؛ الاستحواذ اصطناعي لمنع أثر خارجي",
+      "components": "search_sources.py; portal_http.py",
+      "evidence": "scripts/audit_server.py"
+    },
+    {
+      "id": "F45",
+      "name": "العربية والإنجليزية والوضعان",
+      "status": "PARTIAL",
+      "scope": "عرض7أقسام في5عروض ولغتين؛ axe للوضعين بالعربية",
+      "components": "web_app.py:applyLanguage; static/ui",
+      "evidence": "browser-results.json"
+    }
+  ]
+}

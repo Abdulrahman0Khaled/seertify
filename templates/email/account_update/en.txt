@@ -1,0 +1,10 @@
+Your account was updated
+
+A change was applied to your account: {{change}}.
+
+Open my profile
+
+If this wasn't you, contact us immediately.
+
+—
+Seertify · qutb.dev

@@ -1,0 +1,14 @@
+{
+  "status": "failed",
+  "synthetic_only": true,
+  "max_calls": 2,
+  "max_usd": 0.02,
+  "checks": [],
+  "usage": [
+    {
+      "charged": true
+    }
+  ],
+  "provider_error_code": "upstream_bad_request",
+  "error": "Live wizard extraction failed"
+}

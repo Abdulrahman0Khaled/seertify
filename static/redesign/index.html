@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>سيرتيفاي — تجربة البحث عن الوظائف | Seertify</title>
+<link rel="icon" type="image/svg+xml" href="/static/seertify/app-icon.svg">
+<link rel="stylesheet" href="horizon.css?v=5"><script src="jobs-data.js?v=5" defer></script><script src="horizon.js?v=5" defer></script>
+<link rel="stylesheet" href="/static/afq/seertify-logo.css?v=1">
+</head>
+<body>
+<a class="skip" href="#results">انتقل إلى النتائج</a>
+<aside class="sidebar" aria-label="التنقل الرئيسي">
+<a class="brand seertify-logo seertify-logo--inverse" href="index.html" aria-label="سيرتيفاي، الصفحة التجريبية"><div class="seertify-logo__wordmark"></div></a>
+<div class="workspace-label">مساحتك المهنية <span>01</span></div>
+<nav><button class="nav-item active" id="nav-search" aria-pressed="true"><span aria-hidden="true">⌕</span> اكتشف الفرص <span class="nav-dot"></span></button><button class="nav-item" id="nav-saved" aria-pressed="false"><span aria-hidden="true">◇</span> الوظائف المحفوظة <b id="saved-count">0</b></button></nav>
+<div class="sidebar-note"><span class="mini-spark">✳</span><p>خطوتك القادمة،<br><strong>أكثر وضوحاً.</strong></p><span>ابحث بوعي. اختر بثقة.</span></div>
+<div class="sidebar-bottom"><a href="/" class="original-link">فتح المنصة الحالية <span aria-hidden="true">↗</span></a><div class="preview-label"><span></span> معاينة التصميم · الإصدار 05</div></div>
+</aside>
+<div class="shell">
+<header class="topbar"><div class="breadcrumb">مساحتك المهنية <span>/</span><strong>اكتشف الفرص</strong></div><div class="header-actions"><span class="demo-badge">نسخة تجريبية</span><button class="icon-button" id="theme-toggle" aria-label="تفعيل الوضع الداكن" aria-pressed="false"><span aria-hidden="true">◐</span></button><span class="avatar" aria-label="حساب تجريبي">أ</span></div></header>
+<main>
+<section class="intro" aria-labelledby="page-title">
+<div class="intro-copy"><div class="eyebrow"><span></span> مساحة لخطوتك القادمة</div><h1 id="page-title">فرص كثيرة.<br><span>مسار</span> يشبهك.</h1><p>اجمع فرصك في مكان واحد، وافهم مدى توافقها معك.<br class="desktop-break"> لأن البحث الأفضل يبدأ باختيار أوضح.</p><div class="intro-foot"><span class="tiny-line"></span> بحث أذكى. قرارات مدروسة.</div></div>
+<aside class="match-feature" aria-label="مثال على التوافق"><div class="feature-head"><span><i></i> بوصلة التوافق</span><span lang="en">SMART MATCH / 01</span></div><div class="feature-main"><div><span class="feature-caption">فرصة تستحق الانتباه</span><h2>مهندس بيانات أول</h2><p>شركة نموذج التقنية · الرياض</p></div><div class="score-ring" style="--score:92"><div><strong>92<span>%</span></strong><small>توافق قوي</small></div></div></div><div class="feature-skills"><span>↗ نقاط القوة</span><b lang="en">Python</b><b lang="en">SQL</b><b lang="en">ETL</b></div><div class="feature-bottom"><span>التوافق بداية القرار، والتفاصيل تكمله.</span><span aria-hidden="true">↙</span></div></aside>
+</section>
+<section class="search-section" aria-label="البحث والفلاتر">
+<div class="section-kicker"><span>01 / اكتشف</span><span>من عدة مصادر، في مساحة واحدة</span></div>
+<form id="search-form"><div class="search-command"><div class="search-input-wrap"><span class="search-symbol" aria-hidden="true">⌕</span><label class="sr-only" for="query">المسمى الوظيفي أو المهارة</label><input id="query" type="search" placeholder="مسمى وظيفي، مهارة، أو كلمة مفتاحية…" autocomplete="off"></div><div class="location-wrap"><span aria-hidden="true">⌖</span><label class="sr-only" for="city">المدينة</label><select id="city"><option value="">كل المدن</option><option>الرياض</option><option>جدة</option><option>عن بُعد</option></select></div><button class="primary-button" type="submit">اكتشف الفرص <span aria-hidden="true">↖</span></button></div>
+<div class="filters"><div class="portal-filter" role="group" aria-label="مصدر الوظائف"><span class="filter-label">المصادر</span><button type="button" class="portal active" data-portal="" aria-pressed="true">الكل <span>04</span></button><button type="button" class="portal" data-portal="تنقيب" aria-pressed="false">تنقيب</button><button type="button" class="portal" data-portal="بيت" aria-pressed="false">بيت</button><button type="button" class="portal" data-portal="جدارات" aria-pressed="false">جدارات</button><button type="button" class="portal" data-portal="LinkedIn" aria-pressed="false" lang="en">LinkedIn</button></div><button type="button" class="more-filters" id="filter-toggle" aria-expanded="false" aria-controls="advanced-filters"><span aria-hidden="true">☷</span> فلاتر إضافية <span id="filter-count"></span></button></div>
+<div id="advanced-filters" class="advanced-filters" hidden><label>الجهة<input id="company" placeholder="ابحث باسم الشركة" type="search"></label><label>المستوى الوظيفي<select id="level"><option value="">كل المستويات</option><option>مبتدئ</option><option>متوسط</option><option>خبير</option></select></label><label>الحد الأدنى للتوافق<select id="min-score"><option value="0">كل الدرجات</option><option value="80">80% فأعلى</option><option value="90">90% فأعلى</option></select></label><button type="button" id="reset" class="text-button">مسح الفلاتر</button></div></form>
+</section>
+<section class="results-section" id="results" aria-labelledby="results-title"><div class="results-header"><div><h2 id="results-title">فرص تستحق الاكتشاف <span id="result-count">04</span></h2><p id="result-summary" role="status" aria-live="polite">بيانات توضيحية لتجربة التصميم والتفاعلات</p></div><label class="sort">الترتيب حسب <select id="sort"><option value="score">الأعلى توافقاً</option><option value="recent">الأحدث أولاً</option></select></label></div><div class="results-layout"><div id="job-list" class="job-list"></div><aside class="insights"><div class="insight-heading"><span class="mini-spark">✳</span><span>نظرة أوسع.<br><strong>اختيار أدق.</strong></span></div><p>الدرجة تختصر المقارنة، لكنها لا تختصر طموحك. راجع نقاط القوة والفجوات قبل خطوتك التالية.</p><div class="legend"><span><i class="strong-dot"></i>توافق قوي</span><b dir="ltr">80–100%</b></div><div class="legend"><span><i class="moderate-dot"></i>توافق متوسط</span><b dir="ltr">60–79%</b></div><div class="insight-note"><span aria-hidden="true">↗</span><p>فرصتك لا تُقاس برقم فقط.<br>اقرأ ما وراء الدرجة.</p></div><div class="sample-note">هذه الوظائف والشركات ودرجات التوافق أمثلة توضيحية، وليست إعلانات أو تقييماً فعلياً لسيرتك.</div></aside></div></section>
+<footer><span>سيرتيفاي <span class="footer-dot">·</span> مساحة لمستقبلك المهني</span><span lang="en">DESIGNED FOR YOUR NEXT CHAPTER ↗</span></footer>
+</main></div>
+<dialog id="job-dialog" aria-labelledby="dialog-title"><button id="close-dialog" class="icon-button close-dialog" aria-label="إغلاق التفاصيل">×</button><span class="eyebrow">تفاصيل الفرصة · نموذج توضيحي</span><h2 id="dialog-title"></h2><p id="dialog-meta"></p><p id="dialog-description"></p><div id="tailor-preview" class="tailor-preview" hidden></div><h3>المهارات المطلوبة</h3><div id="dialog-skills" class="tags"></div><p class="dialog-note">في النسخة المعتمدة، سيقودك هذا المسار إلى الإعلان الفعلي والتقديم. البيانات هنا مخصصة لمعاينة الواجهة.</p><button id="dialog-done" class="primary-button">العودة إلى الفرص</button></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body></html>

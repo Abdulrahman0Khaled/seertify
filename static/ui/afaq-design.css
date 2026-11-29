@@ -1,0 +1,48 @@
+/* Shared visual language for the workspace and both existing resume editors. */
+@font-face{font-family:AfaqPlex;src:url('/static/redesign/fonts/plex-arabic-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:AfaqPlex;src:url('/static/redesign/fonts/plex-arabic-semibold.woff2') format('woff2');font-weight:600 900;font-display:swap}
+@font-face{font-family:Ruqaa;src:url('/static/orbit/fonts/ArefRuqaa-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+html.afaq-design{
+  --afaq-bg:#f2f5fb;--afaq-surface:#fff;--afaq-panel:rgba(255,255,255,.82);
+  --afaq-raised:#f9fbff;--afaq-soft:#eaf0fa;--afaq-ink:#17294b;--afaq-muted:#516482;
+  --afaq-line:#d2dced;--afaq-line-strong:#8b9fbe;--afaq-accent:#2459a5;
+  --afaq-action:#183f89;--afaq-action-ink:#fff;--afaq-shadow:0 14px 40px #253d6a08;
+  --afaq-radius:22px;--afaq-control:12px;--afaq-nav:#f9fbff;--afaq-glow:#78a9fb22;
+  --canvas:var(--afaq-bg);--surface:var(--afaq-surface);--subtle:var(--afaq-soft);
+  --ink:var(--afaq-ink);--muted:var(--afaq-muted);--line:var(--afaq-line);
+  --line-strong:var(--afaq-line-strong);--accent:var(--afaq-accent);--soft:var(--afaq-soft);
+  --navy:#101a33;--teal:#345dc6;--ice:#bed5fc;--success:var(--afaq-accent);
+  --radius-card:var(--afaq-radius);--radius-input:var(--afaq-control);
+  background:var(--afaq-bg);color-scheme:light;font-family:AfaqPlex,system-ui,sans-serif;
+}
+html.afaq-design.dark{
+  --afaq-bg:#0b1021;--afaq-surface:#111b30;--afaq-panel:rgba(19,29,50,.85);
+  --afaq-raised:#17233a;--afaq-soft:#18253f;--afaq-ink:#eef3ff;--afaq-muted:#afbdd8;
+  --afaq-line:#2a3855;--afaq-line-strong:#637b9f;--afaq-accent:#abcfff;
+  --afaq-action:#d1e3ff;--afaq-action-ink:#142749;--afaq-shadow:0 14px 40px #02071516;
+  --afaq-nav:#0e172b;--afaq-glow:#4277e51a;color-scheme:dark;
+}
+html.afaq-design body{isolation:isolate;font-family:AfaqPlex,system-ui,sans-serif!important;background:var(--afaq-bg)!important;color:var(--afaq-ink)!important;font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased}
+.afaq-starfield{position:fixed;inset:0;z-index:-1;display:block;width:100%;height:100%;pointer-events:none;user-select:none}
+.afaq-background-motion{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:34px;padding:5px 10px;border:1px solid var(--afaq-line);border-radius:10px;background:var(--afaq-surface);color:var(--afaq-muted);font:400 10px/1.8 AfaqPlex,system-ui,sans-serif;cursor:pointer}
+.afaq-background-motion:disabled{opacity:.65;cursor:default}
+html.afaq-design :is(.fa-wand-magic-sparkles,.fa-magic,.fa-sparkles,.fa-robot,.fa-brain,.fa-bolt,.agent-symbol,.welcome-star){display:none!important}
+html.afaq-design .horizon-sidebar-note>span,html.afaq-design .selection-menu>span,html.afaq-design .tab-content :is(h2,h3)>i{display:none!important}
+html.afaq-design .empty-art::after{content:none}
+@media print{.afaq-starfield,.afaq-background-motion{display:none!important}}
+html.afaq-design :is(button,input,select,textarea){font-family:inherit}
+html.afaq-design :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid var(--afaq-accent);outline-offset:4px}
+.afaq-emblem{display:inline-grid!important;place-items:center!important;flex-shrink:0;width:40px!important;height:42px!important;border:1px solid var(--afaq-line)!important;border-radius:13px!important;background:var(--afaq-soft)!important;color:var(--afaq-accent)!important}
+.afaq-emblem svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.afaq-theme-toggle{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--afaq-line);border-radius:12px;background:var(--afaq-surface);color:var(--afaq-ink);width:40px;min-height:40px;flex-shrink:0;padding:8px;cursor:pointer}
+.afaq-theme-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.afaq-page-navigation{display:flex;align-items:center;gap:6px;padding:8px 26px;border-bottom:1px solid var(--afaq-line);background:var(--afaq-nav);overflow-x:auto;white-space:nowrap;min-height:50px;box-sizing:border-box;scrollbar-width:thin}
+.afaq-page-navigation a{display:inline-flex;align-items:center;min-height:34px;padding:4px 14px;border-radius:9px;color:var(--afaq-muted);font-size:12px;text-decoration:none;flex-shrink:0}
+.afaq-page-navigation a:hover{color:var(--afaq-ink);background:var(--afaq-soft)}
+.afaq-page-navigation a[aria-current=page]{color:var(--afaq-accent);background:var(--afaq-soft);box-shadow:inset 0 0 0 1px var(--afaq-line);font-weight:600}
+@media(max-width:650px){.afaq-page-navigation{padding-inline:12px;min-height:46px}.afaq-page-navigation a{font-size:11px;padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){html.afaq-design *,html.afaq-design *::before,html.afaq-design *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* viewport-fit=cover must leave controls outside the iPhone sensor area. */
+@supports(padding:max(0px)){
+  html.afaq-design body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+}

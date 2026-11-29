@@ -1,0 +1,381 @@
+{
+ "version": 1,
+ "active_cv_id": "132e005e3df687babb35d3d55fc9f943",
+ "cvs": [
+  {
+   "id": "132e005e3df687babb35d3d55fc9f943",
+   "name": "DEEMA_ALGHAMDI_CV",
+   "filename": "DEEMA_ALGHAMDI_CV.pdf",
+   "stored_as": "source.pdf",
+   "size": 157961,
+   "uploaded_at": "2026-10-14T14:02:07",
+   "parsed": {
+    "name": "DEEMA ALGHAMDI",
+    "email": "deemasalehalghamdi@gmail.com",
+    "phone": "966 555 805 617",
+    "title": "محلل بيانات",
+    "location": "Jeddah",
+    "experience_years": 1,
+    "experience_source": "date_ranges",
+    "seniority": "junior",
+    "skills": [
+     "azure",
+     "devops",
+     "ci/cd",
+     "cloud",
+     "data-analysis",
+     "terraform",
+     "excel",
+     "javascript",
+     "kubernetes",
+     "power-bi",
+     "python",
+     "sql",
+     "agile",
+     "css",
+     "docker",
+     "figma",
+     "graphic-design",
+     "html",
+     "jira",
+     "react",
+     "scrum",
+     "time-management",
+     "ai",
+     "deep-learning",
+     "grafana",
+     "linux",
+     "machine-learning",
+     "prometheus",
+     "react-native",
+     "ui/ux",
+     "ux-design",
+     "microsoft power bi",
+     "microsoft excel",
+     "product content management",
+     "agile / scrum",
+     "microsoft azure",
+     "azure devops",
+     "analytical thinking",
+     "power query",
+     "firebase",
+     "ocado smart platform (osp)",
+     "webhooks",
+     "azure kubernetes service (aks)",
+     "prometheus (مشروع تخرج devops فقط، ليس خبرة عمل موثقة)"
+    ],
+    "skill_counts": {
+     "python": 3,
+     "javascript": 3,
+     "sql": 3,
+     "react": 2,
+     "html": 2,
+     "css": 2,
+     "power-bi": 3,
+     "excel": 3,
+     "data-analysis": 4,
+     "machine-learning": 1,
+     "deep-learning": 1,
+     "ai": 1,
+     "docker": 2,
+     "kubernetes": 3,
+     "terraform": 4,
+     "azure": 10,
+     "cloud": 4,
+     "ci/cd": 4,
+     "linux": 1,
+     "devops": 8,
+     "prometheus": 1,
+     "grafana": 1,
+     "react-native": 1,
+     "agile": 2,
+     "scrum": 2,
+     "jira": 2,
+     "figma": 2,
+     "ui/ux": 1,
+     "graphic-design": 2,
+     "ux-design": 1,
+     "time-management": 2
+    },
+    "education": "Bachelor's Computer Science",
+    "languages": [],
+    "summary": "Computer Science graduate with experience in data analysis, digital operations, product support, and business process coordination. Skilled in Excel, Power BI, and digital platforms, with the ability to analyze data, investigate issues, support workflows, and collaborate across technical and business teams. Interested in roles that combine analytical thinking, business awareness, and operational support.",
+    "sections_found": [
+     "certifications",
+     "education",
+     "experience",
+     "projects",
+     "skills",
+     "summary"
+    ],
+    "suggested_queries": [
+     "Tamheer",
+     "Tamheer Trainee",
+     "Data analyst intern",
+     "Retail",
+     "Technology",
+     "Aviation",
+     "DevOps",
+     "Azure cloud",
+     "Virtual work experience in Data analysis",
+     "azure",
+     "ci/cd",
+     "data analysis",
+     "terraform",
+     "azure devops"
+    ],
+    "text_chars": 3279,
+    "warnings": [
+     "Spoken languages were not confirmed. Add a Languages section or declare proficiency in your profile."
+    ],
+    "ai": {
+     "field": "تحليل البيانات والعمليات الرقمية",
+     "tools": [
+      "Microsoft Power BI",
+      "Microsoft Excel",
+      "Power Query",
+      "SQL",
+      "Python",
+      "JavaScript",
+      "React.js",
+      "React Native",
+      "Firebase",
+      "Jira",
+      "Ocado Smart Platform (OSP)",
+      "Webhooks",
+      "Azure DevOps",
+      "Terraform",
+      "Azure Kubernetes Service (AKS)",
+      "Docker",
+      "Kubernetes",
+      "Microsoft Azure",
+      "Linux",
+      "Prometheus (مشروع تخرج DevOps فقط، ليس خبرة عمل موثقة)"
+     ],
+     "industries": [
+      "Retail",
+      "Aviation / Ground Handling",
+      "Technology / Cloud"
+     ],
+     "positions": [
+      "Data Analyst",
+      "Junior Data Analyst",
+      "Business Analyst",
+      "Product Support Specialist"
+     ],
+     "strengths": [
+      "خبرة عملية في تحليل البيانات باستخدام SQL وPower BI وExcel",
+      "خبرة في دعم العمليات الرقمية وإدارة محتوى المنتجات على منصات التجارة الإلكترونية",
+      "معرفة بأدوات DevOps والسحابة (Azure، Terraform، Kubernetes، CI/CD)",
+      "قدرة على العمل بين الفرق التقنية والتجارية"
+     ],
+     "cautions": [
+      "الخبرة محدودة (تدريبات ومشاريع) ولا تتجاوز سنة واحدة",
+      "المهارات موزعة بين تحليل البيانات وDevOps والتصميم، مما قد يشتت التخصص",
+      "لا توجد شهادات أو خبرة عملية موثقة في الذكاء الاصطناعي أو التعلم العميق رغم ذكر مشروع تخرج يستخدمهما",
+      "المسمى الوظيفي الحالي 'Tamheer Trainee' وليس وظيفة دائمة"
+     ]
+    },
+    "skills_source": "dictionary+ai",
+    "titles": [
+     "Tamheer Trainee",
+     "Data analyst intern"
+    ],
+    "companies": [
+     "Savola | Panda Retail Company",
+     "Saudi Digital Academy (SDA)",
+     "Saudi Ground Service (SGS)"
+    ],
+    "experience_entries": [
+     {
+      "title": "Tamheer Trainee",
+      "company": "Savola | Panda Retail Company",
+      "location": "Jeddah, Saudi Arabia",
+      "start": "11/2025",
+      "end": "05/2026",
+      "current": false,
+      "bullets": [
+       "Developed and improved e-commerce admin panel features using React.js, resolving bugs to enhance",
+       "functionality and user experience.",
+       "Created, optimized, and updated product and campaign listings on Panda App, ensuring accurate product",
+       "content and operational alignment.",
+       "Used SQL, Ocado Smart Platform (OSP), and webhooks to analyze order-related data, investigate issues,",
+       "and support data consistency."
+      ]
+     },
+     {
+      "title": "DevOps engineer Trainee",
+      "company": "Saudi Digital Academy (SDA)",
+      "location": "online",
+      "start": "02/2025",
+      "end": "05/2025",
+      "current": false,
+      "bullets": [
+       "Worked with Linux-based systems and Azure cloud environments to support reliable application operations.",
+       "Provisioned and managed cloud infrastructure using Terraform and deployed containerized applications on",
+       "AKS.",
+       "Built and automated CI/CD pipelines using Azure DevOps to support application deployment workflows."
+      ]
+     },
+     {
+      "title": "Data analyst intern",
+      "company": "Saudi Ground Service (SGS)",
+      "location": "Jeddah, Saudi Arabia",
+      "start": "06/2024",
+      "end": "08/2024",
+      "current": false,
+      "bullets": [
+       "Automated data processing using Power Query, reducing processing time by 50% and enabling faster",
+       "analysis.",
+       "Transformed raw data into actionable insights and created dashboards to support data-driven decision",
+       "making."
+      ]
+     }
+    ],
+    "certifications": [
+     {
+      "name": "DevOps Foundation",
+      "issuer": "PeopleCert",
+      "year": "2025"
+     },
+     {
+      "name": "Introduction to Azure cloud",
+      "issuer": "Microsoft / Coursera",
+      "year": "2025"
+     },
+     {
+      "name": "Virtual work experience in Data analysis",
+      "issuer": "STC / Misk",
+      "year": "2025"
+     },
+     {
+      "name": "Artificial Intelligence Bootcamp",
+      "issuer": "Samsung / Misk",
+      "year": "2024"
+     },
+     {
+      "name": "Machine Learning with Python",
+      "issuer": "IBM / Coursera",
+      "year": "2023"
+     }
+    ],
+    "projects": [
+     {
+      "name": "DevOps Capstone Project",
+      "description": "DevOps Capstone Project | SDA Bootcamp Built and deployed a full DevOps pipeline for a cloud-native web application. Leveraged Terraform for Azure infrastructure provisioning, Azure Kubernetes Service (AKS) for container orchestration, and Azure DevOps for end-to-end CI/CD automation. Integrated Prometheus and Grafana for proactive monitoring and insights, and incorporated approval gates to ensure secure and reliable releases."
+     },
+     {
+      "name": "DawAi",
+      "description": "DawAi | Graduation Project Developed a mobile app using React Native and Firebase for managing medicine prescriptions. The app leverages Deep Learning and OCR to extract medicine names from handwritten prescription images which collected for training the model. Features include searching nearby pharmacies with available medicines and monitoring medicine stock."
+     }
+    ],
+    "industries": [
+     "Retail / E-commerce",
+     "Technology / Cloud",
+     "Aviation / Ground Handling",
+     "Education / Training"
+    ]
+   },
+   "target_roles": [],
+   "original_available": true,
+   "legacy_metadata": {
+    "filename": "DEEMA_ALGHAMDI_CV.pdf",
+    "stored_as": "cv.pdf",
+    "size": 157961,
+    "uploaded_at": "2026-10-14T14:02:07",
+    "parsed": {
+     "name": "DEEMA ALGHAMDI",
+     "email": "deemasalehalghamdi@gmail.com",
+     "phone": "966 555 805 617",
+     "title": "",
+     "location": "Jeddah",
+     "experience_years": 1,
+     "experience_source": "date_ranges",
+     "seniority": "junior",
+     "skills": [
+      "azure",
+      "devops",
+      "ci/cd",
+      "cloud",
+      "data-analysis",
+      "terraform",
+      "excel",
+      "javascript",
+      "kubernetes",
+      "power-bi",
+      "python",
+      "sql",
+      "agile",
+      "css",
+      "docker",
+      "figma",
+      "html",
+      "jira",
+      "react",
+      "scrum",
+      "ai",
+      "deep-learning",
+      "grafana",
+      "linux",
+      "machine-learning",
+      "prometheus",
+      "react-native",
+      "ui/ux"
+     ],
+     "skill_counts": {
+      "python": 3,
+      "javascript": 3,
+      "sql": 3,
+      "react": 2,
+      "html": 2,
+      "css": 2,
+      "power-bi": 3,
+      "excel": 3,
+      "data-analysis": 4,
+      "machine-learning": 1,
+      "deep-learning": 1,
+      "ai": 1,
+      "docker": 2,
+      "kubernetes": 3,
+      "terraform": 4,
+      "azure": 10,
+      "cloud": 4,
+      "ci/cd": 4,
+      "linux": 1,
+      "devops": 8,
+      "prometheus": 1,
+      "grafana": 1,
+      "react-native": 1,
+      "agile": 2,
+      "scrum": 2,
+      "jira": 2,
+      "figma": 2,
+      "ui/ux": 1
+     },
+     "education": "Bachelor's Computer Science",
+     "languages": [],
+     "summary": "Computer Science graduate with experience in data analysis, digital operations, product support, and business process coordination. Skilled in Excel, Power BI, and digital platforms, with the ability to analyze data, investigate issues, support workflows, and collaborate across technical and business teams. Interested in roles that combine analytical thinking, business awareness, and operational support.",
+     "sections_found": [
+      "certifications",
+      "education",
+      "experience",
+      "projects",
+      "skills",
+      "summary"
+     ],
+     "suggested_queries": [
+      "azure",
+      "devops",
+      "ci/cd",
+      "data analysis",
+      "azure devops"
+     ],
+     "text_chars": 3279,
+     "warnings": []
+    }
+   },
+   "legacy_original_missing": false
+  }
+ ],
+ "legacy_migrated": true
+}

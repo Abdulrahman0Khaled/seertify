@@ -1,0 +1,27 @@
+/* سيرتيفاي — جولة تعريفية داخل المنصة. هوية الورق والحبر والليمون. */
+#sftTour{position:fixed;inset:0;z-index:2147483000;display:none;pointer-events:auto}
+#sftTour.on{display:block}
+#sftTour .sft-veil{position:absolute;inset:0;z-index:1;background:rgba(19,16,14,.42)!important}
+#sftTour .sft-ring{position:absolute;z-index:2;border:3px solid #C9FF4E;border-radius:14px;
+  box-shadow:0 0 0 3px #13100E, 6px 6px 0 rgba(19,16,14,.55);transition:all .22s ease;pointer-events:none}
+#sftTour>.sft-card{position:absolute;z-index:4;pointer-events:auto;max-width:360px;background:#F5F0E4!important;color:#13100E!important;
+  border:2px solid #13100E;border-radius:16px;box-shadow:8px 8px 0 #13100E;padding:18px 18px 14px;
+  font-family:"Tajawal",system-ui,sans-serif;transition:all .22s ease}
+#sftTour .sft-card h4{margin:0 0 6px;font-size:16px;font-weight:800;color:#13100E!important;display:block!important;opacity:1!important}
+#sftTour .sft-card p{margin:0 0 14px;font-size:13px;line-height:1.85;color:#3A332A!important}
+#sftTour .sft-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sftTour .sft-dots{display:flex;gap:5px}
+#sftTour .sft-dots i{width:7px;height:7px;border-radius:50%;background:#CFC7B4}
+#sftTour .sft-dots i.on{background:#13100E;width:16px;border-radius:4px}
+#sftTour .sft-btn{border:2px solid #13100E;border-radius:9px;padding:8px 16px;font-weight:800;font-size:12.5px;
+  cursor:pointer;font-family:inherit;background:#13100E;color:#F5F0E4;box-shadow:3px 3px 0 #C9FF4E}
+#sftTour .sft-btn.ghost{background:transparent;color:#13100E;box-shadow:none;border-color:transparent;text-decoration:underline}
+#sftTour .sft-skip{position:absolute;z-index:4;top:16px;left:16px;background:#F5F0E4;border:2px solid #13100E;border-radius:9px;
+  padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}
+#sftHelp{position:fixed;bottom:18px;left:18px;z-index:9997;width:40px;height:40px;border-radius:50%;
+  border:2px solid #13100E;background:#C9FF4E;color:#13100E;font-weight:800;font-size:16px;cursor:pointer;
+  box-shadow:3px 3px 0 #13100E;font-family:inherit;display:none}
+#sftHelp.on{display:block}
+@media (max-width:640px){
+  #sftTour .sft-card{max-width:calc(100vw - 24px);left:12px!important;right:12px!important;top:auto!important;bottom:14px}
+}

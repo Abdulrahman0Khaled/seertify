@@ -1,0 +1,11 @@
+{
+  "measured_at": "2026-11-17T11:34:23.137545+00:00",
+  "total": 7678,
+  "fresh7d": 3448,
+  "missing_city_with_location": 3105,
+  "missing_company": 281,
+  "history_sha256": "88937a01785b12d2acaa55f4ca155ef8abe4c4acde29cc6c5223dfa882b89cc1",
+  "fresh7d_calendar": 3562,
+  "duplicate_groups": 492,
+  "duplicate_excess": 664
+}

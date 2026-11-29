@@ -1,0 +1,123 @@
+{
+  "artifact_id": "1f9f9f305eccfbeaaf97385094747cae1b516a48889559606535877e18afdf9d",
+  "build_seconds": 4.422922,
+  "document_id": "8a1623f78b8543ea899821c1c14d788b",
+  "engine": {
+    "bundled_fonts": {
+      "plex-arabic-regular.ttf": "02609c5ef845ef511676c8badb24d1fc8b4aed3dc3b9d8bbdab22c14431b7c16",
+      "plex-arabic-semibold.ttf": "9e8b030f3326946e481c874a2f751c1321cb0708cba81b79e6c3f9ffacc931df"
+    },
+    "code": {
+      "studio_canonical.py": "7632ba20c5397e0cb73c9f4cf9ab10dadf20b572a9310a00114fa124dff6c9c0",
+      "studio_documents.py": "1aaa3b75ea5211e81bafe555089e8719d943baab62c0f9a8aec310288f74fc03",
+      "studio_flow.py": "8b8e128d54dba2cb469083ae3334b33a55c4f90731dd59174172170294af14df",
+      "studio_fonts.py": "53ec5e2904e12938179b8a9d9ce9ac13c462ce7ba0739398d8d27d2e21d63c30",
+      "studio_model.py": "13671abb8695d888f25f17564ad4454fc00b59e43c1e2fac59b94df904ae0c48"
+    },
+    "machine": "aarch64",
+    "platform": "Linux-6.17.0-1020-oracle-aarch64-with-glibc2.39",
+    "python": "3.12.3",
+    "raster_scale": 1.5,
+    "renderer": "weasyprint-searchable-pdf/pdfium-pages",
+    "schema_version": "1.0",
+    "system_font_count": 530,
+    "system_fonts_sha256": "20345b7bc6ad180cdf6e39ab2abc69033b643588db2d705092047fe6c67ffbb5",
+    "versions": {
+      "Pillow": "10.2.0",
+      "pypdf": "6.20.1",
+      "pypdfium2": "5.14.0",
+      "weasyprint": "70.0"
+    }
+  },
+  "engine_version": "49a3f8da4ab08204a7df4e18ca1eb4555ac8fe14643942ff58390ec585e00f52",
+  "font_resolution_scope": "Requested primary faces use fontconfig/bundled mappings; embedded PDF inventory records the actual final glyph fonts, including fallbacks.",
+  "font_resolutions": [
+    {
+      "file_sha256": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144",
+      "font_weight": 400,
+      "italic": false,
+      "requested": "Arial",
+      "resolved": "Liberation Sans",
+      "source": "fontconfig",
+      "substituted": true
+    },
+    {
+      "file_sha256": "3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582",
+      "font_weight": 700,
+      "italic": false,
+      "requested": "Arial",
+      "resolved": "Liberation Sans",
+      "source": "fontconfig",
+      "substituted": true
+    }
+  ],
+  "font_warnings": [
+    "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+    "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+  ],
+  "input_sha256": "43e604e08c411e7c4c4ef3b3d48f9c69acc09a247bfd4d824c03a539072b77b8",
+  "page_count": 1,
+  "pages": [
+    {
+      "bytes": 49921,
+      "file": "page-1.png",
+      "height": 1123,
+      "offset_y": 0,
+      "page_id": "page-1",
+      "page_number": 1,
+      "pixel_height": 1264,
+      "pixel_sha256": "1e3c56400c9f6252443f6a8d1f96c691fcabf2fe70acd04320ae8b5a059dcf8a",
+      "pixel_width": 894,
+      "sha256": "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411",
+      "width": 794
+    }
+  ],
+  "pdf": {
+    "bytes": 14372,
+    "file": "document.pdf",
+    "sha256": "9b68e6a5f02c6e1f00d9bc73b2b2e2258f69f95bb1a2e7041319dafb262dc3b3"
+  },
+  "pdf_fonts": [
+    {
+      "base_font": "/MEOARK+Studio-Arabic",
+      "embedded": true,
+      "embedded_sha256": [
+        "745ba62653915f03e47a2c135b44c85acef8366134320a27ba12a3539745844b"
+      ]
+    },
+    {
+      "base_font": "/UCOUEX+Studio-Arabic-Bold",
+      "embedded": true,
+      "embedded_sha256": [
+        "e6bd1f5790783ea787f27064ae0ac39ad00aaa4e08b1cfa0d861c8a5b44c6def"
+      ]
+    },
+    {
+      "base_font": "/VRMYHF+Liberation-Sans",
+      "embedded": true,
+      "embedded_sha256": [
+        "0794d6ebd841108a959214a096c4b3cfd3ed32dbf3d650fb14449e14c84c6a99"
+      ]
+    }
+  ],
+  "pixel_verified": true,
+  "png": {
+    "bytes": 49921,
+    "file": "document.png",
+    "sha256": "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+  },
+  "raster_scale": 1.5,
+  "schema_version": "1.0",
+  "text_layer": true,
+  "validation": {
+    "checked_elements": 18,
+    "missing_element_ids": [],
+    "status": "valid_with_warnings",
+    "text_layer": true,
+    "validation_scope": "Unicode token preservation against the current document; not real-world fact certification",
+    "warnings": [
+      "Arabic text is embedded; mixed Arabic/Latin extraction order can vary between PDF readers. Review before submission."
+    ]
+  },
+  "version_id": 1
+}

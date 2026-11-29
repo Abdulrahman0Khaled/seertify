@@ -1,0 +1,51 @@
+.seertify-logo {
+  --seertify-symbol: url("../seertify/symbol.svg");
+  --seertify-wordmark: url("../seertify/wordmark.svg");
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seertify-logo::before,
+.seertify-logo__wordmark {
+  display: block;
+  flex: none;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.seertify-logo::before {
+  content: "";
+  width: 34px;
+  aspect-ratio: 1;
+  background-image: var(--seertify-symbol);
+}
+
+.seertify-logo__wordmark {
+  width: 82px;
+  aspect-ratio: 921 / 350;
+  background-image: var(--seertify-wordmark);
+}
+
+.seertify-logo--inverse,
+.afaq-design.dark .seertify-studio-logo {
+  --seertify-symbol: url("../seertify/app-icon.svg");
+  --seertify-wordmark: url("../seertify/wordmark-white.svg");
+}
+
+.seertify-nav-logo {
+  width: 114px;
+  height: auto;
+  flex: none;
+}
+
+@media (max-width: 700px) {
+  .studio-header .seertify-studio-logo {
+    --seertify-symbol: url("../seertify/app-icon.svg");
+  }
+
+  .studio-header .seertify-logo__wordmark {
+    display: none;
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "mode": "isolated_synthetic",
+  "production_mutations": false,
+  "live_ai_calls": 0,
+  "checks": {
+    "missing_ledger_recreated": {
+      "full_daily_limit_was_blocked": true,
+      "after_loss_reservation_accepted": true,
+      "reported_daily_reserved_usd": 0.1
+    },
+    "guard_report_validation": {
+      "future_fetched_timestamp_and_old_coverage_accepted": true
+    },
+    "gemini_pdf_sdk_retry": {
+      "sdk_version": "2.31.0",
+      "all_network_intercepted": true,
+      "before_ast_removed_retry_disable_only": true,
+      "results": {
+        "before_retry_disable": {
+          "wire_attempts": 2,
+          "result_returned": true
+        },
+        "after_retry_disable": {
+          "wire_attempts": 1,
+          "result_returned": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+--- a/ocr_portal.py
++++ b/ocr_portal.py
+@@ -17,7 +17,6 @@
+ TOKEN_FILE = ROOT / "api_token"
+ 
+ PILOT_LIMIT = 120
+-PILOT_PERIOD = "2026-11"
+ 
+ engine.SAFE_LIMIT = PILOT_LIMIT
+ LOCK = Lock()
+@@ -49,10 +48,7 @@
+     if now - fetched > timedelta(hours=12):
+         raise engine.Blocked("Billing report is stale")
+ 
+-    if now.strftime("%Y-%m") != PILOT_PERIOD:
+-        raise engine.Blocked("New month requires verification")
+-
+-    if not report["period_start"].startswith(PILOT_PERIOD):
++    if not report["period_start"].startswith(engine.current_period()):
+         raise engine.Blocked("Wrong billing period")
+ 
+     costs = report.get("cost", [])
+@@ -83,7 +79,6 @@
+         settings.get("kill_switch") == "off"
+         and settings.get("ocr_live") == "on"
+         and settings.get("ocr_verified_period") == period
+-        and period == PILOT_PERIOD
+         and used is not None
+         and used < PILOT_LIMIT
+     )
+--- a/hermes_ai_extension.py
++++ b/hermes_ai_extension.py
+@@ -13,7 +13,7 @@
+ from concurrent.futures import ThreadPoolExecutor
+ 
+ ROOT = Path(__file__).resolve().parent
+-PERIOD = '2026-11'
++PERIOD = datetime.now(timezone.utc).strftime('%Y-%m')  # self-test fixture only
+ CATALOG = {
+     'pdf_ocr': ('document_ocr', 'PDF OCR (1-5 pages)', 5000, 120, 'file'),
+     'tables': ('document_extraction', 'Table extraction (English)', 5000, 120, 'file'),
+@@ -25,11 +25,25 @@
+ }
+ class Blocked(Exception): pass
+ 
++def document_page_result(response):
++    pages = response.get('pages') or []
++    if not pages or len(pages) > 5:
++        raise RuntimeError('Invalid OCR page coverage; reservation retained')
++    output = []
++    for index, page in enumerate(pages, 1):
++        if page.get('page_number') != index:
++            raise RuntimeError('Invalid OCR page order; reservation retained')
++        text = '\n'.join(line['text'] for line in page.get('lines') or [] if line.get('text'))
++        if not text.strip() or len(text) > 20000:
++            raise RuntimeError('Invalid OCR page text; reservation retained')
++        output.append({'page_number': index, 'text': text})
++    return {'text': '\n'.join(page['text'] for page in output), 'pages': output}
++
+ def month(): return datetime.now(timezone.utc).strftime('%Y-%m')
+ 
+ def reserve(path, op, period, units):
+     bucket, _, _, limit, _ = CATALOG[op]
+-    if period != PERIOD or type(units) is not int or not 0 < units <= 5:
++    if period != month() or type(units) is not int or not 0 < units <= 5:
+         raise Blocked('Unverified month or units')
+     uri = Path(path).resolve().as_uri() + '?mode=rw'
+     with closing(sqlite3.connect(uri, uri=True, timeout=10)) as db, db:
+@@ -112,9 +126,7 @@
+     if response.get('errors') or response.get('document_errors'):
+         raise RuntimeError('OCI returned processing errors; reservation retained')
+     if op=='pdf_ocr':
+-        text='\n'.join(line['text'] for page in response.get('pages') or [] for line in page.get('lines') or [] if line.get('text'))
+-        if not text: raise RuntimeError('No text extracted; reservation retained')
+-        response={'text':text}
++        response=document_page_result(response)
+     return {'operation':op,'reserved':units,'used':used,'remaining':CATALOG[op][3]-used,'result':response}
+ 
+ def catalog_status():
+@@ -127,7 +139,7 @@
+     try: portal.check_report(); report_ok=True
+     except Exception: report_ok=False
+     return [{'id':op,'name':name,'free':free,'pilot':limit,'kind':kind,'used':counts.get(bucket),
+-             'enabled':report_ok and settings.get('kill_switch')=='off' and settings.get('extension:'+op)==p==PERIOD and counts.get(bucket) is not None and counts[bucket]<limit and (op!='pdf_ocr' or (settings.get('ocr_live')=='on' and settings.get('ocr_verified_period')==p))} for op,(bucket,name,free,limit,kind) in CATALOG.items()]
++             'enabled':report_ok and settings.get('kill_switch')=='off' and settings.get('extension:'+op)==p and counts.get(bucket) is not None and counts[bucket]<limit and (op!='pdf_ocr' or (settings.get('ocr_live')=='on' and settings.get('ocr_verified_period')==p))} for op,(bucket,name,free,limit,kind) in CATALOG.items()]
+ 
+ EXTRA='''<div class="card"><h2>Additional AI services — controlled pilot</h2>
+ <p>New operations are blocked until explicitly verified. No automatic activation.</p>

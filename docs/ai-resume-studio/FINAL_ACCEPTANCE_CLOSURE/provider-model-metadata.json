@@ -1,0 +1,13 @@
+{
+  "operation": "model_metadata_get_no_generation",
+  "status": 200,
+  "model": "models/gemini-3.8-flash",
+  "supported_methods": [
+    "generateContent",
+    "countTokens",
+    "createCachedContent",
+    "batchGenerateContent"
+  ],
+  "error_status": null,
+  "message": ""
+}

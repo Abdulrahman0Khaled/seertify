@@ -1,0 +1,19 @@
+[Unit]
+Description=Independent health monitoring for AI Job Search
+After=network-online.target ai-job-search.service ai-job-search-alerts.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/seertify
+ExecStart=/usr/bin/python3 /home/ubuntu/seertify/system_watchdog.py
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

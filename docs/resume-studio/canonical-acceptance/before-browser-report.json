@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "checks": [
+    "Arabic inline editing",
+    "rich text marks",
+    "autosave",
+    "title",
+    "drag",
+    "resize",
+    "columns",
+    "move page",
+    "separator",
+    "agent reject/apply/preview",
+    "undo/redo",
+    "private template",
+    "history",
+    "PDF DOCX HTML JSON PNG exports",
+    "PDF.js source selection",
+    "DOCX import",
+    "local PNG OCR coordinates",
+    "900/390 responsive",
+    "emoji and repeated-word selection",
+    "inline font family/size",
+    "template reuse preserves text",
+    "explicit imported-fact verification",
+    "embedded image insertion",
+    "Arabic PDF.js source selection",
+    "ATS live pagination with cursor preservation"
+  ],
+  "screenshots": "/home/ubuntu/ai-job-search/.runtime/visual-studio-verification"
+}

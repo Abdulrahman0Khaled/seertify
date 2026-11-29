@@ -1,0 +1,6 @@
+# Keep the pilot's four review screenshots despite the workspace PNG ignore rule.
+!desktop-light.png
+!desktop-dark.png
+!mobile-light.png
+!mobile-dark.png
+!cloud-card.png

@@ -1,0 +1,18 @@
+{
+  "modules": [
+    "tests.test_studio_documents",
+    "tests.test_studio_editor",
+    "tests.test_studio_closure",
+    "tests.test_studio_canonical",
+    "tests.test_studio_render_queue",
+    "tests.test_studio_render_routes",
+    "tests.test_studio_builder",
+    "tests.test_studio_processing"
+  ],
+  "tests": 94,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "elapsed_seconds": 38.571,
+  "status": "passed"
+}

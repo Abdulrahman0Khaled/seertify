@@ -1,0 +1,4 @@
+/* Delayed explanations for ambiguous desktop controls. */
+.workspace-tooltip{position:fixed;z-index:100000;box-sizing:border-box;width:max-content;max-width:min(300px,calc(100vw - 24px));max-height:min(220px,calc(100dvh - 24px));overflow:auto;overscroll-behavior:contain;padding:10px 13px;border:1px solid var(--line,#c7d2e1);border-radius:10px;background:var(--surface,#fff);color:var(--ink,#1b3140);font-family:AfaqPlex,Plex,system-ui,sans-serif;font-size:12px;line-height:1.85;text-align:start;box-shadow:0 7px 22px #06102620;overflow-wrap:anywhere;white-space:normal;pointer-events:auto}
+.workspace-tooltip[hidden]{display:none!important}
+@media(max-width:767px),(hover:none),(pointer:coarse){.workspace-tooltip{display:none!important}}

@@ -1,0 +1,103 @@
+Branch: feature/resume-intelligence-studio
+HEAD: 0d5de1152c86b6d01a9a53f75384d93cd7822561
+No branch/index changes, push or deployment. Checkpoint uses a temporary alternate index.
+
+ M .gitignore
+ M ai_service.py
+ M cv_extraction_guard.py
+ M docs/SYSTEM_MONITORING_MATRIX_AR.md
+ M docs/horizon-rollout/admin.png
+ M docs/horizon-rollout/bookmarks.png
+ M docs/horizon-rollout/evaluator.png
+ M docs/horizon-rollout/job-card.png
+ M docs/horizon-rollout/login.png
+ M docs/horizon-rollout/mobile-job-card.png
+ M docs/horizon-rollout/mobile-search.png
+ M docs/horizon-rollout/profile.png
+ M docs/horizon-rollout/salary.png
+ M docs/horizon-rollout/search-dark.png
+ M docs/horizon-rollout/search-light.png
+ M docs/horizon-rollout/tracker.png
+ M job_archive.sqlite3
+ M monitoring_catalog.py
+ M ops/CHANGELOG.md
+ M resume_ingestion.py
+ M resume_model.py
+ M resume_store.py
+ M runtime/market_sweep_last.json
+ M static/redesign/horizon.css
+ M static/ui/horizon-platform.css
+ M static/ui/resume-studio.css
+ M static/ui/resume-studio.js
+ M static/ui/vendor/css/fontawesome.css
+ M static/ui/workspace-help.css
+ M static/ui/workspace-help.js
+ M templates/resume_studio.html
+ M tests/browser_resume_studio.cjs
+ M tests/browser_workspace_help.cjs
+ M tests/resume_browser_server.py
+ M tools/generate_monitoring_inventory.py
+ M web_app.py
+?? docs/ai-resume-studio/
+?? docs/orbit-preview/
+?? docs/resume-studio/
+?? lighthouse-baseline.report.html
+?? lighthouse-baseline.report.json
+?? lighthouse-desktop-v2.report.html
+?? lighthouse-desktop-v2.report.json
+?? lighthouse-desktop.report.html
+?? lighthouse-desktop.report.json
+?? lighthouse-mobile-final.report.html
+?? lighthouse-mobile-final.report.json
+?? lighthouse-mobile-v2.report.html
+?? lighthouse-mobile-v2.report.json
+?? lighthouse-mobile-v3.report.html
+?? lighthouse-mobile-v3.report.json
+?? lighthouse-mobile-v4.report.html
+?? lighthouse-mobile-v4.report.json
+?? lighthouse-mobile.report.html
+?? lighthouse-mobile.report.json
+?? lighthouse-optimized.report.html
+?? lighthouse-optimized.report.json
+?? requirements-studio.txt
+?? static/orbit/
+?? static/redesign/fonts/plex-arabic-regular.woff2
+?? static/redesign/fonts/plex-arabic-semibold.woff2
+?? static/ui/afaq-design.css
+?? static/ui/afaq-design.js
+?? static/ui/afaq-studios.css
+?? static/ui/orbit-pages.js
+?? static/ui/orbit-refinements.css
+?? static/visual-studio/
+?? studio_agent.py
+?? studio_builder.py
+?? studio_comparison.py
+?? studio_documents.py
+?? studio_flow.py
+?? studio_io_routes.py
+?? studio_layout.py
+?? studio_model.py
+?? studio_processing.py
+?? studio_routes.py
+?? studio_store.py
+?? studio_templates.py
+?? templates/visual_resume_studio.html
+?? tests/browser_guided_resume_studio.cjs
+?? tests/browser_orbit_pages.cjs
+?? tests/browser_runtime_compat.cjs
+?? tests/browser_studio_closure.cjs
+?? tests/browser_studio_live_ai.cjs
+?? tests/browser_visual_resume_studio.cjs
+?? tests/test_studio_builder.py
+?? tests/test_studio_closure.py
+?? tests/test_studio_documents.py
+?? tests/test_studio_editor.py
+?? tests/test_studio_processing.py
+?? tests/verify_studio_closure_documents.py
+?? tests/verify_studio_reliability.py
+?? tests/verify_studio_templates.py
+?? tests/verify_studio_word_uno.py
+?? tests/verify_visual_documents.py
+?? tools/resume_engine_probe.py
+?? tools/verify_visual_live.py
+?? "\330\252\330\265\330\247\331\205\331\212\331\205/"

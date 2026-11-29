@@ -1,0 +1,12 @@
+[Unit]
+Description=Private consistent Hermes platform snapshot and restore verification
+After=network.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/home/ubuntu/seertify
+ExecStart=/usr/bin/python3 /home/ubuntu/seertify/tools/hermes_backup.py --quiesce
+ExecStopPost=/usr/bin/python3 /home/ubuntu/seertify/tools/hermes_backup.py --recover-services
+UMask=0077
+TimeoutStartSec=15min

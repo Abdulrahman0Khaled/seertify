@@ -1,0 +1,91 @@
+{
+  "ran_at": "2026-11-29T02:02:17+00:00",
+  "fields": {
+    "ai": 141,
+    "software": 140,
+    "data": 106,
+    "design": 127,
+    "marketing": 102,
+    "accounting": 138,
+    "hr": 106,
+    "sales": 126,
+    "admin": 104,
+    "customer-service": 119,
+    "health": 100,
+    "education": 108,
+    "engineering": 125,
+    "devops": 183,
+    "security": 160,
+    "legal": 111,
+    "logistics": 116,
+    "project-management": 91,
+    "hospitality": 122,
+    "retail": 109,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1186
+  },
+  "queries": 497,
+  "written": 3620,
+  "failures": 1,
+  "archive_total": 10863,
+  "state": "degraded",
+  "found": 3620,
+  "successful": 496,
+  "storage_failures": 0,
+  "attempted": 497,
+  "skipped": 123,
+  "sources": {
+    "freehire": {
+      "attempted": 124,
+      "successful": 124,
+      "found": 2251,
+      "failures": 0,
+      "skipped": 0,
+      "state": "ok",
+      "reason": ""
+    },
+    "linkedin": {
+      "attempted": 124,
+      "successful": 124,
+      "found": 1240,
+      "failures": 0,
+      "skipped": 0,
+      "state": "ok",
+      "reason": ""
+    },
+    "tanqeeb": {
+      "attempted": 124,
+      "successful": 124,
+      "found": 66,
+      "failures": 0,
+      "skipped": 0,
+      "state": "ok",
+      "reason": ""
+    },
+    "bayt": {
+      "attempted": 1,
+      "successful": 0,
+      "found": 0,
+      "failures": 1,
+      "skipped": 123,
+      "state": "failed",
+      "reason": "SOURCE_CONFIGURATION"
+    },
+    "jadarat": {
+      "attempted": 124,
+      "successful": 124,
+      "found": 63,
+      "failures": 0,
+      "skipped": 0,
+      "state": "ok",
+      "reason": ""
+    }
+  },
+  "blocked_providers": {
+    "bayt": {
+      "code": "SOURCE_CONFIGURATION",
+      "status": 503
+    }
+  },
+  "completed_at": "2026-11-29T02:28:31+00:00",
+  "last_success": 1795919311.990848
+}

@@ -1,0 +1,27 @@
+{
+  "dataset": "synthetic_search_key_pairs_v1",
+  "platform_deployed": false,
+  "live_service_calls": 0,
+  "measurements": {
+    "current_market_normalizer": {
+      "positive_pairs_matched": 4,
+      "positive_total": 10,
+      "negative_pairs_distinct": 8,
+      "negative_total": 8,
+      "median_ms_per_36_strings": 0.09868,
+      "p95_ms_per_36_strings": 0.10644
+    },
+    "candidate_local_normalizer": {
+      "positive_pairs_matched": 10,
+      "positive_total": 10,
+      "negative_pairs_distinct": 8,
+      "negative_total": 8,
+      "median_ms_per_36_strings": 0.25876,
+      "p95_ms_per_36_strings": 0.27604
+    }
+  },
+  "iterations": 1000,
+  "strings_per_iteration": 36,
+  "python": "3.12.3",
+  "architecture": "aarch64"
+}

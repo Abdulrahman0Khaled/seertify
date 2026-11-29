@@ -1,0 +1,102 @@
+{
+  "started_at": "2026-11-29T12:36:58.981Z",
+  "fixture": "synthetic only",
+  "browsers": [
+    {
+      "engine": "chromium",
+      "name": "desktop",
+      "version": "151.0.7922.34",
+      "status": "passed",
+      "viewport": {
+        "width": 1536,
+        "height": 1000
+      },
+      "device_pixel_ratio": 1,
+      "touch": false,
+      "cpu_throttle_rate": 1,
+      "canonical_page_hashes": [
+        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+      ],
+      "duration_ms": 7721,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "name": "desktop",
+      "status": "blocked",
+      "error": "browserType.launch: Executable doesn't exist at /home/ubuntu/.cache/ms-playwright/firefox-1572/firefox/firefox\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"
+    },
+    {
+      "engine": "webkit",
+      "name": "desktop",
+      "status": "blocked",
+      "error": "browserType.launch: Executable doesn't exist at /home/ubuntu/.cache/ms-playwright/webkit-2388/pw_run.sh\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"
+    },
+    {
+      "engine": "chromium",
+      "name": "mobile",
+      "version": "151.0.7922.34",
+      "status": "passed",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "device_pixel_ratio": 3,
+      "touch": true,
+      "cpu_throttle_rate": 1,
+      "canonical_page_hashes": [
+        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+      ],
+      "duration_ms": 2962,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "name": "tablet",
+      "status": "blocked",
+      "error": "browserType.launch: Executable doesn't exist at /home/ubuntu/.cache/ms-playwright/webkit-2388/pw_run.sh\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"
+    },
+    {
+      "engine": "chromium",
+      "name": "landscape",
+      "version": "151.0.7922.34",
+      "status": "passed",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "device_pixel_ratio": 2,
+      "touch": true,
+      "cpu_throttle_rate": 1,
+      "canonical_page_hashes": [
+        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+      ],
+      "duration_ms": 2818,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "name": "cpu-throttled",
+      "version": "151.0.7922.34",
+      "status": "passed",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "device_pixel_ratio": 1,
+      "touch": false,
+      "cpu_throttle_rate": 4,
+      "canonical_page_hashes": [
+        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+      ],
+      "duration_ms": 4542,
+      "errors": []
+    }
+  ],
+  "checks": [],
+  "limitations": [
+    "Viewport emulation is not a physical iOS/Android device test."
+  ],
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Every target engine/scenario must run\n\n4 !== 7\n\n    at main (/home/ubuntu/seertify/tests/browser_canonical_studio.cjs:54:9)"
+}

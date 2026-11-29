@@ -1,0 +1,852 @@
+{
+  "status": "passed",
+  "fixture_policy": "synthetic isolated temporary data only",
+  "host": {
+    "logical_cpus": 1,
+    "affinity_cpus": 1,
+    "mem_available_start_bytes": 1332441088,
+    "python": "3.12.3"
+  },
+  "configuration": {
+    "workers": 2,
+    "tiers": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "page_counts": [
+      1,
+      5,
+      15
+    ],
+    "job_timeout_seconds": 90,
+    "tier_deadline_seconds": 300,
+    "memory_stop_available_bytes": 167772160
+  },
+  "tiers": [
+    {
+      "concurrent_users": 1,
+      "pages_per_document": 1,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 5.228460865095258,
+          "queue_seconds": 0.007901430130004883,
+          "render_seconds": 4.086664915084839,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 5.328922066837549,
+      "throughput_success_jobs_per_second": 0.18765521196549426,
+      "latency_seconds": {
+        "p50": 5.228460865095258,
+        "p95": 5.228460865095258,
+        "max": 5.228460865095258
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 3.8355369999999995,
+      "peak_tree_rss_bytes": 206114816,
+      "peak_process_count": 3,
+      "minimum_available_memory_bytes": 1239511040,
+      "peak_active_workers": 1,
+      "queue_metrics": {
+        "counts": {
+          "ready": 1
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 0.007901430130004883,
+        "mean_render_seconds": 4.086664915084839
+      },
+      "interactive_save_seconds": {
+        "count": 18,
+        "p50": 0.032776263542473316,
+        "p95": 0.140780339948833,
+        "max": 0.140780339948833,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 2,
+      "pages_per_document": 1,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 8.773386037908494,
+          "queue_seconds": 0.010924339294433594,
+          "render_seconds": 8.719013214111328,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 8.761015385389328,
+          "queue_seconds": 0.01764655113220215,
+          "render_seconds": 8.716193437576294,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 8.874222883023322,
+      "throughput_success_jobs_per_second": 0.22537184679303754,
+      "latency_seconds": {
+        "p50": 8.761015385389328,
+        "p95": 8.773386037908494,
+        "max": 8.773386037908494
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 6.576659,
+      "peak_tree_rss_bytes": 334782464,
+      "peak_process_count": 5,
+      "minimum_available_memory_bytes": 1157189632,
+      "peak_active_workers": 2,
+      "queue_metrics": {
+        "counts": {
+          "ready": 3
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 0.012157440185546875,
+        "mean_render_seconds": 7.173957188924153
+      },
+      "interactive_save_seconds": {
+        "count": 31,
+        "p50": 0.057683734223246574,
+        "p95": 0.17114411387592554,
+        "max": 0.21876208391040564,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 4,
+      "pages_per_document": 1,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 7.454254792071879,
+          "queue_seconds": 0.007445573806762695,
+          "render_seconds": 7.398082494735718,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 7.445511274039745,
+          "queue_seconds": 0.02116227149963379,
+          "render_seconds": 7.3674046993255615,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 14.098692900501192,
+          "queue_seconds": 7.377482652664185,
+          "render_seconds": 6.708769798278809,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 14.079509135335684,
+          "queue_seconds": 7.360957145690918,
+          "render_seconds": 6.663462400436401,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 14.230307320132852,
+      "throughput_success_jobs_per_second": 0.2810902048714614,
+      "latency_seconds": {
+        "p50": 7.454254792071879,
+        "p95": 14.098692900501192,
+        "max": 14.098692900501192
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 12.042940000000002,
+      "peak_tree_rss_bytes": 332865536,
+      "peak_process_count": 5,
+      "minimum_available_memory_bytes": 1156448256,
+      "peak_active_workers": 2,
+      "queue_metrics": {
+        "counts": {
+          "ready": 7
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 2.1147885663168773,
+        "mean_render_seconds": 7.094227279935565
+      },
+      "interactive_save_seconds": {
+        "count": 51,
+        "p50": 0.057788615114986897,
+        "p95": 0.14009877666831017,
+        "max": 0.16975738666951656,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 8,
+      "pages_per_document": 1,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 6.867357412353158,
+          "queue_seconds": 0.007805347442626953,
+          "render_seconds": 6.845975399017334,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 6.859436736442149,
+          "queue_seconds": 0.08993840217590332,
+          "render_seconds": 6.660104274749756,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 13.429768883623183,
+          "queue_seconds": 6.773502826690674,
+          "render_seconds": 6.595488786697388,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 13.431788773275912,
+          "queue_seconds": 6.840210199356079,
+          "render_seconds": 6.502311706542969,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 21.10807151440531,
+          "queue_seconds": 13.345301151275635,
+          "render_seconds": 7.721786022186279,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 21.219506165012717,
+          "queue_seconds": 13.336836576461792,
+          "render_seconds": 7.832275629043579,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 26.904587536118925,
+          "queue_seconds": 21.08578109741211,
+          "render_seconds": 5.764348983764648,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 26.89702898170799,
+          "queue_seconds": 21.155744791030884,
+          "render_seconds": 5.667457580566406,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 27.06941418070346,
+      "throughput_success_jobs_per_second": 0.2955365028070253,
+      "latency_seconds": {
+        "p50": 13.431788773275912,
+        "p95": 26.904587536118925,
+        "max": 26.904587536118925
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 22.547108,
+      "peak_tree_rss_bytes": 333258752,
+      "peak_process_count": 5,
+      "minimum_available_memory_bytes": 962838528,
+      "peak_active_workers": 2,
+      "queue_metrics": {
+        "counts": {
+          "ready": 15
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 6.495909357070923,
+        "mean_render_seconds": 6.8832892894744875
+      },
+      "interactive_save_seconds": {
+        "count": 92,
+        "p50": 0.061477950774133205,
+        "p95": 0.1745150489732623,
+        "max": 0.20210228953510523,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 1,
+      "pages_per_document": 5,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 3.932366568595171,
+          "queue_seconds": 0.007172107696533203,
+          "render_seconds": 3.886528968811035,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 4.033434853889048,
+      "throughput_success_jobs_per_second": 0.24792764386309538,
+      "latency_seconds": {
+        "p50": 3.932366568595171,
+        "p95": 3.932366568595171,
+        "max": 3.932366568595171
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 3.5000199999999992,
+      "peak_tree_rss_bytes": 207986688,
+      "peak_process_count": 3,
+      "minimum_available_memory_bytes": 1213030400,
+      "peak_active_workers": 1,
+      "queue_metrics": {
+        "counts": {
+          "ready": 16
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 6.0903632789850235,
+        "mean_render_seconds": 6.6959917694330215
+      },
+      "interactive_save_seconds": {
+        "count": 17,
+        "p50": 0.03460775222629309,
+        "p95": 0.06828982103615999,
+        "max": 0.06828982103615999,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 2,
+      "pages_per_document": 5,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 8.92816094495356,
+          "queue_seconds": 0.0054318904876708984,
+          "render_seconds": 8.859601497650146,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 8.920263309963048,
+          "queue_seconds": 0.013865947723388672,
+          "render_seconds": 8.800365209579468,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 9.030109794810414,
+      "throughput_success_jobs_per_second": 0.22148124944719896,
+      "latency_seconds": {
+        "p50": 8.920263309963048,
+        "p95": 8.92816094495356,
+        "max": 8.92816094495356
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 7.120361000000003,
+      "peak_tree_rss_bytes": 336621568,
+      "peak_process_count": 5,
+      "minimum_available_memory_bytes": 1122107392,
+      "peak_active_workers": 2,
+      "queue_metrics": {
+        "counts": {
+          "ready": 18
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 5.414728350109524,
+        "mean_render_seconds": 6.93310194545322
+      },
+      "interactive_save_seconds": {
+        "count": 31,
+        "p50": 0.06382948253303766,
+        "p95": 0.17775998264551163,
+        "max": 0.2988443970680237,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 4,
+      "pages_per_document": 5,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 7.5319619150832295,
+          "queue_seconds": 0.03284859657287598,
+          "render_seconds": 7.461906909942627,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 7.713022153824568,
+          "queue_seconds": 0.009422779083251953,
+          "render_seconds": 7.5409533977508545,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 15.023833336308599,
+          "queue_seconds": 7.482975006103516,
+          "render_seconds": 7.476447105407715,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 15.18514296784997,
+          "queue_seconds": 7.470651865005493,
+          "render_seconds": 7.583780765533447,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 15.311985287815332,
+      "throughput_success_jobs_per_second": 0.2612332708537175,
+      "latency_seconds": {
+        "p50": 7.713022153824568,
+        "p95": 15.18514296784997,
+        "max": 15.18514296784997
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 13.944534999999995,
+      "peak_tree_rss_bytes": 336789504,
+      "peak_process_count": 5,
+      "minimum_available_memory_bytes": 1126187008,
+      "peak_active_workers": 2,
+      "queue_metrics": {
+        "counts": {
+          "ready": 22
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 5.111864024942571,
+        "mean_render_seconds": 7.039041963490573
+      },
+      "interactive_save_seconds": {
+        "count": 56,
+        "p50": 0.05506892316043377,
+        "p95": 0.09888559486716986,
+        "max": 0.22207697853446007,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 8,
+      "pages_per_document": 5,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 8.170538455247879,
+          "queue_seconds": 0.01362299919128418,
+          "render_seconds": 8.133306741714478,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 8.252944137901068,
+          "queue_seconds": 0.028596162796020508,
+          "render_seconds": 8.113363265991211,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 15.259121303446591,
+          "queue_seconds": 8.031016111373901,
+          "render_seconds": 7.152900218963623,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 15.602335777133703,
+          "queue_seconds": 8.088482856750488,
+          "render_seconds": 7.190535068511963,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 22.657751562073827,
+          "queue_seconds": 15.188271760940552,
+          "render_seconds": 7.399525880813599,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 22.644710585474968,
+          "queue_seconds": 15.197030782699585,
+          "render_seconds": 7.333380699157715,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 29.78980504721403,
+          "queue_seconds": 22.539881229400635,
+          "render_seconds": 7.195532321929932,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 29.777683874592185,
+          "queue_seconds": 22.560941219329834,
+          "render_seconds": 7.1367480754852295,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 30.085622550919652,
+      "throughput_success_jobs_per_second": 0.2659077433568167,
+      "latency_seconds": {
+        "p50": 15.602335777133703,
+        "p95": 29.78980504721403,
+        "max": 29.78980504721403
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 27.47251100000001,
+      "peak_tree_rss_bytes": 336965632,
+      "peak_process_count": 5,
+      "minimum_available_memory_bytes": 1120251904,
+      "peak_active_workers": 2,
+      "queue_metrics": {
+        "counts": {
+          "ready": 30
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 6.803628389040629,
+        "mean_render_seconds": 7.150473848978678
+      },
+      "interactive_save_seconds": {
+        "count": 108,
+        "p50": 0.057761214673519135,
+        "p95": 0.08937467355281115,
+        "max": 0.18166204169392586,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 1,
+      "pages_per_document": 15,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 5.862664929591119,
+          "queue_seconds": 0.008852481842041016,
+          "render_seconds": 5.738215208053589,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 5.964286018162966,
+      "throughput_success_jobs_per_second": 0.16766466211625541,
+      "latency_seconds": {
+        "p50": 5.862664929591119,
+        "p95": 5.862664929591119,
+        "max": 5.862664929591119
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 5.363368000000008,
+      "peak_tree_rss_bytes": 281337856,
+      "peak_process_count": 3,
+      "minimum_available_memory_bytes": 1122557952,
+      "peak_active_workers": 1,
+      "queue_metrics": {
+        "counts": {
+          "ready": 31
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 6.584442069453578,
+        "mean_render_seconds": 7.104917118626256
+      },
+      "interactive_save_seconds": {
+        "count": 25,
+        "p50": 0.03524427488446236,
+        "p95": 0.05735289305448532,
+        "max": 0.06179547309875488,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 2,
+      "pages_per_document": 15,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 12.616533515043557,
+          "queue_seconds": 0.005334138870239258,
+          "render_seconds": 12.501515865325928,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 12.602287172339857,
+          "queue_seconds": 0.011559724807739258,
+          "render_seconds": 12.554898738861084,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 12.718403603881598,
+      "throughput_success_jobs_per_second": 0.15725244003025737,
+      "latency_seconds": {
+        "p50": 12.602287172339857,
+        "p95": 12.616533515043557,
+        "max": 12.616533515043557
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 11.064973000000009,
+      "peak_tree_rss_bytes": 481714176,
+      "peak_process_count": 5,
+      "minimum_available_memory_bytes": 958816256,
+      "peak_active_workers": 2,
+      "queue_metrics": {
+        "counts": {
+          "ready": 33
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 6.185896909598148,
+        "mean_render_seconds": 7.433601372169726
+      },
+      "interactive_save_seconds": {
+        "count": 46,
+        "p50": 0.055626644752919674,
+        "p95": 0.1500523816794157,
+        "max": 0.1540954802185297,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 4,
+      "pages_per_document": 15,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 11.739371532574296,
+          "queue_seconds": 0.006774425506591797,
+          "render_seconds": 11.612797737121582,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 11.83196270186454,
+          "queue_seconds": 0.017197847366333008,
+          "render_seconds": 11.775121212005615,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 24.810231705196202,
+          "queue_seconds": 11.610055923461914,
+          "render_seconds": 13.082125902175903,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 24.884350230917335,
+          "queue_seconds": 11.766840934753418,
+          "render_seconds": 13.005260229110718,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 25.04523546155542,
+      "throughput_success_jobs_per_second": 0.1597110159391403,
+      "latency_seconds": {
+        "p50": 11.83196270186454,
+        "p95": 24.884350230917335,
+        "max": 24.884350230917335
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 22.020091999999977,
+      "peak_tree_rss_bytes": 474054656,
+      "peak_process_count": 5,
+      "minimum_available_memory_bytes": 940761088,
+      "peak_active_workers": 2,
+      "queue_metrics": {
+        "counts": {
+          "ready": 37
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 6.149607220211545,
+        "mean_render_seconds": 7.967139198973372
+      },
+      "interactive_save_seconds": {
+        "count": 88,
+        "p50": 0.055768245831131935,
+        "p95": 0.16052374802529812,
+        "max": 0.43534164037555456,
+        "failures": []
+      },
+      "acceptance_passed": true
+    },
+    {
+      "concurrent_users": 8,
+      "pages_per_document": 15,
+      "jobs": [
+        {
+          "status": "ready",
+          "elapsed_seconds": 11.917151968926191,
+          "queue_seconds": 0.014105558395385742,
+          "render_seconds": 11.836039066314697,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 12.069858082570136,
+          "queue_seconds": 0.017746925354003906,
+          "render_seconds": 12.006985187530518,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 25.11004365235567,
+          "queue_seconds": 11.811986923217773,
+          "render_seconds": 13.21286392211914,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 25.36076567787677,
+          "queue_seconds": 12.004127740859985,
+          "render_seconds": 13.235839605331421,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 37.27442888356745,
+          "queue_seconds": 25.012510776519775,
+          "render_seconds": 12.157288312911987,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 37.5278770821169,
+          "queue_seconds": 25.22236394882202,
+          "render_seconds": 12.246245861053467,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 50.142553065903485,
+          "queue_seconds": 37.150229930877686,
+          "render_seconds": 12.948107957839966,
+          "error_code": null,
+          "version_id": 1
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 50.34690744802356,
+          "queue_seconds": 37.4485981464386,
+          "render_seconds": 12.810961484909058,
+          "error_code": null,
+          "version_id": 1
+        }
+      ],
+      "elapsed_seconds": 50.604446824640036,
+      "throughput_success_jobs_per_second": 0.15808887364627183,
+      "latency_seconds": {
+        "p50": 25.36076567787677,
+        "p95": 50.34690744802356,
+        "max": 50.34690744802356
+      },
+      "failures": 0,
+      "failure_rate": 0.0,
+      "cpu_seconds": 44.15691400000003,
+      "peak_tree_rss_bytes": 470118400,
+      "peak_process_count": 5,
+      "minimum_available_memory_bytes": 947912704,
+      "peak_active_workers": 2,
+      "queue_metrics": {
+        "counts": {
+          "ready": 45
+        },
+        "worker_limit": 2,
+        "capacity": 32,
+        "mean_queue_seconds": 8.360380824406942,
+        "mean_render_seconds": 8.783077372445
+      },
+      "interactive_save_seconds": {
+        "count": 179,
+        "p50": 0.05594288744032383,
+        "p95": 0.13708948530256748,
+        "max": 0.286547583527863,
+        "failures": []
+      },
+      "acceptance_passed": true
+    }
+  ],
+  "limitations": [
+    "This measures the current host, not a production SLO or a promised user capacity.",
+    "RSS is sampled every 100ms; short peaks can be missed.",
+    "CPU seconds includes the test process and reaped child renderers; external host activity is excluded.",
+    "Interactive save timings exercise the real StudioStore path, excluding HTTP and browser/network overhead."
+  ],
+  "interactive_save_baseline_seconds": {
+    "p50": 0.013105658814311028,
+    "p95": 0.017796638421714306,
+    "max": 0.017796638421714306
+  },
+  "acceptance_targets": {
+    "job_failures": 0,
+    "save_failures": 0,
+    "maximum_active_workers": 2,
+    "loaded_save_p95_seconds": 0.25,
+    "minimum_available_memory_bytes": 167772160
+  },
+  "measured_successful_jobs": 45
+}

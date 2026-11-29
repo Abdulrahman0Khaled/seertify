@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سيرتيفاي | Seertify — رفيقك في مسارك المهني</title>
+<meta name="description" content="سيرتيفاي (Seertify) منصة سعودية بالذكاء الاصطناعي: تبني سيرتك، وترشّح لك الوظائف، وتجهّز خطاب التقديم، وتدلّك على ما تحتاجه للخطوة التالية.">
+<link rel="icon" type="image/svg+xml" href="/static/seertify/app-icon.svg">
+<link rel="stylesheet" href="/static/afq/fonts/tajawal.css">
+<style>
+:root{--paper:#F5F0E4;--ink:#13100E;--accent:#C9FF4E;--coral:#FF5A4E;--ice:#7EF0C9;--amber:#FFD36E}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;overflow-x:clip;position:relative;line-height:1.8}
+a{color:inherit;text-decoration:none}
+.sun{display:none}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.w{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:0 26px}
+
+/* شريط */
+html{background:var(--paper)}
+header{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:2px solid var(--ink)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:82px;gap:20px}
+.brand{display:block;width:148px;height:auto;flex:none}
+nav{display:flex;gap:26px;font-size:14.5px;font-weight:600}
+nav a{border-bottom:2px solid transparent;padding-bottom:3px}
+nav a:hover{border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;white-space:nowrap;border:2px solid var(--ink);border-radius:10px;font-weight:800;font-size:14.5px;background:#fff;box-shadow:4px 4px 0 var(--ink);transition:.15s}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn-dark{background:var(--ink);color:var(--paper);box-shadow:4px 4px 0 var(--coral)}
+.btn-dark:hover{box-shadow:2px 2px 0 var(--coral)}
+
+/* بطل */
+.hero{padding:34px 0 22px;display:grid;grid-template-columns:1.06fr .94fr;gap:44px;align-items:center;position:relative}
+.hero > div:first-child{padding-inline-end:12px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--accent);border:2px solid var(--ink);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:800;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.4deg)}
+h1{font-size:clamp(30px,3.6vw,50px);line-height:1.5;margin:18px 0 16px;font-weight:800;letter-spacing:0;padding-inline-end:6px}
+.hl{position:relative;display:inline-block;padding-inline:4px;background-image:linear-gradient(var(--ice),var(--ice));background-repeat:no-repeat;background-size:100% .26em;background-position:0 .86em}
+.sub{font-size:16.5px;line-height:1.95;max-width:40ch;margin:0 0 22px;color:#241f1a;font-weight:500}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:700}
+.chip{border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;background:#fff}
+
+.shot{position:relative;transform:rotate(1.4deg);margin-left:6px}
+.frame{background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.fbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:2px solid var(--ink);background:var(--paper)}
+.fbar i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink)}
+.fbar span{margin-inline-start:auto;font-size:11.5px;font-weight:800;color:#5b5246}
+.fbody{padding:14px;display:flex;flex-direction:column;gap:9px}
+.row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;border:1.5px solid var(--ink);border-radius:11px;padding:10px;background:var(--paper)}
+.row:nth-child(2){background:#fff}
+.rl{width:34px;height:34px;border:1.5px solid var(--ink);border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--ice)}
+.row b{font-size:13px;display:block}
+.row small{font-size:11px;color:#5b5246}
+.pct{font-size:11.5px;font-weight:800;border:1.5px solid var(--ink);border-radius:999px;padding:2px 8px;background:var(--accent)}
+.sticker{position:absolute;bottom:-30px;left:-30px;background:var(--coral);color:#fff;border:2px solid var(--ink);border-radius:50%;width:78px;height:78px;display:grid;place-items:center;text-align:center;font-size:10.5px;font-weight:800;line-height:1.25;transform:rotate(-9deg);box-shadow:4px 4px 0 var(--ink)}
+
+/* شريط متحرك */
+.marquee{border-block:2px solid var(--ink);background:var(--ink);color:#F5F0E4;overflow:hidden}
+.track{display:flex;gap:44px;padding:12px 0;white-space:nowrap;animation:slide 26s linear infinite;font-weight:800;font-size:14px;color:#F5F0E4!important}
+.track span{color:#F5F0E4!important}
+.track span::after{content:"✦";margin-inline-start:44px;color:var(--accent)}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
+
+/* أقسام */
+section{padding:70px 0;scroll-margin-top:96px}
+.head{display:block;margin-bottom:26px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.head h2{font-size:clamp(24px,3vw,38px);margin:0;letter-spacing:0;line-height:1.45}
+.head p{margin:8px 0 0;max-width:60ch;font-size:14.5px;color:#4a443b;text-align:right}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{border:2px solid var(--ink);border-radius:16px;background:#fff;overflow:hidden;box-shadow:6px 6px 0 var(--ink);transition:.18s}
+.card:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.card .top{height:92px;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:800;font-size:32px;letter-spacing:0}
+.c1 .top{background:var(--accent)}.c2 .top{background:var(--ice)}.c3 .top{background:var(--coral);color:#fff}
+.card .body{padding:18px}
+.card h3{margin:0 0 8px;font-size:19px;letter-spacing:0}
+.card p{margin:0 0 14px;font-size:13.8px;line-height:1.85;color:#4a443b}
+.card ul{list-style:none;margin:0;padding:0;font-size:13px;color:#3b352e}
+.card li{padding:6px 0;border-top:1.5px dashed rgba(19,16,14,.18)}
+.card li::before{content:"✓";font-weight:800;color:var(--ink);margin-left:8px}
+
+/* رحلة */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.step{border:2px solid var(--ink);border-radius:14px;padding:18px 16px;background:#fff;box-shadow:4px 4px 0 var(--ink)}
+.step b{display:inline-block;background:var(--ink);color:var(--paper);font-size:11px;padding:2px 9px;border-radius:999px;margin-bottom:10px;letter-spacing:1px}
+.step h4{margin:0 0 6px;font-size:15px}
+.step p{margin:0;font-size:12.5px;color:#4a443b;line-height:1.7}
+
+/* لماذا */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rule{border:2px solid var(--ink);border-radius:14px;padding:20px;background:#fff;box-shadow:5px 5px 0 var(--ink);display:flex;gap:14px}
+.rule .k{font-size:30px;font-weight:800;line-height:1;color:var(--ink);opacity:.25}
+.rule b{display:block;font-size:15.5px;margin-bottom:4px}
+.rule span{font-size:13px;color:#4a443b;line-height:1.75}
+
+/* أسئلة */
+details{border:2px solid var(--ink);border-radius:12px;padding:14px 18px;margin-bottom:10px;background:#fff;box-shadow:4px 4px 0 var(--ink)}
+summary{cursor:pointer;font-weight:800;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-weight:800;color:var(--ink)}
+details[open] summary::after{content:"−"}
+details p{margin:12px 0 0;font-size:14px;color:#4a443b}
+
+/* ختام */
+.final{border:2px solid var(--ink);border-radius:20px;background:var(--accent);padding:46px 30px;text-align:center;box-shadow:8px 8px 0 var(--ink)}
+.final h2{font-size:clamp(24px,3.2vw,40px);margin:0 0 10px;letter-spacing:0}
+.final p{max-width:48ch;margin:0 auto 22px;color:#2b2721}
+footer{border-top:2px solid var(--ink);margin-top:40px;padding:22px 0 40px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13px;color:#4a443b}
+
+/* حركة */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
+.rv.in{opacity:1;transform:none}
+
+@media(max-width:1000px){
+  .hero{grid-template-columns:1fr;gap:34px;padding:28px 0 18px}
+  .hero > div:first-child{padding-inline-end:0}
+  .grid3{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .why{grid-template-columns:1fr}
+  nav{display:none}
+  .shot{transform:rotate(.8deg);max-width:520px;margin-inline:auto}
+}
+@media(max-width:560px){
+  .mk{background-size:100% .46em;background-position:0 48%}
+  .steps{grid-template-columns:1fr}
+  section{padding:44px 0}
+  .bar{height:70px;gap:10px}
+  .brand{width:118px}
+  .btn{padding:10px 16px;font-size:13px;white-space:nowrap}
+  h1{font-size:clamp(27px,8.6vw,36px);line-height:1.42;margin:14px 0 12px}
+  .pill{font-size:10.5px;padding:5px 11px;box-shadow:2px 2px 0 var(--ink)}
+  .sub{font-size:14.5px;line-height:1.9;max-width:none}
+  .cta-row{gap:10px}
+  .chips{font-size:11.5px}
+  .sticker{width:64px;height:64px;font-size:9px;bottom:-22px;left:-14px}
+  .frame{box-shadow:6px 6px 0 var(--ink)}
+  .head h2{font-size:clamp(21px,6vw,28px)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+.tape-wrap{position:relative;display:block;margin:8px 0 14px}
+
+.tape path{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.6s cubic-bezier(.22,.61,.36,1) forwards}
+}
+.tape-wrap h1{position:relative;margin:0}
+.hl{background-image:linear-gradient(var(--ice),var(--ice));background-repeat:no-repeat;background-size:100% .26em;background-position:0 .86em;padding-inline:4px}
+
+/* المتر يلتف حول الكلمة: خلفي ثم أمامي */
+
+
+
+
+/* خط الهايلايت خلف الكلمة */
+.mk{position:relative;display:inline-block;padding-inline:5px;background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-size:100% .52em;background-position:0 46%}
+
+.head p+p{margin-top:10px}
+
+@media (max-width:860px){.why{grid-template-columns:1fr}}
+.head p:first-of-type{max-width:78ch}
+</style>
+</head>
+<body>
+<div style="position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none"><div class="sun"></div></div>
+<div class="grain"></div>
+
+<header><div class="w bar">
+  <img class="brand" src="/static/seertify/primary.svg" width="148" height="52" alt="سيرتيفاي | Seertify">
+  <nav><a href="#services">الخدمات</a><a href="#journey">كيف تعمل</a><a href="#why">لماذا سيرتيفاي</a><a href="#faq">الأسئلة الشائعة</a></nav>
+  <a class="btn btn-dark" href="/?app=1">ابدأ مجانًا</a>
+</div></header>
+
+<main class="w">
+  <section class="hero">
+    <div>
+      <span class="pill">وفق معايير سوق العمل السعودي</span>
+      <div class="tape-wrap">
+        <h1>مسارك المهني، <span class="mk">بذكاء.</span></h1>
+      </div>
+      <p class="sub">من تحسين سيرتك الذاتية واكتشاف الفرص المناسبة، إلى تطوير مهاراتك والتخطيط لخطوتك القادمة. سيرتيفاي تساعدك على الاستفادة من الذكاء الاصطناعي في كل مرحلة من رحلتك المهنية.</p>
+      <div class="cta-row">
+        <a class="btn btn-dark" href="/?app=1">ابدأ مجانًا</a>
+        <a class="btn" href="#journey">اكتشف كيف تعمل</a>
+      </div>
+      <div class="chips"><span class="chip">مجاني للبدء</span><span class="chip">وظائف من مصادر متعددة</span><span class="chip">التقديم بقرارك</span></div>
+    </div>
+
+    <div class="shot">
+      <div class="sticker">مجاني<br>للبدء</div>
+      <div class="frame">
+        <div class="fbar"><i></i><i></i><i></i><span>وظائف مرشّحة لك</span></div>
+        <div class="fbody">
+          <div class="row"><span class="rl">S</span><div><b>DevOps Engineer</b><small>Soum · الرياض</small></div><span class="pct">مناسب</span></div>
+          <div class="row"><span class="rl">L</span><div><b>Senior DevOps</b><small>Lucidya · الرياض</small></div><span class="pct">مناسب</span></div>
+          <div class="row"><span class="rl">A</span><div><b>Platform Engineer</b><small>Astek · جدة</small></div><span class="pct">قريب</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="marquee"><div class="track" style="color:#F5F0E4">
+  <span>سيرة مخصّصة لكل وظيفة</span><span>اعرف لماذا رُشّحت لك الوظيفة</span><span>طلباتك وتذكيراتك في مكان واحد</span><span>مهارات وشهادات تدعم خطوتك</span>
+  <span>سيرة مخصّصة لكل وظيفة</span><span>اعرف لماذا رُشّحت لك الوظيفة</span><span>طلباتك وتذكيراتك في مكان واحد</span><span>مهارات وشهادات تدعم خطوتك</span>
+</div></div>
+
+<main class="w">
+  <!-- الخدمات -->
+  <section id="services">
+    <div class="head rv"><h2>سيرتك، فرصك، وخطوتك التالية</h2><p>أنشئ سيرتك أو حسّنها، اكتشف فرصًا مناسبة، وتابع تقديماتك. ثم تعرّف على ما يستحق التطوير في مسارك المهني.</p></div>
+    <div class="grid3">
+      <article class="card c1 rv"><div class="top"><span>01</span><span>✦</span></div><div class="body">
+        <h3>السيرة الذاتية</h3><p>أنشئ سيرتك من الصفر أو حسّن سيرتك الحالية، ثم خصّصها لتُبرز خبراتك المناسبة للوظيفة التي تستهدفها.</p>
+        <ul><li>استخراج خبراتك مع مراجعتها قبل الاعتماد</li><li>فحص توافق السيرة مع أنظمة الفرز (ATS)</li><li>سيرة مخصّصة وخطاب تقديم لكل وظيفة</li><li>تصدير PDF والاحتفاظ بإصدارات سيرتك</li></ul>
+      </div></article>
+      <article class="card c2 rv"><div class="top"><span>02</span><span>✦</span></div><div class="body">
+        <h3>البحث والتقديم</h3><p>نرشّح فرصًا من مصادر متعددة بحسب خبراتك، ونوضح أسباب ملاءمتها وما يمكنك تحسينه قبل التقديم.</p>
+        <ul><li>وظائف من مصادر متعددة وفلاتر للبحث</li><li>تقييم الملاءمة مع شرح الأسباب</li><li>قارن بين وظيفتين قبل التقديم</li><li>تتبّع طلباتك وتذكيرات المتابعة</li><li>تنبيهات وظائف يومية</li></ul>
+      </div></article>
+      <article class="card c3 rv"><div class="top"><span>03</span><span>✦</span></div><div class="body">
+        <h3>المهارات والتطور المهني</h3><p>اكتشف المهارات التي تقرّبك من هدفك، والشهادات والبرامج التي يمكن أن تساعدك على تطويرها.</p>
+        <ul><li>تحليل فجوات المهارات</li><li>اقتراح شهادات وبرامج مناسبة</li><li>مؤشرات سوق العمل والرواتب</li><li>مساعد مهني ذكي يجيب عن أسئلتك</li></ul>
+      </div></article>
+    </div>
+  </section>
+
+  <!-- الرحلة -->
+  <section id="journey">
+    <div class="head rv"><h2>كيف تبدأ مع سيرتيفاي؟</h2><p>خمس خطوات، من تجهيز سيرتك إلى متابعة طلباتك.</p></div>
+    <div class="steps">
+      <div class="step rv"><b>01</b><h4>ابدأ بسيرتك</h4><p>ارفع سيرتك بصيغة PDF أو Word، أو ابدأ بإنشاء سيرة جديدة.</p></div>
+      <div class="step rv"><b>02</b><h4>راجع معلوماتك</h4><p>راجع المعلومات المستخرجة، وصحّح ما يحتاج إلى تعديل قبل اعتمادها.</p></div>
+      <div class="step rv"><b>03</b><h4>حدّد هدفك</h4><p>اختر المسمّى الوظيفي والمدينة والحد الأدنى للراتب.</p></div>
+      <div class="step rv"><b>04</b><h4>اكتشف فرصك</h4><p>تصفّح فرصًا تُحدّث يوميًا، مع توضيح سبب ترشيح كل وظيفة.</p></div>
+      <div class="step rv"><b>05</b><h4>قدّم وتابع</h4><p>خصّص سيرتك وخطاب التقديم، ثم تابع طلباتك وتذكيراتها.</p></div>
+    </div>
+  </section>
+
+  <!-- لماذا -->
+  <section id="why">
+    <div class="head rv"><h2>تقنية تفهم احتياجاتك، وتدعم قراراتك.</h2><p>صممنا سيرتيفاي لتساعدك على الاستفادة من الذكاء الاصطناعي في رحلتك المهنية. من فهم خبراتك وتحسين سيرتك الذاتية، إلى اكتشاف الفرص المناسبة وتحديد المهارات التي تحتاج إلى تطويرها.</p><p>نؤمن أن التقنية تكون أكثر فائدة عندما تعمل لصالحك، وتمنحك المعلومات والأدوات التي تحتاجها لاتخاذ قرارات أفضل، دون أن تتخذها نيابةً عنك.</p></div>
+    <div class="why">
+      <div class="rule rv"><span class="k">١</span><div><b>خبرتك، بصياغة أقوى</b><span>لا نضيف مؤهلات أو تجارب لم تقدّمها.</span></div></div>
+      <div class="rule rv"><span class="k">٢</span><div><b>التقديم بقرارك</b><span>نساعدك في تجهيز الملفات وتعبئة الحقول، وتراجع الطلب وترسله بنفسك.</span></div></div>
+      
+      <div class="rule rv"><span class="k">٣</span><div><b>بياناتك ليست للبيع</b><span>لا نبيعها ولا نرسلها إلى جهات التوظيف دون موافقتك.</span></div></div>
+    </div>
+  </section>
+
+  <!-- أسئلة -->
+  <section id="faq">
+    <div class="head rv"><h2>أسئلة شائعة</h2><p>إجابات عن أهم ما تريد معرفته قبل البداية.</p></div>
+    <details class="rv"><summary>هل أحتاج إلى حساب لاستخدام سيرتيفاي؟</summary><p>يمكنك التعرّف على خدمات سيرتيفاي دون تسجيل. تحتاج إلى حساب عند رفع سيرتك واستخدام الأدوات.</p></details>
+    <details class="rv"><summary>هل يتقدّم سيرتيفاي للوظائف نيابةً عني؟</summary><p>لا. نساعدك في تجهيز السيرة وخطاب التقديم وتعبئة الحقول، لكن مراجعة الطلب وإرساله قرارك.</p></details>
+    <details class="rv"><summary>من أين تأتي الوظائف؟</summary><p>من مصادر توظيف متعددة. نجمع الإعلانات دوريًا، ونزيل المكرر منها، ونوضح مصدر كل إعلان.</p></details>
+    <details class="rv"><summary>كيف يتعامل سيرتيفاي مع بياناتي؟</summary><p>نستخدم بياناتك لتحليل السيرة وترشيح الوظائف وإعداد المسودات وفق سياسة الخصوصية. لا نبيعها ولا نرسلها إلى جهات التوظيف دون موافقتك.</p></details>
+    <details class="rv"><summary>هل يمكنني البدء مجانًا؟</summary><p>نعم، يمكنك البدء بالخدمات الأساسية مجانًا. وتتوفر ميزات إضافية اختيارية بحسب الخطة المتاحة.</p></details>
+  </section>
+
+  <!-- ختام -->
+  <section>
+    <div class="final rv">
+      <h2>ابدأ بسيرتك، واكتشف فرصك</h2>
+      <p>ارفع سيرتك أو أنشئ واحدة جديدة، ثم اكتشف الوظائف الأقرب إلى خبراتك وجهّز تقديمك.</p>
+      <a class="btn btn-dark" href="/?app=1">ابدأ مجانًا</a>
+    </div>
+  </section>
+</main>
+
+<footer class="w">
+  <span>سيرتيفاي © 2026 — منصة سعودية لمسارك المهني</span>
+  <span><a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الاستخدام</a></span>
+</footer>
+
+<script>
+(function(){
+  var els=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}})},{threshold:.12,rootMargin:'0px 0px -30px 0px'});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+/* أفق — الهوية المعتمدة: ورق كريمي + حبر داكن + ليمون */
+:root{
+  --afq-bg:#F5F0E4;
+  --afq-bg-soft:#EFE9DA;
+  --afq-surface:#FFFFFF;
+  --afq-surface-2:#FBF7EC;
+  --afq-text:#13100E;
+  --afq-text-dim:#3B352E;
+  --afq-text-mute:#6B6255;
+  --afq-lime:#C9FF4E;
+  --afq-coral:#FF5A4E;
+  --afq-mint:#7EF0C9;
+  --afq-amber:#FFD36E;
+  --afq-ink:#13100E;
+
+  --afq-radius:14px;
+  --afq-radius-sm:10px;
+  --afq-gap:18px;
+  --afq-max:1240px;
+  --afq-rail:76px;
+  --afq-rail-open:236px;
+
+  --afq-grad-main:linear-gradient(135deg,#C9FF4E,#9BE83A);
+  --afq-grad-aurora:linear-gradient(120deg,#FFD36E,#FF8A5B 45%,#FF5A4E 80%);
+  --afq-glass:rgba(255,255,255,.85);
+  --afq-glass-line:rgba(19,16,14,.14);
+
+  --afq-font-ui:"Tajawal","Segoe UI",system-ui,sans-serif;
+  --afq-font-display:"Tajawal",system-ui,sans-serif;
+
+  --afq-shadow:6px 6px 0 #13100E;
+  --afq-shadow-soft:3px 3px 0 rgba(19,16,14,.9);
+  --afq-ease:cubic-bezier(.22,.61,.36,1);
+}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}

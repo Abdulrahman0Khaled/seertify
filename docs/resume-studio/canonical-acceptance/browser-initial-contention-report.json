@@ -1,0 +1,139 @@
+{
+  "started_at": "2026-11-04T11:50:49.154Z",
+  "fixture": "synthetic only",
+  "browsers": [
+    {
+      "engine": "chromium",
+      "name": "desktop",
+      "version": "153.0.8010.12",
+      "status": "passed",
+      "viewport": {
+        "width": 1536,
+        "height": 1000
+      },
+      "device_pixel_ratio": 1,
+      "touch": false,
+      "canonical_page_hashes": [
+        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+      ],
+      "duration_ms": 150787,
+      "errors": []
+    },
+    {
+      "engine": "firefox",
+      "name": "desktop",
+      "version": "157.0",
+      "status": "passed",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "device_pixel_ratio": 1,
+      "touch": false,
+      "canonical_page_hashes": [
+        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+      ],
+      "duration_ms": 19442,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "name": "desktop",
+      "version": "27.2",
+      "status": "passed",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "device_pixel_ratio": 2,
+      "touch": false,
+      "canonical_page_hashes": [
+        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+      ],
+      "duration_ms": 28276,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "name": "mobile",
+      "version": "153.0.8010.12",
+      "status": "passed",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "device_pixel_ratio": 3,
+      "touch": true,
+      "canonical_page_hashes": [
+        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+      ],
+      "duration_ms": 23570,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "name": "tablet",
+      "version": "27.2",
+      "status": "passed",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "device_pixel_ratio": 2,
+      "touch": true,
+      "canonical_page_hashes": [
+        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+      ],
+      "duration_ms": 68179,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "name": "landscape",
+      "version": "153.0.8010.12",
+      "status": "passed",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "device_pixel_ratio": 2,
+      "touch": true,
+      "canonical_page_hashes": [
+        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
+      ],
+      "duration_ms": 36589,
+      "errors": []
+    }
+  ],
+  "checks": [
+    "Arabic/mixed and English canonical pages stable across engines, viewport, DPR and orientation",
+    "Exact decoded pixel equality of approved page images and PDF raster; PDF text selectable",
+    "Rapid Arabic typing invalidates approval and converges to latest revision; stale render submission rejected"
+  ],
+  "limitations": [
+    "Viewport emulation is not a physical iOS/Android device test."
+  ],
+  "pixel_validation": {
+    "pdf_pages_equal_approved_png": [
+      true
+    ],
+    "searchable": true,
+    "text_characters": 291
+  },
+  "browser_pixel_validation": {
+    "browser_decoded_equal_approved": {
+      "webkit-tablet-decoded-page.png": true,
+      "chromium-landscape-decoded-page.png": true,
+      "webkit-desktop-decoded-page.png": true,
+      "chromium-desktop-decoded-page.png": true,
+      "firefox-desktop-decoded-page.png": true,
+      "chromium-mobile-decoded-page.png": true
+    },
+    "joined_png_equal_pages": [
+      true
+    ]
+  },
+  "status": "passed",
+  "finished_at": "2026-11-04T12:00:40.966Z",
+  "timing_context": "Concurrent independent verification workloads on the same host; timing excluded from production capacity evidence. Functional and pixel assertions completed."
+}

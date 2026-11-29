@@ -1,0 +1,720 @@
+{
+  "status": "passed",
+  "engine_version": "49a3f8da4ab08204a7df4e18ca1eb4555ac8fe14643942ff58390ec585e00f52",
+  "synthetic_only": true,
+  "cases": [
+    {
+      "template": "ats-classic",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "f991a052b785283842c6f1dcc3e846c6e62bc891920754614dd0e12066536392",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-ats-classic",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17104,
+      "png_bytes": 71204,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 60.089896
+    },
+    {
+      "template": "executive",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "20d6f71847e8c1744924b1cf914f07b51641f6c06f8bf7507eb07bdf195d82bf",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-executive",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 15944,
+      "png_bytes": 72452,
+      "font_warnings": [
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server.",
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server."
+      ],
+      "embedded_fonts": 2,
+      "seconds": 31.88271
+    },
+    {
+      "template": "modern-columns",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "89bf63d57c2f1c1d56fa6b7d81d0e9dda6903954b12b282dff4f8cf59bfbdf67",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-modern-columns",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17288,
+      "png_bytes": 71726,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 13.015497
+    },
+    {
+      "template": "consulting",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "9d8e36d919e6bf1bb323368eb7b63b3afb4736a3a4bcd54f03b3178c03fa4688",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-consulting",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17225,
+      "png_bytes": 64901,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 6.768936
+    },
+    {
+      "template": "technology",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "c1d89aebbf2d8c901c080592478a111d63f9cac221ad62774fbe60d0cff4ec60",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-technology",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17271,
+      "png_bytes": 70687,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 5.197879
+    },
+    {
+      "template": "engineering",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "c902e82bb5de7423f79db78cd58d0e1d299b8fa697ed39c2af03b6341c0d2f77",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-engineering",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17269,
+      "png_bytes": 70022,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 3.753936
+    },
+    {
+      "template": "academic",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "298a11cb7d72f70d6943ffec2840bd3a82ff2637e8c8fbbe1934c7629c42727c",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-academic",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17352,
+      "png_bytes": 75937,
+      "font_warnings": [
+        "Font 'Times New Roman' resolved to 'Liberation Serif' on the rendering server.",
+        "Font 'Times New Roman' resolved to 'Liberation Serif' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 3.678825
+    },
+    {
+      "template": "research",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "b30e66e8f9e6dbe656e949fe1e51962c82d4dacd8842bedbda7f2815488d9a23",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-research",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 15842,
+      "png_bytes": 63883,
+      "font_warnings": [
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server.",
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server."
+      ],
+      "embedded_fonts": 2,
+      "seconds": 4.118823
+    },
+    {
+      "template": "creative",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "7494aeddaa984035a1dcd341af4a182f9f73077c067215f064c362c9327f0190",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-creative",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17249,
+      "png_bytes": 74004,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 4.981438
+    },
+    {
+      "template": "editorial",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "2ffbe13b5ab600dab4cf6beef16550f3d383ee16034360adeabfd42cad5dc5c9",
+      "pages": 2,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-editorial",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 16232,
+      "png_bytes": 81600,
+      "font_warnings": [
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server.",
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server."
+      ],
+      "embedded_fonts": 2,
+      "seconds": 6.092667
+    },
+    {
+      "template": "luxury",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "1f011d98190a22af98c159e4b242d7273ff86a5f0b6542b05ccb66dc7796f488",
+      "pages": 2,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-luxury",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 16189,
+      "png_bytes": 72666,
+      "font_warnings": [
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server.",
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server."
+      ],
+      "embedded_fonts": 2,
+      "seconds": 3.440786
+    },
+    {
+      "template": "traditional",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "e6f49569176110007e9dd1dc00513d443b09dacdcf540e83a25d22fc78529cfd",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-traditional",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17404,
+      "png_bytes": 68933,
+      "font_warnings": [
+        "Font 'Times New Roman' resolved to 'Liberation Serif' on the rendering server.",
+        "Font 'Times New Roman' resolved to 'Liberation Serif' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.877494
+    },
+    {
+      "template": "contemporary",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "ae12ea5ffbb9f45809bf245e1248f824e65b5c5e5951ae3476f4e69210723aac",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-contemporary",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17266,
+      "png_bytes": 71500,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 2.800942
+    },
+    {
+      "template": "compact",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "62bace08810fdb8671161b7dc61829ab1e282216c696aadd709feef76768c520",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-compact",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17184,
+      "png_bytes": 57978,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.740852
+    },
+    {
+      "template": "balanced",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "e26fa0f65ec7f39f16dc1a1f237dbadc4ed3528f4bcdd6898d949b73fa320e81",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-balanced",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17253,
+      "png_bytes": 70300,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.672009
+    },
+    {
+      "template": "arabic-professional",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "519c0418d577fdbafc6b0395f3d92a3cb57b28393482be087e84e49338b01450",
+      "pages": 2,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-arabic-professional",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 16153,
+      "png_bytes": 84747,
+      "font_warnings": [],
+      "embedded_fonts": 2,
+      "seconds": 1.73915
+    },
+    {
+      "template": "bilingual",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "edf10d9880f42d6721896005bd99fc3a7570627f0793d365b923554d33299a54",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-bilingual",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 16074,
+      "png_bytes": 71416,
+      "font_warnings": [],
+      "embedded_fonts": 2,
+      "seconds": 2.94275
+    },
+    {
+      "template": "portfolio",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "da4818db1d69dbf010545644121ce9d8bf37de997b107a8aeb249b678f119e04",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-portfolio",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17273,
+      "png_bytes": 73174,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 2.183887
+    },
+    {
+      "template": "graduate",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "b30dedeac10c69789a706d0674172d7be9ff9d70968f8a58d23e342ad6f298dc",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-graduate",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 17176,
+      "png_bytes": 72838,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.664219
+    },
+    {
+      "template": "leadership",
+      "language": "ar",
+      "status": "passed",
+      "artifact_id": "5bbbcf3baa5d1c6f9b93fbc625351f0bdd7c93cbc665be5e98aeb73406000d94",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/ar-leadership",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 15994,
+      "png_bytes": 70822,
+      "font_warnings": [
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server.",
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server."
+      ],
+      "embedded_fonts": 2,
+      "seconds": 1.560447
+    },
+    {
+      "template": "ats-classic",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "1f3a95ed964e5b92c79d85306c951f97d7a9a84c6b76b75972d44bf7f2db15ed",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-ats-classic",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12614,
+      "png_bytes": 80531,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.55578
+    },
+    {
+      "template": "executive",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "1aeab167b33e744918cfb363816bdbc78e3f0f9980721546acc33da44ca18de1",
+      "pages": 2,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-executive",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 11449,
+      "png_bytes": 84891,
+      "font_warnings": [
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server.",
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server."
+      ],
+      "embedded_fonts": 2,
+      "seconds": 1.643673
+    },
+    {
+      "template": "modern-columns",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "755b9426c14e5384fd744e88e65310e58bb42fba5684c2067492a6ecbd967e47",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-modern-columns",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12773,
+      "png_bytes": 83438,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.561948
+    },
+    {
+      "template": "consulting",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "1822333c32eaa054af5bfe6a7066a8b491cd9e5a9fc905710291143139f04a3f",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-consulting",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12699,
+      "png_bytes": 73296,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.620646
+    },
+    {
+      "template": "technology",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "28b1a60d0c6ef4ec70983ef654447ded6c907adbceb3e0c7326e2f02468c8463",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-technology",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12750,
+      "png_bytes": 79944,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 2.410602
+    },
+    {
+      "template": "engineering",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "a97c3f1f85c8ba5947e2159607d9e67f86caf9a3d47e5974e15594e10dc2ad4a",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-engineering",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12779,
+      "png_bytes": 78929,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 5.247706
+    },
+    {
+      "template": "academic",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "6885be403a78249e1d1f3e327d5d23dda5a3afc1a2746096cbe4d5a68d585a37",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-academic",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 13052,
+      "png_bytes": 78020,
+      "font_warnings": [
+        "Font 'Times New Roman' resolved to 'Liberation Serif' on the rendering server.",
+        "Font 'Times New Roman' resolved to 'Liberation Serif' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.616557
+    },
+    {
+      "template": "research",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "9b49ea6daf01a8d78343745854d7c3af0a3118f1168beb9d698364f700f87ae8",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-research",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 11079,
+      "png_bytes": 70128,
+      "font_warnings": [
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server.",
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server."
+      ],
+      "embedded_fonts": 2,
+      "seconds": 2.065016
+    },
+    {
+      "template": "creative",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "9ea99a1f71c3c47cf6b114012ca5d0f82a9ed795f1ac50e54a2b68355a6c13f9",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-creative",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12701,
+      "png_bytes": 85788,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.994554
+    },
+    {
+      "template": "editorial",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "423fb5d66580b1816c49e4fc8af812943167c07064437fdafc48e89677c5655f",
+      "pages": 2,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-editorial",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 11428,
+      "png_bytes": 91739,
+      "font_warnings": [
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server.",
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server."
+      ],
+      "embedded_fonts": 2,
+      "seconds": 1.614043
+    },
+    {
+      "template": "luxury",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "7ec21b09a4f36c23593eee78389cb02bd573b0965af646d333cf97cfd8264346",
+      "pages": 2,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-luxury",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 11409,
+      "png_bytes": 79465,
+      "font_warnings": [
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server.",
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server."
+      ],
+      "embedded_fonts": 2,
+      "seconds": 1.928767
+    },
+    {
+      "template": "traditional",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "6951c8dfde1d5afb271c15ad8ccac5c84b344672812586239f46b7db332540b9",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-traditional",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 13096,
+      "png_bytes": 72748,
+      "font_warnings": [
+        "Font 'Times New Roman' resolved to 'Liberation Serif' on the rendering server.",
+        "Font 'Times New Roman' resolved to 'Liberation Serif' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 2.445621
+    },
+    {
+      "template": "contemporary",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "3682420f837081ff25584ae241cfc797b354230820c4ebccc2a601ce63f8f400",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-contemporary",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12757,
+      "png_bytes": 83936,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.736158
+    },
+    {
+      "template": "compact",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "4229427209547508d91125eea0e700ec052986b3bbfe90745c02415a2183a720",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-compact",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12699,
+      "png_bytes": 68180,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.53753
+    },
+    {
+      "template": "balanced",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "c6c64fa859802af6b6561395913c61b58924e8be7bd8942c2842a81a6caf00b5",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-balanced",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12769,
+      "png_bytes": 82633,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.590895
+    },
+    {
+      "template": "arabic-professional",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "d7aabc9ea40af6fe8f0312be522de70f5f4f19ded57c3355e3e99a83af9f96a4",
+      "pages": 2,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-arabic-professional",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 11371,
+      "png_bytes": 90724,
+      "font_warnings": [],
+      "embedded_fonts": 2,
+      "seconds": 1.631398
+    },
+    {
+      "template": "bilingual",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "77bc71e3592250277cae71601310a91f991c3ada9d59ecf2186ad6ff3a9c8aef",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-bilingual",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 11282,
+      "png_bytes": 79510,
+      "font_warnings": [],
+      "embedded_fonts": 2,
+      "seconds": 1.484176
+    },
+    {
+      "template": "portfolio",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "49f1773492c6248f04e44980181240e1ad53c1dab297c12d7279b483d3f68a7f",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-portfolio",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12764,
+      "png_bytes": 87516,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.621092
+    },
+    {
+      "template": "graduate",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "e3720bd16227faf64bf918de1799ee77d404e3594cb432a3525c925164449e01",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-graduate",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 12684,
+      "png_bytes": 83441,
+      "font_warnings": [
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server.",
+        "Font 'Arial' resolved to 'Liberation Sans' on the rendering server."
+      ],
+      "embedded_fonts": 3,
+      "seconds": 1.537957
+    },
+    {
+      "template": "leadership",
+      "language": "en",
+      "status": "passed",
+      "artifact_id": "c2cc207e54c4924dcea136048a3e6a8a5b71837733cc4c2eaccb0d1af57409cf",
+      "pages": 1,
+      "artifact_dir": ".runtime/canonical-template-matrix/1793793560737115452/en-leadership",
+      "text_layer": true,
+      "exact_page_pixels": true,
+      "pdf_bytes": 11198,
+      "png_bytes": 80921,
+      "font_warnings": [
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server.",
+        "Font 'Georgia' resolved to 'Noto Serif' on the rendering server."
+      ],
+      "embedded_fonts": 2,
+      "seconds": 1.866223
+    }
+  ],
+  "passed": 40,
+  "failed": 0,
+  "total_seconds": 200.004781,
+  "artifacts": ".runtime/canonical-template-matrix/1793793560737115452",
+  "validation": "Searchable PDF text preservation, embedded fonts, fixed page geometry, PNG page/combined exact decoded pixel identity; no browser screenshot comparison in this matrix."
+}

@@ -1,0 +1,10 @@
+Welcome to Seertify, {{name}}
+
+Your account is ready. Upload your CV for an instant review, then browse the roles matched to your profile.
+
+Open my CV
+
+If you did not create this account, ignore this email.
+
+—
+Seertify · qutb.dev

@@ -1,0 +1,10 @@
+We received your request
+
+We got your message “{{subject}}”. We'll review it and reply to this address.
+
+Your ticket: {{ticket}}
+
+This is an automatic confirmation; it does not promise a specific outcome.
+
+—
+Seertify · qutb.dev

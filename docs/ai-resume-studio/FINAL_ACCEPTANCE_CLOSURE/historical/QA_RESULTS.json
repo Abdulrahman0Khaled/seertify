@@ -1,0 +1,42 @@
+{
+  "full_python": {
+    "tests": 1147,
+    "skipped": 3,
+    "result": "passed",
+    "log": ".runtime/ai-resume-studio-verification/python-regression-sequential.log",
+    "passed": 1144
+  },
+  "focused_python": {
+    "tests": 52,
+    "result": "passed",
+    "log": ".runtime/ai-resume-studio-verification/python-focused-final.log"
+  },
+  "matrix": {
+    "pdf": 40,
+    "docx": 40,
+    "result": "passed_after_rtl_fix"
+  },
+  "guided_browser": {
+    "checks": 16,
+    "result": "passed"
+  },
+  "live_ai": {
+    "result": "failed",
+    "code": "BUILDER_AI_UNAVAILABLE",
+    "usage_cost_known": false,
+    "note": "charged is the service reservation flag, not proof of an actual billed amount"
+  },
+  "production_deployed": false,
+  "compatibility_browsers": {
+    "legacy_library": "passed",
+    "visual_editor": "passed"
+  },
+  "builder_final": {
+    "tests": 16,
+    "result": "passed"
+  },
+  "provider_registration_regression": {
+    "result": "passed_pre_network",
+    "note": "Task output limit and authorized contact-field scope registered; no successful live completion asserted"
+  }
+}

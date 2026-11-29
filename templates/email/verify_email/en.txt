@@ -1,0 +1,12 @@
+Confirm your email
+
+Use this code to verify your address. It expires in 15 minutes.
+
+Code: {{code}}
+
+Enter the code on the verification page.
+
+Didn't request this? Ignore it — nothing changes.
+
+—
+Seertify · qutb.dev

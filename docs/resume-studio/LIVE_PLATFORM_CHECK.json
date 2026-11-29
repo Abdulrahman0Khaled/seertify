@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "started_at": "2026-10-19T18:47:44.456308+00:00",
+  "execution": "real_local_http_and_keycloak",
+  "synthetic_language": "mixed_ar_en",
+  "external_ai_calls": 0,
+  "checks": [
+    {
+      "name": "unauthenticated_page_requires_login",
+      "status": "passed",
+      "http_status": 401
+    },
+    {
+      "name": "two_temporary_normal_accounts_authenticated",
+      "status": "passed",
+      "count": 2,
+      "admin_roles_granted": false,
+      "notifications_sent": false
+    },
+    {
+      "name": "authenticated_visual_editor_page",
+      "status": "passed",
+      "http_status": 200
+    },
+    {
+      "name": "selected_text_edit_and_atomic_canonical_sync",
+      "status": "passed",
+      "other_paragraphs_preserved": true
+    },
+    {
+      "name": "preview_reject_preserves_document",
+      "status": "passed"
+    },
+    {
+      "name": "stale_version_rejected",
+      "status": "passed",
+      "http_status": 409
+    },
+    {
+      "name": "cross_user_read_and_export_rejected",
+      "status": "passed",
+      "http_status": 404
+    },
+    {
+      "name": "real_pdf_export",
+      "status": "passed",
+      "bytes": 11226,
+      "server_validation": "valid_with_warnings",
+      "pages": 1,
+      "text_layer": true
+    },
+    {
+      "name": "real_docx_export",
+      "status": "passed",
+      "bytes": 36905,
+      "server_validation": "valid_with_warnings",
+      "editable_paragraphs": 8,
+      "text_layer": true
+    },
+    {
+      "name": "real_png_export",
+      "status": "passed",
+      "bytes": 28800,
+      "server_validation": "valid_with_warnings",
+      "width": 894,
+      "height": 1264,
+      "text_layer": false
+    },
+    {
+      "name": "own_resume_and_visual_data_deleted",
+      "status": "passed"
+    }
+  ],
+  "cleanup": [
+    {
+      "resource": "temporary_browser_session",
+      "ok": true
+    },
+    {
+      "resource": "temporary_browser_session",
+      "ok": true
+    },
+    {
+      "resource": "temporary_keycloak_account",
+      "ok": true
+    },
+    {
+      "resource": "exact_temporary_uuid_workspace",
+      "ok": true
+    },
+    {
+      "resource": "temporary_keycloak_account",
+      "ok": true
+    },
+    {
+      "resource": "exact_temporary_uuid_workspace",
+      "ok": true
+    }
+  ],
+  "status": "passed",
+  "finished_at": "2026-10-19T18:47:55.169084+00:00"
+}

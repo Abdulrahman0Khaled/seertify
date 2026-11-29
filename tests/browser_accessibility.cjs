@@ -11,6 +11,7 @@ const {startWorkspaceFixture, dismissOnboarding} = require('./browser_helpers.cj
   const errors = [], mutations = [];
   try {
     for (const width of (realStyles ? [320, 390, 768, 1024, 1360, 1920] : [1360, 390])) {
+      console.log('Testing width:', width);
       const context = await browser.newContext({viewport:{width,height:900}});
       await context.route('**/*', async route => {
         const req = route.request(), url = new URL(req.url());
@@ -40,6 +41,7 @@ const {startWorkspaceFixture, dismissOnboarding} = require('./browser_helpers.cj
       await page.waitForFunction(() => document.getElementById('headerUserName')?.textContent === 'Test User');
       if (realStyles) assert.equal(await page.locator('#mainTabs').evaluate(element => getComputedStyle(element).display), 'flex', 'Real Tailwind styles must load for visual checks');
       for (const language of ['ar','en']) {
+        console.log(`Testing width: ${width}, language: ${language}`);
         await page.evaluate(language => {isArabic = language === 'ar'; applyLanguage(); switchTab('search', false);}, language);
         assert.equal(await page.locator('html').getAttribute('dir'), language === 'ar' ? 'rtl' : 'ltr');
         assert.equal(await page.locator('#advancedSearch').getAttribute('open'), null);
@@ -126,6 +128,8 @@ const {startWorkspaceFixture, dismissOnboarding} = require('./browser_helpers.cj
         const lastControl = page.locator('#loginOverlay a[href="/privacy.html"]');
         await firstControl.focus();
         await page.keyboard.press('Shift+Tab');
+        const currentActive = await page.evaluate(() => document.activeElement ? (document.activeElement.id || document.activeElement.outerHTML.slice(0, 80)) : 'none');
+        console.log('After Shift+Tab active element is:', currentActive);
         assert(await lastControl.evaluate(element => element === document.activeElement));
         await page.keyboard.press('Tab');
         assert(await firstControl.evaluate(element => element === document.activeElement));

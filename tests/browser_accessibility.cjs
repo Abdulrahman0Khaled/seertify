@@ -2,16 +2,10 @@
 // Set BROWSER_REAL_STYLES=1 to inspect real CDN styles; all application APIs remain synthetic.
 const {chromium} = require('@playwright/test');
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const http = require('node:http');
-const {spawnSync} = require('node:child_process');
+const {startWorkspaceFixture, dismissOnboarding} = require('./browser_helpers.cjs');
 
 (async () => {
-  const repo = path.resolve(__dirname, '..');
-  const extracted = spawnSync('/usr/bin/python3', ['-c', "import ast,pathlib; tree=ast.parse(pathlib.Path('web_app.py').read_text()); print(next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='HTML_TEMPLATE' for t in n.targets)))"], {cwd:repo,encoding:'utf8'});
-  assert.equal(extracted.status, 0, extracted.stderr);
-  const server = http.createServer(require('./browser_helpers.cjs').applicationHandler(extracted.stdout,repo));
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const fixture = await startWorkspaceFixture();
   const browser = await chromium.launch({...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {}),headless:true,args:['--no-sandbox']});
   const realStyles = process.env.BROWSER_REAL_STYLES === '1';
   const errors = [], mutations = [];
@@ -41,7 +35,8 @@ const {spawnSync} = require('node:child_process');
       });
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
-      await page.goto(`http://127.0.0.1:${server.address().port}/`, {waitUntil:'networkidle'});
+      await page.goto(fixture.url + '/preview/search', {waitUntil:'networkidle'});
+      await dismissOnboarding(page);
       await page.waitForFunction(() => document.getElementById('headerUserName')?.textContent === 'Test User');
       if (realStyles) assert.equal(await page.locator('#mainTabs').evaluate(element => getComputedStyle(element).display), 'flex', 'Real Tailwind styles must load for visual checks');
       for (const language of ['ar','en']) {
@@ -127,8 +122,13 @@ const {spawnSync} = require('node:child_process');
         await page.evaluate(() => {switchTab('search', false);showLoginOverlay();});
         assert.equal(await page.evaluate(() => document.activeElement.id), 'loginEmail');
         assert.equal(await page.locator('label[for="loginEmail"]').count(), 1);
-        await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'loginSubmitBtn');
-        await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'loginEmail');
+        const firstControl = page.locator('#loginOverlay [data-mode="login"]');
+        const lastControl = page.locator('#loginOverlay a[href="/privacy.html"]');
+        await firstControl.focus();
+        await page.keyboard.press('Shift+Tab');
+        assert(await lastControl.evaluate(element => element === document.activeElement));
+        await page.keyboard.press('Tab');
+        assert(await firstControl.evaluate(element => element === document.activeElement));
         await page.keyboard.press('Escape'); assert(await page.locator('#loginOverlay').isVisible(), 'Escape cannot expose an unauthenticated workspace');
         await page.evaluate(() => hideLoginOverlay());
         assert.equal(await page.locator('main').evaluate(element => element.inert), false);
@@ -143,6 +143,6 @@ const {spawnSync} = require('node:child_process');
     assert.deepEqual(mutations, [], 'Accessibility checks do not submit user data or invoke AI');
     console.log(`Accessibility browser checks passed in Arabic/English (${realStyles ? 'real styles: 320–1920px' : 'synthetic styles: 390/1360px'}): keyboard locations, RTL navigation links, dialog focus containment/restoration, inert background, form labels, non-dismissible login${realStyles ? ', real CSS viewport checks' : ''}.`);
   } finally {
-    await browser.close(); await new Promise(resolve => server.close(resolve));
+    await browser.close(); fixture.close();
   }
 })().catch(error => {console.error(error);process.exit(1);});

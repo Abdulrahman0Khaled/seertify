@@ -107,6 +107,20 @@ class AuthSessionTests(unittest.TestCase):
         self.assertEqual(self.state_dir.stat().st_mode & 0o777, 0o700)
         self.assertEqual(self.store.database.stat().st_mode & 0o777, 0o600)
 
+    def test_html_navigation_redirects_and_api_stays_json(self):
+        from urllib.parse import parse_qs, urlsplit
+
+        headers = {"Accept": "text/html,application/xhtml+xml"}
+        response = self.client.get("/resume-studio?lang=ar&view=cv", headers=headers)
+        self.assertEqual(response.status_code, 302)
+        login = urlsplit(response.location)
+        self.assertEqual(login.path, "/")
+        self.assertEqual(parse_qs(login.query), {"app": ["1"], "next": ["/resume-studio?lang=ar&view=cv"]})
+        for path, accept in [("/api/auth/me", "text/html"), ("/resume-studio", "*/*")]:
+            response = self.client.get(path, headers={"Accept": accept})
+            self.assertEqual(response.status_code, 401)
+            self.assertTrue(response.is_json)
+
     def test_session_restores_after_browser_and_store_restart(self):
         self.login()
         restarted_client = web_app.app.test_client()
@@ -124,7 +138,8 @@ class AuthSessionTests(unittest.TestCase):
         with patch.object(web_app, "_keycloak_token_request", return_value=self.token_response(replacement, "refresh-rotated")) as provider:
             response = self.client.get("/api/auth/me")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json["token"], replacement)
+        self.assertNotIn("token", response.json)
+        self.assertEqual(self.store.load(session_id)["access_token"], replacement)
         provider.assert_called_once_with({"grant_type": "refresh_token", "refresh_token": "refresh-initial"})
         self.assertEqual(self.store.load(session_id)["refresh_token"], "refresh-rotated")
 

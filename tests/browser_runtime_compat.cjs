@@ -1,25 +1,15 @@
 // Real disposable APIs; exercise startup with storage denied and mobile WebKit.
 // NODE_PATH=<playwright node_modules> node tests/browser_runtime_compat.cjs
+const {finishNewResume, startWorkspaceFixture} = require('./browser_helpers.cjs');
 const {chromium, webkit} = require('@playwright/test');
 const assert = require('node:assert/strict');
-const {spawn} = require('node:child_process');
-const readline = require('node:readline');
-const path = require('node:path');
-
 (async () => {
-  const server = spawn('/usr/bin/python3', ['tests/fixtures/mobile_ui_server.py'], {
-    cwd:path.resolve(__dirname, '..'), stdio:['ignore','pipe','pipe']
-  });
-  let log = '', browser;
-  server.stderr.on('data', data => { log = (log + data).slice(-6000); });
-  try {
-    const fixture = await new Promise((resolve,reject) => {
-      readline.createInterface({input:server.stdout}).once('line', line => resolve(JSON.parse(line)));
-      server.once('exit', code => reject(new Error(`Fixture ${code}: ${log}`)));
-    });
-    for (const engine of (process.env.BROWSER_ENGINES || 'chromium,webkit').split(',')) {
-      browser = await (engine === 'webkit' ? webkit : chromium).launch(engine === 'webkit' ? {} : {
-        executablePath:'/usr/local/bin/chromium', args:['--no-sandbox','--disable-webgl','--disable-gpu','--disable-dev-shm-usage']
+  for (const engine of (process.env.BROWSER_ENGINES || 'chromium,webkit').split(',')) {
+    const fixture = await startWorkspaceFixture();
+    let browser;
+    try {
+      browser = await (engine === 'webkit' ? webkit : chromium).launch(engine === 'webkit' ? {executablePath:process.env.PLAYWRIGHT_WEBKIT_EXECUTABLE} : {
+        executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE, args:['--no-sandbox','--disable-webgl','--disable-gpu','--disable-dev-shm-usage']
       });
       const context = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
       context.setDefaultTimeout(60000);
@@ -81,6 +71,7 @@ const path = require('node:path');
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         if(route.startsWith('/resume-studio/visual')) {
           await page.locator('#emptyNew').click();
+          await finishNewResume(page);
           await page.locator('.document-element').first().waitFor();
           await waitFor(() => window.visualStudio.pendingCount===0 && document.getElementById('saveState').textContent.includes('محفوظ'));
           await page.locator('#exportButton').click();
@@ -91,7 +82,7 @@ const path = require('node:path');
       assert.deepEqual(errors,[]);
       assert.deepEqual(paid,[]);
       console.log(`${engine}: storage-denied startup, search controls, language/theme, motion, mobile editor fields, document save and export dialog passed.`);
-      await context.close(); await browser.close(); browser = null;
-    }
-  } finally { await browser?.close(); server.kill(); }
+      await context.close();
+    } finally { await browser?.close(); fixture.close(); }
+  }
 })().catch(error => {console.error(error);process.exitCode=1;});

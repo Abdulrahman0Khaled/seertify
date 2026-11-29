@@ -2,16 +2,10 @@
 const {chromium} = require('@playwright/test');
 const assert = require('node:assert/strict');
 const {chooseCustomRoles} = require('./browser_helpers.cjs');
-const path = require('node:path');
-const http = require('node:http');
-const {spawnSync} = require('node:child_process');
+const {startWorkspaceFixture, dismissOnboarding} = require('./browser_helpers.cjs');
 
 (async () => {
-  const repo = path.resolve(__dirname, '..');
-  const extracted = spawnSync('python3', ['-c', "import ast,pathlib; tree=ast.parse(pathlib.Path('web_app.py').read_text()); print(next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='HTML_TEMPLATE' for t in n.targets)))"], {cwd:repo,encoding:'utf8'});
-  assert.equal(extracted.status,0,extracted.stderr);
-  const server = http.createServer(require('./browser_helpers.cjs').applicationHandler(extracted.stdout,repo));
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const fixture = await startWorkspaceFixture();
   const browser = await chromium.launch({...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE} : {}),headless:true,args:['--no-sandbox']});
   const width=Number(process.env.BROWSER_WIDTH || 1360), realStyles=process.env.BROWSER_REAL_STYLES==='1';
   const context = await browser.newContext({viewport:{width,height:1000},...(width<641?{isMobile:true,hasTouch:true}: {})});
@@ -61,7 +55,9 @@ const {spawnSync} = require('node:child_process');
     return fulfill(route,{success:true});
   });
 
-  await page.goto(`http://127.0.0.1:${server.address().port}/`,{waitUntil:'networkidle'});
+  await page.goto(fixture.url,{waitUntil:'networkidle'});
+
+  await dismissOnboarding(page);
   await page.waitForFunction(()=>Array.isArray(window.lastSearchResults));
   await page.locator('#searchPortal').selectOption('freehire');
   assert.equal(paidCount(),0); assert(await page.locator('#reviewCVBtn').isDisabled());assert(await page.locator('#refineSearchBtn').isDisabled());
@@ -120,5 +116,5 @@ const {spawnSync} = require('node:child_process');
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('ai_job_search_compare:alice')),null);
   assert.equal(await page.evaluate(()=>window.pwned),undefined);assert.deepEqual(errors,[]);
   console.log('AI workflow browser tests passed: explicit paid actions, comparison limit/restoration, safe generated content, CV review/edit/export, filter-preserving search suggestions, career actions, and account reset.');
-  await browser.close();await new Promise(resolve=>server.close(resolve));
+  await browser.close();fixture.close();
 })().catch(error=>{console.error(error);process.exit(1);});

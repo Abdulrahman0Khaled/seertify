@@ -3,11 +3,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {spawn} = require('node:child_process');
-const {chromium} = require(process.env.RESUME_PLAYWRIGHT_MODULE || '/tmp/ai-job-ui-browser/node_modules/playwright');
+const {chromium} = require(process.env.RESUME_PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..'), base = 'http://127.0.0.1:5147';
-const out = path.join(root, '.runtime/gemini-400-investigation');
+const out = path.join(process.env.BROWSER_ARTIFACT_ROOT || root, '.runtime/gemini-400-investigation');
 fs.mkdirSync(out, {recursive:true});
-const server = spawn(path.join(root, '.runtime/resume-venv/bin/python'), ['tests/resume_browser_server.py', '5147'], {
+const server = spawn(process.env.RESUME_BROWSER_PYTHON || 'python3', ['tests/resume_browser_server.py', '5147'], {
   cwd:root, env:{...process.env, PYTHONUNBUFFERED:'1', RESUME_BROWSER_LIVE_AI:'false', RESUME_BROWSER_GEMINI_OFFLINE_REJECTION:'true'}, stdio:['ignore','pipe','pipe']});
 let log = '', browser;
 server.stdout.on('data', value => log += value);
@@ -52,5 +52,5 @@ async function main() {
   await page.screenshot({path:path.join(out, 'offline-rejection-manual-recovery.png')});
   report.status = 'passed';
 }
-main().catch(error => { report.status='failed'; report.error=error.message; process.exitCode=1; })
+main().catch(error => { report.status='failed'; report.error=error.message; console.error(error.stack); process.exitCode=1; })
   .finally(async () => { fs.writeFileSync(path.join(out, 'browser-offline-rejection.json'), JSON.stringify(report,null,2)); console.log(JSON.stringify(report,null,2)); if(browser) await browser.close(); server.kill('SIGTERM'); });

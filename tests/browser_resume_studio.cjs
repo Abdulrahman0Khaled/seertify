@@ -3,16 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-let playwright;
-try { playwright = require('playwright'); }
-catch (_) { playwright = require(process.env.RESUME_PLAYWRIGHT_MODULE || '/tmp/ai-job-ui-browser/node_modules/playwright'); }
+const playwright = require(process.env.RESUME_PLAYWRIGHT_MODULE || 'playwright');
 const { chromium } = playwright;
 
 const root = path.resolve(__dirname, '..');
 const python = process.env.RESUME_BROWSER_PYTHON || path.join(root, '.runtime/resume-venv/bin/python');
 const port = Number(process.env.RESUME_BROWSER_PORT || 5129);
 const base = `http://127.0.0.1:${port}`;
-const screenshots = path.join(root, '.runtime/resume-verification');
+const screenshots = path.join(process.env.BROWSER_ARTIFACT_ROOT || root, '.runtime/resume-verification');
 const chromiumPath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/home/ubuntu/.cache/ms-playwright/chromium-1243/chrome-linux-arm64/chrome';
 fs.mkdirSync(screenshots, { recursive: true });
 

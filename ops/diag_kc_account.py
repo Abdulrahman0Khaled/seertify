@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """تشخيص رسالة Keycloak: Account is not fully set up."""
 import json
@@ -7,8 +8,8 @@ import urllib.request
 
 KC = "http://127.0.0.1:8080"
 REALM = "ai-job-search"
-ADMIN_USER = "admin"
-ADMIN_PASS = "admin_secret"
+ADMIN_USER, ADMIN_PASS = _kc_admin_credentials()
+
 
 
 def req(method, path, token=None, data=None, form=False):

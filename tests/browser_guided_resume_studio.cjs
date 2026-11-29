@@ -3,9 +3,9 @@
    no paid AI requests. Offline mode intentionally interrupts network saves. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {spawn}=require('node:child_process');
-const {chromium}=require(process.env.RESUME_PLAYWRIGHT_MODULE||'/tmp/ai-job-ui-browser/node_modules/playwright');
+const {chromium}=require(process.env.RESUME_PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..'),python=process.env.RESUME_BROWSER_PYTHON||path.join(root,'.runtime/resume-venv/bin/python');
-const port=5135,base=`http://127.0.0.1:${port}`,out=path.join(root,'.runtime/ai-resume-studio-verification');fs.mkdirSync(out,{recursive:true});
+const port=5135,base=`http://127.0.0.1:${port}`,out=path.join(process.env.BROWSER_ARTIFACT_ROOT || root,'.runtime/ai-resume-studio-verification');fs.mkdirSync(out,{recursive:true});
 const server=spawn(python,['tests/resume_browser_server.py',String(port)],{cwd:root,env:{...process.env,PYTHONUNBUFFERED:'1'},stdio:['ignore','pipe','pipe']});let log='',browser,page;server.stdout.on('data',v=>log+=v);server.stderr.on('data',v=>log+=v);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),checks=[];
 async function main(){

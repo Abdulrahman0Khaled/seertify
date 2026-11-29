@@ -2,9 +2,9 @@
    The fixture caps calls at two and cost at $0.02; fictional input only. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {spawn}=require('node:child_process');
-const {chromium}=require(process.env.RESUME_PLAYWRIGHT_MODULE||'/tmp/ai-job-ui-browser/node_modules/playwright');
+const {chromium}=require(process.env.RESUME_PLAYWRIGHT_MODULE||'playwright');
 if(process.env.RESUME_VERIFY_LIVE_AI!=='true')throw Error('Opt in with RESUME_VERIFY_LIVE_AI=true. This test uses the configured provider.');
-const root=path.resolve(__dirname,'..'),out=path.join(root,'.runtime/ai-resume-studio-verification');fs.mkdirSync(out,{recursive:true});
+const root=path.resolve(__dirname,'..'),out=path.join(process.env.BROWSER_ARTIFACT_ROOT || root,'.runtime/ai-resume-studio-verification');fs.mkdirSync(out,{recursive:true});
 const port=5137,base=`http://127.0.0.1:${port}`;
 const server=spawn(process.env.RESUME_BROWSER_PYTHON||path.join(root,'.runtime/resume-venv/bin/python'),['tests/resume_browser_server.py',String(port)],{cwd:root,env:{...process.env,PYTHONUNBUFFERED:'1',RESUME_BROWSER_LIVE_AI:'true'},stdio:['ignore','pipe','pipe']});let serverLog='',browser,page;server.stdout.on('data',c=>serverLog+=c);server.stderr.on('data',c=>serverLog+=c);
 const report={status:'running',synthetic_only:true,max_calls:2,max_usd:.02,checks:[],usage:[]};

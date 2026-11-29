@@ -1,15 +1,9 @@
 // Contextual help and shortened journeys. All APIs are disposable fixtures; no paid calls.
 const {chromium}=require('@playwright/test');
 const assert=require('node:assert/strict');
-const http=require('node:http');
-const path=require('node:path');
-const {spawnSync}=require('node:child_process');
+const {startWorkspaceFixture, dismissOnboarding} = require('./browser_helpers.cjs');
 (async()=>{
- const repo=path.resolve(__dirname,'..');
- const html=spawnSync('python3',['-c',"import ast,pathlib;from jinja2 import Template;t=ast.parse(pathlib.Path('web_app.py').read_text());print(Template(next(ast.literal_eval(n.value) for n in t.body if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id=='HTML_TEMPLATE' for x in n.targets))).render())"],{cwd:repo,encoding:'utf8'});
- assert.equal(html.status,0,html.stderr);
- const server=http.createServer(require('./browser_helpers.cjs').applicationHandler(html.stdout,repo));
- await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const fixture = await startWorkspaceFixture();
  let browser;
  try{
   browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,headless:true,args:['--no-sandbox','--disable-webgl','--disable-gpu','--disable-dev-shm-usage','--renderer-process-limit=1']});
@@ -41,7 +35,8 @@ const {spawnSync}=require('node:child_process');
     if(url.pathname==='/api/jobs/detail')return route.fulfill({contentType:'application/json',body:JSON.stringify(detailsAvailable?{available:true,job}:{available:false,warning:'Paste full requirements to continue'})});
     return route.fulfill({contentType:'application/json',body:JSON.stringify(fixtures[url.pathname]||{success:true})});
    });
-   await page.goto(`http://127.0.0.1:${server.address().port}`,{waitUntil:'networkidle'});
+   await page.goto(fixture.url,{waitUntil:'networkidle'});
+   await dismissOnboarding(page);
    await page.waitForFunction(()=>document.getElementById('headerUserName').textContent==='Help Test');
    await page.waitForFunction(()=>window.WorkspaceHelp);
    const tooltip=page.locator('#workspaceTooltip');
@@ -157,5 +152,5 @@ const {spawnSync}=require('node:child_process');
    await context.close();
   }
   console.log('PASS: selective desktop help after a delay, cancellation, Arabic/English, keyboard, no mobile hints, dynamic scores; search/evaluate/tracker workflows stay direct.');
- }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+ }finally{if(browser)await browser.close();fixture.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

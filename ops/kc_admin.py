@@ -9,15 +9,23 @@ Usage:
   kc_admin.py delete <username>
 """
 import json
+import os
+from pathlib import Path
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from app_config import load_environment
+
+load_environment(ROOT / ".env")
+
 KC = "http://127.0.0.1:8080"
 REALM = "ai-job-search"
-ADMIN_USER = "admin"
-ADMIN_PASS = "admin_secret"
+ADMIN_USER = os.environ.get("KEYCLOAK_ADMIN_USER")
+ADMIN_PASS = os.environ.get("KEYCLOAK_ADMIN_PASS")
 
 
 def _req(method, path, token=None, data=None, form=False):
@@ -43,6 +51,8 @@ def _req(method, path, token=None, data=None, form=False):
 
 
 def token():
+    if not ADMIN_USER or not ADMIN_PASS:
+        sys.exit("Set KEYCLOAK_ADMIN_USER and KEYCLOAK_ADMIN_PASS in the environment or local .env.")
     st, d = _req("POST", "/realms/master/protocol/openid-connect/token", data={
         "client_id": "admin-cli", "username": ADMIN_USER, "password": ADMIN_PASS,
         "grant_type": "password"}, form=True)

@@ -7,11 +7,11 @@ const os=require('node:os');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const {spawn,execFileSync}=require('node:child_process');
-let playwright;try{playwright=require('playwright');}catch{playwright=require(process.env.RESUME_PLAYWRIGHT_MODULE||'/tmp/ai-job-ui-browser/node_modules/playwright');}
+const playwright = require(process.env.RESUME_PLAYWRIGHT_MODULE || 'playwright');
 const chromiumExecutable=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||(fs.existsSync('/usr/local/bin/chromium')?'/usr/local/bin/chromium':playwright.chromium.executablePath());
 const root=path.resolve(__dirname,'..');
 const python=process.env.RESUME_BROWSER_PYTHON||path.join(root,'.runtime/resume-venv/bin/python');
-const out=path.join(root,'docs/resume-studio/canonical-acceptance');fs.mkdirSync(out,{recursive:true});
+const out=path.join(process.env.BROWSER_ARTIFACT_ROOT || root,'docs/resume-studio/canonical-acceptance');fs.mkdirSync(out,{recursive:true});
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'canonical-browser-'));
 const port=Number(process.env.CANONICAL_BROWSER_PORT||5148),base=`http://127.0.0.1:${port}`;
 const report={started_at:new Date().toISOString(),fixture:'synthetic only',browsers:[],checks:[],limitations:['Viewport emulation is not a physical iOS/Android device test.']};
@@ -42,7 +42,7 @@ async function main(){
  const scenarios=[['chromium','desktop',{width:1536,height:1000},1,false],['firefox','desktop',{width:1280,height:900},1,false],['webkit','desktop',{width:1440,height:1000},2,false],['chromium','mobile',{width:390,height:844},3,true],['webkit','tablet',{width:820,height:1180},2,true],['chromium','landscape',{width:844,height:390},2,true],['chromium','cpu-throttled',{width:1280,height:900},1,false]];
  let reference=null;
  for(const [engine,name,viewport,dpr,touch] of scenarios){
-  let browser;try{browser=await playwright[engine].launch({headless:true,...engine==='chromium'?{executablePath:chromiumExecutable,args:['--no-sandbox']}:{}});}catch(error){report.browsers.push({engine,name,status:'blocked',error:error.message});continue;}browsers.push(browser);
+  let browser;try{browser=await playwright[engine].launch({headless:true,...engine==='chromium'?{executablePath:chromiumExecutable,args:['--no-sandbox']}:{executablePath:process.env['PLAYWRIGHT_'+engine.toUpperCase()+'_EXECUTABLE']}});}catch(error){report.browsers.push({engine,name,status:'blocked',error:error.message});continue;}browsers.push(browser);
   const context=await browser.newContext({viewport,deviceScaleFactor:dpr,hasTouch:touch,...engine!=='firefox'?{isMobile:touch}:{},acceptDownloads:true});const page=await context.newPage();page.setDefaultTimeout(45000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   if(name==='cpu-throttled'){const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});}
   const started=Date.now();const result=await verifyView(page,arabic,`${engine}-${name}`,reference);reference=reference||result.imageBytes;

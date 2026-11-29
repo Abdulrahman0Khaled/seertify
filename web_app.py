@@ -39,7 +39,7 @@ from functools import wraps
 import requests
 import jwt
 from jwt import PyJWKClient
-from flask import Flask, abort, request, jsonify, render_template_string, session, g, Response, send_file
+from flask import Flask, abort, redirect, url_for, request, jsonify, render_template_string, session, g, Response, send_file
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
 from typing import Any, Dict, List, Optional
@@ -156,8 +156,8 @@ KEYCLOAK_CLIENT_SECRET = os.environ.get("KEYCLOAK_CLIENT_SECRET", "")
 KEYCLOAK_ISSUER_URL = os.environ.get(
     "KEYCLOAK_ISSUER_URL", f"{KEYCLOAK_URL.rstrip('/')}/realms/{KEYCLOAK_REALM}"
 )
-KEYCLOAK_ADMIN_USER = os.environ.get("KEYCLOAK_ADMIN_USER", "admin")
-KEYCLOAK_ADMIN_PASS = os.environ.get("KEYCLOAK_ADMIN_PASS", "admin_secret")
+KEYCLOAK_ADMIN_USER = os.environ.get("KEYCLOAK_ADMIN_USER")
+KEYCLOAK_ADMIN_PASS = os.environ.get("KEYCLOAK_ADMIN_PASS")
 KEYCLOAK_SIGNUP_CLIENT_ID = os.environ.get("KEYCLOAK_SIGNUP_CLIENT_ID", "")
 KEYCLOAK_SIGNUP_CLIENT_SECRET = os.environ.get("KEYCLOAK_SIGNUP_CLIENT_SECRET", "")
 
@@ -304,6 +304,9 @@ TRACKER_COLUMNS = [
 
 # --- Keycloak Admin API Helper ---
 def get_keycloak_admin_token():
+    if not KEYCLOAK_ADMIN_USER or not KEYCLOAK_ADMIN_PASS:
+        logger.error("Set KEYCLOAK_ADMIN_USER and KEYCLOAK_ADMIN_PASS in the environment or local .env.")
+        return None
     try:
         res = requests.post(
             f"{KEYCLOAK_URL}/realms/master/protocol/openid-connect/token",
@@ -433,6 +436,10 @@ def _unauthorized():
     code = getattr(g, "auth_error", None) or "UNAUTHORIZED"
     if code == "AUTH_UNAVAILABLE":
         return jsonify({"error": "Authentication service is temporarily unavailable. Please retry.", "code": code}), 503
+    if (request.method in {"GET", "HEAD"} and not request.path.startswith("/api/")
+            and any(mime == "text/html" and quality > 0 for mime, quality in request.accept_mimetypes)):
+        target = request.full_path if request.query_string else request.path
+        return redirect(url_for("index", app="1", next=target))
     return jsonify({"error": "Unauthorized. Please log in.", "code": code}), 401
 
 
@@ -765,7 +772,6 @@ def auth_me():
     return jsonify({
         "authenticated": True,
         "user": user,
-        "token": (getattr(g, "auth_credentials", None) or {}).get("access_token"),
         **_auth_expiry_metadata(),
     })
 
@@ -6920,6 +6926,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         if (!response.ok || !data.success) throw new Error(data.error || t('error'));
         currentUser = data.user;
         document.getElementById('loginPassword').value = '';
+        const next = new URLSearchParams(location.search).get('next');
+        if (next?.startsWith('/') && !next.startsWith('//')) {
+          location.replace(location.origin + next);
+          return;
+        }
         await initializeUser(); showToast(t('restored'), 'success');
       } catch (error) {
         document.getElementById('loginErrorText').textContent = error.name === 'AbortError' ? (isArabic ? 'انتهت مهلة الاتصال بالخادم. حاول مجدداً.' : 'Connection timed out. Please try again.') : error.message;

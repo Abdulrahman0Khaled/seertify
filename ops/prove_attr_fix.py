@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """إثبات A/B لسبب رسالة "Account is not fully set up" وإصلاحها.
 
@@ -12,6 +13,23 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+
+def _kc_admin_credentials():
+    """بيانات مدير Keycloak من البيئة فقط — لا قيم سرّية في الكود."""
+    user = os.environ.get("KEYCLOAK_ADMIN_USER", "").strip()
+    password = os.environ.get("KEYCLOAK_ADMIN_PASS", "").strip()
+    if not user or not password:
+        env_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+        if os.path.isfile(env_file):
+            for line in open(env_file, encoding="utf-8", errors="ignore"):
+                if line.startswith("KEYCLOAK_ADMIN_USER=") and not user:
+                    user = line.split("=", 1)[1].strip().strip('"').strip("'")
+                elif line.startswith("KEYCLOAK_ADMIN_PASS=") and not password:
+                    password = line.split("=", 1)[1].strip().strip('"').strip("'")
+    if not user or not password:
+        raise SystemExit("KEYCLOAK_ADMIN_USER / KEYCLOAK_ADMIN_PASS missing in env/.env")
+    return user, password
+
 
 KC = "http://127.0.0.1:8080"
 REALM = "ai-job-search"
@@ -43,7 +61,7 @@ def req(method, path, token=None, data=None, form=False):
 
 def admin_token():
     st, d = req("POST", "/realms/master/protocol/openid-connect/token", data={
-        "client_id": "admin-cli", "username": "admin", "password": "admin_secret",
+        "client_id": "admin-cli", "username": ADMIN_USER, "password": ADMIN_PASS,
         "grant_type": "password"}, form=True)
     return d["access_token"]
 

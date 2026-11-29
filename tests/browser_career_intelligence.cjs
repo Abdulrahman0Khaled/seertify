@@ -2,18 +2,11 @@
 // End-to-End Browser Verification for Career Intelligence (Journeys A through G)
 const { chromium } = require('@playwright/test');
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const http = require('node:http');
-const { spawnSync } = require('node:child_process');
+const {startWorkspaceFixture, dismissOnboarding} = require('./browser_helpers.cjs');
 
 (async () => {
-  const repo = path.resolve(__dirname, '..');
-  const extracted = spawnSync('python3', ['-c', "import ast,pathlib; tree=ast.parse(pathlib.Path('web_app.py').read_text()); print(next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='HTML_TEMPLATE' for t in n.targets)))"], { cwd: repo, encoding: 'utf8' });
-  assert.equal(extracted.status, 0, extracted.stderr);
-
-  const server = http.createServer(require('./browser_helpers.cjs').applicationHandler(extracted.stdout, repo));
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const baseUrl = `http://127.0.0.1:${server.address().port}/`;
+  const fixture = await startWorkspaceFixture();
+  const baseUrl = fixture.url;
 
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/home/ubuntu/.cache/ms-playwright/chromium-1243/chrome-linux-arm64/chrome';
   const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
@@ -158,6 +151,7 @@ const { spawnSync } = require('node:child_process');
 
   // 1. Visit App and Authenticate
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  await dismissOnboarding(page);
   await page.waitForFunction(() => document.getElementById('headerUserName')?.textContent === 'Dr. Sarah Smith');
 
   // 2. Journey B & C: Switch to Career Hub Tab
@@ -252,7 +246,7 @@ const { spawnSync } = require('node:child_process');
 
   console.log('PASS: Career Intelligence End-to-End browser verification succeeded across all 7 user journeys with zero console errors!');
   await browser.close();
-  server.close();
+  fixture.close();
 })().catch(err => {
   console.error(err);
   process.exit(1);

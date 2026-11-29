@@ -70,7 +70,7 @@ if os.environ.get("RESUME_BROWSER_LIVE_AI") == "true":
                      max_input_tokens=min(config.max_input_tokens, 24000), max_output_tokens=2000,
                      max_attempts=1, reasoning_enabled=False)
     os.environ["AI_ENABLED"] = "true"
-    evidence_dir = ROOT / ".runtime/ai-resume-studio-verification"
+    evidence_dir = Path(os.environ.get("BROWSER_ARTIFACT_ROOT", ROOT)) / ".runtime/ai-resume-studio-verification"
     evidence_dir.mkdir(parents=True, exist_ok=True)
     # Preserve real, synthetic-only transport rejection evidence. Never record
     # headers, credentials or successful provider content here.
@@ -105,7 +105,7 @@ if os.environ.get("RESUME_BROWSER_MOCK_OCR") == "true":
         provider="openrouter", model="google/gemini-3.8-flash", api_key="offline-browser-fixture",
         daily_usd=1.0, daily_tokens=200_000))
     web_app._ai_service = lambda user: fixture_service
-    fixture_dir = ROOT / ".runtime/resume-verification"
+    fixture_dir = Path(os.environ.get("BROWSER_ARTIFACT_ROOT", ROOT)) / ".runtime/resume-verification"
     fixture_dir.mkdir(parents=True, exist_ok=True)
     (fixture_dir / "synthetic-scan.pdf").write_bytes(pdf_with_pages(["", ""]))
 

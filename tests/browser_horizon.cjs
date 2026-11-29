@@ -7,7 +7,7 @@ const path=require('node:path');
 const fs=require('node:fs');
 (async()=>{
  const repo=path.resolve(__dirname,'..');
- const server=spawn('/usr/bin/python3',['tests/fixtures/mobile_ui_server.py'],{cwd:repo,stdio:['ignore','pipe','pipe']});
+ const server=spawn(process.env.RESUME_BROWSER_PYTHON || 'python3',['tests/fixtures/mobile_ui_server.py'],{cwd:repo,stdio:['ignore','pipe','pipe']});
  let log='',browser;server.stderr.on('data',data=>log+=data);
  try{
   const fixture=await new Promise((resolve,reject)=>{const lines=readline.createInterface({input:server.stdout});lines.once('line',line=>resolve(JSON.parse(line)));server.once('exit',code=>reject(new Error(`fixture ${code}: ${log}`)));});
@@ -32,14 +32,14 @@ const fs=require('node:fs');
   await page.locator('#tab-search').click();
   await page.locator('#toast').waitFor({state:'hidden'});
   await page.evaluate(()=>window.scrollTo(0,0));await page.evaluate(()=>document.fonts.ready);
-  await page.screenshot({path:path.join(repo,'docs/horizon-rollout/search-light.png'),fullPage:false});
-  await page.locator('.job-card').first().screenshot({path:path.join(repo,'docs/horizon-rollout/job-card.png')});
-  await page.evaluate(()=>{toggleDarkMode();window.scrollTo(0,0);});await page.screenshot({path:path.join(repo,'docs/horizon-rollout/search-dark.png')});
+  await page.screenshot({path:path.join(process.env.BROWSER_ARTIFACT_ROOT || repo,'docs/horizon-rollout/search-light.png'),fullPage:false});
+  await page.locator('.job-card').first().screenshot({path:path.join(process.env.BROWSER_ARTIFACT_ROOT || repo,'docs/horizon-rollout/job-card.png')});
+  await page.evaluate(()=>{toggleDarkMode();window.scrollTo(0,0);});await page.screenshot({path:path.join(process.env.BROWSER_ARTIFACT_ROOT || repo,'docs/horizon-rollout/search-dark.png')});
   await page.evaluate(()=>toggleDarkMode());
   for(const tab of ['evaluator','bookmarks','tracker','salary','profile','admin']){
    await page.evaluate(tab=>{switchTab(tab,false);window.scrollTo(0,0);},tab);await page.waitForTimeout(150);
    assert(await page.locator('#content-'+tab).isVisible());
-   await page.screenshot({path:path.join(repo,`docs/horizon-rollout/${tab}.png`)});
+   await page.screenshot({path:path.join(process.env.BROWSER_ARTIFACT_ROOT || repo,`docs/horizon-rollout/${tab}.png`)});
   }
   for(const width of [320,390,768,1024,1440,1920]){
    await page.setViewportSize({width,height:1000});
@@ -50,9 +50,9 @@ const fs=require('node:fs');
      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${tab} overflow: ${width}/${language}`);
     }
    }
-   if(width===390){await page.evaluate(()=>{isArabic=true;applyLanguage();switchTab('search',false);renderSearchResults(window.lastSearchResults,window.lastSearchMeta||{});window.scrollTo(0,0);});await page.screenshot({path:path.join(repo,'docs/horizon-rollout/mobile-search.png')});await page.locator('.job-card').first().screenshot({path:path.join(repo,'docs/horizon-rollout/mobile-job-card.png')});}
+   if(width===390){await page.evaluate(()=>{isArabic=true;applyLanguage();switchTab('search',false);renderSearchResults(window.lastSearchResults,window.lastSearchMeta||{});window.scrollTo(0,0);});await page.screenshot({path:path.join(process.env.BROWSER_ARTIFACT_ROOT || repo,'docs/horizon-rollout/mobile-search.png')});await page.locator('.job-card').first().screenshot({path:path.join(process.env.BROWSER_ARTIFACT_ROOT || repo,'docs/horizon-rollout/mobile-job-card.png')});}
   }
-  await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>{isArabic=true;applyLanguage();showLoginOverlay();});await page.screenshot({path:path.join(repo,'docs/horizon-rollout/login.png')});
+  await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>{isArabic=true;applyLanguage();showLoginOverlay();});await page.screenshot({path:path.join(process.env.BROWSER_ARTIFACT_ROOT || repo,'docs/horizon-rollout/login.png')});
   // Actual optional rendering must never invoke paid AI endpoints.
   assert(!requests.some(r=>/\/api\/(evaluate|generate-cover-letter|cv\/drafts|career-insights)/.test(r.url)&&r.method==='POST'));
   assert(!requests.some(r=>!r.url.startsWith(fixture.url)),'All UI assets are served locally');

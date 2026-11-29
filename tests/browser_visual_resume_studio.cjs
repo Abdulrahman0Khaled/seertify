@@ -4,17 +4,18 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {spawn,execFileSync}=require('node:child_process');
-let playwright;try{playwright=require('playwright');}catch{playwright=require(process.env.RESUME_PLAYWRIGHT_MODULE||'/tmp/ai-job-ui-browser/node_modules/playwright');}
+const playwright = require(process.env.RESUME_PLAYWRIGHT_MODULE || 'playwright');
 const root=path.resolve(__dirname,'..'),python=process.env.RESUME_BROWSER_PYTHON||path.join(root,'.runtime/resume-venv/bin/python');
 // The production template loads the bundle, so always verify the current source.
 execFileSync(process.execPath,[path.join(root,'static/visual-studio/build.mjs')],{cwd:path.join(root,'static/visual-studio'),stdio:'pipe'});
 const port=Number(process.env.STUDIO_BROWSER_PORT||5133),base=`http://127.0.0.1:${port}`;
-const out=path.join(root,'.runtime/visual-studio-verification');fs.mkdirSync(out,{recursive:true});
+const out=path.join(process.env.BROWSER_ARTIFACT_ROOT || root,'.runtime/visual-studio-verification');fs.mkdirSync(out,{recursive:true});
 execFileSync(python,['-c',`from pathlib import Path
 from tests.verify_visual_documents import fixture, make_png
 from studio_model import from_resume
 from studio_documents import render_studio_document
-p=Path('.runtime/visual-studio-verification')
+import os
+p=Path(os.environ.get('BROWSER_ARTIFACT_ROOT', '.'))/'.runtime/visual-studio-verification'
 doc=from_resume(fixture('en'),'f'*32)
 for fmt in ['pdf','docx']: (p/('synthetic.'+fmt)).write_bytes(render_studio_document(doc,fmt)['blob'])
 (p/'synthetic-ar.pdf').write_bytes(render_studio_document(from_resume(fixture('ar'),'e'*32),'pdf')['blob'])

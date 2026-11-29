@@ -1,11 +1,8 @@
 // Recommendation explanations -> grounded CV -> review, evidence and export. Mocked providers.
-const {chromium}=require('@playwright/test'),assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path');
-const {spawnSync}=require('node:child_process');
+const {chromium}=require('@playwright/test'),assert=require('node:assert/strict');
+const {startWorkspaceFixture, dismissOnboarding} = require('./browser_helpers.cjs');
 (async()=>{
- const repo=path.resolve(__dirname,'..');
- const extracted=spawnSync('python3',['-c',"import ast,pathlib;t=ast.parse(pathlib.Path('web_app.py').read_text());print(next(ast.literal_eval(n.value) for n in t.body if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id=='HTML_TEMPLATE' for x in n.targets)))"],{cwd:repo,encoding:'utf8'});
- assert.equal(extracted.status,0,extracted.stderr);
- const server=http.createServer(require('./browser_helpers.cjs').applicationHandler(extracted.stdout,repo));await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const fixture = await startWorkspaceFixture();
  let browser;
  try{
   browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,headless:true,args:['--no-sandbox']});
@@ -49,7 +46,8 @@ const {spawnSync}=require('node:child_process');
      '/api/career/hub':{success:true,target_role:'Data Engineer',readiness:{readiness_score:50},recommendations:{certifications:[{certification:'Reference cert',candidate_eligible:true,market_demand_percent:80}],proof_projects:[]}},
     };return reply(fixtures[url.pathname]||{success:true});
    });
-   await page.goto(`http://127.0.0.1:${server.address().port}`,{waitUntil:'networkidle'});
+   await page.goto(fixture.url,{waitUntil:'networkidle'});
+   await dismissOnboarding(page);
    await page.waitForFunction(()=>selectedCVId==='a'.repeat(32));
    await page.locator('#marketInsightsPanel > summary').click();
    await page.locator('#marketPositions').fill('Data Engineer');await page.locator('#marketLocations').fill('Riyadh');
@@ -114,5 +112,5 @@ const {spawnSync}=require('node:child_process');
    assert.equal(errors.length,0,errors.join('\n'));await context.close();
   }
   console.log('PASS: persistent add/reject/undo choices, accepted collection and generation; recommendation evidence, safe quotations, sample counts, generation, missing evidence, language, persistence and export at desktop/mobile widths.');
- }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
+ }finally{if(browser)await browser.close();fixture.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

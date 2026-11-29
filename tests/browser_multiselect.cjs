@@ -5,7 +5,7 @@ const {spawn}=require('node:child_process');
 const readline=require('node:readline');
 const path=require('node:path');
 (async()=>{
- const server=spawn('python3',['tests/fixtures/mobile_ui_server.py'],{cwd:path.resolve(__dirname,'..'),stdio:['ignore','pipe','pipe']});
+ const server=spawn(process.env.RESUME_BROWSER_PYTHON || 'python3',['tests/fixtures/mobile_ui_server.py'],{cwd:path.resolve(__dirname,'..'),stdio:['ignore','pipe','pipe']});
  let log='',browser;server.stderr.on('data',data=>log+=data);
  try{
   const fixture=await new Promise((resolve,reject)=>{readline.createInterface({input:server.stdout}).once('line',line=>resolve(JSON.parse(line)));server.once('exit',code=>reject(new Error(`Fixture exited ${code}: ${log}`)));});

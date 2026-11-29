@@ -4232,8 +4232,42 @@ def api_career_hub_get(user):
 
 # ذاكرة قصيرة لحالة المسار المهني: الحساب يكلّف ٤٥–٥٦ ثانية (قياس حيّ)،
 # والنتيجة لا تتغير بين ثانية وأخرى. الضربات المتكررة تُخدم من الذاكرة.
-_HUB_CACHE_TTL_SECONDS = 300
+_HUB_CACHE_TTL_SECONDS = 1800
 _HUB_CACHE: dict[str, tuple[float, dict]] = {}
+_HUB_CACHE_DIR = ROOT / ".runtime" / "hub_cache"
+
+
+def _hub_cache_file(user_id):
+    try:
+        _HUB_CACHE_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+        return _HUB_CACHE_DIR / f"{hashlib.sha256(str(user_id).encode()).hexdigest()[:24]}.json"
+    except OSError:
+        return None
+
+
+def _hub_cache_read(user_id):
+    path = _hub_cache_file(user_id)
+    if not path or not path.is_file():
+        return None
+    try:
+        blob = json.loads(path.read_text(encoding="utf-8"))
+        if time.time() - float(blob.get("stored_at", 0)) > _HUB_CACHE_TTL_SECONDS:
+            return None
+        payload = blob.get("payload")
+        return payload if isinstance(payload, dict) else None
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def _hub_cache_write(user_id, payload):
+    path = _hub_cache_file(user_id)
+    if not path:
+        return
+    try:
+        path.write_text(json.dumps({"stored_at": time.time(), "payload": payload}, ensure_ascii=False),
+                        encoding="utf-8")
+    except (OSError, ValueError, TypeError):
+        pass
 
 
 @app.route("/api/career/hub", methods=["GET"])
@@ -4244,10 +4278,15 @@ def api_career_hub_cached(user):
     hit = _HUB_CACHE.get(key)
     if hit and now - hit[0] < _HUB_CACHE_TTL_SECONDS:
         return jsonify(hit[1])
+    persisted = _hub_cache_read(key)
+    if persisted is not None:
+        _HUB_CACHE[key] = (now, persisted)
+        return jsonify(persisted)
     response = api_career_hub_get(user)
     try:
         payload = json.loads(response.get_data(as_text=True))
         _HUB_CACHE[key] = (now, payload)
+        _hub_cache_write(key, payload)
     except (ValueError, TypeError):
         pass
     return response

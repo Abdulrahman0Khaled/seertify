@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from urllib.parse import quote
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,7 +23,7 @@ from app_config import load_environment
 
 load_environment(ROOT / ".env")
 
-KC = "http://127.0.0.1:8080"
+KC = os.environ.get("KEYCLOAK_URL", "http://127.0.0.1:8080").rstrip("/")
 REALM = "ai-job-search"
 ADMIN_USER = os.environ.get("KEYCLOAK_ADMIN_USER")
 ADMIN_PASS = os.environ.get("KEYCLOAK_ADMIN_PASS")
@@ -67,7 +68,7 @@ def users(tok):
 
 
 def user_roles(tok, uid):
-    st, d = _req("GET", f"/admin/realms/{REALM}/users/{uid}/role-mappings/realm", tok)
+    st, d = _req("GET", f"/admin/realms/{REALM}/users/{quote(str(uid), safe='')}/role-mappings/realm", tok)
     return [r["name"] for r in d] if st == 200 and isinstance(d, list) else []
 
 
@@ -79,7 +80,7 @@ def find_user(tok, username):
 
 
 def realm_role(tok, name):
-    st, d = _req("GET", f"/admin/realms/{REALM}/roles/{name}", tok)
+    st, d = _req("GET", f"/admin/realms/{REALM}/roles/{quote(str(name), safe='')}", tok)
     return d if st == 200 else None
 
 
@@ -87,14 +88,18 @@ def assign_role(tok, uid, role_name):
     role = realm_role(tok, role_name)
     if not role:
         return f"role {role_name} not found"
-    st, d = _req("POST", f"/admin/realms/{REALM}/users/{uid}/role-mappings/realm", tok, [role])
+    st, d = _req("POST", f"/admin/realms/{REALM}/users/{quote(str(uid), safe='')}/role-mappings/realm", tok, [role])
     return "ok" if st in (204, 201) else f"failed {st} {d}"
 
 
 def create_user(tok, username, email, password, role=None):
     existing = find_user(tok, username)
+    if existing and not os.environ.get("KC_RESET_EXISTING") == "1":
+        print(f"user {username} already exists (id {existing['id'][:8]}) — لم تُغيَّر كلمته. "
+              f"لإعادة تعيينها صراحةً: KC_RESET_EXISTING=1")
+        return "exists"
     if existing:
-        print(f"user {username} already exists (id {existing['id'][:8]})")
+        print(f"user {username} already exists (id {existing['id'][:8]}) — KC_RESET_EXISTING=1 ⇒ إعادة تعيين صريحة")
         uid = existing["id"]
     else:
         st, d = _req("POST", f"/admin/realms/{REALM}/users", tok, {
@@ -117,8 +122,20 @@ def delete_user(tok, username):
     u = find_user(tok, username)
     if not u:
         return "not found"
-    st, d = _req("DELETE", f"/admin/realms/{REALM}/users/{u['id']}", tok)
+    st, d = _req("DELETE", f"/admin/realms/{REALM}/users/{quote(str(u['id']), safe='')}", tok)
     return "deleted" if st in (204, 200) else f"failed {st} {d}"
+
+
+def _password_from_input(argv_index=4):
+    """كلمة المرور من KC_NEW_PASS أو إدخال مخفي — لا تُمرَّر في سطر الأوامر."""
+    value = os.environ.get("KC_NEW_PASS", "").strip()
+    if value:
+        return value
+    if len(sys.argv) > argv_index:
+        print("تحذير: تمرير كلمة المرور في سطر الأوامر يكشفها في ps؛ استخدم KC_NEW_PASS أو الإدخال المخفي.")
+        return sys.argv[argv_index]
+    import getpass
+    return getpass.getpass("new password: ")
 
 
 if __name__ == "__main__":
@@ -135,7 +152,7 @@ if __name__ == "__main__":
         u = find_user(tok, sys.argv[2])
         print(assign_role(tok, u["id"], sys.argv[3]) if u else "user not found")
     elif cmd == "create":
-        create_user(tok, sys.argv[2], sys.argv[3], sys.argv[4],
+        create_user(tok, sys.argv[2], sys.argv[3], _password_from_input(4),
                     sys.argv[5] if len(sys.argv) > 5 else None)
     elif cmd == "delete":
         print(delete_user(tok, sys.argv[2]))

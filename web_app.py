@@ -4159,8 +4159,6 @@ def _deterministic_advisor_reply(
     }
 
 
-@app.route("/api/career/hub", methods=["GET"])
-@login_required
 def api_career_hub_get(user):
     """CI-303: Fast composite career hub state (< 200ms)."""
     profile = _candidate_context(user)
@@ -4230,6 +4228,29 @@ def api_career_hub_get(user):
         "career_graph_summary": summary,
         "drafts": drafts,
     })
+
+
+# ذاكرة قصيرة لحالة المسار المهني: الحساب يكلّف ٤٥–٥٦ ثانية (قياس حيّ)،
+# والنتيجة لا تتغير بين ثانية وأخرى. الضربات المتكررة تُخدم من الذاكرة.
+_HUB_CACHE_TTL_SECONDS = 300
+_HUB_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+@app.route("/api/career/hub", methods=["GET"])
+@login_required
+def api_career_hub_cached(user):
+    key = str(user["id"])
+    now = time.time()
+    hit = _HUB_CACHE.get(key)
+    if hit and now - hit[0] < _HUB_CACHE_TTL_SECONDS:
+        return jsonify(hit[1])
+    response = api_career_hub_get(user)
+    try:
+        payload = json.loads(response.get_data(as_text=True))
+        _HUB_CACHE[key] = (now, payload)
+    except (ValueError, TypeError):
+        pass
+    return response
 
 
 @app.route("/api/career/simulate-role", methods=["POST"])

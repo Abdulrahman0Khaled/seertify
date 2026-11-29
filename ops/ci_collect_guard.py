@@ -14,10 +14,17 @@ result = subprocess.run(
     [sys.executable, "-m", "pytest", "tests", "--collect-only", "-q", "-p", "no:cacheprovider"],
     capture_output=True, text=True, timeout=300,
 )
-out = result.stdout + result.stderr
-match = re.findall(r"(\d+)\s+tests?\s+collected", out)
-count = int(match[-1]) if match else len([line for line in out.splitlines() if "::" in line])
+out = (result.stdout or "") + (result.stderr or "")
+
+# pytest -q --collect-only يطبع سطرًا لكل ملف بصيغة "path: N"، أو "path::test" لكل اختبار.
+per_file = [int(n) for n in re.findall(r":\s*(\d+)\s*$", out, flags=re.M)]
+node_ids = [line for line in out.splitlines() if "::" in line]
+count = sum(per_file) if per_file else len(node_ids)
+
 print(f"collected tests: {count} (minimum {MIN_TESTS})")
+if result.returncode != 0:
+    print("::error::pytest collection failed — see the log above")
+    sys.exit(1)
 if count < MIN_TESTS:
     print("::error::pytest collected too few tests — the suite is not actually running")
     sys.exit(1)

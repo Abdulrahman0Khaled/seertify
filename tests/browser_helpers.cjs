@@ -8,10 +8,26 @@ async function chooseCustomRoles(page, text) {
 }
 
 async function dismissOnboarding(page) {
+  await page.evaluate(() => {
+    try {
+      localStorage.setItem('sft.tour.v1', 'done');
+      localStorage.setItem('tour', 'done');
+    } catch (_) {}
+    const tour = document.getElementById('sftTour');
+    if (tour) {
+      tour.classList.remove('on');
+      tour.style.display = 'none';
+    }
+  }).catch(() => {});
   const dialog = page.locator('#sftOnb[open]');
   if (await dialog.isVisible()) {
     await dialog.locator('[data-act="skip"]').click();
     await dialog.waitFor({state: 'hidden'});
+  }
+  const tour = page.locator('#sftTour.on');
+  if (await tour.isVisible()) {
+    await page.locator('#sftTour .sft-skip').click();
+    await tour.waitFor({state: 'hidden'});
   }
 }
 

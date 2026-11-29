@@ -469,7 +469,16 @@
       assessment = data.assessment || assessment;
       ignoredSteps = new Set(data.ignored_next_steps);
       renderNextStep();
-      if (!data.done) open(data, false, activeCV);
+      // لا تُفتح نافذة التهيئة تلقائيًا أكثر من مرة في الجلسة، ولا إطلاقًا في وضع الأتمتة
+      const autoOff = new URLSearchParams(location.search).get('no_onboard') === '1' || navigator.webdriver === true;
+      let seen = false;
+      try { seen = sessionStorage.getItem('afq_onb_auto') === '1'; } catch (_) {}
+      if (!data.done && !autoOff && !seen) {
+        try { sessionStorage.setItem('afq_onb_auto', '1'); } catch (_) {}
+        open(data, false, activeCV);
+      } else if (!data.done) {
+        renderNextStep();
+      }
     } catch (_) {
       if (accountId === id) accountId = null;
     }

@@ -1,11 +1,11 @@
 {
-  "started_at": "2026-11-04T13:01:41.322Z",
+  "started_at": "2026-11-29T12:36:58.981Z",
   "fixture": "synthetic only",
   "browsers": [
     {
       "engine": "chromium",
       "name": "desktop",
-      "version": "153.0.8010.12",
+      "version": "151.0.7922.34",
       "status": "passed",
       "viewport": {
         "width": 1536,
@@ -17,49 +17,25 @@
       "canonical_page_hashes": [
         "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
       ],
-      "duration_ms": 18724,
+      "duration_ms": 7721,
       "errors": []
     },
     {
       "engine": "firefox",
       "name": "desktop",
-      "version": "157.0",
-      "status": "passed",
-      "viewport": {
-        "width": 1280,
-        "height": 900
-      },
-      "device_pixel_ratio": 1,
-      "touch": false,
-      "cpu_throttle_rate": 1,
-      "canonical_page_hashes": [
-        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
-      ],
-      "duration_ms": 8849,
-      "errors": []
+      "status": "blocked",
+      "error": "browserType.launch: Executable doesn't exist at /home/ubuntu/.cache/ms-playwright/firefox-1572/firefox/firefox\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"
     },
     {
       "engine": "webkit",
       "name": "desktop",
-      "version": "27.2",
-      "status": "passed",
-      "viewport": {
-        "width": 1440,
-        "height": 1000
-      },
-      "device_pixel_ratio": 2,
-      "touch": false,
-      "cpu_throttle_rate": 1,
-      "canonical_page_hashes": [
-        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
-      ],
-      "duration_ms": 14035,
-      "errors": []
+      "status": "blocked",
+      "error": "browserType.launch: Executable doesn't exist at /home/ubuntu/.cache/ms-playwright/webkit-2388/pw_run.sh\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"
     },
     {
       "engine": "chromium",
       "name": "mobile",
-      "version": "153.0.8010.12",
+      "version": "151.0.7922.34",
       "status": "passed",
       "viewport": {
         "width": 390,
@@ -71,31 +47,19 @@
       "canonical_page_hashes": [
         "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
       ],
-      "duration_ms": 6686,
+      "duration_ms": 2962,
       "errors": []
     },
     {
       "engine": "webkit",
       "name": "tablet",
-      "version": "27.2",
-      "status": "passed",
-      "viewport": {
-        "width": 820,
-        "height": 1180
-      },
-      "device_pixel_ratio": 2,
-      "touch": true,
-      "cpu_throttle_rate": 1,
-      "canonical_page_hashes": [
-        "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
-      ],
-      "duration_ms": 15666,
-      "errors": []
+      "status": "blocked",
+      "error": "browserType.launch: Executable doesn't exist at /home/ubuntu/.cache/ms-playwright/webkit-2388/pw_run.sh\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"
     },
     {
       "engine": "chromium",
       "name": "landscape",
-      "version": "153.0.8010.12",
+      "version": "151.0.7922.34",
       "status": "passed",
       "viewport": {
         "width": 844,
@@ -107,13 +71,13 @@
       "canonical_page_hashes": [
         "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
       ],
-      "duration_ms": 5556,
+      "duration_ms": 2818,
       "errors": []
     },
     {
       "engine": "chromium",
       "name": "cpu-throttled",
-      "version": "153.0.8010.12",
+      "version": "151.0.7922.34",
       "status": "passed",
       "viewport": {
         "width": 1280,
@@ -125,47 +89,14 @@
       "canonical_page_hashes": [
         "a424a81756168b0af78ccd0b65234b9e46138c1bf5b3d0cb10e3c5a22b3a8411"
       ],
-      "duration_ms": 11535,
+      "duration_ms": 4542,
       "errors": []
     }
   ],
-  "checks": [
-    "Arabic/mixed and English canonical pages stable across engines, viewport, DPR and orientation",
-    "Exact decoded pixel equality of approved page images and PDF raster; PDF text selectable",
-    "Rapid Arabic typing invalidates approval and converges to latest revision; stale render submission rejected",
-    "Delayed older render response cannot replace the newer approved revision"
-  ],
+  "checks": [],
   "limitations": [
     "Viewport emulation is not a physical iOS/Android device test."
   ],
-  "pixel_validation": {
-    "pdf_pages_equal_approved_png": [
-      true
-    ],
-    "searchable": true,
-    "text_characters": 291
-  },
-  "browser_pixel_validation": {
-    "browser_decoded_equal_approved": {
-      "chromium-cpu-throttled-decoded-page.png": true,
-      "webkit-tablet-decoded-page.png": true,
-      "chromium-landscape-decoded-page.png": true,
-      "webkit-desktop-decoded-page.png": true,
-      "chromium-desktop-decoded-page.png": true,
-      "firefox-desktop-decoded-page.png": true,
-      "chromium-mobile-decoded-page.png": true
-    },
-    "joined_png_equal_pages": [
-      true
-    ]
-  },
-  "visual_comparison": {
-    "same_document_id": "8a1623f78b8543ea899821c1c14d788b",
-    "same_version_id": 1,
-    "legacy": "legacy-DOM-same-document.png",
-    "approved": "approved-same-document.png",
-    "note": "Controlled underlying DOM versus approved page ink at identical viewport/zoom/revision; historical screenshot is context only."
-  },
-  "status": "passed",
-  "finished_at": "2026-11-04T13:04:15.269Z"
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Every target engine/scenario must run\n\n4 !== 7\n\n    at main (/home/ubuntu/seertify/tests/browser_canonical_studio.cjs:54:9)"
 }

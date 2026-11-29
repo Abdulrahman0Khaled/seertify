@@ -1,8 +1,22 @@
 # Seertify · سيرتيفاي
 
+<p align="center">
+  <img src="assets/mascot/pip_flight_loop.gif" alt="Pip, the courier bird" width="140">
+</p>
+
 منصة عربية أولًا لاكتشاف الوظائف وتقييمها: تبحث، تقيس مطابقتك، تتابع طلباتك، وتبني سيرتك في استوديو تحرير بصري.
 
 **الحالة:** نسخة تطوير نشطة. تعمل على خادم واحد، ولها مجموعة اختبارات ١٤٠٧ اختبارًا.
+
+### 1. Fork and clone
+
+```bash
+gh repo fork Abdulrahman0Khaled/seertify --clone
+```
+
+> **تنبيه قبل التفريع:** تفريع مستودع عام يكون **public** ولا يمكن جعله خاصًا.
+> أدوات `/setup` في `.claude/` تكتب **personal data** في ملفات متتبَّعة بـgit.
+> قبل استخدامها اتبع وصفة الـremote الخاص في `SETUP.md` §8.
 
 ---
 

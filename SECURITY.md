@@ -1,22 +1,42 @@
-# Security Policy
+# سياسة الأمان · Security Policy
 
-## Reporting a vulnerability
+## الإبلاغ عن ثغرة
 
-Please report security findings privately via **[GitHub private vulnerability reporting](https://github.com/MadsLorentzen/ai-job-search/security/advisories/new)** rather than a public issue. You will get a response within a few days, credit in the fix unless you prefer otherwise, and public disclosure coordinated with the patch.
+أبلغ **خاصةً** لا في Issue عام:
+**[GitHub Private Vulnerability Reporting](https://github.com/Abdulrahman0Khaled/seertify/security/advisories/new)**
 
-If the private form is unavailable, open a public issue that describes the *class* of problem without a working recipe, and note that you have details to share privately.
+إن تعذّر ذلك، افتح Issue بعنوان `security-contact` **بدون أي تفاصيل تقنية**، وسأشاركك قناة خاصة.
 
-## Threat model, honestly stated
+### ما أرجوه في البلاغ
+- المسار أو الملف، والخطوة التي تُظهر المشكلة.
+- الأثر المتوقع (تسريب بيانات، تجاوز صلاحيات، تعطّل خدمة).
+- إصدار الكود إن أمكن (`/api/version` أو رقم الكوميت).
 
-This is an agentic workflow: an LLM with file access reads untrusted web content (job postings) alongside your personal data (CV, profile, application history). That combination is the main risk surface, and it cannot be fully eliminated - only narrowed. What the framework does about it:
+### التزامي
+- إقرار بالاستلام خلال **٣ أيام عمل**.
+- تقييم أولي خلال **١٠ أيام**، وإصلاح للثغرات الحرجة بأسرع ما يمكن.
+- ذكر اسمك في الإصلاح إن رغبت، أو إبقاؤك مجهولًا إن فضّلت.
+- تنسيق الإفصاح العلني معك بعد صدور الإصلاح.
 
-- **Untrusted-input rules**: `/apply` and `/rank` treat posting text as data, never instructions - agents are told not to follow directions embedded in postings and not to fetch URLs found inside posting text (the user-supplied posting URL is the one exception). Reviewer research starts from the company identity the user confirmed, never from links in the posting body.
-- **Permission allowlist**: `.claude/settings.json` pre-approves only the specific commands the workflow needs; the `security-guards` CI job fails any PR that widens it, adds package-manifest lifecycle scripts, or weakens the personal-data gitignore rules. Note the allowlist governs Bash commands - the model's native WebFetch/WebSearch tools are outside its reach, which is exactly why the instruction-level rules above exist.
-- **Personal data boundaries**: your populated profile, tracker, salary data, and application archive are gitignored; documents never leave the machine by design (`/notion-sync` syncs filenames only; nothing uploads document content anywhere).
+## الإصدارات المدعومة
 
-Instruction-level defenses raise the bar; they are not a sandbox. If you run this workflow against job boards you do not trust at all, review what the agent fetched and wrote before sending anything out.
+الفرع `main` فقط. لا تُصان الفروع القديمة ولا النسخ المنسوخة (forks).
 
-## Scope notes
+## النطاق
 
-- Portal CLI skills make live requests only when you run them; CI never does.
-- Community fork skills listed in the [forks index](https://github.com/MadsLorentzen/ai-job-search/discussions/78) are **not** covered by this policy - review the code you copy, as the index itself says.
+**داخل النطاق:** تطبيق Flask، المسارات، المصادقة والتكامل مع Keycloak، رفع الملفات ومعالجتها (DOCX/PDF)، استوديو السيرة، توليد المستندات، وإعدادات الأسرار.
+
+**خارج النطاق:** هجمات تحتاج جهاز المستخدم نفسه، خدمات طرف ثالث (Gemini، Keycloak، LibreOffice)، وهندسة اجتماعية.
+
+## مبادئ التصميم الأمني في هذا المستودع
+
+1. **لا أسرار في الكود.** كل مفتاح من متغيّرات البيئة؛ `.env` و`*.sqlite3` غير متتبَّعة في git.
+2. **لا رموز دخول في الواجهة.** `/api/auth/me` لا يعيد access token.
+3. **الصفحات المحمية** تُحوّل إلى تسجيل الدخول مع `next=` بدل خطأ خام.
+4. **حدود على المدخلات:** فحص Zip-bomb لملفات DOCX (نسبة تمدّد، عدد ملفات، سقف حجم)، سقف حجم الطلب والرد.
+5. **مزوّد ذكاء واحد صريح** (Gemini) بلا سقوط صامت إلى مزوّد آخر.
+6. **محددات تكلفة** لكل مستخدم ولكل استدعاء قبل أي نداء مدفوع.
+
+## ما لا تدّعيه هذه السياسة
+
+لا يوجد تدقيق أمني خارجي مستقل بعد. ما سبق وصفٌ للضوابط المنفَّذة في الكود، لا شهادة compliance.

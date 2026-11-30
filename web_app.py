@@ -4784,6 +4784,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     .multi-select-panel { position: absolute; inset-inline: 0; top: 100%; margin-block-start: 6px; z-index: 45; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: 0 16px 48px rgb(15 23 42 / 14%); }
+    /* عند فتح قائمة المسميات على شاشة صغيرة يتمدّد صف البحث داخل الشريط الثابت
+       فيغطي القائمة ويمنع النقر على خياراتها. نجعل الشريط يمرّ مع الصفحة أثناء الفتح. */
+    body.picker-open #appNav { position: static; }
     .multi-select-options { max-height: min(280px, 35dvh); overflow-y: auto; overscroll-behavior: contain; }
     .multi-select-option { display: flex; gap: 12px; align-items: center; min-height: 46px; padding: 8px; border-radius: 10px; cursor: pointer; font-size: 13px; overflow-wrap: anywhere; }
     #content-search label:has(input[type="checkbox"], input[type="radio"]) { min-height: 44px; cursor: pointer; }
@@ -7196,7 +7199,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const panel = document.getElementById('rolesDropdownPanel');
       if (!panel.classList.contains('hidden')) { closeRolesDropdown(); return; }
       document.getElementById('rolesSelectionError').textContent = '';
-      closeLocationDropdown(); panel.classList.remove('hidden');
+      closeLocationDropdown(); panel.classList.remove('hidden'); document.body.classList.add('picker-open');
       document.getElementById('rolesDropdownTrigger').setAttribute('aria-expanded','true');
       document.getElementById('roleSearchInput').value = ''; renderRoleOptions();
       positionSearchPicker('rolesDropdownPanel','rolesDropdownTrigger');
@@ -7205,6 +7208,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     function closeRolesDropdown(restoreFocus = false) {
       const panel = document.getElementById('rolesDropdownPanel'), wasOpen = !panel.classList.contains('hidden');
       panel.classList.add('hidden'); document.getElementById('rolesDropdownTrigger').setAttribute('aria-expanded','false');
+      if (document.getElementById('locationDropdownPanel')?.classList.contains('hidden')) document.body.classList.remove('picker-open');
       if (restoreFocus && wasOpen) document.getElementById('rolesDropdownTrigger').focus();
     }
     function setSearchRoles(roles) {
@@ -7282,6 +7286,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const trigger = document.getElementById('locationDropdownTrigger');
       const wasOpen = panel && !panel.classList.contains('hidden');
       if (panel) panel.classList.add('hidden');
+      if (document.getElementById('rolesDropdownPanel')?.classList.contains('hidden')) document.body.classList.remove('picker-open');
       if (chevron) chevron.classList.remove('rotate-180');
       trigger?.setAttribute('aria-expanded', 'false');
       if (restoreFocus && wasOpen) trigger?.focus();

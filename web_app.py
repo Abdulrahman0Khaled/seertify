@@ -463,7 +463,8 @@ def _unauthorized():
     if code == "AUTH_UNAVAILABLE":
         return jsonify({"error": "Authentication service is temporarily unavailable. Please retry.", "code": code}), 503
     if (request.method in {"GET", "HEAD"} and not request.path.startswith("/api/")
-            and any(mime == "text/html" and quality > 0 for mime, quality in request.accept_mimetypes)):
+            and (request.path == "/app" or request.path.startswith("/app/")
+                 or any(mime == "text/html" and quality > 0 for mime, quality in request.accept_mimetypes))):
         target = request.full_path if request.query_string else request.path
         return redirect(url_for("index", app="1", next=target))
     return jsonify({"error": "Unauthorized. Please log in.", "code": code}), 401
@@ -4667,6 +4668,195 @@ def favicon():
     return brand_asset("app-icon.svg")
 
 
+# UX v2 is an independent authenticated shell; the existing workspace stays intact.
+_V2_TITLES = {"home": "الرئيسية", "jobs": "الوظائف", "resumes": "السير الذاتية",
+              "applications": "طلباتي", "career": "المسار المهني", "profile": "الملف الشخصي",
+              "settings": "الإعدادات", "admin": "الإدارة"}
+_V2_JOB_TABS = [("recommended", "الموصى بها"), ("all", "كل الوظائف"), ("saved", "المحفوظة")]
+_V2_CAREER_TABS = [("overview", "نظرة عامة"), ("skills", "المهارات"), ("roadmap", "خطة الطريق"),
+                   ("paths", "المسارات"), ("market", "السوق"), ("salary", "الرواتب")]
+
+
+@app.get("/app")
+@login_required
+def v2_index(user):
+    return redirect(url_for("v2_page", page="home"))
+
+
+def _v2_home_data(user):
+    """Read the user's existing stores without generating plans or calling AI."""
+    store = _preference_store(user)
+    bookmarks = store.bookmarks()
+    cvs = _cv_library(user).listing()["cvs"]
+    _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    rows, _ = TrackerStore(tracker_csv, TRACKER_COLUMNS).snapshot()
+    rows = sorted(rows, key=lambda row: row.get("drafted_at") or row.get("date") or "", reverse=True)
+    roadmap = _career_store(user).get_active_roadmap(user["id"])
+    choices = _recommendation_choices(user).list()
+    draft_store = _cv_draft_store(user)
+    drafts = [draft_store.get(draft["id"]) for draft in draft_store.list() if draft.get("target_pathway") == "market_recommendations"]
+    applied_choices = {choice_id for draft in drafts for choice_id in (draft.get("recommendation_basis") or {}).get("accepted_selection_ids", [])}
+    has_score = any(str(row.get("fit_rating") or "").strip() for row in rows) or any(j.get("fit_score") is not None for j in bookmarks)
+    def old_draft(row):
+        if str(row.get("status", "")).lower().strip() != "drafted":
+            return False
+        try:
+            date = datetime.fromisoformat((row.get("drafted_at") or row.get("date") or "").replace("Z", "+00:00"))
+            if date.tzinfo is None: date = date.replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - date).total_seconds() >= 3 * 86400
+        except (ValueError, TypeError):
+            return False
+    if not cvs: step = ("ارفع سيرتك", "/app/resumes")
+    elif not has_score: step = ("قيّم وظيفة", "/app/jobs")
+    elif any(old_draft(row) for row in rows): step = ("تابع طلبك", "/app/applications")
+    elif any(c.get("status") == "accepted" and c.get("id") not in applied_choices for c in choices): step = ("طبّق توصية", "/app/career?tab=roadmap")
+    else: step = ("ابحث عن فرص جديدة", "/app/jobs")
+    milestones = (roadmap or {}).get("milestones", [])
+    gap = next((m.get("closes_gap", "").split(":", 1)[-1] for m in milestones if m.get("closes_gap") and m.get("status") != "completed"), None)
+    return {"step": step, "saved": len(bookmarks), "active": sum(str(r.get("status", "")).strip().lower() in _APPLIED_STATUSES for r in rows),
+            "cvs": cvs, "rows": rows[:5], "roadmap": roadmap, "gap": gap}
+
+
+def _v2_corpus_jobs(user):
+    """Read the shared public corpus and apply the existing local fit evaluator."""
+    corpus = _market_corpus()
+    with corpus._connect() as db:
+        rows = db.execute("""SELECT j.*, s.portal, s.identity AS source_identity FROM public_jobs j
+            LEFT JOIN public_job_sources s ON s.rowid = (SELECT MIN(x.rowid) FROM public_job_sources x WHERE x.job_id=j.id)
+            ORDER BY j.last_seen DESC""").fetchall()
+    saved = {j['id']: j for j in _preference_store(user).bookmarks()}
+    profile = _candidate_context(user)
+    jobs = []
+    for row in rows:
+        job = dict(row)
+        job['skills'] = json.loads(job.get('skills') or '[]')
+        job['date'] = job.pop('posted_at')[:10]
+        source_identity = job.pop('source_identity') or ''
+        job['job_id'] = source_identity.split(':', 2)[-1] if source_identity.startswith('source:') else job['id']
+        job['bookmark_id'] = job_identity(job)
+        job['bookmarked'] = job['bookmark_id'] in saved
+        jobs.append(job)
+    return jobs, saved
+
+
+def _v2_jobs_data(user):
+    jobs, saved = _v2_corpus_jobs(user)
+    # Saved postings can outlive the shared corpus.
+    ids = {j['bookmark_id'] for j in jobs}
+    for identity, job in saved.items():
+        if identity not in ids:
+            jobs.append({**job, 'bookmarked': True, 'bookmark_id': identity})
+    args = request.args
+    titles = [x.casefold() for x in args.getlist('title') if x.strip()]
+    locations = [x.casefold() for x in args.getlist('location') if x.strip()]
+    q = args.get('q', '').strip().casefold()
+    portal = args.get('portal', '').strip().casefold()
+    employment = args.get('employment', '').strip().casefold()
+    try:
+        days = int(args.get('days', '0'))
+        if days not in (0, 1, 7, 30): days = 0
+    except ValueError:
+        days = 0
+    def matches(j):
+        if titles and not any(x in j.get('title', '').casefold() for x in titles): return False
+        if locations and not any(x in j.get('location', '').casefold() for x in locations): return False
+        if q and q not in ' '.join(str(j.get(k) or '') for k in ('title', 'company', 'description', 'skills')).casefold(): return False
+        if portal and portal != str(j.get('portal') or '').casefold(): return False
+        if employment:
+            patterns = {'full_time': r'\bfull[ -]time\b|دوام كامل', 'part_time': r'\bpart[ -]time\b|دوام جزئي', 'contract': r'\bcontract(?:or)?\b|عقد مؤقت', 'internship': r'\bintern(?:ship)?\b|تدريب تعاوني'}
+            if employment not in patterns or not re.search(patterns[employment], j.get('description') or '', re.I): return False
+        if days:
+            try:
+                if date.fromisoformat((j.get('date') or '')[:10]) < date.today() - timedelta(days=days): return False
+            except ValueError: return False
+        return True
+    filtered = [j for j in jobs if matches(j)]
+    recommended = filtered[:100]
+    profile = _candidate_context(user)
+    for job in recommended:
+        job['fit_score'] = evaluate_job_match(job.get('title', ''), job.get('company', ''), job.get('description', ''), job.get('skills', []), profile, job_location=job.get('location', ''))['score']
+    recommended = sorted(recommended, key=lambda j: j.get('fit_score') or 0, reverse=True)
+    tab = args.get('tab', 'recommended')
+    result = [j for j in filtered if j.get('bookmarked')] if tab == 'saved' else recommended if tab == 'recommended' else filtered
+    try: offset = max(0, int(args.get('offset', '0')))
+    except ValueError: offset = 0
+    return {'results': result[offset:offset + 60], 'total': len(result), 'offset': offset, 'counts': {'recommended': len(recommended), 'all': len(filtered), 'saved': sum(bool(j.get('bookmarked')) for j in filtered)},
+            'portals': sorted({j.get('portal') for j in jobs if j.get('portal')}), 'has_cv': bool(_cv_library(user).listing()['cvs'])}
+
+
+@app.get('/app/jobs/<job_id>')
+@login_required
+def v2_job_detail(job_id, user):
+    if request.args.get('format') == 'json':
+        jobs, saved = _v2_corpus_jobs(user)
+        job = next((j for j in jobs if j['id'] == job_id), None)
+        if not job:
+            job = next((j for j in saved.values() if j.get('job_id') == job_id or j['id'] == job_id), None)
+        if not job:
+            return jsonify({'error': 'الوظيفة غير موجودة في المخزون أو المحفوظات'}), 404
+        return jsonify({'job': job, 'has_cv': bool(_cv_library(user).listing()['cvs'])})
+    return v2_page.__wrapped__('jobs', user) if hasattr(v2_page, '__wrapped__') else v2_page('jobs')
+
+
+@app.post("/api/v2/resumes/preview")
+@login_required
+def v2_resume_preview(user):
+    """Extract a document for review without adding it to any library."""
+    from resume_documents import DocumentError, ingest_document
+    from urllib.parse import urlsplit
+
+    origin = request.headers.get("Origin")
+    if request.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and urlsplit(origin).netloc != request.host):
+        return jsonify(error="Cross-site requests are not allowed."), 403
+    uploaded = request.files.get("file")
+    if not uploaded or not (uploaded.filename or "").lower().endswith((".pdf", ".docx")):
+        return jsonify(error="Choose a PDF or DOCX file.", code="INVALID_DOCUMENT"), 400
+    try:
+        result = ingest_document(uploaded.read(5 * 1024 * 1024 + 1), uploaded.filename)
+    except DocumentError as exc:
+        return jsonify(error=str(exc), code=exc.code), exc.status
+    response = jsonify(document=result["document"], extraction=result["extraction"])
+    response.headers["Cache-Control"] = "no-store, private"
+    return response
+
+
+@app.get("/app/<page>")
+@login_required
+def v2_page(page, user):
+    if page not in _V2_TITLES:
+        abort(404)
+    if page == "admin" and not user.get("is_admin"):
+        abort(403)
+    if page == "jobs" and request.args.get("format") == "json":
+        return jsonify(_v2_jobs_data(user))
+    tabs = _V2_JOB_TABS if page == "jobs" else _V2_CAREER_TABS if page == "career" else []
+    param = "tab" if page == "jobs" else "sub"
+    selected = request.args.get(param, request.args.get("tab", tabs[0][0])) if tabs else None
+    if tabs and selected not in dict(tabs):
+        selected = tabs[0][0]
+    section_title = dict(tabs).get(selected, _V2_TITLES[page])
+    message = "عرض البيانات غير متاح في هذه الواجهة بعد."
+    if page == "jobs" and selected == "saved":
+        count = len(_preference_store(user).bookmarks())
+        message = "عدد الوظائف المحفوظة: %s" % count if count else "لا يوجد بعد"
+    if page in {"home", "profile"}:
+        profile = load_profile(user)
+        message = profile.get("title") or profile.get("summary") or "لا يوجد بعد"
+    elif page == "applications":
+        _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
+        rows, _ = TrackerStore(tracker_csv, TRACKER_COLUMNS).snapshot()
+        message = "عدد الطلبات المسجلة: %s" % len(rows) if rows else "لا يوجد بعد"
+    return render_template_string((ROOT / "templates" / "ux_v2.html").read_text(encoding="utf-8"),
+                                  page=page, title=_V2_TITLES[page], user=user, tabs=tabs,
+                                  param=param, selected=selected, section_title=section_title, message=message,
+                                  home=_v2_home_data(user) if page == "home" else None)
+
+
+@app.get("/jobs.html")
+def legacy_jobs_html():
+    return redirect(url_for("index", page="search"))
+
+
 @app.route("/")
 @app.get("/preview/<page>")
 def index(page=None):
@@ -4784,6 +4974,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     .multi-select-panel { position: absolute; inset-inline: 0; top: 100%; margin-block-start: 6px; z-index: 45; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: 0 16px 48px rgb(15 23 42 / 14%); }
+    /* عند فتح قائمة المسميات على شاشة صغيرة يتمدّد صف البحث داخل الشريط الثابت
+       فيغطي القائمة ويمنع النقر على خياراتها. نجعل الشريط يمرّ مع الصفحة أثناء الفتح. */
+    body.picker-open #appNav { position: static; }
     .multi-select-options { max-height: min(280px, 35dvh); overflow-y: auto; overscroll-behavior: contain; }
     .multi-select-option { display: flex; gap: 12px; align-items: center; min-height: 46px; padding: 8px; border-radius: 10px; cursor: pointer; font-size: 13px; overflow-wrap: anywhere; }
     #content-search label:has(input[type="checkbox"], input[type="radio"]) { min-height: 44px; cursor: pointer; }
@@ -7196,7 +7389,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const panel = document.getElementById('rolesDropdownPanel');
       if (!panel.classList.contains('hidden')) { closeRolesDropdown(); return; }
       document.getElementById('rolesSelectionError').textContent = '';
-      closeLocationDropdown(); panel.classList.remove('hidden');
+      closeLocationDropdown(); panel.classList.remove('hidden'); document.body.classList.add('picker-open');
       document.getElementById('rolesDropdownTrigger').setAttribute('aria-expanded','true');
       document.getElementById('roleSearchInput').value = ''; renderRoleOptions();
       positionSearchPicker('rolesDropdownPanel','rolesDropdownTrigger');
@@ -7205,6 +7398,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     function closeRolesDropdown(restoreFocus = false) {
       const panel = document.getElementById('rolesDropdownPanel'), wasOpen = !panel.classList.contains('hidden');
       panel.classList.add('hidden'); document.getElementById('rolesDropdownTrigger').setAttribute('aria-expanded','false');
+      if (document.getElementById('locationDropdownPanel')?.classList.contains('hidden')) document.body.classList.remove('picker-open');
       if (restoreFocus && wasOpen) document.getElementById('rolesDropdownTrigger').focus();
     }
     function setSearchRoles(roles) {
@@ -7282,6 +7476,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const trigger = document.getElementById('locationDropdownTrigger');
       const wasOpen = panel && !panel.classList.contains('hidden');
       if (panel) panel.classList.add('hidden');
+      if (document.getElementById('rolesDropdownPanel')?.classList.contains('hidden')) document.body.classList.remove('picker-open');
       if (chevron) chevron.classList.remove('rotate-180');
       trigger?.setAttribute('aria-expanded', 'false');
       if (restoreFocus && wasOpen) trigger?.focus();

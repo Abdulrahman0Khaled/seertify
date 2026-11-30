@@ -56,7 +56,7 @@ const {startWorkspaceFixture, dismissOnboarding} = require('./browser_helpers.cj
  await page.locator('#searchResultsGrid article').first().locator('.h-save[aria-pressed]').click();await page.waitForFunction(()=>document.getElementById('bookmarksBadge').textContent==='1');
  await page.locator('#tab-bookmarks').click();await page.waitForFunction(()=>document.querySelectorAll('#bookmarksGrid article').length===1);
  await page.locator('#tab-search').click();assert.equal(await page.locator('#searchResultsGrid article').count(),2);
- const popupPromise=page.waitForEvent('popup');await page.locator('#searchResultsGrid article').first().locator('a').last().click();const popup=await popupPromise;await popup.waitForLoadState();assert.equal(page.url(),baseUrl);assert.equal(await page.locator('#searchResultsGrid article').count(),2);await popup.close();
+ const popupPromise=page.waitForEvent('popup');await page.locator('#searchResultsGrid article').first().locator('a').last().click();const popup=await popupPromise;await popup.waitForLoadState();assert.equal(page.url().replace(/\/$/,''), baseUrl.replace(/\/$/,''));assert.equal(await page.locator('#searchResultsGrid article').count(),2);await popup.close();
  await page.evaluate(()=>trackFromSearch(0));assert.equal(requests.filter(r=>r.path==='/api/tracker'&&r.method==='POST').at(-1).body.status,'drafted');
  await page.evaluate(()=>{viewJobDetail(1);populateEvaluator(window.lastSearchResults[1]);});
  await page.locator('#evalJobDesc').fill('My own pasted requirements');

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ title }} | Seertify</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui/v2/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui/v2/shell.css') }}">
+  <script src="{{ url_for('static', filename='ui/v2/shell.js') }}" defer></script>
+</head>
+<body class="v2-root">
+{% macro icon(key) %}<svg class="v2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if key == 'home' %}<path d="M3 10 12 3l9 7v10H3z M9 20v-6h6v6"/>{% elif key == 'jobs' %}<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18"/>{% elif key == 'resumes' %}<path d="M5 3h10l4 4v14H5z M14 3v5h5M8 12h8M8 16h8"/>{% elif key == 'applications' %}<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 3v3M16 3v3M8 11h8M8 15h8"/>{% elif key == 'career' %}<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>{% elif key == 'profile' %}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>{% elif key == 'settings' %}<circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/><circle cx="12" cy="12" r="8"/>{% else %}<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>{% endif %}</svg>{% endmacro %}
+{% set nav = [('home', 'الرئيسية', '⌂'), ('jobs', 'الوظائف', '⌕'), ('resumes', 'السير الذاتية', '▤'), ('applications', 'طلباتي', '▣'), ('career', 'المسار المهني', '◇')] %}
+<aside class="v2-sidebar" id="v2-sidebar" aria-label="التنقل الرئيسي">
+  <a class="v2-brand" href="/app/home"><img class="v2-wordmark" src="/static/seertify/wordmark.svg" alt="Seertify"><img class="v2-brand-icon" src="/static/seertify/symbol.svg" alt="Seertify"></a>
+  <nav class="v2-nav" aria-label="التنقل الرئيسي">
+    {% for key, label, glyph in nav %}<a href="/app/{{ key }}" {% if page == key %}aria-current="page"{% endif %} title="{{ label }}">{{ icon(key) }}<span class="v2-label">{{ label }}</span></a>{% endfor %}
+    <a href="/app/profile" {% if page == 'profile' %}aria-current="page"{% endif %} title="الملف الشخصي">{{ icon("profile") }}<span class="v2-label">الملف الشخصي</span></a>
+    <a href="/app/settings" {% if page == 'settings' %}aria-current="page"{% endif %} title="الإعدادات">{{ icon("settings") }}<span class="v2-label">الإعدادات</span></a>
+    {% if user.is_admin %}<a href="/app/admin" {% if page == 'admin' %}aria-current="page"{% endif %} title="الإدارة">{{ icon("admin") }}<span class="v2-label">الإدارة</span></a>{% endif %}
+  </nav>
+  <button class="v2-icon-button v2-collapse" type="button" aria-label="طي القائمة" aria-expanded="true">☰ <span class="v2-label">طي القائمة</span></button>
+</aside>
+<header class="v2-header">
+  <button class="v2-icon-button v2-drawer-toggle" aria-label="فتح القائمة" aria-controls="v2-sidebar" aria-expanded="false">☰</button>
+  <button class="v2-search" type="button" data-v2-palette aria-label="بحث شامل" title="بحث شامل">⌕ <span>بحث شامل</span> <small>Ctrl / ⌘ K</small></button>
+  <span class="v2-header-spacer"></span>
+  <details class="v2-menu"><summary class="v2-icon-button" aria-label="إجراءات سريعة" title="إجراءات سريعة">＋</summary><div class="v2-menu-list"><a href="/app/resumes">رفع سيرة</a><a href="/resume-studio">إنشاء سيرة</a><a href="/app/jobs">تقييم وظيفة</a><a href="/app/applications">إضافة طلب</a></div></details>
+  <a class="v2-header-link" href="/preview/career" aria-label="المساعد" title="المساعد">✦ <span>المساعد</span></a>
+  <details class="v2-menu"><summary class="v2-account" aria-label="قائمة الحساب" title="قائمة الحساب"><span class="v2-avatar">{{ (user.name or user.email or '؟')[0] }}</span><span class="v2-account-name">{{ user.name }}</span> ⌄</summary><div class="v2-menu-list"><a href="/app/profile">حسابي</a><a href="/app/settings">الإعدادات</a><a href="/preview/career">المساعدة</a><button type="button" data-v2-logout aria-label="تسجيل الخروج" title="تسجيل الخروج">تسجيل الخروج</button></div></details>
+</header>
+<main class="v2-main"><h1>{{ title }}</h1>
+{% if page == 'home' %}
+<p class="v2-welcome">أهلاً {{ user.name }}، هذه نظرة على رحلتك المهنية.</p>
+<section class="v2-next v2-card"><div><span>الخطوة التالية</span><h2>{{ home.step[0] }}</h2><p>خطوة واحدة تقرّبك من فرصتك القادمة.</p></div><a class="v2-button" href="{{ home.step[1] }}">{{ home.step[0] }} ←</a></section>
+<div class="v2-kpis"><div><strong data-kpi="saved">{{ home.saved }}</strong><span>فرص محفوظة</span></div><div><strong>{{ home.active }}</strong><span>طلبات نشطة</span></div><div><strong>{{ home.cvs|length }}</strong><span>سير ذاتية</span></div><div><strong>{{ home.roadmap.updated_at[:10] if home.roadmap and home.roadmap.updated_at else '—' }}</strong><span>آخر تحديث للمسار</span></div></div>
+<div class="v2-home-grid"><section class="v2-card v2-jobs"><div class="v2-section-head"><h2>فرص مقترحة</h2><a href="/app/jobs">كل الوظائف ←</a></div><div id="v2-jobs" aria-live="polite"><div class="v2-skeleton"></div><div class="v2-skeleton"></div><p>جارٍ تحميل الفرص...</p></div></section>
+<section class="v2-card"><div class="v2-section-head"><h2>طلباتي الأخيرة</h2><a href="/app/applications">عرض الكل ←</a></div>{% for row in home.rows %}<div class="v2-row"><div><strong>{{ row.role or 'طلب وظيفة' }}</strong><p>{{ row.company }} · {{ row.status or '—' }}</p></div><a href="/app/applications">فتح</a></div>{% else %}<p class="v2-muted">لم تسجل طلبات بعد.</p><a href="/app/applications">أضف طلباً ←</a>{% endfor %}</section>
+<section class="v2-card"><div class="v2-section-head"><h2>مسارك</h2><a href="/app/career?tab=roadmap">خطة الطريق ←</a></div>{% if home.roadmap %}<p>جاهزيتك: <strong>{{ home.roadmap.current_readiness if home.roadmap.current_readiness is not none else '—' }}{% if home.roadmap.current_readiness is not none %}%{% endif %}</strong></p><p>فجوة للعمل عليها: {{ home.gap or 'لا توجد فجوة مسجلة' }}</p>{% else %}<p class="v2-muted">لا توجد خطة محفوظة بعد. ابدأ لاستعراض جاهزيتك وفجوات المهارات.</p><a href="/app/career?tab=roadmap">استكشف مسارك ←</a>{% endif %}</section>
+<section class="v2-card"><div class="v2-section-head"><h2>سيري</h2><a href="/app/resumes">كل السير ←</a></div>{% for cv in home.cvs[:2] %}<div class="v2-row"><div><strong>{{ cv.name or cv.filename or 'سيرة ذاتية' }}</strong><p>{{ cv.created_at[:10] if cv.created_at else '' }}</p></div><a href="/app/resumes">فحص ATS</a></div>{% else %}<p class="v2-muted">لم ترفع سيرة بعد.</p><a href="/app/resumes">ارفع سيرتك ←</a>{% endfor %}</section></div>
+{% elif page == 'jobs' %}
+<nav class="v2-tabs" aria-label="أقسام الوظائف" id="jobs-tabs">{% for value, label in tabs %}<a href="?tab={{ value }}" data-tab="{{ value }}" {% if selected == value %}aria-current="page"{% endif %}>{{ label }} <span data-count="{{ value }}">…</span></a>{% endfor %}</nav>
+<button type="button" class="jobs-filter-toggle" aria-controls="jobs-filters" aria-expanded="false">المرشحات</button>
+<form id="jobs-filters" class="v2-card jobs-filters"><button type="button" class="jobs-filter-close">إغلاق المرشحات</button><label>المسمّى الوظيفي <input name="title" placeholder="افصل المسميات بفاصلة"></label><label>الموقع <input name="location" placeholder="افصل المواقع بفاصلة"></label><label>نوع الدوام <select name="employment"><option value="">الكل</option><option value="full_time">دوام كامل</option><option value="part_time">دوام جزئي</option><option value="contract">عقد</option><option value="internship">تدريب</option></select></label><label>حداثة النشر <select name="days"><option value="">كل التواريخ</option><option value="1">آخر يوم</option><option value="7">آخر أسبوع</option><option value="30">آخر شهر</option></select></label><label>بحث نصي <input name="q" type="search"></label><label>المصدر <select name="portal"><option value="">كل المصادر</option></select></label><button type="button" id="jobs-clear">مسح المرشحات</button></form>
+<div id="jobs-status" role="status" aria-live="polite"></div><div id="jobs-results" class="jobs-grid"></div><section id="jobs-detail" class="v2-card jobs-detail" hidden></section>
+<script src="{{ url_for('static', filename='ui/v2/jobs.js') }}" defer></script>
+{% else %}{% if tabs %}<nav class="v2-tabs" aria-label="أقسام {{ title }}">{% for value, label in tabs %}<a href="?{{ param }}={{ value }}" {% if selected == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endif %}
+<section class="v2-card"><h2>{{ section_title }}</h2><p class="v2-muted">{{ message }}</p></section>{% endif %}
+</main>
+<nav class="v2-bottom-nav" aria-label="التنقل الرئيسي للجوال">{% for key, label, glyph in nav %}<a href="/app/{{ key }}" {% if page == key %}aria-current="page"{% endif %}>{{ icon(key) }}{{ label }}</a>{% endfor %}</nav>
+<dialog class="v2-dialog" id="v2-palette" aria-labelledby="v2-palette-title"><div class="v2-dialog-head"><label id="v2-palette-title" for="v2-command-search" hidden>بحث في الأوامر</label><input id="v2-command-search" type="search" placeholder="ابحث عن صفحة أو إجراء..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="v2-command-results" aria-expanded="true"><button class="v2-icon-button" type="button" data-v2-close aria-label="إغلاق">✕</button></div><ul class="v2-results" id="v2-command-results" role="listbox"></ul><p class="v2-muted" id="v2-no-results" hidden>لا توجد نتائج</p></dialog>
+</body></html>

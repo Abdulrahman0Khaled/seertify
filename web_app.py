@@ -147,6 +147,8 @@ def _warm_market_corpus_background() -> None:
     global _WARM_THREAD
     if _WARM_THREAD is not None:
         return
+    if os.environ.get("SEERTIFY_WARM_INPROC") != "1":
+        return
 
     def _run():
         try:

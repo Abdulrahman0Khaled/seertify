@@ -50,3 +50,14 @@ def test_other_user_cannot_access_or_edit(clients):
     assert client.delete(f'/api/tracker/{index}').status_code == 404
     current.update(id='applications-a', name='A', email='a@example.invalid')
     assert client.get('/api/tracker').json['applications'][0]['status'] == 'drafted'
+
+
+def test_job_application_fields_persist(clients):
+    client, _ = clients
+    result = client.post('/api/tracker', json={'company': 'Acme', 'role': 'Analyst',
+        'job_id': '123', 'channel': 'Jobbank', 'source': 'https://example.com/jobs/123',
+        'notes': '', 'status': 'drafted'})
+    assert result.status_code == 200
+    row = client.get('/api/tracker').json['applications'][0]
+    assert (row['channel'], row['source'], row['notes'], row['status']) == (
+        'Jobbank', 'https://example.com/jobs/123', '', 'drafted')

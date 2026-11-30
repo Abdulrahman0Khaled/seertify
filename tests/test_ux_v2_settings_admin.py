@@ -19,7 +19,7 @@ def test_profile_persists():
 def test_settings_persist():
     with tempfile.TemporaryDirectory() as tmp, patch.object(web_app, 'USER_SPACES', Path(tmp)), patch.object(web_app, 'get_current_user', return_value={'id':'e3-test','name':'Test','email':'test@example.com','is_admin':False}):
         client = web_app.app.test_client()
-        assert client.post('/api/v2/settings', json={'language':'en','theme':'dark','reduce_motion':True}).status_code == 200
+        assert client.post('/api/v2/settings', json={'language':'en','theme':'dark','reduce_motion':True}, headers={'Origin':'http://localhost'}).status_code == 200
         assert client.get('/api/v2/settings').get_json() == {'language':'en','theme':'dark','reduce_motion':True}
         html = client.get('/app/settings').get_data(as_text=True)
         assert 'lang="en" dir="ltr" data-theme="dark"' in html

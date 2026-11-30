@@ -56,12 +56,16 @@ const TARGETS = [
       out.push({ viewport: tag, target: 'حفظ وظيفة', clicks: 1, bookmarks_before: before, bookmarks_after: after, pass: after === before + 1 });
     } else out.push({ viewport: tag, target: 'حفظ وظيفة', clicks: null, pass: false, note: 'لا زر حفظ غير محفوظ' });
 
-    // المساعد من الرأس
+    // المساعد من الرأس — يفتح لوحة حلوارية (ليس رابطًا)
     await p.goto(BASE + '/app/home', { waitUntil: 'networkidle' });
-    const assist = p.locator('a:has-text("المساعد"):visible').first();
-    let aClicks = 0, aUrl = '';
-    if (await assist.count()) { await assist.click(); aClicks++; await p.waitForTimeout(800); aUrl = p.url().replace(BASE, ''); }
-    out.push({ viewport: tag, target: 'المساعد', clicks: aClicks, landed: aUrl, pass: aClicks <= 1 && aUrl.length > 0 });
+    const assist = p.locator('button:has-text("المساعد"):visible, a:has-text("المساعد"):visible').first();
+    let aClicks = 0, opened = false;
+    if (await assist.count()) {
+      await assist.click(); aClicks++; await p.waitForTimeout(1200);
+      opened = await p.evaluate(() => { const d = document.querySelector('#assistant-drawer'); return !!d && (d.open === true || d.offsetParent !== null); });
+      await p.keyboard.press('Escape').catch(() => {});
+    }
+    out.push({ viewport: tag, target: 'المساعد', clicks: aClicks, drawer_opened: opened, pass: aClicks <= 1 && opened });
     await ctx.close();
   }
   fs.writeFileSync(OUT, JSON.stringify(out, null, 1));

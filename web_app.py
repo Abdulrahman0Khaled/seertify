@@ -3153,7 +3153,7 @@ def _v2_evaluation_context(user):
         if text:
             from cv_parser import parse_cv
             parsed = parse_cv(text)
-            profile.update({key: parsed[key] for key in ("skills", "years_experience", "title", "certifications", "languages") if key in parsed})
+            profile.update({key: parsed[key] for key in ("skills", "experience_years", "title", "certifications", "languages") if key in parsed})
             profile["cv_draft_id"] = draft["id"]
             profile["career_graph"] = build_career_graph(profile)
             break

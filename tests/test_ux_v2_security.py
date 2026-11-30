@@ -56,6 +56,26 @@ class SecurityTests(unittest.TestCase):
             r = self.client.delete(f"/api/tracker/{idx}")
             self.assertIn(r.status_code, (403, 404, 400), f"IDOR: B mutated A's row ({r.status_code})")
 
+    def test_settings_csrf(self):
+        with patch.object(web_app, "get_current_user", return_value=USER_A):
+            for headers in ({}, {"Origin": "https://evil.example"}, {"Referer": "http://localhost.attacker.example/"}):
+                self.assertEqual(self.client.post("/api/v2/settings", json={"theme": "dark"}, headers=headers).status_code, 403)
+            self.assertEqual(self.client.post("/api/v2/settings", json={"theme": "dark"}, headers={"Origin": "http://localhost"}).status_code, 200)
+
+    def test_identical_indices_are_scoped(self):
+        for user, company in ((USER_A, "Private A"), (USER_B, "Private B")):
+            with patch.object(web_app, "get_current_user", return_value=user):
+                self.client.post("/api/tracker", json={"company": company, "role": "Role"})
+                row = self.client.get("/api/tracker").json["applications"][0]
+                self.assertEqual(row["_id"], 0)
+                self.assertEqual(row["company"], company)
+                self.assertNotIn("Private A" if user == USER_B else "Private B", self.client.get("/api/tracker").get_data(as_text=True))
+                self.assertEqual(self.client.get("/app/applications/0").status_code, 200)
+        with patch.object(web_app, "get_current_user", return_value=USER_B):
+            self.client.put("/api/tracker/0", json={"notes": "B only"})
+        with patch.object(web_app, "get_current_user", return_value=USER_A):
+            self.assertNotEqual(self.client.get("/api/tracker").json["applications"][0].get("notes"), "B only")
+
     def test_no_secrets_in_v2_html(self):
         with patch.object(web_app, "get_current_user", return_value=USER_A):
             for path in ["/app/home", "/app/jobs", "/app/resumes", "/app/career", "/app/settings"]:

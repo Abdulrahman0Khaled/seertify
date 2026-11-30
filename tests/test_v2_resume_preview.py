@@ -19,7 +19,7 @@ def test_preview_extracts_without_saving():
         blob = io.BytesIO()
         doc.save(blob)
         blob.seek(0)
-        result = client.post("/api/v2/resumes/preview", data={"file": (blob, "resume.docx")})
+        result = client.post("/api/v2/resumes/preview", data={"file": (blob, "resume.docx")}, headers={"Origin": "http://localhost"})
         assert result.status_code == 200
         assert result.json["document"]["basics"]["email"] == "sara@example.invalid"
         assert client.get("/api/cv/drafts").json["drafts"] == []
@@ -29,6 +29,6 @@ def test_preview_extracts_without_saving():
 def test_preview_returns_parser_error():
     with patch.object(web_app, "get_current_user", return_value={"id": "preview-user", "name": "Sara", "email": "sara@example.invalid"}):
         client = web_app.app.test_client()
-        result = client.post("/api/v2/resumes/preview", data={"file": (io.BytesIO(b"invalid"), "resume.pdf")})
+        result = client.post("/api/v2/resumes/preview", data={"file": (io.BytesIO(b"invalid"), "resume.pdf")}, headers={"Origin": "http://localhost"})
         assert result.status_code >= 400
         assert result.json["error"]

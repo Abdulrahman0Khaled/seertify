@@ -11,7 +11,7 @@
   "viewport": "desktop",
   "target": "الفرص",
   "clicks": 1,
-  "landed": "/app/jobs",
+  "landed": "/app/jobs?title=AI+Engineer",
   "expected": "/app/jobs",
   "pass": true
  },
@@ -59,15 +59,15 @@
   "viewport": "desktop",
   "target": "حفظ وظيفة",
   "clicks": 1,
-  "bookmarks_before": 9,
-  "bookmarks_after": 10,
+  "bookmarks_before": 13,
+  "bookmarks_after": 14,
   "pass": true
  },
  {
   "viewport": "desktop",
   "target": "المساعد",
   "clicks": 1,
-  "landed": "/preview/career",
+  "drawer_opened": true,
   "pass": true
  },
  {
@@ -82,7 +82,7 @@
   "viewport": "mobile",
   "target": "الفرص",
   "clicks": 1,
-  "landed": "/app/jobs",
+  "landed": "/app/jobs?title=AI+Engineer",
   "expected": "/app/jobs",
   "pass": true
  },
@@ -130,15 +130,15 @@
   "viewport": "mobile",
   "target": "حفظ وظيفة",
   "clicks": 1,
-  "bookmarks_before": 10,
-  "bookmarks_after": 11,
+  "bookmarks_before": 14,
+  "bookmarks_after": 15,
   "pass": true
  },
  {
   "viewport": "mobile",
   "target": "المساعد",
   "clicks": 1,
-  "landed": "/preview/career",
+  "drawer_opened": true,
   "pass": true
  }
 ]

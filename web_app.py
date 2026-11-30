@@ -4853,16 +4853,23 @@ def _v2_jobs_data(user):
             patterns = {'full_time': r'\bfull[ -]time\b|دوام كامل', 'part_time': r'\bpart[ -]time\b|دوام جزئي', 'contract': r'\bcontract(?:or)?\b|عقد مؤقت', 'internship': r'\bintern(?:ship)?\b|تدريب تعاوني'}
             if employment not in patterns or not re.search(patterns[employment], j.get('description') or '', re.I): return False
         if remote:
+            mode = str(j.get('work_mode') or '').casefold()
             blob = ' '.join(str(j.get(k) or '') for k in ('location', 'title', 'description')).casefold()
-            if not re.search(r'عن بُعد|عن بعد|remote|work from home', blob):
-                return False
+            if mode:
+                if 'remote' not in mode:
+                    return False
+            else:
+                if not re.search(r'\bremote\b|work from home|عن\s+بُ?عد', blob):
+                    return False
+                if re.search(r'\b(not|no)\s+remote\b|غير\s+عن\s+بُ?عد', blob):
+                    return False
         if seniority:
             title = (j.get('title') or '').casefold()
             groups = {
-                'junior': r'junior|entry|fresh|مبتد|حديث التخرج|مساعد',
-                'mid': r'mid|intermediate|متوسط',
-                'senior': r'senior|\bsr\b|خبير|أخصائي أول',
-                'lead': r'lead|principal|head|manager|مدير|قائد',
+                'junior': r'\bjunior\b|\bentry[- ]level\b|\bfresh graduate\b|مبتدئ|حديث التخرج',
+                'mid': r'\bmid[- ]level\b|\bintermediate\b|متوسط\s+الخبرة',
+                'senior': r'\bsenior\b|\bsr\.?\b|خبير|أخصائي أول',
+                'lead': r'\blead\b(?!\s*generation)|\bprincipal\b|\bhead of\b|\bmanager\b|مدير|قائد',
             }
             if not re.search(groups[seniority], title):
                 return False

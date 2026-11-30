@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-11-30T21:30:26.592791+00:00",
+ "generated_at": "2026-11-30T21:55:40.256550+00:00",
  "branch": "ux-v2",
- "head": "c1d2a9d1a45520cdf4ee26facd06430e7ae8074b",
- "head_subject": "fix(ux-v2): close codex review findings (P1 resume->evaluation, P2 tailor/add-fields/studio-GET/CSRF, P3 tests); verified in browser: score 87%, tracker channel+source correct",
+ "head": "5c1ccbe031d30b26e67a878e62eacb9bc47de6ff",
+ "head_subject": "feat(ux-v2): add remote/seniority/page-size filters (verified 837/1416/20), journey recordings (4 webm), coverage mapping 387/446 = 86.8%",
  "base_commit": "a82a97d920a505652261ac6e21e7c9fbc648c63a",
- "status": "M evidence/_pkg/SEERTIFY-UX-V2-FINAL-REPORT.md\n D evidence/_pkg/VERSION.json\n M evidence/_pkg/click-matrix.json\n D evidence/_pkg/manifest.sha256\n M evidence/_pkg/tests/pytest-ux-v2.txt",
- "pytest": "39 passed, 67 subtests passed in 8.03s"
+ "status": "M evidence/_pkg/SEERTIFY-UX-V2-FINAL-REPORT.md\n D evidence/_pkg/VERSION.json\n M evidence/_pkg/feature-matrix.csv\n D evidence/_pkg/manifest.sha256\n M evidence/_pkg/tests/pytest-ux-v2.txt\n?? evidence/_pkg/coverage-summary.json\n?? evidence/_pkg/journeys/\n?? evidence/_pkg/v2-inventory.json",
+ "pytest": "39 passed, 67 subtests passed in 8.07s"
 }

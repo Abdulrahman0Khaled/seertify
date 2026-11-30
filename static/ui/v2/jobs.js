@@ -5,7 +5,7 @@
   const locationText = value => [...new Map(String(value || '').split(',').map(x => x.trim()).filter(Boolean).map(x => [x.toLocaleLowerCase(), x])).values()].join(', ') || 'الموقع غير محدد';
   const currentTab = () => new URL(location.href).searchParams.get('tab') || 'recommended';
   function readForm() { const p = new URLSearchParams(); p.set('tab', currentTab()); for (const el of form.elements) { if (!el.name) continue; if (['title','location'].includes(el.name)) el.value.split(/[,،]/).map(x=>x.trim()).filter(Boolean).forEach(x=>p.append(el.name,x)); else if (el.value) p.set(el.name,el.value); } return p; }
-  function syncForm() { const p=new URL(location.href).searchParams; for(const el of form.elements) if(el.name) el.value=['title','location'].includes(el.name) ? p.getAll(el.name).join('، ') : (p.get(el.name)||''); }
+  function syncForm() { const p=new URL(location.href).searchParams; for(const el of form.elements) if(el.name){ const v = p.get(el.name); el.value = ['title','location'].includes(el.name) ? p.getAll(el.name).join('، ') : (v || (el.name === 'limit' ? '60' : '')); } }
   function navigate(url) { history.pushState({}, '', url); load(); }
   function actionButton(text, fn) { const b=node('button',text); b.type='button'; b.addEventListener('click',fn); return b; }
   function actions(job, box, isDetail=false) {

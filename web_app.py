@@ -131,21 +131,47 @@ MARKET_DB = Path(os.environ.get("MARKET_DB", str(ROOT / ".runtime" / "market_cor
 
 
 _SHARED_MARKET_CORPUS = None
+_WARM_THREAD = None
+_WARM_ROLES = (
+    "Data Scientist", "Backend Engineer", "Software Engineer", "Data Analyst",
+    "Cloud Architect", "DevOps Engineer", "Product Manager", "Security Analyst",
+)
 
 
-def _market_corpus():
+def _warm_market_corpus_background() -> None:
+    """تسخين فهرس السوق خارج مسار الطلب.
+
+    كان التسخين يُنفَّذ داخل أول طلب، فيدفع المستخدم ثمن ثمانية أدوار متتالية
+    (~٥٧ ثانية مقيسة). الآن يبدأ في خيط خلفي عند الإقلاع، فيجد أول طلب قرصًا دافئًا.
+    """
+    global _WARM_THREAD
+    if _WARM_THREAD is not None:
+        return
+    if os.environ.get("SEERTIFY_WARM_INPROC") != "1":
+        return
+
+    def _run():
+        try:
+            corpus = _market_corpus(blocking=False)
+            from career_engine import _fetch_market_demand
+            for role in _WARM_ROLES:
+                try:
+                    _fetch_market_demand(role, market_corpus=corpus)
+                except Exception:
+                    continue
+        except Exception:
+            pass
+
+    _WARM_THREAD = threading.Thread(target=_run, name="market-warm", daemon=True)
+    _WARM_THREAD.start()
+
+
+def _market_corpus(blocking: bool = True):
     global _SHARED_MARKET_CORPUS
     if _SHARED_MARKET_CORPUS is None:
         _SHARED_MARKET_CORPUS = MarketCorpus(MARKET_DB)
-        try:
-            from career_engine import _fetch_market_demand
-            for role in (
-                "Data Scientist", "Backend Engineer", "Software Engineer", "Data Analyst",
-                "Cloud Architect", "DevOps Engineer", "Product Manager", "Security Analyst"
-            ):
-                _fetch_market_demand(role, market_corpus=_SHARED_MARKET_CORPUS)
-        except Exception:
-            pass
+        if blocking:
+            _warm_market_corpus_background()
     return _SHARED_MARKET_CORPUS
 
 

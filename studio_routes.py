@@ -83,7 +83,7 @@ def register_studio_routes(app, *, login_required, workspace, ai_service, profil
                 from resume_model import from_parsed
                 text = draft["body_markdown"]
                 document = from_parsed(parse_cv(text), raw=text)
-                item = store(user).resumes.create(document, title=draft.get("name") or "سيرة ذاتية", idempotency_key="cv-draft:" + draft_id + ":" + str(draft["revision"]))
+                item = store(user).resumes.create(document, title=draft.get("name") or "سيرة ذاتية", idempotency_key="cv-draft:" + draft_id + ":" + str(draft["revision"]) + ":" + hashlib.sha256((draft.get("name") or "").encode()).hexdigest()[:12])
                 return redirect(url_for("visual_resume_studio.editor", design="orbit", resume=item["id"]))
         response = app.make_response(render_template("visual_resume_studio.html", studio_scope=hashlib.sha256(user["id"].encode()).hexdigest()[:24]))
         response.headers["Content-Security-Policy"] = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")

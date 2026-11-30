@@ -9,7 +9,7 @@
   const json = (method, data) => ({method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
   async function run(button, fn) { button.disabled = true; say('جارٍ التحميل...'); try { await fn(); } catch (error) { say('خطأ: ' + error.message); } finally { button.disabled = false; } }
   $('resume-create').onclick = e => run(e.currentTarget, async () => {
-    const result = await api('/api/cv/drafts', json('POST', {language:'ar', target_pathway:'current_fit'}));
+    const result = await api('/api/cv/drafts', json('POST', {source:'profile'}));
     if (!result.draft) throw new Error(result.error || 'تعذر إنشاء المسودة من بيانات الملف.');
     sessionStorage.setItem('resume-toast', 'تم إنشاء المسودة.'); location.reload();
   });

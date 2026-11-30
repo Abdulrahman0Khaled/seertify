@@ -3677,6 +3677,16 @@ def api_cv_drafts(user):
         return jsonify({"error": "Your draft library is full. Delete an older draft before creating another.", "code": "DRAFT_LIMIT"}), 400
     payload = request.get_json(silent=True)
     try:
+        if isinstance(payload, dict) and payload.get("source") == "profile":
+            profile, evidence = _cv_workflow_context(user)
+            lines = [str(item.get("text", "")).strip() for item in evidence if isinstance(item, dict) and item.get("text")]
+            if not lines:
+                return jsonify(error="أضف بيانات مؤكدة إلى ملفك قبل إنشاء مسودة.", code="PROFILE_REQUIRED"), 422
+            name = (profile.get("name") or "سيرة ذاتية").strip()
+            identity = {key: profile.get(key, "") for key in ("name", "email", "phone", "location")}
+            data = {"headline": name, "summary": {"text": "", "evidence_ids": []}, "skills": [], "sections": []}
+            draft = store.create(data, language="ar", identity=identity, name=name, source="generated", body_text="\n".join(lines), evidence=evidence)
+            return jsonify(ok=True, draft=draft), 201
         if isinstance(payload, dict) and payload.get("source") == "uploaded":
             text = payload.get("text")
             name = payload.get("name")

@@ -3677,6 +3677,16 @@ def api_cv_drafts(user):
         return jsonify({"error": "Your draft library is full. Delete an older draft before creating another.", "code": "DRAFT_LIMIT"}), 400
     payload = request.get_json(silent=True)
     try:
+        if isinstance(payload, dict) and payload.get("source") == "uploaded":
+            text = payload.get("text")
+            name = payload.get("name")
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError("Extracted text is empty")
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError("Name cannot be empty")
+            data = {"headline": name.strip(), "summary": {"text": "", "evidence_ids": []}, "skills": [], "sections": []}
+            draft = store.create(data, language="ar", name=name, source="uploaded", body_text=text)
+            return jsonify(ok=True, draft=draft), 201
         if not isinstance(payload, dict):
             raise ValueError("Draft options must be an object")
         job = _optional_target_job(payload)
@@ -3762,7 +3772,7 @@ def api_cv_drafts(user):
     return jsonify(response)
 
 
-@app.route("/api/cv/drafts/<draft_id>", methods=["GET", "PUT", "DELETE"])
+@app.route("/api/cv/drafts/<draft_id>", methods=["GET", "PUT", "PATCH", "DELETE"])
 @login_required
 def api_cv_draft(user, draft_id):
     try:
@@ -3772,6 +3782,9 @@ def api_cv_draft(user, draft_id):
             return jsonify({"success": True})
         if request.method == "GET":
             draft = store.get(draft_id)
+        elif request.method == "PATCH":
+            payload = request.get_json(silent=True)
+            draft = store.rename(draft_id, payload.get("name") if isinstance(payload, dict) else None)
         else:
             payload = request.get_json(silent=True)
             if not isinstance(payload, dict) or not isinstance(payload.get("text"), str):
@@ -3782,6 +3795,23 @@ def api_cv_draft(user, draft_id):
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     return jsonify({"draft": draft})
+
+
+@app.post("/api/cv/drafts/<draft_id>/ats")
+@login_required
+def api_cv_draft_ats(user, draft_id):
+    from market_insights import resume_evaluation
+    try:
+        draft = _cv_draft_store(user).get(draft_id)
+    except KeyError:
+        return jsonify(error="Draft not found"), 404
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    text = draft.get("body_markdown", "")
+    if not text.strip():
+        return jsonify(error="لا يوجد نص في المسودة للتقييم.", code="TEXT_REQUIRED"), 422
+    result = resume_evaluation(draft.get("identity", {}), {}, text)
+    return jsonify(score=result["score"], issues=result["issues"][:3], cautions=result["cautions"])
 
 
 @app.route("/api/cv/drafts/<draft_id>/download")
@@ -4849,7 +4879,8 @@ def v2_page(page, user):
     return render_template_string((ROOT / "templates" / "ux_v2.html").read_text(encoding="utf-8"),
                                   page=page, title=_V2_TITLES[page], user=user, tabs=tabs,
                                   param=param, selected=selected, section_title=section_title, message=message,
-                                  home=_v2_home_data(user) if page == "home" else None)
+                                  home=_v2_home_data(user) if page == "home" else None,
+                                  drafts=_cv_draft_store(user).list() if page == "resumes" else [])
 
 
 @app.get("/jobs.html")

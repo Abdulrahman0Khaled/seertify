@@ -6,7 +6,7 @@ import sqlite3
 from functools import wraps
 from urllib.parse import urlsplit
 
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, jsonify, render_template, request, redirect, url_for
 from pydantic import ValidationError
 
 from resume_store import ResumeError
@@ -71,6 +71,20 @@ def register_studio_routes(app, *, login_required, workspace, ai_service, profil
     @login_required
     def editor(user):
         import hashlib
+        draft_id = request.args.get("resume", "")
+        if draft_id:
+            from cv_drafts import CVDraftStore
+            try:
+                draft = CVDraftStore(workspace(user)).get(draft_id)
+            except (KeyError, ValueError):
+                draft = None
+            if draft:
+                from cv_parser import parse_cv
+                from resume_model import from_parsed
+                text = draft["body_markdown"]
+                document = from_parsed(parse_cv(text), raw=text)
+                item = store(user).resumes.create(document, title=draft.get("name") or "سيرة ذاتية", idempotency_key="cv-draft:" + draft_id + ":" + str(draft["revision"]))
+                return redirect(url_for("visual_resume_studio.editor", design="orbit", resume=item["id"]))
         response = app.make_response(render_template("visual_resume_studio.html", studio_scope=hashlib.sha256(user["id"].encode()).hexdigest()[:24]))
         response.headers["Content-Security-Policy"] = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         return response

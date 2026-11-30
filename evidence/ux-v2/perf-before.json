@@ -1,33 +1,35 @@
 {
  "label": "before",
  "base": "http://127.0.0.1:5098",
- "taken_at": "2026-11-30T19:20:46.393Z",
+ "taken_at": "2026-11-30T19:40:14.185Z",
  "pages": [
   {
    "path": "/",
-   "wall_ms": 698,
-   "html": 448098,
-   "dcl": 558,
-   "load": 690,
-   "nodes": 1588,
+   "wall_ms": 1656,
+   "html": 448732,
+   "dcl": 607,
+   "load": 649,
+   "nodes": 1596,
    "js": 11,
-   "requests": 47,
-   "transfer_kb": 870
+   "res_bytes": 730,
+   "res_count": 51,
+   "requests": 52,
+   "header_kb": 871
   }
  ],
  "search_api": [
   {
-   "ms": 30152,
+   "ms": 4211,
    "status": 200,
    "n": -1
   },
   {
-   "ms": 6698,
+   "ms": 4432,
    "status": 200,
    "n": -1
   },
   {
-   "ms": 5929,
+   "ms": 4054,
    "status": 200,
    "n": -1
   }

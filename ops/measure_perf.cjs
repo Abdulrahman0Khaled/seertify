@@ -19,9 +19,9 @@ const USER = { username: 'perf.cold@example.com', password: 'Cold.Perf-2026!x' }
   const measure = async (path) => {
     bytes = 0; reqs = 0;
     const t0 = Date.now();
-    await p.goto(BASE + path, { waitUntil: 'load' });
+    await p.goto(BASE + path, { waitUntil: 'networkidle' });
     const dcl = Date.now() - t0;
-    await p.waitForTimeout(400);
+    await p.waitForTimeout(800);
     const perf = await p.evaluate(() => {
       const n = performance.getEntriesByType('navigation')[0] || {};
       return {
@@ -30,9 +30,11 @@ const USER = { username: 'perf.cold@example.com', password: 'Cold.Perf-2026!x' }
         load: Math.round(n.loadEventEnd || 0),
         nodes: document.getElementsByTagName('*').length,
         js: [...document.scripts].reduce((s, x) => s + (x.src ? 1 : 0), 0),
+        res_bytes: Math.round(performance.getEntriesByType('resource').reduce((a, r) => a + (r.transferSize || 0), 0) / 1024),
+        res_count: performance.getEntriesByType('resource').length,
       };
     });
-    return { path, wall_ms: dcl, ...perf, requests: reqs, transfer_kb: Math.round(bytes / 1024) };
+    return { path, wall_ms: dcl, ...perf, requests: reqs, header_kb: Math.round(bytes / 1024) };
   };
 
   const pages = process.env.PAGES ? process.env.PAGES.split(',') : ['/'];

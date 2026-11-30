@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-11-30T22:09:00.498929+00:00",
+ "generated_at": "2026-11-30T22:14:12.706210+00:00",
  "branch": "ux-v2",
- "head": "1c468695990860e146fca82d2ddae7fb7e5adf84",
- "head_subject": "fix(ux-v2): close review-2 findings (remote negation, word-boundary seniority, limit default 60); verified 896/22 results and select=60",
+ "head": "e7252e74702eb04a4a2350edf479061e823592e5",
+ "head_subject": "docs(ux-v2): production rollback drill (51s downtime, base 200 + /app 404, restore 200 in all v2 routes)",
  "base_commit": "a82a97d920a505652261ac6e21e7c9fbc648c63a",
- "status": "M evidence/_pkg/SEERTIFY-UX-V2-FINAL-REPORT.md\n D evidence/_pkg/VERSION.json\n M evidence/_pkg/click-matrix.json\n D evidence/_pkg/manifest.sha256\n M evidence/_pkg/tests/pytest-ux-v2.txt",
- "pytest": "39 passed, 67 subtests passed in 7.97s"
+ "status": "M evidence/_pkg/SEERTIFY-UX-V2-FINAL-REPORT.md\n D evidence/_pkg/VERSION.json\n D evidence/_pkg/manifest.sha256\n M evidence/_pkg/tests/pytest-ux-v2.txt",
+ "pytest": "39 passed, 67 subtests passed in 8.12s"
 }

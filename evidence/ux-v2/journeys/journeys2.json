@@ -1,0 +1,60 @@
+[
+ {
+  "name": "E05-evaluate-job",
+  "file": "/home/ubuntu/seertify/evidence/ux-v2/journeys/E05-evaluate-job.webm",
+  "bytes": 1018402,
+  "steps": [
+   "login",
+   "jobs",
+   "evaluated"
+  ]
+ },
+ {
+  "name": "E06-filters",
+  "file": "/home/ubuntu/seertify/evidence/ux-v2/journeys/E06-filters.webm",
+  "bytes": 875502,
+  "steps": [
+   "login",
+   "jobs",
+   "remote",
+   "senior",
+   "limit20"
+  ]
+ },
+ {
+  "name": "E07-saved-tab",
+  "file": "/home/ubuntu/seertify/evidence/ux-v2/journeys/E07-saved-tab.webm",
+  "bytes": 887171,
+  "steps": [
+   "login",
+   "saved",
+   "unsaved"
+  ]
+ },
+ {
+  "name": "E08-career-tabs",
+  "file": "/home/ubuntu/seertify/evidence/ux-v2/journeys/E08-career-tabs.webm",
+  "bytes": 1423022,
+  "steps": [
+   "login",
+   "overview",
+   "skills",
+   "roadmap",
+   "paths",
+   "market",
+   "salary"
+  ]
+ },
+ {
+  "name": "E09-command-palette",
+  "file": "/home/ubuntu/seertify/evidence/ux-v2/journeys/E09-command-palette.webm",
+  "bytes": 1177159,
+  "steps": [
+   "login",
+   "home",
+   "palette",
+   "query",
+   "navigated:/app/resumes"
+  ]
+ }
+]

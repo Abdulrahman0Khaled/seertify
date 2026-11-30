@@ -4860,6 +4860,16 @@ def v2_resume_preview(user):
     return response
 
 
+@app.get("/app/applications/<int:index>")
+@login_required
+def v2_application_detail(index, user):
+    _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    rows, _ = TrackerStore(tracker_csv, TRACKER_COLUMNS).snapshot()
+    if index >= len(rows):
+        abort(404)
+    return v2_page.__wrapped__("applications", user)
+
+
 @app.get("/app/<page>")
 @login_required
 def v2_page(page, user):

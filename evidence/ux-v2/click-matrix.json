@@ -1,0 +1,144 @@
+[
+ {
+  "viewport": "desktop",
+  "target": "الرئيسية",
+  "clicks": 1,
+  "landed": "/app/home",
+  "expected": "/app/home",
+  "pass": true
+ },
+ {
+  "viewport": "desktop",
+  "target": "الفرص",
+  "clicks": 1,
+  "landed": "/app/jobs",
+  "expected": "/app/jobs",
+  "pass": true
+ },
+ {
+  "viewport": "desktop",
+  "target": "السير الذاتية",
+  "clicks": 1,
+  "landed": "/app/resumes",
+  "expected": "/app/resumes",
+  "pass": true
+ },
+ {
+  "viewport": "desktop",
+  "target": "طلباتي",
+  "clicks": 1,
+  "landed": "/app/applications",
+  "expected": "/app/applications",
+  "pass": true
+ },
+ {
+  "viewport": "desktop",
+  "target": "المسار المهني",
+  "clicks": 1,
+  "landed": "/app/career",
+  "expected": "/app/career",
+  "pass": true
+ },
+ {
+  "viewport": "desktop",
+  "target": "الملف الشخصي",
+  "clicks": 1,
+  "landed": "/app/profile",
+  "expected": "/app/profile",
+  "pass": true
+ },
+ {
+  "viewport": "desktop",
+  "target": "الإعدادات",
+  "clicks": 1,
+  "landed": "/app/settings",
+  "expected": "/app/settings",
+  "pass": true
+ },
+ {
+  "viewport": "desktop",
+  "target": "حفظ وظيفة",
+  "clicks": 1,
+  "state_after": "false",
+  "persisted_saved": 7,
+  "pass": false
+ },
+ {
+  "viewport": "desktop",
+  "target": "المساعد",
+  "clicks": 1,
+  "landed": "/preview/career",
+  "pass": true
+ },
+ {
+  "viewport": "mobile",
+  "target": "الرئيسية",
+  "clicks": 1,
+  "landed": "/app/home",
+  "expected": "/app/home",
+  "pass": true
+ },
+ {
+  "viewport": "mobile",
+  "target": "الفرص",
+  "clicks": 1,
+  "landed": "/app/jobs",
+  "expected": "/app/jobs",
+  "pass": true
+ },
+ {
+  "viewport": "mobile",
+  "target": "السير الذاتية",
+  "clicks": 1,
+  "landed": "/app/resumes",
+  "expected": "/app/resumes",
+  "pass": true
+ },
+ {
+  "viewport": "mobile",
+  "target": "طلباتي",
+  "clicks": 1,
+  "landed": "/app/applications",
+  "expected": "/app/applications",
+  "pass": true
+ },
+ {
+  "viewport": "mobile",
+  "target": "المسار المهني",
+  "clicks": 1,
+  "landed": "/app/career",
+  "expected": "/app/career",
+  "pass": true
+ },
+ {
+  "viewport": "mobile",
+  "target": "الملف الشخصي",
+  "clicks": 2,
+  "landed": "/app/profile",
+  "expected": "/app/profile",
+  "pass": true
+ },
+ {
+  "viewport": "mobile",
+  "target": "الإعدادات",
+  "clicks": 2,
+  "landed": "/app/settings",
+  "expected": "/app/settings",
+  "pass": true
+ },
+ {
+  "viewport": "mobile",
+  "target": "حفظ وظيفة",
+  "clicks": 1,
+  "state_after": "false",
+  "persisted_saved": 8,
+  "pass": false
+ },
+ {
+  "viewport": "mobile",
+  "target": "المساعد",
+  "clicks": 1,
+  "landed": "/preview/career",
+  "pass": true
+ }
+]

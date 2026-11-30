@@ -4798,6 +4798,28 @@ def v2_job_detail(job_id, user):
     return v2_page.__wrapped__('jobs', user) if hasattr(v2_page, '__wrapped__') else v2_page('jobs')
 
 
+@app.post("/api/v2/resumes/preview")
+@login_required
+def v2_resume_preview(user):
+    """Extract a document for review without adding it to any library."""
+    from resume_documents import DocumentError, ingest_document
+    from urllib.parse import urlsplit
+
+    origin = request.headers.get("Origin")
+    if request.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and urlsplit(origin).netloc != request.host):
+        return jsonify(error="Cross-site requests are not allowed."), 403
+    uploaded = request.files.get("file")
+    if not uploaded or not (uploaded.filename or "").lower().endswith((".pdf", ".docx")):
+        return jsonify(error="Choose a PDF or DOCX file.", code="INVALID_DOCUMENT"), 400
+    try:
+        result = ingest_document(uploaded.read(5 * 1024 * 1024 + 1), uploaded.filename)
+    except DocumentError as exc:
+        return jsonify(error=str(exc), code=exc.code), exc.status
+    response = jsonify(document=result["document"], extraction=result["extraction"])
+    response.headers["Cache-Control"] = "no-store, private"
+    return response
+
+
 @app.get("/app/<page>")
 @login_required
 def v2_page(page, user):

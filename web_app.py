@@ -463,7 +463,8 @@ def _unauthorized():
     if code == "AUTH_UNAVAILABLE":
         return jsonify({"error": "Authentication service is temporarily unavailable. Please retry.", "code": code}), 503
     if (request.method in {"GET", "HEAD"} and not request.path.startswith("/api/")
-            and any(mime == "text/html" and quality > 0 for mime, quality in request.accept_mimetypes)):
+            and (request.path == "/app" or request.path.startswith("/app/")
+                 or any(mime == "text/html" and quality > 0 for mime, quality in request.accept_mimetypes))):
         target = request.full_path if request.query_string else request.path
         return redirect(url_for("index", app="1", next=target))
     return jsonify({"error": "Unauthorized. Please log in.", "code": code}), 401
@@ -4665,6 +4666,55 @@ def brand_asset(name):
 @app.get("/static/favicon.svg")
 def favicon():
     return brand_asset("app-icon.svg")
+
+
+# UX v2 is an independent authenticated shell; the existing workspace stays intact.
+_V2_TITLES = {"home": "الرئيسية", "jobs": "الوظائف", "resumes": "السير الذاتية",
+              "applications": "طلباتي", "career": "المسار المهني", "profile": "الملف الشخصي",
+              "settings": "الإعدادات", "admin": "الإدارة"}
+_V2_JOB_TABS = [("recommended", "الموصى بها"), ("all", "كل الوظائف"), ("saved", "المحفوظة")]
+_V2_CAREER_TABS = [("overview", "نظرة عامة"), ("skills", "المهارات"), ("roadmap", "خطة الطريق"),
+                   ("paths", "المسارات"), ("market", "السوق"), ("salary", "الرواتب")]
+
+
+@app.get("/app")
+@login_required
+def v2_index(user):
+    return redirect(url_for("v2_page", page="home"))
+
+
+@app.get("/app/<page>")
+@login_required
+def v2_page(page, user):
+    if page not in _V2_TITLES:
+        abort(404)
+    if page == "admin" and not user.get("is_admin"):
+        abort(403)
+    tabs = _V2_JOB_TABS if page == "jobs" else _V2_CAREER_TABS if page == "career" else []
+    param = "tab" if page == "jobs" else "sub"
+    selected = request.args.get(param, tabs[0][0]) if tabs else None
+    if tabs and selected not in dict(tabs):
+        selected = tabs[0][0]
+    section_title = dict(tabs).get(selected, _V2_TITLES[page])
+    message = "عرض البيانات غير متاح في هذه الواجهة بعد."
+    if page == "jobs" and selected == "saved":
+        count = len(_preference_store(user).bookmarks())
+        message = "عدد الوظائف المحفوظة: %s" % count if count else "لا يوجد بعد"
+    if page in {"home", "profile"}:
+        profile = load_profile(user)
+        message = profile.get("title") or profile.get("summary") or "لا يوجد بعد"
+    elif page == "applications":
+        _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
+        rows, _ = TrackerStore(tracker_csv, TRACKER_COLUMNS).snapshot()
+        message = "عدد الطلبات المسجلة: %s" % len(rows) if rows else "لا يوجد بعد"
+    return render_template_string((ROOT / "templates" / "ux_v2.html").read_text(encoding="utf-8"),
+                                  page=page, title=_V2_TITLES[page], user=user, tabs=tabs,
+                                  param=param, selected=selected, section_title=section_title, message=message)
+
+
+@app.get("/jobs.html")
+def legacy_jobs_html():
+    return redirect(url_for("index", page="search"))
 
 
 @app.route("/")

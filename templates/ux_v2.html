@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ title }} | Seertify</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui/v2/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui/v2/shell.css') }}">
+  <script src="{{ url_for('static', filename='ui/v2/shell.js') }}" defer></script>
+</head>
+<body class="v2-root">
+{% set nav = [('home', 'الرئيسية', '⌂'), ('jobs', 'الوظائف', '⌕'), ('resumes', 'السير الذاتية', '▤'), ('applications', 'طلباتي', '▣'), ('career', 'المسار المهني', '◇')] %}
+<aside class="v2-sidebar" id="v2-sidebar" aria-label="التنقل الرئيسي">
+  <a class="v2-brand" href="/app/home"><span class="v2-icon">S</span><span class="v2-label">Seertify</span></a>
+  <nav class="v2-nav" aria-label="التنقل الرئيسي">
+    {% for key, label, icon in nav %}<a href="/app/{{ key }}" {% if page == key %}aria-current="page"{% endif %} title="{{ label }}"><span class="v2-icon" aria-hidden="true">{{ icon }}</span><span class="v2-label">{{ label }}</span></a>{% endfor %}
+    <a href="/app/profile" {% if page == 'profile' %}aria-current="page"{% endif %} title="الملف الشخصي"><span class="v2-icon" aria-hidden="true">♙</span><span class="v2-label">الملف الشخصي</span></a>
+    <a href="/app/settings" {% if page == 'settings' %}aria-current="page"{% endif %} title="الإعدادات"><span class="v2-icon" aria-hidden="true">⚙</span><span class="v2-label">الإعدادات</span></a>
+    {% if user.is_admin %}<a href="/app/admin" {% if page == 'admin' %}aria-current="page"{% endif %} title="الإدارة"><span class="v2-icon" aria-hidden="true">▦</span><span class="v2-label">الإدارة</span></a>{% endif %}
+  </nav>
+  <button class="v2-icon-button v2-collapse" type="button" aria-label="طي القائمة" aria-expanded="true">☰ <span class="v2-label">طي القائمة</span></button>
+</aside>
+<header class="v2-header">
+  <button class="v2-icon-button v2-drawer-toggle" aria-label="فتح القائمة" aria-controls="v2-sidebar" aria-expanded="false">☰</button>
+  <button class="v2-search" type="button" data-v2-palette>⌕ بحث شامل <small>Ctrl / ⌘ K</small></button>
+  <span class="v2-header-spacer"></span>
+  <details class="v2-menu"><summary class="v2-icon-button" aria-label="إجراءات سريعة">＋</summary><div class="v2-menu-list"><a href="/resume-studio">إنشاء سيرة ذاتية</a><a href="/app/jobs">البحث عن وظيفة</a><a href="/app/applications">طلباتي</a></div></details>
+  <a class="v2-icon-button" href="/preview/career" aria-label="المساعد" title="المساعد">✦</a>
+  <details class="v2-menu"><summary class="v2-icon-button" aria-label="الحساب">●</summary><div class="v2-menu-list"><a href="/app/profile">الملف الشخصي</a><a href="/app/settings">الإعدادات</a></div></details>
+</header>
+<main class="v2-main"><h1>{{ title }}</h1>
+{% if tabs %}<nav class="v2-tabs" aria-label="أقسام {{ title }}">{% for value, label in tabs %}<a href="?{{ param }}={{ value }}" {% if selected == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endif %}
+<section class="v2-card"><h2>{{ section_title }}</h2><p class="v2-muted">{{ message }}</p></section>
+</main>
+<nav class="v2-bottom-nav" aria-label="التنقل الرئيسي للجوال">{% for key, label, icon in nav %}<a href="/app/{{ key }}" {% if page == key %}aria-current="page"{% endif %}><span class="v2-icon" aria-hidden="true">{{ icon }}</span>{{ label }}</a>{% endfor %}</nav>
+<dialog class="v2-dialog" id="v2-palette" aria-labelledby="v2-palette-title"><div class="v2-dialog-head"><label id="v2-palette-title" for="v2-command-search" hidden>بحث في الأوامر</label><input id="v2-command-search" type="search" placeholder="ابحث عن صفحة أو إجراء..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="v2-command-results" aria-expanded="true"><button class="v2-icon-button" type="button" data-v2-close aria-label="إغلاق">✕</button></div><ul class="v2-results" id="v2-command-results" role="listbox"></ul><p class="v2-muted" id="v2-no-results" hidden>لا توجد نتائج</p></dialog>
+</body></html>

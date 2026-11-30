@@ -75,6 +75,9 @@ def login_cookie():
 
 
 COOKIE = login_cookie()
+if os.environ.get("DEBUG_ME"):
+    _q = urllib.request.Request(BASE + "/api/auth/me", headers={"Cookie": COOKIE})
+    print("me_status:", urllib.request.urlopen(_q, timeout=10).status, "cookie_bits:", len(COOKIE.split("=")), flush=True)
 
 
 def call(method, path, body=None):
@@ -139,14 +142,15 @@ def body_for(path):
 def main():
     ts = tasks()
     leaves = [t for t in ts if PATH_RE.search(t.get("description") or "")]
-    leaves.sort(key=lambda t: any(k in (t.get("description") or "") for k in ("logout", "account/deletion")))
+    leaves.sort(key=lambda t: any(k in (t.get("description") or "") for k in ("logout", "account/deletion", "auth/login", "auth/refresh")))
     print(f"tasks={len(ts)} with_path={len(leaves)}", flush=True)
     results = []
     for t in leaves:
         path = PATH_RE.search(t["description"]).group(1)
         concrete = PLACEHOLDER.sub(lambda m: str(uuid.uuid4()), path)
         # مسارات تُنهي الجلسة أو تحذف حسابًا تُنفَّذ في النهاية وبلا POST، وإلا صار كل ما بعدها 401.
-        late = any(k in path for k in ("logout", "account/deletion"))
+        # /api/auth/login يصدر جلسة جديدة فيُبطل الجلسة التي نختبر بها، فليأتِ في النهاية.
+        late = any(k in path for k in ("logout", "account/deletion", "auth/login", "auth/refresh"))
         methods = ["GET"]
         if not late and (any(d in concrete for d in DESTRUCTIVE) or body_for(path)):
             methods.append("POST")

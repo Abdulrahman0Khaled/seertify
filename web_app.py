@@ -4765,7 +4765,7 @@ def _v2_home_data(user):
     milestones = (roadmap or {}).get("milestones", [])
     gap = next((m.get("closes_gap", "").split(":", 1)[-1] for m in milestones if m.get("closes_gap") and m.get("status") != "completed"), None)
     return {"step": step, "saved": len(bookmarks), "active": sum(str(r.get("status", "")).strip().lower() in _APPLIED_STATUSES for r in rows),
-            "cvs": cvs, "rows": rows[:5], "roadmap": roadmap, "gap": gap}
+            "cvs": cvs, "rows": rows[:5], "overdue": any(old_draft(row) for row in rows), "roadmap": roadmap, "gap": gap}
 
 
 def _v2_corpus_jobs(user):
@@ -4930,7 +4930,7 @@ def v2_page(page, user):
                                   home=_v2_home_data(user) if page == "home" else None,
                                   drafts=_cv_draft_store(user).list() if page == "resumes" else [],
                                   v2_settings={k: _preference_store(user).setting("v2_" + k, v) for k, v in {"language": "ar", "theme": "auto", "reduce_motion": False}.items()},
-                                  assistant_step=_v2_home_data(user)["step"])
+                                  assistant_context=_v2_home_data(user))
 
 
 @app.get("/jobs.html")

@@ -86,3 +86,12 @@
 @media (min-width:768px) and (max-width:1279px) { .v2-wordmark { display:none; } .v2-brand-icon { display:block; } .v2-root.v2-drawer-open .v2-wordmark { display:block; } .v2-root.v2-drawer-open .v2-brand-icon { display:none; } }
 @media (max-width:767px) { .v2-header-link span, .v2-account-name, .v2-search small { display:none; } .v2-search { flex:1; } .v2-kpis { grid-template-columns: repeat(2,1fr); } .v2-home-grid, .v2-job-grid { grid-template-columns: 1fr; } .v2-next { align-items: flex-start; flex-direction: column; } }
 @media (prefers-color-scheme: dark) { .v2-root { --v2-bg:#151b18; --v2-surface:#202924; --v2-text:#edf2ed; --v2-muted:#b0bdb2; --v2-border:#3b4a3e; --v2-hover:#2d3930; --v2-lime:#c5ef54; } .v2-wordmark { filter: brightness(0) invert(1); } .v2-dialog { background:var(--v2-surface); } .v2-section-head a, .v2-row a { color:#c5ef54; } }
+.v2-icon { width:20px; height:20px; flex:0 0 20px; display:block; }
+.v2-bottom-nav .v2-icon { margin:auto; }
+.jobs-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+.jobs-filters label { display:grid; gap:4px; }
+.jobs-filters input,.jobs-filters select { width:100%; min-width:0; padding:8px; color:var(--v2-text); background:var(--v2-surface); border:1px solid var(--v2-border); border-radius:8px; }
+.jobs-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.jobs-grid .v2-job { background:var(--v2-surface); } .v2-job-actions { flex-wrap:wrap; } .v2-job-actions a { color:#527411; } .jobs-detail { margin-top:16px; white-space:pre-wrap; overflow-wrap:anywhere; } .jobs-detail h2 { white-space:normal; }
+.jobs-filter-toggle, .jobs-filter-close { display:none; } .jobs-error { color:#b83b32; } .jobs-evaluation { white-space:pre-wrap; }
+@media(max-width:767px) { .jobs-grid { grid-template-columns:1fr; } .jobs-filter-toggle { display:block; margin-bottom:12px; } .jobs-filters { display:none; position:fixed; z-index:5; inset:0 0 0 15%; overflow:auto; grid-template-columns:1fr; align-content:start; border-radius:0; box-shadow:var(--v2-shadow-dialog); } .jobs-filters.open { display:grid; } .jobs-filter-close { display:block; } }

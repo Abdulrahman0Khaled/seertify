@@ -4717,6 +4717,87 @@ def _v2_home_data(user):
             "cvs": cvs, "rows": rows[:5], "roadmap": roadmap, "gap": gap}
 
 
+def _v2_corpus_jobs(user):
+    """Read the shared public corpus and apply the existing local fit evaluator."""
+    corpus = _market_corpus()
+    with corpus._connect() as db:
+        rows = db.execute("""SELECT j.*, s.portal, s.identity AS source_identity FROM public_jobs j
+            LEFT JOIN public_job_sources s ON s.rowid = (SELECT MIN(x.rowid) FROM public_job_sources x WHERE x.job_id=j.id)
+            ORDER BY j.last_seen DESC""").fetchall()
+    saved = {j['id']: j for j in _preference_store(user).bookmarks()}
+    profile = _candidate_context(user)
+    jobs = []
+    for row in rows:
+        job = dict(row)
+        job['skills'] = json.loads(job.get('skills') or '[]')
+        job['date'] = job.pop('posted_at')[:10]
+        source_identity = job.pop('source_identity') or ''
+        job['job_id'] = source_identity.split(':', 2)[-1] if source_identity.startswith('source:') else job['id']
+        job['bookmark_id'] = job_identity(job)
+        job['bookmarked'] = job['bookmark_id'] in saved
+        jobs.append(job)
+    return jobs, saved
+
+
+def _v2_jobs_data(user):
+    jobs, saved = _v2_corpus_jobs(user)
+    # Saved postings can outlive the shared corpus.
+    ids = {j['bookmark_id'] for j in jobs}
+    for identity, job in saved.items():
+        if identity not in ids:
+            jobs.append({**job, 'bookmarked': True, 'bookmark_id': identity})
+    args = request.args
+    titles = [x.casefold() for x in args.getlist('title') if x.strip()]
+    locations = [x.casefold() for x in args.getlist('location') if x.strip()]
+    q = args.get('q', '').strip().casefold()
+    portal = args.get('portal', '').strip().casefold()
+    employment = args.get('employment', '').strip().casefold()
+    try:
+        days = int(args.get('days', '0'))
+        if days not in (0, 1, 7, 30): days = 0
+    except ValueError:
+        days = 0
+    def matches(j):
+        if titles and not any(x in j.get('title', '').casefold() for x in titles): return False
+        if locations and not any(x in j.get('location', '').casefold() for x in locations): return False
+        if q and q not in ' '.join(str(j.get(k) or '') for k in ('title', 'company', 'description', 'skills')).casefold(): return False
+        if portal and portal != str(j.get('portal') or '').casefold(): return False
+        if employment:
+            patterns = {'full_time': r'\bfull[ -]time\b|دوام كامل', 'part_time': r'\bpart[ -]time\b|دوام جزئي', 'contract': r'\bcontract(?:or)?\b|عقد مؤقت', 'internship': r'\bintern(?:ship)?\b|تدريب تعاوني'}
+            if employment not in patterns or not re.search(patterns[employment], j.get('description') or '', re.I): return False
+        if days:
+            try:
+                if date.fromisoformat((j.get('date') or '')[:10]) < date.today() - timedelta(days=days): return False
+            except ValueError: return False
+        return True
+    filtered = [j for j in jobs if matches(j)]
+    recommended = filtered[:100]
+    profile = _candidate_context(user)
+    for job in recommended:
+        job['fit_score'] = evaluate_job_match(job.get('title', ''), job.get('company', ''), job.get('description', ''), job.get('skills', []), profile, job_location=job.get('location', ''))['score']
+    recommended = sorted(recommended, key=lambda j: j.get('fit_score') or 0, reverse=True)
+    tab = args.get('tab', 'recommended')
+    result = [j for j in filtered if j.get('bookmarked')] if tab == 'saved' else recommended if tab == 'recommended' else filtered
+    try: offset = max(0, int(args.get('offset', '0')))
+    except ValueError: offset = 0
+    return {'results': result[offset:offset + 60], 'total': len(result), 'offset': offset, 'counts': {'recommended': len(recommended), 'all': len(filtered), 'saved': sum(bool(j.get('bookmarked')) for j in filtered)},
+            'portals': sorted({j.get('portal') for j in jobs if j.get('portal')}), 'has_cv': bool(_cv_library(user).listing()['cvs'])}
+
+
+@app.get('/app/jobs/<job_id>')
+@login_required
+def v2_job_detail(job_id, user):
+    if request.args.get('format') == 'json':
+        jobs, saved = _v2_corpus_jobs(user)
+        job = next((j for j in jobs if j['id'] == job_id), None)
+        if not job:
+            job = next((j for j in saved.values() if j.get('job_id') == job_id or j['id'] == job_id), None)
+        if not job:
+            return jsonify({'error': 'الوظيفة غير موجودة في المخزون أو المحفوظات'}), 404
+        return jsonify({'job': job, 'has_cv': bool(_cv_library(user).listing()['cvs'])})
+    return v2_page.__wrapped__('jobs', user) if hasattr(v2_page, '__wrapped__') else v2_page('jobs')
+
+
 @app.get("/app/<page>")
 @login_required
 def v2_page(page, user):
@@ -4724,6 +4805,8 @@ def v2_page(page, user):
         abort(404)
     if page == "admin" and not user.get("is_admin"):
         abort(403)
+    if page == "jobs" and request.args.get("format") == "json":
+        return jsonify(_v2_jobs_data(user))
     tabs = _V2_JOB_TABS if page == "jobs" else _V2_CAREER_TABS if page == "career" else []
     param = "tab" if page == "jobs" else "sub"
     selected = request.args.get(param, request.args.get("tab", tabs[0][0])) if tabs else None

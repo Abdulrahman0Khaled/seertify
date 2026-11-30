@@ -59,9 +59,9 @@
   "viewport": "desktop",
   "target": "حفظ وظيفة",
   "clicks": 1,
-  "state_after": "false",
-  "persisted_saved": 7,
-  "pass": false
+  "bookmarks_before": 9,
+  "bookmarks_after": 10,
+  "pass": true
  },
  {
   "viewport": "desktop",
@@ -130,9 +130,9 @@
   "viewport": "mobile",
   "target": "حفظ وظيفة",
   "clicks": 1,
-  "state_after": "false",
-  "persisted_saved": 8,
-  "pass": false
+  "bookmarks_before": 10,
+  "bookmarks_after": 11,
+  "pass": true
  },
  {
   "viewport": "mobile",

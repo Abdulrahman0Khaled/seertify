@@ -3526,6 +3526,7 @@ def api_market_insights(user):
     return jsonify({
         "ok": True,
         "report": report,
+        "cv_id": profile.get("cv_id"),
         "ai_plan": ai_plan,
         "ai": intelligence
     })
@@ -4138,6 +4139,13 @@ def api_career_milestone_status(user, milestone_id=None):
                 )
 
         result["current_readiness"] = actual_readiness
+        _HUB_CACHE.pop(str(user["id"]), None)
+        cache_file = _hub_cache_file(user["id"])
+        if cache_file:
+            try:
+                cache_file.unlink(missing_ok=True)
+            except OSError:
+                logger.warning("Could not invalidate career hub cache", exc_info=True)
         return jsonify({"success": True, **result})
     except Exception as exc:
         app.logger.exception("api_career_milestone_status error: %s", exc)
@@ -4284,6 +4292,7 @@ def api_career_hub_get(user):
 
     return jsonify({
         "success": True,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "target_role": target_role,
         "readiness": readiness,
         "gaps": gaps,
@@ -4880,8 +4889,8 @@ def v2_page(page, user):
     if page == "jobs" and request.args.get("format") == "json":
         return jsonify(_v2_jobs_data(user))
     tabs = _V2_JOB_TABS if page == "jobs" else _V2_CAREER_TABS if page == "career" else []
-    param = "tab" if page == "jobs" else "sub"
-    selected = request.args.get(param, request.args.get("tab", tabs[0][0])) if tabs else None
+    param = "tab"
+    selected = request.args.get(param, request.args.get("sub", tabs[0][0])) if tabs else None
     if tabs and selected not in dict(tabs):
         selected = tabs[0][0]
     section_title = dict(tabs).get(selected, _V2_TITLES[page])

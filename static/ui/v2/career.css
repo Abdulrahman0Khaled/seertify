@@ -1,0 +1,8 @@
+.career-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 6px; }
+.career-tabs a { flex: 0 0 auto; white-space: nowrap; }
+#career-content { min-width: 0; overflow-wrap: anywhere; }
+.career-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #ddd; }
+.career-row p { margin: 6px 0; }
+.career-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
+#career-content form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 16px 0; }
+#career-content input { max-width: 100%; }

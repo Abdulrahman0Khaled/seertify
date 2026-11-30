@@ -58,6 +58,11 @@
 <form id="jobs-filters" class="v2-card jobs-filters"><button type="button" class="jobs-filter-close">إغلاق المرشحات</button><label>المسمّى الوظيفي <input name="title" placeholder="افصل المسميات بفاصلة"></label><label>الموقع <input name="location" placeholder="افصل المواقع بفاصلة"></label><label>نوع الدوام <select name="employment"><option value="">الكل</option><option value="full_time">دوام كامل</option><option value="part_time">دوام جزئي</option><option value="contract">عقد</option><option value="internship">تدريب</option></select></label><label>حداثة النشر <select name="days"><option value="">كل التواريخ</option><option value="1">آخر يوم</option><option value="7">آخر أسبوع</option><option value="30">آخر شهر</option></select></label><label>بحث نصي <input name="q" type="search"></label><label>المصدر <select name="portal"><option value="">كل المصادر</option></select></label><button type="button" id="jobs-clear">مسح المرشحات</button></form>
 <div id="jobs-status" role="status" aria-live="polite"></div><div id="jobs-results" class="jobs-grid"></div><section id="jobs-detail" class="v2-card jobs-detail" hidden></section>
 <script src="{{ url_for('static', filename='ui/v2/jobs.js') }}" defer></script>
+{% elif page == 'career' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='ui/v2/career.css') }}">
+<nav class="v2-tabs career-tabs" aria-label="أقسام المسار المهني">{% for value, label in tabs %}<a href="?tab={{ value }}" {% if selected == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<section class="v2-card" id="career-content" data-tab="{{ selected }}" aria-live="polite"><h2>{{ section_title }}</h2><p>جارٍ تحميل بيانات المسار...</p></section>
+<script src="{{ url_for('static', filename='ui/v2/career.js') }}" defer></script>
 {% else %}{% if tabs %}<nav class="v2-tabs" aria-label="أقسام {{ title }}">{% for value, label in tabs %}<a href="?{{ param }}={{ value }}" {% if selected == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endif %}
 <section class="v2-card"><h2>{{ section_title }}</h2><p class="v2-muted">{{ message }}</p></section>{% endif %}
 </main>

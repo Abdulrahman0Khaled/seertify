@@ -45,16 +45,16 @@ const TARGETS = [
       out.push({ viewport: tag, target: t.name, clicks, landed: p.url().replace(BASE, ''), expected: t.expect, pass: ok });
     }
 
-    // حفظ وظيفة بضغطة واحدة من قائمة الفرص
+    // حفظ وظيفة بضغطة واحدة من قائمة الفرص — الحقيقة من /api/bookmarks
     await p.goto(BASE + '/app/jobs', { waitUntil: 'networkidle' });
+    const bmCount = () => p.evaluate(async () => { const r = await fetch('/api/bookmarks'); const j = await r.json(); const v = j.bookmarks || j.items || j; return Array.isArray(v) ? v.length : -1; });
     const save = p.locator('button[aria-pressed="false"]:visible').first();
     if (await save.count()) {
-      await save.click(); await p.waitForTimeout(1500);
-      const after = await save.getAttribute('aria-pressed');
-      await p.reload({ waitUntil: 'networkidle' });
-      const persisted = await p.locator('button[aria-pressed="true"]:visible').count();
-      out.push({ viewport: tag, target: 'حفظ وظيفة', clicks: 1, state_after: after, persisted_saved: persisted, pass: after === 'true' && persisted > 0 });
-    } else out.push({ viewport: tag, target: 'حفظ وظيفة', clicks: null, pass: false, note: 'زر الحفظ غير موجود' });
+      const before = await bmCount();
+      await save.click(); await p.waitForTimeout(1800);
+      const after = await bmCount();
+      out.push({ viewport: tag, target: 'حفظ وظيفة', clicks: 1, bookmarks_before: before, bookmarks_after: after, pass: after === before + 1 });
+    } else out.push({ viewport: tag, target: 'حفظ وظيفة', clicks: null, pass: false, note: 'لا زر حفظ غير محفوظ' });
 
     // المساعد من الرأس
     await p.goto(BASE + '/app/home', { waitUntil: 'networkidle' });

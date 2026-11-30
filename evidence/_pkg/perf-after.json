@@ -1,0 +1,50 @@
+{
+ "label": "after",
+ "base": "http://127.0.0.1:5099",
+ "taken_at": "2026-11-30T19:40:27.389Z",
+ "pages": [
+  {
+   "path": "/app/home",
+   "wall_ms": 2439,
+   "html": 9373,
+   "dcl": 159,
+   "load": 161,
+   "nodes": 174,
+   "js": 1,
+   "res_bytes": 18,
+   "res_count": 6,
+   "requests": 7,
+   "header_kb": 19
+  },
+  {
+   "path": "/app/jobs",
+   "wall_ms": 1341,
+   "html": 36983,
+   "dcl": 109,
+   "load": 110,
+   "nodes": 818,
+   "js": 2,
+   "res_bytes": 13,
+   "res_count": 7,
+   "requests": 8,
+   "header_kb": 20
+  }
+ ],
+ "search_api": [
+  {
+   "ms": 2257,
+   "status": 200,
+   "n": -1
+  },
+  {
+   "ms": 2299,
+   "status": 200,
+   "n": -1
+  },
+  {
+   "ms": 2216,
+   "status": 200,
+   "n": -1
+  }
+ ]
+}

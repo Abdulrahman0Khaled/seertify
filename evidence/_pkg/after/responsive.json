@@ -1,0 +1,101 @@
+[
+ {
+  "width": 1440,
+  "path": "/app/home",
+  "status": 200,
+  "hscroll": 0,
+  "cards": 2,
+  "h1": "الرئيسية",
+  "bottomNav": false,
+  "navVisible": false,
+  "shot": "desktop_app_home.png"
+ },
+ {
+  "width": 1440,
+  "path": "/app/jobs",
+  "status": 200,
+  "hscroll": 0,
+  "cards": 60,
+  "h1": "الوظائف",
+  "bottomNav": false,
+  "navVisible": false,
+  "shot": "desktop_app_jobs.png"
+ },
+ {
+  "width": 1440,
+  "path": "/app/jobs?tab=saved",
+  "status": 200,
+  "hscroll": 0,
+  "cards": 1,
+  "h1": "الوظائف",
+  "bottomNav": false,
+  "navVisible": false,
+  "shot": "desktop_app_jobs_tab_saved.png"
+ },
+ {
+  "width": 1024,
+  "path": "/app/home",
+  "status": 200,
+  "hscroll": 0,
+  "cards": 6,
+  "h1": "الرئيسية",
+  "bottomNav": false,
+  "navVisible": false,
+  "shot": "tablet_app_home.png"
+ },
+ {
+  "width": 1024,
+  "path": "/app/jobs",
+  "status": 200,
+  "hscroll": 0,
+  "cards": 60,
+  "h1": "الوظائف",
+  "bottomNav": false,
+  "navVisible": false,
+  "shot": "tablet_app_jobs.png"
+ },
+ {
+  "width": 1024,
+  "path": "/app/jobs?tab=saved",
+  "status": 200,
+  "hscroll": 0,
+  "cards": 1,
+  "h1": "الوظائف",
+  "bottomNav": false,
+  "navVisible": false,
+  "shot": "tablet_app_jobs_tab_saved.png"
+ },
+ {
+  "width": 390,
+  "path": "/app/home",
+  "status": 200,
+  "hscroll": 0,
+  "cards": 6,
+  "h1": "الرئيسية",
+  "bottomNav": false,
+  "navVisible": false,
+  "shot": "mobile_app_home.png"
+ },
+ {
+  "width": 390,
+  "path": "/app/jobs",
+  "status": 200,
+  "hscroll": 0,
+  "cards": 60,
+  "h1": "الوظائف",
+  "bottomNav": false,
+  "navVisible": false,
+  "shot": "mobile_app_jobs.png"
+ },
+ {
+  "width": 390,
+  "path": "/app/jobs?tab=saved",
+  "status": 200,
+  "hscroll": 0,
+  "cards": 1,
+  "h1": "الوظائف",
+  "bottomNav": false,
+  "navVisible": false,
+  "shot": "mobile_app_jobs_tab_saved.png"
+ }
+]

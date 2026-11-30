@@ -1,0 +1,99 @@
+{
+ "res": [
+  {
+   "route": "/app/home",
+   "status": 200,
+   "title": "الرئيسية | Seertify",
+   "h1": "الرئيسية",
+   "nav": 13,
+   "hasPalette": true,
+   "bodyW": 1440,
+   "winW": 1440,
+   "file": "/home/ubuntu/seertify/evidence/ux-v2/after/v2-home.png"
+  },
+  {
+   "route": "/app/jobs",
+   "status": 200,
+   "title": "الوظائف | Seertify",
+   "h1": "الوظائف",
+   "nav": 16,
+   "hasPalette": true,
+   "bodyW": 1440,
+   "winW": 1440,
+   "file": "/home/ubuntu/seertify/evidence/ux-v2/after/v2-jobs.png"
+  },
+  {
+   "route": "/app/resumes",
+   "status": 200,
+   "title": "السير الذاتية | Seertify",
+   "h1": "السير الذاتية",
+   "nav": 13,
+   "hasPalette": true,
+   "bodyW": 1440,
+   "winW": 1440,
+   "file": "/home/ubuntu/seertify/evidence/ux-v2/after/v2-resumes.png"
+  },
+  {
+   "route": "/app/applications",
+   "status": 200,
+   "title": "طلباتي | Seertify",
+   "h1": "طلباتي",
+   "nav": 13,
+   "hasPalette": true,
+   "bodyW": 1440,
+   "winW": 1440,
+   "file": "/home/ubuntu/seertify/evidence/ux-v2/after/v2-applications.png"
+  },
+  {
+   "route": "/app/career",
+   "status": 200,
+   "title": "المسار المهني | Seertify",
+   "h1": "المسار المهني",
+   "nav": 19,
+   "hasPalette": true,
+   "bodyW": 1440,
+   "winW": 1440,
+   "file": "/home/ubuntu/seertify/evidence/ux-v2/after/v2-career.png"
+  },
+  {
+   "route": "/app/profile",
+   "status": 200,
+   "title": "الملف الشخصي | Seertify",
+   "h1": "الملف الشخصي",
+   "nav": 13,
+   "hasPalette": true,
+   "bodyW": 1440,
+   "winW": 1440,
+   "file": "/home/ubuntu/seertify/evidence/ux-v2/after/v2-profile.png"
+  },
+  {
+   "route": "/app/settings",
+   "status": 200,
+   "title": "الإعدادات | Seertify",
+   "h1": "الإعدادات",
+   "nav": 13,
+   "hasPalette": true,
+   "bodyW": 1440,
+   "winW": 1440,
+   "file": "/home/ubuntu/seertify/evidence/ux-v2/after/v2-settings.png"
+  },
+  {
+   "route": "/app/admin",
+   "status": 200,
+   "title": "الإدارة | Seertify",
+   "h1": "الإدارة",
+   "nav": 13,
+   "hasPalette": true,
+   "bodyW": 1440,
+   "winW": 1440,
+   "file": "/home/ubuntu/seertify/evidence/ux-v2/after/v2-admin.png"
+  }
+ ],
+ "pal": {
+  "open": true,
+  "hasInput": true,
+  "focused": true,
+  "rect": 640
+ },
+ "errs": []
+}

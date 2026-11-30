@@ -34,13 +34,22 @@ def main() -> None:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(item, dest)
 
+    # 1b) سجلات Codex والتحقق
+    logs = ROOT / "evidence" / "logs"
+    if logs.exists():
+        (PKG / "logs").mkdir(exist_ok=True)
+        for f in sorted(logs.glob("*.log")):
+            shutil.copy2(f, PKG / "logs" / f.name)
+
     # 2) التقرير + لقطات قبل/بعد
     shutil.copy2(ROOT / "SEERTIFY-UX-V2-FINAL-REPORT.md", PKG / "SEERTIFY-UX-V2-FINAL-REPORT.md")
 
     # 3) نتائج الاختبارات الحقيقية
     tests = subprocess.run(
-        ["/tmp/seertify-venv/bin/python", "-m", "pytest", "-q", "tests/test_ux_v2_shell.py",
-         "tests/test_ux_v2_home.py", "--tb=no"],
+        ["/tmp/seertify-venv/bin/python", "-m", "pytest", "-o", "addopts=", "-q",
+         "tests/test_ux_v2_shell.py", "tests/test_ux_v2_home.py", "tests/test_ux_v2_resumes.py",
+         "tests/test_ux_v2_applications.py", "tests/test_ux_v2_career.py",
+         "tests/test_ux_v2_security.py", "tests/test_ux_v2_settings_admin.py", "--tb=no"],
         cwd=ROOT, capture_output=True, text=True)
     (PKG / "tests").mkdir(exist_ok=True)
     (PKG / "tests" / "pytest-ux-v2.txt").write_text(tests.stdout + tests.stderr)

@@ -1,0 +1,37 @@
+{
+ "label": "before",
+ "base": "http://127.0.0.1:5098",
+ "taken_at": "2026-11-30T19:40:14.185Z",
+ "pages": [
+  {
+   "path": "/",
+   "wall_ms": 1656,
+   "html": 448732,
+   "dcl": 607,
+   "load": 649,
+   "nodes": 1596,
+   "js": 11,
+   "res_bytes": 730,
+   "res_count": 51,
+   "requests": 52,
+   "header_kb": 871
+  }
+ ],
+ "search_api": [
+  {
+   "ms": 4211,
+   "status": 200,
+   "n": -1
+  },
+  {
+   "ms": 4432,
+   "status": 200,
+   "n": -1
+  },
+  {
+   "ms": 4054,
+   "status": 200,
+   "n": -1
+  }
+ ]
+}

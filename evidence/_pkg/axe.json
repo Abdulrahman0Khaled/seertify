@@ -1,0 +1,44 @@
+[
+ {
+  "path": "/app/home",
+  "violations": [],
+  "passes": 21,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/jobs",
+  "violations": [],
+  "passes": 27,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/resumes",
+  "violations": [],
+  "passes": 26,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/applications",
+  "violations": [],
+  "passes": 27,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/career",
+  "violations": [],
+  "passes": 23,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/profile",
+  "violations": [],
+  "passes": 26,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/settings",
+  "violations": [],
+  "passes": 27,
+  "incomplete": 2
+ }
+]

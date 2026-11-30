@@ -1,0 +1,9 @@
+{
+ "generated_at": "2026-11-30T20:53:29.196564+00:00",
+ "branch": "ux-v2",
+ "head": "d278c5549d2ff0dd25fb7c8451bc03f9d9b725f6",
+ "head_subject": "حفظ تلقائي: 2026-11-30T20:50:13Z",
+ "base_commit": "a82a97d920a505652261ac6e21e7c9fbc648c63a",
+ "status": "?? evidence/_pkg/",
+ "pytest": "....                               [100%]"
+}

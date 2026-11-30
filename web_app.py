@@ -4683,6 +4683,40 @@ def v2_index(user):
     return redirect(url_for("v2_page", page="home"))
 
 
+def _v2_home_data(user):
+    """Read the user's existing stores without generating plans or calling AI."""
+    store = _preference_store(user)
+    bookmarks = store.bookmarks()
+    cvs = _cv_library(user).listing()["cvs"]
+    _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    rows, _ = TrackerStore(tracker_csv, TRACKER_COLUMNS).snapshot()
+    rows = sorted(rows, key=lambda row: row.get("drafted_at") or row.get("date") or "", reverse=True)
+    roadmap = _career_store(user).get_active_roadmap(user["id"])
+    choices = _recommendation_choices(user).list()
+    draft_store = _cv_draft_store(user)
+    drafts = [draft_store.get(draft["id"]) for draft in draft_store.list() if draft.get("target_pathway") == "market_recommendations"]
+    applied_choices = {choice_id for draft in drafts for choice_id in (draft.get("recommendation_basis") or {}).get("accepted_selection_ids", [])}
+    has_score = any(str(row.get("fit_rating") or "").strip() for row in rows) or any(j.get("fit_score") is not None for j in bookmarks)
+    def old_draft(row):
+        if str(row.get("status", "")).lower().strip() != "drafted":
+            return False
+        try:
+            date = datetime.fromisoformat((row.get("drafted_at") or row.get("date") or "").replace("Z", "+00:00"))
+            if date.tzinfo is None: date = date.replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - date).total_seconds() >= 3 * 86400
+        except (ValueError, TypeError):
+            return False
+    if not cvs: step = ("ارفع سيرتك", "/app/resumes")
+    elif not has_score: step = ("قيّم وظيفة", "/app/jobs")
+    elif any(old_draft(row) for row in rows): step = ("تابع طلبك", "/app/applications")
+    elif any(c.get("status") == "accepted" and c.get("id") not in applied_choices for c in choices): step = ("طبّق توصية", "/app/career?tab=roadmap")
+    else: step = ("ابحث عن فرص جديدة", "/app/jobs")
+    milestones = (roadmap or {}).get("milestones", [])
+    gap = next((m.get("closes_gap", "").split(":", 1)[-1] for m in milestones if m.get("closes_gap") and m.get("status") != "completed"), None)
+    return {"step": step, "saved": len(bookmarks), "active": sum(str(r.get("status", "")).strip().lower() in _APPLIED_STATUSES for r in rows),
+            "cvs": cvs, "rows": rows[:5], "roadmap": roadmap, "gap": gap}
+
+
 @app.get("/app/<page>")
 @login_required
 def v2_page(page, user):
@@ -4692,7 +4726,7 @@ def v2_page(page, user):
         abort(403)
     tabs = _V2_JOB_TABS if page == "jobs" else _V2_CAREER_TABS if page == "career" else []
     param = "tab" if page == "jobs" else "sub"
-    selected = request.args.get(param, tabs[0][0]) if tabs else None
+    selected = request.args.get(param, request.args.get("tab", tabs[0][0])) if tabs else None
     if tabs and selected not in dict(tabs):
         selected = tabs[0][0]
     section_title = dict(tabs).get(selected, _V2_TITLES[page])
@@ -4709,7 +4743,8 @@ def v2_page(page, user):
         message = "عدد الطلبات المسجلة: %s" % len(rows) if rows else "لا يوجد بعد"
     return render_template_string((ROOT / "templates" / "ux_v2.html").read_text(encoding="utf-8"),
                                   page=page, title=_V2_TITLES[page], user=user, tabs=tabs,
-                                  param=param, selected=selected, section_title=section_title, message=message)
+                                  param=param, selected=selected, section_title=section_title, message=message,
+                                  home=_v2_home_data(user) if page == "home" else None)
 
 
 @app.get("/jobs.html")

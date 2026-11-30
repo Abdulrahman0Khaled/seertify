@@ -32,4 +32,23 @@
   input.addEventListener('input', () => { selected = 0; render(); });
   input.addEventListener('keydown', event => { const count = list.children.length; if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); if (count) { selected = (selected + (event.key === 'ArrowDown' ? 1 : -1) + count) % count; render(); list.children[selected].scrollIntoView({block: 'nearest'}); } } else if (event.key === 'Enter' && count) { event.preventDefault(); list.children[selected].querySelector('a').click(); } });
   document.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); open(); } });
+  document.querySelector('[data-v2-logout]')?.addEventListener('click', async () => { const r = await fetch('/api/auth/logout', {method:'POST'}); if (r.ok) location.href = '/'; });
+  const jobsNode = document.querySelector('#v2-jobs');
+  if (jobsNode) {
+    const el = (tag, text, cls) => { const node = document.createElement(tag); node.textContent = text; if (cls) node.className = cls; return node; };
+    const loadJobs = async () => {
+      jobsNode.replaceChildren(el('p', 'جارٍ تحميل الفرص...', 'v2-skeleton'));
+      try {
+        const response = await fetch('/api/search', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({limit:6, use_ai:false})});
+        if (!response.ok) throw new Error('search failed');
+        const data = await response.json(); const jobs = (data.results || []).slice(0, 6); jobsNode.replaceChildren();
+        if (!jobs.length) { jobsNode.append(el('p', 'لا توجد فرص مقترحة حالياً.'), Object.assign(el('a', 'ابحث عن فرص ←'), {href:'/app/jobs'})); return; }
+        const grid = el('div', '', 'v2-job-grid'); jobsNode.append(grid);
+        jobs.forEach(job => { const card = el('article', '', 'v2-job'); card.append(el('h3', job.title || 'وظيفة'), el('p', job.company || 'شركة غير محددة'), el('p', job.location || 'الموقع غير محدد'));
+          const actions = el('div', '', 'v2-job-actions'), save = el('button', job.bookmarked ? 'محفوظة' : 'حفظ'); save.type='button'; save.setAttribute('aria-label', 'حفظ ' + (job.title || 'الوظيفة')); save.title='حفظ الوظيفة'; save.setAttribute('aria-pressed', String(!!job.bookmarked));
+          save.addEventListener('click', async () => { try { const saved = save.getAttribute('aria-pressed') === 'true'; const response = await fetch(saved ? '/api/bookmarks/' + encodeURIComponent(job.bookmark_id) : '/api/bookmarks', {method:saved ? 'DELETE':'POST', headers:{'Content-Type':'application/json'}, ...(saved ? {} : {body:JSON.stringify(job)})}); if (!response.ok) throw new Error(); const result = await response.json(); if (!saved) job.bookmark_id = result.bookmark.id; save.setAttribute('aria-pressed', String(!saved)); save.textContent = saved ? 'حفظ' : 'محفوظة'; const kpi=document.querySelector('[data-kpi="saved"]'); kpi.textContent=Number(kpi.textContent)+(saved ? -1 : 1); } catch (_) { save.textContent='تعذر الحفظ، أعد المحاولة'; } });
+          const tailor = el('a', 'خصص سيرتي'); tailor.href='/app/resumes'; actions.append(save, tailor); card.append(actions); grid.append(card); });
+      } catch (_) { jobsNode.replaceChildren(el('p', 'تعذر تحميل الفرص.')); const retry=el('button', 'إعادة المحاولة'); retry.type='button'; retry.addEventListener('click', loadJobs); jobsNode.append(retry); }
+    }; loadJobs();
+  }
 })();

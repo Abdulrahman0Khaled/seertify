@@ -1,0 +1,10678 @@
+{
+ "/app/home": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "ارفع سيرتك ←",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "كل الوظائف ←",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "عرض الكل ←",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خطة الطريق ←",
+   "href": "/app/career?tab=roadmap"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "كل السير ←",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "ارفع سيرتك ←",
+   "href": "/app/resumes"
+  }
+ ],
+ "/app/jobs": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الموصى بها 100",
+   "href": "?tab=recommended"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "كل الوظائف 156",
+   "href": "?tab=all"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المحفوظة 7",
+   "href": "?tab=saved"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "AI Engineer",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "افصل المواقع بفاصلة",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "الكل دوام كامل دوام جزئي عقد تدريب",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "كل التواريخ آخر يوم آخر أسبوع آخر شهر",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "الكل عن بُعد فقط",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "الكل مبتدئ متوسط خبير قيادي",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "20 60 100",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "كل المصادر ashby bayt freehire greenhouse jadarat jobdanmark jobindex jobnet lever linkedi",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "jobs-clear",
+   "label": "مسح المرشحات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-a0867bc60b76e02cd0fdef73"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-a0867bc60b76e02cd0fdef73?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-311a95b2d528d4cb1871395f"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-311a95b2d528d4cb1871395f?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-a4421f39abceba467149104f"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-a4421f39abceba467149104f?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-64cea7df4e168335f49b08a8"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-64cea7df4e168335f49b08a8?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-26748ce2e41230c2f2a8f6f9"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-26748ce2e41230c2f2a8f6f9?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-b72f8baf7cba8203e0c85b0c"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-b72f8baf7cba8203e0c85b0c?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-aaa91cdf097892dee4065c2e"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-aaa91cdf097892dee4065c2e?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-1df8a3d9d5a083592cbc5806"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-1df8a3d9d5a083592cbc5806?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-6b7286f6f63ee22d3699e8d6"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-6b7286f6f63ee22d3699e8d6?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-602ff7a5d20746fb0d72c407"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-602ff7a5d20746fb0d72c407?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-33c3e035b6c3b789cb25c04e"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-33c3e035b6c3b789cb25c04e?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-6ee7523c76f5c5e016fc2af3"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-6ee7523c76f5c5e016fc2af3?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-9e31a8ac906fe7e24a4142de"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-9e31a8ac906fe7e24a4142de?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-a8f49354d5cfb7f52d15b36d"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-a8f49354d5cfb7f52d15b36d?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-5148fc25176e00c9dbc723a3"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-5148fc25176e00c9dbc723a3?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-b1d6849efdc8174cea985c41"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-b1d6849efdc8174cea985c41?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-daee0145b12d3f96d7e55478"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-daee0145b12d3f96d7e55478?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-9e3b44ed3ed9723442a00872"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-9e3b44ed3ed9723442a00872?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-62eaca76e26e02765547b556"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-62eaca76e26e02765547b556?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-bdb5c991cdd455aa8f889e5e"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-bdb5c991cdd455aa8f889e5e?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-07204b4f7cc4ac8e82c76b56"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-07204b4f7cc4ac8e82c76b56?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-62ee864cf7f3e5c5d5be98f8"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-62ee864cf7f3e5c5d5be98f8?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-70cb5d4d7a0551cb1f5bc33c"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-70cb5d4d7a0551cb1f5bc33c?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-b4714f3caa31c7d1277b9161"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-b4714f3caa31c7d1277b9161?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-9ca176c62df6bfe58a88295f"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-9ca176c62df6bfe58a88295f?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-56842a7b56c16d3a072bb02e"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-56842a7b56c16d3a072bb02e?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-f3e5a7e81ba31cdd3e770151"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-f3e5a7e81ba31cdd3e770151?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-278ee4cc14c01f230871d320"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-278ee4cc14c01f230871d320?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-600c072bf897fb17bfa1cf1b"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-600c072bf897fb17bfa1cf1b?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-7bd37dd17e40bb72e1704025"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-7bd37dd17e40bb72e1704025?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-691f4f732ee8984e88670752"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-691f4f732ee8984e88670752?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-e23084e7178328d6e5a2dcbc"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-e23084e7178328d6e5a2dcbc?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-b82d21bd8b104b158fcf67b6"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-b82d21bd8b104b158fcf67b6?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-3eff53a3957a22ff5b234170"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-3eff53a3957a22ff5b234170?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-c3facf32b4d952a6935b3e8d"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-c3facf32b4d952a6935b3e8d?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-6c89ed24b495891e90ab4785"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-6c89ed24b495891e90ab4785?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-d3c1a772f0d8364ab1ff565c"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-d3c1a772f0d8364ab1ff565c?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-c81fe14786634736cbc68197"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-c81fe14786634736cbc68197?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-82f07ba5b3c491e223f0dfe6"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-82f07ba5b3c491e223f0dfe6?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-daa47f1aac702c496c76c872"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-daa47f1aac702c496c76c872?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-6934a09f8fcbfc302c1caba2"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-6934a09f8fcbfc302c1caba2?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-87a4adf778037c27ca919062"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-87a4adf778037c27ca919062?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-f097fdd30f7452b5d3369e3f"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-f097fdd30f7452b5d3369e3f?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-fe9d03cac820b9f6a4de3800"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-fe9d03cac820b9f6a4de3800?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-4beee35d485c36cced4a83dc"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-4beee35d485c36cced4a83dc?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-59a4e2594442b3cf89e5b4b7"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-59a4e2594442b3cf89e5b4b7?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-8e61b43b981ae0226126cd75"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-8e61b43b981ae0226126cd75?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-608f43943809f87879a6a4ba"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-608f43943809f87879a6a4ba?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-45d0e70b67d2f21d86bb4a8d"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-45d0e70b67d2f21d86bb4a8d?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-52e02dd92013bfcdf5eadeff"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-52e02dd92013bfcdf5eadeff?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-fe9d3095a1592ed6cff2649a"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-fe9d3095a1592ed6cff2649a?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-cbd1ccc5f77555cd33c3e5a9"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-cbd1ccc5f77555cd33c3e5a9?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-3308e8bee86846b5fc959fde"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-3308e8bee86846b5fc959fde?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-c7be5771cbc71242f4a376f5"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-c7be5771cbc71242f4a376f5?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-bb2734a7e68b064d246f5f89"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-bb2734a7e68b064d246f5f89?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-0a2f14cd9430f9b89c128b20"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-0a2f14cd9430f9b89c128b20?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-63bcf1ba00704b57fd79b897"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-63bcf1ba00704b57fd79b897?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-375de5bf897b97f87314df57"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-375de5bf897b97f87314df57?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-d0dee7865abbddf07a9aa5a9"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-d0dee7865abbddf07a9aa5a9?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-74765d42b60ba9e215fac497"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-74765d42b60ba9e215fac497?title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عرض المزيد",
+   "href": ""
+  }
+ ],
+ "/app/jobs?tab=saved": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الموصى بها 100",
+   "href": "?tab=recommended"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "كل الوظائف 156",
+   "href": "?tab=all"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المحفوظة 7",
+   "href": "?tab=saved"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "AI Engineer",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "افصل المواقع بفاصلة",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "الكل دوام كامل دوام جزئي عقد تدريب",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "كل التواريخ آخر يوم آخر أسبوع آخر شهر",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "الكل عن بُعد فقط",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "الكل مبتدئ متوسط خبير قيادي",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "20 60 100",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "كل المصادر ashby bayt freehire greenhouse jadarat jobdanmark jobindex jobnet lever linkedi",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "jobs-clear",
+   "label": "مسح المرشحات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-26748ce2e41230c2f2a8f6f9"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-26748ce2e41230c2f2a8f6f9?tab=saved&title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-b72f8baf7cba8203e0c85b0c"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-b72f8baf7cba8203e0c85b0c?tab=saved&title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-aaa91cdf097892dee4065c2e"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-aaa91cdf097892dee4065c2e?tab=saved&title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-a0867bc60b76e02cd0fdef73"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-a0867bc60b76e02cd0fdef73?tab=saved&title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-311a95b2d528d4cb1871395f"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-311a95b2d528d4cb1871395f?tab=saved&title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-64cea7df4e168335f49b08a8"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-64cea7df4e168335f49b08a8?tab=saved&title=AI+Engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محفوظة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تقييم",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خصص سيرتي",
+   "href": "/app/resumes?job_id=market-a4421f39abceba467149104f"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح التفاصيل",
+   "href": "/app/jobs/market-a4421f39abceba467149104f?tab=saved&title=AI+Engineer"
+  }
+ ],
+ "/app/resumes": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "resume-create",
+   "label": "إنشاء سيرة من ملفي",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح في الاستوديو",
+   "href": "/resume-studio/visual?design=orbit&resume=95e1628b4f144bdb9ef6a59e9d95f0f5"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "تنزيل",
+   "href": "/api/cv/drafts/95e1628b4f144bdb9ef6a59e9d95f0f5/download"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إعادة تسمية",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "فحص ATS",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح في الاستوديو",
+   "href": "/resume-studio/visual?design=orbit&resume=ce3e7f162a6c4fd2a514c20a571ddc9c"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "تنزيل",
+   "href": "/api/cv/drafts/ce3e7f162a6c4fd2a514c20a571ddc9c/download"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إعادة تسمية",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "فحص ATS",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح في الاستوديو",
+   "href": "/resume-studio/visual?design=orbit&resume=00d088771d76423883184f21d98dd058"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "تنزيل",
+   "href": "/api/cv/drafts/00d088771d76423883184f21d98dd058/download"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إعادة تسمية",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "فحص ATS",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "فتح في الاستوديو",
+   "href": "/resume-studio/visual?design=orbit&resume=32cd28a18f2f4c59b1e9c3975906e6e2"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "تنزيل",
+   "href": "/api/cv/drafts/32cd28a18f2f4c59b1e9c3975906e6e2/download"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إعادة تسمية",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "فحص ATS",
+   "href": ""
+  }
+ ],
+ "/app/applications": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "app-add",
+   "label": "أضف طلباً",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "استكشف الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "لوحة Kanban",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قائمة",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "app-search",
+   "label": "الشركة أو المسمى",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "app-filter",
+   "label": "كل الحالات مسودة مُقدَّم مقابلة عرض مرفوض",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "app-sort",
+   "label": "الأحدث أولاً الأقدم أولاً",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "مسودة مُقدَّم مقابلة عرض مرفوض",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التفاصيل",
+   "href": "/app/applications/1"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تعديل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "مسودة مُقدَّم مقابلة عرض مرفوض",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التفاصيل",
+   "href": "/app/applications/2"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تعديل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "مسودة مُقدَّم مقابلة عرض مرفوض",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التفاصيل",
+   "href": "/app/applications/0"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تعديل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف",
+   "href": ""
+  }
+ ],
+ "/app/career?tab=overview": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "نظرة عامة",
+   "href": "?tab=overview"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المهارات",
+   "href": "?tab=skills"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خطة الطريق",
+   "href": "?tab=roadmap"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسارات",
+   "href": "?tab=paths"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السوق",
+   "href": "?tab=market"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرواتب",
+   "href": "?tab=salary"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المهارات ←",
+   "href": "?tab=skills"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خطة الطريق ←",
+   "href": "?tab=roadmap"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسارات ←",
+   "href": "?tab=paths"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السوق ←",
+   "href": "?tab=market"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرواتب ←",
+   "href": "?tab=salary"
+  }
+ ],
+ "/app/career?tab=skills": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "نظرة عامة",
+   "href": "?tab=overview"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المهارات",
+   "href": "?tab=skills"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خطة الطريق",
+   "href": "?tab=roadmap"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسارات",
+   "href": "?tab=paths"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السوق",
+   "href": "?tab=market"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرواتب",
+   "href": "?tab=salary"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف إلى خطتي",
+   "href": ""
+  }
+ ],
+ "/app/career?tab=roadmap": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "نظرة عامة",
+   "href": "?tab=overview"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المهارات",
+   "href": "?tab=skills"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خطة الطريق",
+   "href": "?tab=roadmap"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسارات",
+   "href": "?tab=paths"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السوق",
+   "href": "?tab=market"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرواتب",
+   "href": "?tab=salary"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تعليم كمُنجز",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تعليم كمُنجز",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تعليم كمُنجز",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تعليم كمُنجز",
+   "href": ""
+  }
+ ],
+ "/app/career?tab=paths": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "نظرة عامة",
+   "href": "?tab=overview"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المهارات",
+   "href": "?tab=skills"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خطة الطريق",
+   "href": "?tab=roadmap"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسارات",
+   "href": "?tab=paths"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السوق",
+   "href": "?tab=market"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرواتب",
+   "href": "?tab=salary"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محاكاة الدور",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محاكاة الدور",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محاكاة الدور",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محاكاة الدور",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محاكاة",
+   "href": ""
+  }
+ ],
+ "/app/career?tab=market": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "نظرة عامة",
+   "href": "?tab=overview"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المهارات",
+   "href": "?tab=skills"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خطة الطريق",
+   "href": "?tab=roadmap"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسارات",
+   "href": "?tab=paths"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السوق",
+   "href": "?tab=market"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرواتب",
+   "href": "?tab=salary"
+  }
+ ],
+ "/app/career?tab=salary": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "نظرة عامة",
+   "href": "?tab=overview"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المهارات",
+   "href": "?tab=skills"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "خطة الطريق",
+   "href": "?tab=roadmap"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسارات",
+   "href": "?tab=paths"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السوق",
+   "href": "?tab=market"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرواتب",
+   "href": "?tab=salary"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "استعلام",
+   "href": ""
+  }
+ ],
+ "/app/profile": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "Hirara Ops",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "AI Engineer",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "Remote / Worldwide",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "0",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إضافة عنصر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إضافة عنصر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إضافة عنصر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ التعديلات",
+   "href": ""
+  }
+ ],
+ "/app/settings": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "العربية English",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "فاتح داكن تلقائي",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "AI Engineer",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "ربط تيليجرام",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تأكيد الربط",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "فصل",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الخصوصية",
+   "href": "/privacy.html"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الشروط",
+   "href": "/terms.html"
+  }
+ ],
+ "/app/admin": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الرئيسية",
+   "href": "/app/home"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الوظائف",
+   "href": "/app/jobs"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "السير الذاتية",
+   "href": "/app/resumes"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "طلباتي",
+   "href": "/app/applications"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "المسار المهني",
+   "href": "/app/career"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الملف الشخصي",
+   "href": "/app/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإعدادات",
+   "href": "/app/settings"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "الإدارة",
+   "href": "/app/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰ طي القائمة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "⌕ بحث شامل Ctrl / ⌘ K",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assistant-open",
+   "label": "✦ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تسجيل الخروج",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Gemini",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "OpenRouter",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقرير الكامل",
+   "href": "/admin/ai-costs"
+  }
+ ],
+ "/preview/search": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "بناء السيرة الذاتية",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": "/preview/bookmarks"
+  },
+  {
+   "tag": "a",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": "/preview/tracker"
+  },
+  {
+   "tag": "a",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": "/preview/evaluator"
+  },
+  {
+   "tag": "a",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": "/preview/salary"
+  },
+  {
+   "tag": "a",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": "/preview/career"
+  },
+  {
+   "tag": "a",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": "/preview/profile"
+  },
+  {
+   "tag": "a",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": "/preview/admin"
+  },
+  {
+   "tag": "a",
+   "id": "orbitPrimaryAction",
+   "label": "ابحث عن وظيفة",
+   "href": "#searchBasics"
+  },
+  {
+   "tag": "a",
+   "id": "orbitSecondaryAction",
+   "label": "بناء السيرة الذاتية",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "searchPortal",
+   "label": "جميع البوابات (الافتراضي) 🇸🇦 تنقيب — السعودية (عبر فهرس البحث) 🇸🇦 Bayt — السعودية 🇸🇦",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "rolesDropdownTrigger",
+   "label": "اختر مسمى أو أكثر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "locationDropdownTrigger",
+   "label": "اختر المدن أو الدول",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "searchCompany",
+   "label": "اسم الجهة — مثال: alfanar",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "searchMinScore",
+   "label": "0",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "searchLimit",
+   "label": "20",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "searchSort",
+   "label": "auto",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "general",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "tailored",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "matchLocationPref",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "searchGeneralBtn",
+   "label": "بحث عام",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "searchTailoredBtn",
+   "label": "بحث حسب ملفي واهتماماتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "discoverForMeBtn",
+   "label": "اكتشف وظائف لي دون كتابة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "+ AI Engineer",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "+ Junior AI Engineer",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "+ Junior Civil Engineer",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "marketDays",
+   "label": "90",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/preview/bookmarks": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "بناء السيرة الذاتية",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": "/preview/bookmarks"
+  },
+  {
+   "tag": "a",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": "/preview/tracker"
+  },
+  {
+   "tag": "a",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": "/preview/evaluator"
+  },
+  {
+   "tag": "a",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": "/preview/salary"
+  },
+  {
+   "tag": "a",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": "/preview/career"
+  },
+  {
+   "tag": "a",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": "/preview/profile"
+  },
+  {
+   "tag": "a",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": "/preview/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إيقاف الحركة",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "bookmarkSearch",
+   "label": "البحث في المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Senior AI Engineer",
+   "href": "https://sa.linkedin.com/jobs/view/senior-ai-engineer-at-uxbert-labs-4443357475"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/senior-ai-engineer-at-uxbert-labs-4443357475"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "datarobot our business",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Senior AI Engineer - Professional Services - KSA",
+   "href": "https://sa.linkedin.com/jobs/view/senior-ai-engineer-professional-services-ksa-a"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/senior-ai-engineer-professional-services-ksa-a"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "AI Engineering Intern",
+   "href": "https://sa.linkedin.com/jobs/view/ai-engineering-intern-at-recruitable-449183412"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/ai-engineering-intern-at-recruitable-449183412"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "vision computer models",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Junior AI Engineer",
+   "href": "https://apply.workable.com/j/51E032B93A"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://apply.workable.com/j/51E032B93A"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "solutions models monitoring",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Junior AI Engineer: Build Real-World ML for Business",
+   "href": "https://www.jobleads.com/sa/job/junior-ai-engineer-build-real-world-ml-for-busin"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://www.jobleads.com/sa/job/junior-ai-engineer-build-real-world-ml-for-busin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Junior AI Engineer",
+   "href": "https://sa.linkedin.com/jobs/view/junior-ai-engineer-at-innovationteam-446498956"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/junior-ai-engineer-at-innovationteam-446498956"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Jr. Project Manager - Siemens Energy, Dammam KSA",
+   "href": "https://sa.linkedin.com/jobs/view/jr-project-manager-siemens-energy-dammam-ksa-a"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/jr-project-manager-siemens-energy-dammam-ksa-a"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "TPE IV/Principal Site Structural Engineer - Mining Projects",
+   "href": "https://sa.linkedin.com/jobs/view/tpe-iv-principal-site-structural-engineer-at-w"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/tpe-iv-principal-site-structural-engineer-at-w"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Lead Structural Engineer",
+   "href": "https://sa.linkedin.com/jobs/view/lead-structural-engineer-at-assystem-447217068"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/lead-structural-engineer-at-assystem-447217068"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Senior Civil Engineer",
+   "href": "https://sa.linkedin.com/jobs/view/senior-civil-engineer-at-trs-staffing-solution"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/senior-civil-engineer-at-trs-staffing-solution"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Saudi Arabia: Senior Structural Engineer",
+   "href": "https://sa.linkedin.com/jobs/view/saudi-arabia-senior-structural-engineer-at-h-p"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/saudi-arabia-senior-structural-engineer-at-h-p"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Junior Civil Structural Design Review Engineer - Saudi nationals",
+   "href": "https://sa.linkedin.com/jobs/view/junior-civil-structural-design-review-engineer"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/junior-civil-structural-design-review-engineer"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Senior AI Engineer Consultant",
+   "href": "https://sa.linkedin.com/jobs/view/senior-ai-engineer-consultant-at-devoteam-4474"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/senior-ai-engineer-consultant-at-devoteam-4474"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Structural Engineering Trainee",
+   "href": "https://sa.linkedin.com/jobs/view/structural-engineering-trainee-at-worley-44924"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/structural-engineering-trainee-at-worley-44924"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Junior Civil Engineer",
+   "href": "https://sa.linkedin.com/jobs/view/junior-civil-engineer-at-idom-consulting-engin"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/junior-civil-engineer-at-idom-consulting-engin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Junior Civil Engineer",
+   "href": "https://sa.linkedin.com/jobs/view/junior-civil-engineer-at-ohla-group-4485400708"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/junior-civil-engineer-at-ohla-group-4485400708"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إزالة من المحفوظات",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "Junior Site Engineer (Fit-Out) – Urgent Hiring",
+   "href": "https://sa.linkedin.com/jobs/view/junior-site-engineer-fit-out-%E2%80%93-urgent-"
+  },
+  {
+   "tag": "input",
+   "id": "",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "التقديم ↗",
+   "href": "https://sa.linkedin.com/jobs/view/junior-site-engineer-fit-out-%E2%80%93-urgent-"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تخصيص السيرة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "التفاصيل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قيّم الآن",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تتبع الطلب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/preview/tracker": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "بناء السيرة الذاتية",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": "/preview/bookmarks"
+  },
+  {
+   "tag": "a",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": "/preview/tracker"
+  },
+  {
+   "tag": "a",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": "/preview/evaluator"
+  },
+  {
+   "tag": "a",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": "/preview/salary"
+  },
+  {
+   "tag": "a",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": "/preview/career"
+  },
+  {
+   "tag": "a",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": "/preview/profile"
+  },
+  {
+   "tag": "a",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": "/preview/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إيقاف الحركة",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "trackerSearchInput",
+   "label": "بحث بالشركة أو المسمى الوظيفي...",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "trackerStatusFilter",
+   "label": "جميع الحالات Drafted Applied Interview Offer Hired Rejected/Closed",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إضافة تقديم جديد",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "مسودة — لم أقدّم بعد تم التقديم مقابلة عرض وظيفي تم التوظيف مرفوض أو مغلق",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الطلب: ML Engineer",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "مسودة — لم أقدّم بعد تم التقديم مقابلة عرض وظيفي تم التوظيف مرفوض أو مغلق",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قدّمت",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الطلب: Sales Representative",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "",
+   "label": "مسودة — لم أقدّم بعد تم التقديم مقابلة عرض وظيفي تم التوظيف مرفوض أو مغلق",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "قدّمت",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الطلب: Junior AI Engineer",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/preview/evaluator": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "بناء السيرة الذاتية",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": "/preview/bookmarks"
+  },
+  {
+   "tag": "a",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": "/preview/tracker"
+  },
+  {
+   "tag": "a",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": "/preview/evaluator"
+  },
+  {
+   "tag": "a",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": "/preview/salary"
+  },
+  {
+   "tag": "a",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": "/preview/career"
+  },
+  {
+   "tag": "a",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": "/preview/profile"
+  },
+  {
+   "tag": "a",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": "/preview/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إيقاف الحركة",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "evaluatorCVSelect",
+   "label": "لا توجد سيرة مرفوعة — يُستخدم ملفك المحفوظ",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "evalJobTitle",
+   "label": "مثال: Senior Python Engineer",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "evalCompany",
+   "label": "مثال: Acme Corp",
+   "href": ""
+  },
+  {
+   "tag": "textarea",
+   "id": "evalJobDesc",
+   "label": "الصق الوصف الوظيفي هنا...",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "evalBtn",
+   "label": "تحليل التوافق الآن",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "semanticAnalysis",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/preview/salary": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "بناء السيرة الذاتية",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": "/preview/bookmarks"
+  },
+  {
+   "tag": "a",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": "/preview/tracker"
+  },
+  {
+   "tag": "a",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": "/preview/evaluator"
+  },
+  {
+   "tag": "a",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": "/preview/salary"
+  },
+  {
+   "tag": "a",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": "/preview/career"
+  },
+  {
+   "tag": "a",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": "/preview/profile"
+  },
+  {
+   "tag": "a",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": "/preview/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إيقاف الحركة",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "salarySearchInput",
+   "label": "ادخل اسم الشركة (Novo Nordisk, Microsoft, LEGO, Google...)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "بحث",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/preview/career": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "بناء السيرة الذاتية",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": "/preview/bookmarks"
+  },
+  {
+   "tag": "a",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": "/preview/tracker"
+  },
+  {
+   "tag": "a",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": "/preview/evaluator"
+  },
+  {
+   "tag": "a",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": "/preview/salary"
+  },
+  {
+   "tag": "a",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": "/preview/career"
+  },
+  {
+   "tag": "a",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": "/preview/profile"
+  },
+  {
+   "tag": "a",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": "/preview/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إيقاف الحركة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "راجع سيرتي والوظيفة المستهدفة",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "ما الذي أحتاج تحسينه؟",
+   "href": "#careerGapAnalysisContainer"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "ابدأ خطة التطوير",
+   "href": "#roadmapMilestonesList"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تحديث التحليل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اختبر جاهزيتك لوظيفة أخرى",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "وثّق إنجازاً من خبرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "وثّق إنجازاً من خبرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "وثّق إنجازاً من خبرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "وثّق إنجازاً من خبرتك",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "simRoleInput",
+   "label": "المسمى الوظيفي المراد اختباره",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محاكاة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "reframeBtn",
+   "label": "اعرض الصياغة المقترحة لخبراتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محاكاة الجاهزية",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محاكاة الجاهزية",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محاكاة الجاهزية",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "محاكاة الجاهزية",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إنشاء خطة محدثة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إكمال",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إكمال",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إكمال",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إكمال",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "advisorInput",
+   "label": "سؤالك للمستشار المهني",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إرسال",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "مسودة سيرة جديدة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "راجع التعديلات ومصادرها",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "راجع التعديلات ومصادرها",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/preview/profile": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "بناء السيرة الذاتية",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": "/preview/bookmarks"
+  },
+  {
+   "tag": "a",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": "/preview/tracker"
+  },
+  {
+   "tag": "a",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": "/preview/evaluator"
+  },
+  {
+   "tag": "a",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": "/preview/salary"
+  },
+  {
+   "tag": "a",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": "/preview/career"
+  },
+  {
+   "tag": "a",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": "/preview/profile"
+  },
+  {
+   "tag": "a",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": "/preview/admin"
+  },
+  {
+   "tag": "a",
+   "id": "orbitPrimaryAction",
+   "label": "ابنِ سيرتك الذاتية",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "orbitSecondaryAction",
+   "label": "البحث عن وظيفة",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إيقاف الحركة",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "personalizationEnabled",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "مسح سجل التخصيص",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "profileCVSelect",
+   "label": "لا توجد سيرة مرفوعة — يُستخدم ملفك المحفوظ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "renameCVBtn",
+   "label": "عدّل اسم السيرة ومسارها",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "downloadOriginalCVBtn",
+   "label": "نزّل السيرة الأصلية",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "confirmCVBtn",
+   "label": "مراجعة حقائق السيرة وتأكيدها",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "ربط تيليجرام",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تأكيد الربط",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إلغاء الاشتراك",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "cvUploadName",
+   "label": "Data engineer / مدير مشروع",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "cvUploadRoles",
+   "label": "Data Engineer, Analytics Engineer",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "cvActivateUpload",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "cvUploadBtn",
+   "label": "رفع وتحليل السيرة",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "cvUseSelectedJob",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "reviewCVBtn",
+   "label": "راجع سيرتي واقترح تحسينات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "generateCVBtn",
+   "label": "أنشئ مسودة سيرة من معلوماتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "assessCVBtn",
+   "label": "قيّم اكتمال سيرتي مجاناً",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "cvDraftSelect",
+   "label": "لا توجد مسودات محفوظة بعد Hirara Ops · 2026-11-30 Hirara Ops · 2026-11-30 Hirara Ops · 202",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تحديث",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "profName",
+   "label": "Hirara Ops",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "profTitle",
+   "label": "AI Engineer",
+   "href": ""
+  },
+  {
+   "tag": "textarea",
+   "id": "profTargetRoles",
+   "label": "AI Engineer",
+   "href": ""
+  },
+  {
+   "tag": "textarea",
+   "id": "profDesiredLocations",
+   "label": "Riyadh Remote",
+   "href": ""
+  },
+  {
+   "tag": "textarea",
+   "id": "profLanguages",
+   "label": "Arabic: native English: professional",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "profEmail",
+   "label": "perf.cold@example.com",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "profExp",
+   "label": "0",
+   "href": ""
+  },
+  {
+   "tag": "textarea",
+   "id": "profSkills",
+   "label": "python, react, docker, sql, fastapi, git, aws...",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "profSalaryCurrency",
+   "label": "SAR",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "profSalaryPeriod",
+   "label": "month",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حفظ الملف الشخصي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "careerInsightsBtn",
+   "label": "خطة تطويري",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftGoalBtn",
+   "label": "تعديل هدفي ومرحلتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftDelAction",
+   "label": "حذف حسابي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/preview/admin": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "بناء السيرة الذاتية",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": "/preview/bookmarks"
+  },
+  {
+   "tag": "a",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": "/preview/tracker"
+  },
+  {
+   "tag": "a",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": "/preview/evaluator"
+  },
+  {
+   "tag": "a",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": "/preview/salary"
+  },
+  {
+   "tag": "a",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": "/preview/career"
+  },
+  {
+   "tag": "a",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": "/preview/profile"
+  },
+  {
+   "tag": "a",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": "/preview/admin"
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إيقاف الحركة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchGemini",
+   "label": "تفعيل Gemini",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchOpenrouter",
+   "label": "تفعيل OpenRouter",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إنشاء حساب جديد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/resume-studio/visual?design=orbit": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى مساحة التصميم",
+   "href": "/resume-studio/visual?design=orbit#canvasViewport"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "سيرتيفاي | Seertify",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "input",
+   "id": "documentTitle",
+   "label": "اسم السيرة",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "interfaceLanguage",
+   "label": "العربية English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "variantButton",
+   "label": "＋ نسخة مخصصة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "toggleAgent",
+   "label": "✧ المساعد",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "محرر البيانات",
+   "href": "/resume-studio?design=orbit"
+  },
+  {
+   "tag": "button",
+   "id": "compareButton",
+   "label": "مقارنة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "historyButton",
+   "label": "◷ الإصدارات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "exportButton",
+   "label": "تصدير ↗",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تفعيل المظهر الفاتح",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إيقاف الحركة",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "البحث عن الوظائف",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "بناء السيرة",
+   "href": "/resume-studio/visual?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "محرر بيانات السيرة",
+   "href": "/resume-studio?design=orbit"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "سيري وملفي",
+   "href": "/preview/profile"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "تقييم الوظيفة",
+   "href": "/preview/evaluator"
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "متابعة الطلبات",
+   "href": "/preview/tracker"
+  },
+  {
+   "tag": "button",
+   "id": "atsMode",
+   "label": "▤ احترافي · ATS",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "freeMode",
+   "label": "▧ تصميم حر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "undoButton",
+   "label": "↶",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "redoButton",
+   "label": "↷",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "zoomOut",
+   "label": "−",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "zoomIn",
+   "label": "＋",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "fitZoom",
+   "label": "⛶",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "designTab",
+   "label": "التصميم",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "contentTab",
+   "label": "العناصر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sourceTab",
+   "label": "الأصل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "newDocument",
+   "label": "＋",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "documentSelect",
+   "label": "اختر سيرة…",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "importButton",
+   "label": "↥ استيراد سيرتك PDF، Word أو صورة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "reviewFacts",
+   "label": "✓ مراجعة المعلومات المهنية",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "templateSearch",
+   "label": "ابحث عن قالب…",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "templateFilter",
+   "label": "كل القوالب ATS · عمود واحد متعدد الأعمدة المفضلة المستخدمة مؤخرًا ATS Executive Corporate ",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Minimal Professional ATS · عمود واحد · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Executive ATS · عمود واحد · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Modern Corporate أعمدة · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Consulting Brief ATS · عمود واحد · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Technology أعمدة · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Engineering Ledger أعمدة · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Academic Record ATS · عمود واحد · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Research Index أعمدة · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Creative Portfolio أعمدة · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Elegant Editorial ATS · عمود واحد · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Luxury Minimal ATS · عمود واحد · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Traditional ATS · عمود واحد · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Contemporary أعمدة · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Single Page Focus ATS · عمود واحد · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Balanced Columns أعمدة · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عربي احترافي ATS · عمود واحد · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Bilingual / ثنائي اللغة أعمدة · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Project Showcase أعمدة · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Graduate Story ATS · عمود واحد · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "Leadership Dossier أعمدة · AR / EN",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "معاينة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☆",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "saveTemplate",
+   "label": "＋ حفظ التصميم كقالب خاص",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "blankDocument",
+   "label": "＋ إنشاء سيرة بأسئلة موجّهة",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "columnCount",
+   "label": "1",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "columnRatio",
+   "label": "68",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "showGuides",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "snapGrid",
+   "label": "on",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "globalFont",
+   "label": "Arial",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "globalSize",
+   "label": "14",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "globalAccent",
+   "label": "#183048",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "pagePadding",
+   "label": "48",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "blockGap",
+   "label": "7",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "sectionGap",
+   "label": "15",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "globalLineHeight",
+   "label": "1.4",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "paperSize",
+   "label": "A4",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "headingTokenFont",
+   "label": "Arial",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "headingTokenTreatment",
+   "label": "plain",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "elementBorderColor",
+   "label": "#000000",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "",
+   "label": "↗ العودة إلى منصة سيرتيفاي",
+   "href": "/preview/search"
+  },
+  {
+   "tag": "select",
+   "id": "fontFamily",
+   "label": "Arial IBM Plex Arabic Georgia Times New Roman Sans serif",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "fontSize",
+   "label": "10 11 12 14 16 18 20 24 28 32 40",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "B",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "I",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "• ≡",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "1.",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "U",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "textColor",
+   "label": "#172a35",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☷",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "≡",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "☰",
+   "href": ""
+  },
+  {
+   "tag": "select",
+   "id": "lineHeight",
+   "label": "1.2 1.5 1.8 2.0",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "insertLink",
+   "label": "↗",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "emptyImport",
+   "label": "استيراد سيرة ذاتية ↥",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "emptyNew",
+   "label": "إنشاء سيرة ذاتية جديدة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "collapseAgent",
+   "label": "×",
+   "href": ""
+  },
+  {
+   "tag": "input",
+   "id": "agentWidth",
+   "label": "296",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "راجع سيرتي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حسّن الملخص المهني",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اجعل التصميم أكثر رسمية",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف قسم المشاريع",
+   "href": ""
+  },
+  {
+   "tag": "textarea",
+   "id": "agentInput",
+   "label": "ماذا تريد أن تغيّر في سيرتك؟",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sendAgent",
+   "label": "↑",
+   "href": ""
+  },
+  {
+   "tag": "textarea",
+   "id": "targetJob",
+   "label": "الصق الوصف الوظيفي…",
+   "href": ""
+  }
+ ],
+ "/": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "استوديو السيرة · Resume Studio",
+   "href": "/resume-studio/visual"
+  },
+  {
+   "tag": "button",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchGemini",
+   "label": "تفعيل Gemini",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchOpenrouter",
+   "label": "تفعيل OpenRouter",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إنشاء حساب جديد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/?tab=profile": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "استوديو السيرة · Resume Studio",
+   "href": "/resume-studio/visual"
+  },
+  {
+   "tag": "button",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchGemini",
+   "label": "تفعيل Gemini",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchOpenrouter",
+   "label": "تفعيل OpenRouter",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إنشاء حساب جديد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/?tab=career": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "استوديو السيرة · Resume Studio",
+   "href": "/resume-studio/visual"
+  },
+  {
+   "tag": "button",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchGemini",
+   "label": "تفعيل Gemini",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchOpenrouter",
+   "label": "تفعيل OpenRouter",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إنشاء حساب جديد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/?tab=evaluator": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "استوديو السيرة · Resume Studio",
+   "href": "/resume-studio/visual"
+  },
+  {
+   "tag": "button",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchGemini",
+   "label": "تفعيل Gemini",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchOpenrouter",
+   "label": "تفعيل OpenRouter",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إنشاء حساب جديد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ],
+ "/?tab=tracker": [
+  {
+   "tag": "a",
+   "id": "",
+   "label": "انتقل إلى المحتوى",
+   "href": "#mainContent"
+  },
+  {
+   "tag": "input",
+   "id": "afqCommandSearch",
+   "label": "ابحث عن مسمى وظيفي",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "langToggle",
+   "label": "English",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تغيير المظهر",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-search",
+   "label": "البحث عن الوظائف",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-bookmarks",
+   "label": "الوظائف المحفوظة 17",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-tracker",
+   "label": "متابعة الطلبات (خاص) 3",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-evaluator",
+   "label": "تقييم ومطابقة الوظيفة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-salary",
+   "label": "استعلام الرواتب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-career",
+   "label": "مساري المهني",
+   "href": ""
+  },
+  {
+   "tag": "a",
+   "id": "resumeStudioLink",
+   "label": "استوديو السيرة · Resume Studio",
+   "href": "/resume-studio/visual"
+  },
+  {
+   "tag": "button",
+   "id": "tab-profile",
+   "label": "الملف الشخصي والمهارات",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "tab-admin",
+   "label": "الإدارة",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "acceptedRecommendationsBtn",
+   "label": "التوصيات المقبولة (0)",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "اكتشف الفرص ←",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftNextImprove",
+   "label": "ارفع سيرتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "أضف بياناتك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "عدّل هدفك",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "تجاهل",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchGemini",
+   "label": "تفعيل Gemini",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "btnSwitchOpenrouter",
+   "label": "تفعيل OpenRouter",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "إنشاء حساب جديد",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "",
+   "label": "حذف الحساب",
+   "href": ""
+  },
+  {
+   "tag": "button",
+   "id": "sftHelp",
+   "label": "؟",
+   "href": ""
+  }
+ ]
+}

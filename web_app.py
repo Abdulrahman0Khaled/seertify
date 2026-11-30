@@ -4830,6 +4830,15 @@ def _v2_jobs_data(user):
     q = args.get('q', '').strip().casefold()
     portal = args.get('portal', '').strip().casefold()
     employment = args.get('employment', '').strip().casefold()
+    remote = args.get('remote', '').strip().casefold() in ('1', 'true', 'on', 'yes')
+    seniority = args.get('seniority', '').strip().casefold()
+    if seniority not in ('', 'junior', 'mid', 'senior', 'lead'):
+        seniority = ''
+    try:
+        limit = int(args.get('limit', '60'))
+        limit = min(100, max(20, limit))
+    except ValueError:
+        limit = 60
     try:
         days = int(args.get('days', '0'))
         if days not in (0, 1, 7, 30): days = 0
@@ -4843,6 +4852,20 @@ def _v2_jobs_data(user):
         if employment:
             patterns = {'full_time': r'\bfull[ -]time\b|دوام كامل', 'part_time': r'\bpart[ -]time\b|دوام جزئي', 'contract': r'\bcontract(?:or)?\b|عقد مؤقت', 'internship': r'\bintern(?:ship)?\b|تدريب تعاوني'}
             if employment not in patterns or not re.search(patterns[employment], j.get('description') or '', re.I): return False
+        if remote:
+            blob = ' '.join(str(j.get(k) or '') for k in ('location', 'title', 'description')).casefold()
+            if not re.search(r'عن بُعد|عن بعد|remote|work from home', blob):
+                return False
+        if seniority:
+            title = (j.get('title') or '').casefold()
+            groups = {
+                'junior': r'junior|entry|fresh|مبتد|حديث التخرج|مساعد',
+                'mid': r'mid|intermediate|متوسط',
+                'senior': r'senior|\bsr\b|خبير|أخصائي أول',
+                'lead': r'lead|principal|head|manager|مدير|قائد',
+            }
+            if not re.search(groups[seniority], title):
+                return False
         if days:
             try:
                 if date.fromisoformat((j.get('date') or '')[:10]) < date.today() - timedelta(days=days): return False
@@ -4858,7 +4881,7 @@ def _v2_jobs_data(user):
     result = [j for j in filtered if j.get('bookmarked')] if tab == 'saved' else recommended if tab == 'recommended' else filtered
     try: offset = max(0, int(args.get('offset', '0')))
     except ValueError: offset = 0
-    return {'results': result[offset:offset + 60], 'total': len(result), 'offset': offset, 'counts': {'recommended': len(recommended), 'all': len(filtered), 'saved': sum(bool(j.get('bookmarked')) for j in filtered)},
+    return {'results': result[offset:offset + limit], 'total': len(result), 'offset': offset, 'limit': limit, 'counts': {'recommended': len(recommended), 'all': len(filtered), 'saved': sum(bool(j.get('bookmarked')) for j in filtered)},
             'portals': sorted({j.get('portal') for j in jobs if j.get('portal')}), 'has_cv': _v2_has_cv(user)}
 
 

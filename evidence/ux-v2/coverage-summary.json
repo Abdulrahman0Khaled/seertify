@@ -1,0 +1,12 @@
+{
+ "total_rows": 446,
+ "counts": {
+  "visible_in_v2": 371,
+  "legacy_route_ok": 0,
+  "pending": 75
+ },
+ "percent_mapped": 83.2,
+ "v2_pages_scanned": 28,
+ "v2_visible_items": 1770,
+ "method": "label match (normalized Arabic) against live v2 DOM inventory; legacy routes probed over HTTP"
+}

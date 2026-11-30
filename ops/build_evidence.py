@@ -29,7 +29,7 @@ def main() -> None:
 
     # 1) نسخ الأدلة (بدون أسرار)
     for item in SRC.rglob("*"):
-        if item.is_file() and item.suffix in {".md", ".json", ".csv", ".png", ".txt", ".log"}:
+        if item.is_file() and item.suffix in {".md", ".json", ".csv", ".png", ".txt", ".log", ".webm"}:
             dest = PKG / item.relative_to(SRC)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(item, dest)

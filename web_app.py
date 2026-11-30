@@ -4503,6 +4503,8 @@ def api_career_advisor_chat(user):
     except Exception as exc:
         logger.warning("advisor_chat: AI call failed or unconfigured, falling back: %s", exc)
 
+    if (not ai_success or not reply_data) and payload.get("require_ai") is True:
+        return jsonify({"error": "المستشار غير متاح: تعذر الاتصال بمزود الذكاء الاصطناعي أو لم يُضبط." , "code": "AI_UNAVAILABLE"}), 503
     if not ai_success or not reply_data:
         reply_data = _deterministic_advisor_reply(
             message,
@@ -4879,6 +4881,23 @@ def v2_application_detail(index, user):
     return v2_page.__wrapped__("applications", user)
 
 
+@app.route("/api/v2/settings", methods=["GET", "POST"])
+@login_required
+def v2_settings(user):
+    store = _preference_store(user)
+    defaults = {"language": "ar", "theme": "auto", "reduce_motion": False}
+    if request.method == "POST":
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Invalid settings"}), 400
+        for key, value in data.items():
+            if key not in defaults or (key == "language" and value not in ("ar", "en")) or (key == "theme" and value not in ("light", "dark", "auto")) or (key == "reduce_motion" and not isinstance(value, bool)):
+                return jsonify({"error": "Invalid setting: " + key}), 400
+        for key, value in data.items():
+            store.set_setting("v2_" + key, value)
+    return jsonify({key: store.setting("v2_" + key, value) for key, value in defaults.items()})
+
+
 @app.get("/app/<page>")
 @login_required
 def v2_page(page, user):
@@ -4909,7 +4928,9 @@ def v2_page(page, user):
                                   page=page, title=_V2_TITLES[page], user=user, tabs=tabs,
                                   param=param, selected=selected, section_title=section_title, message=message,
                                   home=_v2_home_data(user) if page == "home" else None,
-                                  drafts=_cv_draft_store(user).list() if page == "resumes" else [])
+                                  drafts=_cv_draft_store(user).list() if page == "resumes" else [],
+                                  v2_settings={k: _preference_store(user).setting("v2_" + k, v) for k, v in {"language": "ar", "theme": "auto", "reduce_motion": False}.items()},
+                                  assistant_step=_v2_home_data(user)["step"])
 
 
 @app.get("/jobs.html")

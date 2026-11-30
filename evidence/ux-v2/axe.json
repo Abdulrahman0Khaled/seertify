@@ -1,0 +1,100 @@
+[
+ {
+  "path": "/app/home",
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "sample": ".v2-search"
+   }
+  ],
+  "passes": 21,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/jobs",
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "sample": ".v2-search"
+   }
+  ],
+  "passes": 27,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/resumes",
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "sample": ".v2-search"
+   }
+  ],
+  "passes": 26,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/applications",
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "sample": ".v2-search"
+   }
+  ],
+  "passes": 27,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/career",
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "sample": ".v2-search"
+   }
+  ],
+  "passes": 23,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/profile",
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "sample": ".v2-search"
+   }
+  ],
+  "passes": 21,
+  "incomplete": 2
+ },
+ {
+  "path": "/app/settings",
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "nodes": 1,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "sample": ".v2-search"
+   }
+  ],
+  "passes": 21,
+  "incomplete": 2
+ }
+]

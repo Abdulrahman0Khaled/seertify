@@ -1,0 +1,48 @@
+[
+ {
+  "name": "E01-search-save-track",
+  "file": "/home/ubuntu/seertify/evidence/ux-v2/journeys/E01-search-save-track.webm",
+  "bytes": 2126225,
+  "steps": [
+   "login",
+   "home",
+   "jobs",
+   "save",
+   "detail",
+   "added-to-tracker"
+  ]
+ },
+ {
+  "name": "E02-resume-create-ats",
+  "file": "/home/ubuntu/seertify/evidence/ux-v2/journeys/E02-resume-create-ats.webm",
+  "bytes": 952883,
+  "steps": [
+   "login",
+   "resumes",
+   "created",
+   "ats"
+  ]
+ },
+ {
+  "name": "E03-applications-status",
+  "file": "/home/ubuntu/seertify/evidence/ux-v2/journeys/E03-applications-status.webm",
+  "bytes": 840829,
+  "steps": [
+   "login",
+   "applications",
+   "status-changed",
+   "career-skills"
+  ]
+ },
+ {
+  "name": "E04-settings-theme",
+  "file": "/home/ubuntu/seertify/evidence/ux-v2/journeys/E04-settings-theme.webm",
+  "bytes": 898733,
+  "steps": [
+   "login",
+   "settings",
+   "theme-changed",
+   "home-again"
+  ]
+ }
+]

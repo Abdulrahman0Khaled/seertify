@@ -8,8 +8,10 @@
   }
   const json = (method, data) => ({method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
   async function run(button, fn) { button.disabled = true; say('جارٍ التحميل...'); try { await fn(); } catch (error) { say('خطأ: ' + error.message); } finally { button.disabled = false; } }
+  const jobId = new URL(location.href).searchParams.get('job_id');
+  if (jobId) api('/app/jobs/' + encodeURIComponent(jobId) + '?format=json').then(({job}) => { $('resume-job').textContent = `الوظيفة المحددة: ${job.title} · ${job.company}`; }).catch(error => say('خطأ: ' + error.message));
   $('resume-create').onclick = e => run(e.currentTarget, async () => {
-    const result = await api('/api/cv/drafts', json('POST', {source:'profile'}));
+    const result = await api('/api/cv/drafts', json('POST', {source:'profile', ...(jobId ? {job_id:jobId} : {})}));
     if (!result.draft) throw new Error(result.error || 'تعذر إنشاء المسودة من بيانات الملف.');
     sessionStorage.setItem('resume-toast', 'تم إنشاء المسودة.'); location.reload();
   });

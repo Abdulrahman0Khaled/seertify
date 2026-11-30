@@ -513,6 +513,8 @@ class CVDraftStore:
                   "body_markdown": _text(body_text, MAX_BODY_CHARS, required=True) if body_text is not None else _markdown(data, language), "user_edited": False,
                   "data": data, "evidence": evidence, "identity": _identity(identity),
                   "entailment_warnings": entailment_warnings, "name": _text(name, 200) or data["headline"] or "سيرة ذاتية", "source": source if source in {"uploaded", "generated"} else "generated"}
+        if job:
+            record["source_job"] = {"id": _text(job.get("id", ""), 150), "title": _text(job.get("title", ""), 300), "company": _text(job.get("company", ""), 300)}
         if recommendation_basis is not None:
             if not isinstance(recommendation_basis, dict):
                 raise ValueError("Recommendation basis must be an object")
@@ -550,6 +552,7 @@ class CVDraftStore:
                 preview["source_cv_name"] = record.get("source_cv_name", "")
             preview["name"] = record.get("name") or record["data"]["headline"] or "سيرة ذاتية"
             preview["source"] = record.get("source", "generated")
+            preview["source_job"] = record.get("source_job")
             preview["version_count"] = min(record["revision"], MAX_REVISIONS)
             preview["headline"] = record["data"]["headline"]
             preview["preview"] = record["body_markdown"][:180]

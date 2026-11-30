@@ -3142,8 +3142,30 @@ def _fit_labels(score):
             return {"fit_band": band, "fit_band_ar": ar, "badge_color": color}
 
 
-def _evaluate_for_user(user, job, language="ar", semantic=True):
+def _v2_evaluation_context(user):
     profile = _candidate_context(user)
+    if _cv_library(user).get():
+        return profile
+    store = _cv_draft_store(user)
+    for item in store.list():
+        draft = store.get(item["id"])
+        text = draft.get("body_markdown", "").strip()
+        if text:
+            from cv_parser import parse_cv
+            parsed = parse_cv(text)
+            profile.update({key: parsed[key] for key in ("skills", "years_experience", "title", "certifications", "languages") if key in parsed})
+            profile["cv_draft_id"] = draft["id"]
+            profile["career_graph"] = build_career_graph(profile)
+            break
+    return profile
+
+
+def _v2_has_cv(user):
+    return bool(_cv_library(user).listing()["cvs"] or any(d.get("preview", "").strip() for d in _cv_draft_store(user).list()))
+
+
+def _evaluate_for_user(user, job, language="ar", semantic=True, v2=False):
+    profile = _v2_evaluation_context(user) if v2 else _candidate_context(user)
     fit = evaluate_job_match(job["title"], job.get("company", ""), job.get("description", ""),
                              job.get("skills", []), profile, job_location=job.get("location", ""))
     gates = _local_gates(job, profile)
@@ -3211,7 +3233,7 @@ def api_evaluate(user):
         job = _request_job(payload)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-    fit = _evaluate_for_user(user, job, language=payload.get("language", "ar"), semantic=payload.get("semantic", True) is not False)
+    fit = _evaluate_for_user(user, job, language=payload.get("language", "ar"), semantic=payload.get("semantic", True) is not False, v2=payload.get("v2") is True)
     return jsonify(fit)
 
 
@@ -3679,6 +3701,11 @@ def api_cv_drafts(user):
     payload = request.get_json(silent=True)
     try:
         if isinstance(payload, dict) and payload.get("source") == "profile":
+            job_id = payload.get("job_id")
+            jobs, saved = _v2_corpus_jobs(user) if job_id else ([], {})
+            job = next((j for j in jobs + list(saved.values()) if j.get("id") == job_id), None) if job_id else None
+            if job_id and not job:
+                return jsonify(error="الوظيفة المحددة غير موجودة."), 404
             profile, evidence = _cv_workflow_context(user)
             lines = [str(item.get("text", "")).strip() for item in evidence if isinstance(item, dict) and item.get("text")]
             if not lines:
@@ -3686,7 +3713,7 @@ def api_cv_drafts(user):
             name = (profile.get("name") or "سيرة ذاتية").strip()
             identity = {key: profile.get(key, "") for key in ("name", "email", "phone", "location")}
             data = {"headline": name, "summary": {"text": "", "evidence_ids": []}, "skills": [], "sections": []}
-            draft = store.create(data, language="ar", identity=identity, name=name, source="generated", body_text="\n".join(lines), evidence=evidence)
+            draft = store.create(data, job=job, language="ar", identity=identity, name=(f"{name} — {job['title']} — {job.get('company', '')}"[:200] if job else name), source="generated", body_text="\n".join(lines), evidence=evidence)
             return jsonify(ok=True, draft=draft), 201
         if isinstance(payload, dict) and payload.get("source") == "uploaded":
             text = payload.get("text")
@@ -4832,7 +4859,7 @@ def _v2_jobs_data(user):
     try: offset = max(0, int(args.get('offset', '0')))
     except ValueError: offset = 0
     return {'results': result[offset:offset + 60], 'total': len(result), 'offset': offset, 'counts': {'recommended': len(recommended), 'all': len(filtered), 'saved': sum(bool(j.get('bookmarked')) for j in filtered)},
-            'portals': sorted({j.get('portal') for j in jobs if j.get('portal')}), 'has_cv': bool(_cv_library(user).listing()['cvs'])}
+            'portals': sorted({j.get('portal') for j in jobs if j.get('portal')}), 'has_cv': _v2_has_cv(user)}
 
 
 @app.get('/app/jobs/<job_id>')
@@ -4845,8 +4872,17 @@ def v2_job_detail(job_id, user):
             job = next((j for j in saved.values() if j.get('job_id') == job_id or j['id'] == job_id), None)
         if not job:
             return jsonify({'error': 'الوظيفة غير موجودة في المخزون أو المحفوظات'}), 404
-        return jsonify({'job': job, 'has_cv': bool(_cv_library(user).listing()['cvs'])})
+        return jsonify({'job': job, 'has_cv': _v2_has_cv(user)})
     return v2_page.__wrapped__('jobs', user) if hasattr(v2_page, '__wrapped__') else v2_page('jobs')
+
+
+def _v2_same_origin():
+    from urllib.parse import urlsplit
+    origin = request.headers.get("Origin") or request.headers.get("Referer")
+    if not origin or request.headers.get("Sec-Fetch-Site") == "cross-site":
+        return False
+    parsed = urlsplit(origin)
+    return parsed.scheme in ("http", "https") and parsed.netloc == request.host and parsed.scheme == request.scheme
 
 
 @app.post("/api/v2/resumes/preview")
@@ -4856,8 +4892,7 @@ def v2_resume_preview(user):
     from resume_documents import DocumentError, ingest_document
     from urllib.parse import urlsplit
 
-    origin = request.headers.get("Origin")
-    if request.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and urlsplit(origin).netloc != request.host):
+    if not _v2_same_origin():
         return jsonify(error="Cross-site requests are not allowed."), 403
     uploaded = request.files.get("file")
     if not uploaded or not (uploaded.filename or "").lower().endswith((".pdf", ".docx")):
@@ -4887,6 +4922,8 @@ def v2_settings(user):
     store = _preference_store(user)
     defaults = {"language": "ar", "theme": "auto", "reduce_motion": False}
     if request.method == "POST":
+        if not _v2_same_origin():
+            return jsonify(error="Cross-site requests are not allowed."), 403
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             return jsonify({"error": "Invalid settings"}), 400

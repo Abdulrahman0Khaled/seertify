@@ -1,0 +1,30 @@
+{"id":"U001","screen":"الرئيسية — محرك البحث","element":"انتقل إلى المحتوى","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}
+{"id":"U002","screen":"الرئيسية — محرك البحث","element":"ابحث عن مسمى وظيفي","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}
+{"id":"U003","screen":"الرئيسية — محرك البحث","element":"button","surface":"/#search","recipe":"locate","evidence":{},"result":"not_found"}
+{"id":"U004","screen":"الرئيسية — محرك البحث","element":"English","surface":"/#search","recipe":"click","evidence":{"effects":["dom:-846"],"requests":[]},"result":"pass"}
+{"id":"U005","screen":"الرئيسية — محرك البحث","element":"تغيير المظهر","surface":"/#search","recipe":"locate","evidence":{},"result":"not_found"}
+{"id":"U006","screen":"الرئيسية — محرك البحث","element":"البحث عن الوظائف","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}
+{"id":"U007","screen":"الرئيسية — محرك البحث","element":"الوظائف المحفوظة 0","surface":"/#search","recipe":"click","evidence":{"effects":["dom:-49","requests:1"],"requests":["/api/bookmarks"]},"result":"pass"}
+{"id":"U008","screen":"الرئيسية — محرك البحث","element":"متابعة الطلبات (خاص) 0","surface":"/#search","recipe":"click","evidence":{"effects":["dom:-41","requests:1"],"requests":["/api/tracker"]},"result":"pass"}
+{"id":"U009","screen":"الرئيسية — محرك البحث","element":"تقييم ومطابقة الوظيفة","surface":"/#search","recipe":"click","evidence":{"effects":["dom:-25"],"requests":[]},"result":"pass"}
+{"id":"U010","screen":"الرئيسية — محرك البحث","element":"استعلام الرواتب","surface":"/#search","recipe":"click","evidence":{"effects":["dom:-50"],"requests":[]},"result":"pass"}
+{"id":"U011","screen":"الرئيسية — محرك البحث","element":"مساري المهني","surface":"/#search","recipe":"click","evidence":{"effects":["dom:36066","requests:1"],"requests":["/api/career/hub"]},"result":"pass"}
+{"id":"U012","screen":"الرئيسية — محرك البحث","element":"استوديو السيرة · Resume Studio","surface":"/#search","recipe":"click","evidence":{"effects":["url:/resume-studio/visual","dom:-479156","aria-changed","checkbox-changed","requests:3"],"requests":["/api/resumes","/api/studio/templates","/api/studio/io-capabilities"]},"result":"pass"}
+{"id":"U013","screen":"الرئيسية — محرك البحث","element":"الملف الشخصي والمهارات","surface":"/#search","recipe":"click","evidence":{"effects":["dom:299","requests:5"],"requests":["/api/profile","/api/preferences","/api/cv/drafts"]},"result":"pass"}
+{"id":"U014","screen":"الرئيسية — محرك البحث","element":"الإدارة","surface":"/app/admin","recipe":"skip:non-admin","evidence":{},"result":"manual_required"}
+{"id":"U015","screen":"الرئيسية — محرك البحث","element":"التوصيات المقبولة (0)","surface":"/#search","recipe":"click","evidence":{"effects":["dom:119","requests:1"],"requests":["/api/recommendations/choices"]},"result":"pass"}
+{"id":"U016","screen":"الرئيسية — محرك البحث","element":"اكتشف الفرص ←","surface":"/#search","recipe":"locate","evidence":{},"result":"not_found"}
+{"id":"U017","screen":"الرئيسية — محرك البحث","element":"ارفع سيرتك","surface":"/app/home","recipe":"click","evidence":{"effects":["url:/app/resumes","dom:-190","aria-changed"],"requests":[]},"result":"pass"}
+{"id":"U018","screen":"الرئيسية — محرك البحث","element":"تجاهل","surface":"/#search","recipe":"locate","evidence":{},"result":"not_found"}
+{"id":"U019","screen":"الرئيسية — محرك البحث","element":"أضف بياناتك","surface":"/#search","recipe":"locate","evidence":{},"result":"not_found"}
+{"id":"U020","screen":"الرئيسية — محرك البحث","element":"عدّل هدفك","surface":"/#search","recipe":"locate","evidence":{},"result":"not_found"}
+{"id":"U021","screen":"الرئيسية — محرك البحث","element":"جميع البوابات (الافتراضي) 🇸🇦 تنقيب — السعودية (عبر فهرس البحث) 🇸🇦 Bayt","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}
+{"id":"U022","screen":"الرئيسية — محرك البحث","element":"اختر مسمى أو أكثر","surface":"/#search","recipe":"click","evidence":{"effects":["dom:120","aria-changed"],"requests":[]},"result":"pass"}
+{"id":"U023","screen":"الرئيسية — محرك البحث","element":"اختر المدن أو الدول","surface":"/#search","recipe":"click","evidence":{"effects":["dom:130","aria-changed"],"requests":[]},"result":"pass"}
+{"id":"U024","screen":"الرئيسية — محرك البحث","element":"searchRemote","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}
+{"id":"U025","screen":"الرئيسية — محرك البحث","element":"اسم الجهة — مثال: alfanar","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}
+{"id":"U026","screen":"الرئيسية — محرك البحث","element":"searchSeniority","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}
+{"id":"U027","screen":"الرئيسية — محرك البحث","element":"0","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}
+{"id":"U028","screen":"الرئيسية — محرك البحث","element":"20","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}
+{"id":"U029","screen":"الرئيسية — محرك البحث","element":"auto","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}
+{"id":"U030","screen":"الرئيسية — محرك البحث","element":"searchCVSelect","surface":"/#search","recipe":"click","evidence":{"effects":[],"requests":[]},"result":"fail"}

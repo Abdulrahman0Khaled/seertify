@@ -3142,8 +3142,30 @@ def _fit_labels(score):
             return {"fit_band": band, "fit_band_ar": ar, "badge_color": color}
 
 
-def _evaluate_for_user(user, job, language="ar", semantic=True):
+def _v2_evaluation_context(user):
     profile = _candidate_context(user)
+    if _cv_library(user).get():
+        return profile
+    store = _cv_draft_store(user)
+    for item in store.list():
+        draft = store.get(item["id"])
+        text = draft.get("body_markdown", "").strip()
+        if text:
+            from cv_parser import parse_cv
+            parsed = parse_cv(text)
+            profile.update({key: parsed[key] for key in ("skills", "experience_years", "title", "certifications", "languages") if key in parsed})
+            profile["cv_draft_id"] = draft["id"]
+            profile["career_graph"] = build_career_graph(profile)
+            break
+    return profile
+
+
+def _v2_has_cv(user):
+    return bool(_cv_library(user).listing()["cvs"] or any(d.get("preview", "").strip() for d in _cv_draft_store(user).list()))
+
+
+def _evaluate_for_user(user, job, language="ar", semantic=True, v2=False):
+    profile = _v2_evaluation_context(user) if v2 else _candidate_context(user)
     fit = evaluate_job_match(job["title"], job.get("company", ""), job.get("description", ""),
                              job.get("skills", []), profile, job_location=job.get("location", ""))
     gates = _local_gates(job, profile)
@@ -3211,7 +3233,7 @@ def api_evaluate(user):
         job = _request_job(payload)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-    fit = _evaluate_for_user(user, job, language=payload.get("language", "ar"), semantic=payload.get("semantic", True) is not False)
+    fit = _evaluate_for_user(user, job, language=payload.get("language", "ar"), semantic=payload.get("semantic", True) is not False, v2=payload.get("v2") is True)
     return jsonify(fit)
 
 
@@ -3526,6 +3548,7 @@ def api_market_insights(user):
     return jsonify({
         "ok": True,
         "report": report,
+        "cv_id": profile.get("cv_id"),
         "ai_plan": ai_plan,
         "ai": intelligence
     })
@@ -3677,6 +3700,31 @@ def api_cv_drafts(user):
         return jsonify({"error": "Your draft library is full. Delete an older draft before creating another.", "code": "DRAFT_LIMIT"}), 400
     payload = request.get_json(silent=True)
     try:
+        if isinstance(payload, dict) and payload.get("source") == "profile":
+            job_id = payload.get("job_id")
+            jobs, saved = _v2_corpus_jobs(user) if job_id else ([], {})
+            job = next((j for j in jobs + list(saved.values()) if j.get("id") == job_id), None) if job_id else None
+            if job_id and not job:
+                return jsonify(error="الوظيفة المحددة غير موجودة."), 404
+            profile, evidence = _cv_workflow_context(user)
+            lines = [str(item.get("text", "")).strip() for item in evidence if isinstance(item, dict) and item.get("text")]
+            if not lines:
+                return jsonify(error="أضف بيانات مؤكدة إلى ملفك قبل إنشاء مسودة.", code="PROFILE_REQUIRED"), 422
+            name = (profile.get("name") or "سيرة ذاتية").strip()
+            identity = {key: profile.get(key, "") for key in ("name", "email", "phone", "location")}
+            data = {"headline": name, "summary": {"text": "", "evidence_ids": []}, "skills": [], "sections": []}
+            draft = store.create(data, job=job, language="ar", identity=identity, name=(f"{name} — {job['title']} — {job.get('company', '')}"[:200] if job else name), source="generated", body_text="\n".join(lines), evidence=evidence)
+            return jsonify(ok=True, draft=draft), 201
+        if isinstance(payload, dict) and payload.get("source") == "uploaded":
+            text = payload.get("text")
+            name = payload.get("name")
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError("Extracted text is empty")
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError("Name cannot be empty")
+            data = {"headline": name.strip(), "summary": {"text": "", "evidence_ids": []}, "skills": [], "sections": []}
+            draft = store.create(data, language="ar", name=name, source="uploaded", body_text=text)
+            return jsonify(ok=True, draft=draft), 201
         if not isinstance(payload, dict):
             raise ValueError("Draft options must be an object")
         job = _optional_target_job(payload)
@@ -3762,7 +3810,7 @@ def api_cv_drafts(user):
     return jsonify(response)
 
 
-@app.route("/api/cv/drafts/<draft_id>", methods=["GET", "PUT", "DELETE"])
+@app.route("/api/cv/drafts/<draft_id>", methods=["GET", "PUT", "PATCH", "DELETE"])
 @login_required
 def api_cv_draft(user, draft_id):
     try:
@@ -3772,6 +3820,9 @@ def api_cv_draft(user, draft_id):
             return jsonify({"success": True})
         if request.method == "GET":
             draft = store.get(draft_id)
+        elif request.method == "PATCH":
+            payload = request.get_json(silent=True)
+            draft = store.rename(draft_id, payload.get("name") if isinstance(payload, dict) else None)
         else:
             payload = request.get_json(silent=True)
             if not isinstance(payload, dict) or not isinstance(payload.get("text"), str):
@@ -3782,6 +3833,23 @@ def api_cv_draft(user, draft_id):
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     return jsonify({"draft": draft})
+
+
+@app.post("/api/cv/drafts/<draft_id>/ats")
+@login_required
+def api_cv_draft_ats(user, draft_id):
+    from market_insights import resume_evaluation
+    try:
+        draft = _cv_draft_store(user).get(draft_id)
+    except KeyError:
+        return jsonify(error="Draft not found"), 404
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    text = draft.get("body_markdown", "")
+    if not text.strip():
+        return jsonify(error="لا يوجد نص في المسودة للتقييم.", code="TEXT_REQUIRED"), 422
+    result = resume_evaluation(draft.get("identity", {}), {}, text)
+    return jsonify(score=result["score"], issues=result["issues"][:3], cautions=result["cautions"])
 
 
 @app.route("/api/cv/drafts/<draft_id>/download")
@@ -4098,6 +4166,13 @@ def api_career_milestone_status(user, milestone_id=None):
                 )
 
         result["current_readiness"] = actual_readiness
+        _HUB_CACHE.pop(str(user["id"]), None)
+        cache_file = _hub_cache_file(user["id"])
+        if cache_file:
+            try:
+                cache_file.unlink(missing_ok=True)
+            except OSError:
+                logger.warning("Could not invalidate career hub cache", exc_info=True)
         return jsonify({"success": True, **result})
     except Exception as exc:
         app.logger.exception("api_career_milestone_status error: %s", exc)
@@ -4244,6 +4319,7 @@ def api_career_hub_get(user):
 
     return jsonify({
         "success": True,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "target_role": target_role,
         "readiness": readiness,
         "gaps": gaps,
@@ -4454,6 +4530,8 @@ def api_career_advisor_chat(user):
     except Exception as exc:
         logger.warning("advisor_chat: AI call failed or unconfigured, falling back: %s", exc)
 
+    if (not ai_success or not reply_data) and payload.get("require_ai") is True:
+        return jsonify({"error": "المستشار غير متاح: تعذر الاتصال بمزود الذكاء الاصطناعي أو لم يُضبط." , "code": "AI_UNAVAILABLE"}), 503
     if not ai_success or not reply_data:
         reply_data = _deterministic_advisor_reply(
             message,
@@ -4714,7 +4792,7 @@ def _v2_home_data(user):
     milestones = (roadmap or {}).get("milestones", [])
     gap = next((m.get("closes_gap", "").split(":", 1)[-1] for m in milestones if m.get("closes_gap") and m.get("status") != "completed"), None)
     return {"step": step, "saved": len(bookmarks), "active": sum(str(r.get("status", "")).strip().lower() in _APPLIED_STATUSES for r in rows),
-            "cvs": cvs, "rows": rows[:5], "roadmap": roadmap, "gap": gap}
+            "cvs": cvs, "rows": rows[:5], "overdue": any(old_draft(row) for row in rows), "roadmap": roadmap, "gap": gap}
 
 
 def _v2_corpus_jobs(user):
@@ -4752,6 +4830,15 @@ def _v2_jobs_data(user):
     q = args.get('q', '').strip().casefold()
     portal = args.get('portal', '').strip().casefold()
     employment = args.get('employment', '').strip().casefold()
+    remote = args.get('remote', '').strip().casefold() in ('1', 'true', 'on', 'yes')
+    seniority = args.get('seniority', '').strip().casefold()
+    if seniority not in ('', 'junior', 'mid', 'senior', 'lead'):
+        seniority = ''
+    try:
+        limit = int(args.get('limit', '60'))
+        limit = min(100, max(20, limit))
+    except ValueError:
+        limit = 60
     try:
         days = int(args.get('days', '0'))
         if days not in (0, 1, 7, 30): days = 0
@@ -4765,6 +4852,27 @@ def _v2_jobs_data(user):
         if employment:
             patterns = {'full_time': r'\bfull[ -]time\b|دوام كامل', 'part_time': r'\bpart[ -]time\b|دوام جزئي', 'contract': r'\bcontract(?:or)?\b|عقد مؤقت', 'internship': r'\bintern(?:ship)?\b|تدريب تعاوني'}
             if employment not in patterns or not re.search(patterns[employment], j.get('description') or '', re.I): return False
+        if remote:
+            mode = str(j.get('work_mode') or '').casefold()
+            blob = ' '.join(str(j.get(k) or '') for k in ('location', 'title', 'description')).casefold()
+            if mode:
+                if 'remote' not in mode:
+                    return False
+            else:
+                if not re.search(r'\bremote\b|work from home|عن\s+بُ?عد', blob):
+                    return False
+                if re.search(r'\b(not|no)\s+remote\b|غير\s+عن\s+بُ?عد', blob):
+                    return False
+        if seniority:
+            title = (j.get('title') or '').casefold()
+            groups = {
+                'junior': r'\bjunior\b|\bentry[- ]level\b|\bfresh graduate\b|مبتدئ|حديث التخرج',
+                'mid': r'\bmid[- ]level\b|\bintermediate\b|متوسط\s+الخبرة',
+                'senior': r'\bsenior\b|\bsr\.?\b|خبير|أخصائي أول',
+                'lead': r'\blead\b(?!\s*generation)|\bprincipal\b|\bhead of\b|\bmanager\b|مدير|قائد',
+            }
+            if not re.search(groups[seniority], title):
+                return False
         if days:
             try:
                 if date.fromisoformat((j.get('date') or '')[:10]) < date.today() - timedelta(days=days): return False
@@ -4780,8 +4888,8 @@ def _v2_jobs_data(user):
     result = [j for j in filtered if j.get('bookmarked')] if tab == 'saved' else recommended if tab == 'recommended' else filtered
     try: offset = max(0, int(args.get('offset', '0')))
     except ValueError: offset = 0
-    return {'results': result[offset:offset + 60], 'total': len(result), 'offset': offset, 'counts': {'recommended': len(recommended), 'all': len(filtered), 'saved': sum(bool(j.get('bookmarked')) for j in filtered)},
-            'portals': sorted({j.get('portal') for j in jobs if j.get('portal')}), 'has_cv': bool(_cv_library(user).listing()['cvs'])}
+    return {'results': result[offset:offset + limit], 'total': len(result), 'offset': offset, 'limit': limit, 'counts': {'recommended': len(recommended), 'all': len(filtered), 'saved': sum(bool(j.get('bookmarked')) for j in filtered)},
+            'portals': sorted({j.get('portal') for j in jobs if j.get('portal')}), 'has_cv': _v2_has_cv(user)}
 
 
 @app.get('/app/jobs/<job_id>')
@@ -4794,8 +4902,17 @@ def v2_job_detail(job_id, user):
             job = next((j for j in saved.values() if j.get('job_id') == job_id or j['id'] == job_id), None)
         if not job:
             return jsonify({'error': 'الوظيفة غير موجودة في المخزون أو المحفوظات'}), 404
-        return jsonify({'job': job, 'has_cv': bool(_cv_library(user).listing()['cvs'])})
+        return jsonify({'job': job, 'has_cv': _v2_has_cv(user)})
     return v2_page.__wrapped__('jobs', user) if hasattr(v2_page, '__wrapped__') else v2_page('jobs')
+
+
+def _v2_same_origin():
+    from urllib.parse import urlsplit
+    origin = request.headers.get("Origin") or request.headers.get("Referer")
+    if not origin or request.headers.get("Sec-Fetch-Site") == "cross-site":
+        return False
+    parsed = urlsplit(origin)
+    return parsed.scheme in ("http", "https") and parsed.netloc == request.host and parsed.scheme == request.scheme
 
 
 @app.post("/api/v2/resumes/preview")
@@ -4805,8 +4922,7 @@ def v2_resume_preview(user):
     from resume_documents import DocumentError, ingest_document
     from urllib.parse import urlsplit
 
-    origin = request.headers.get("Origin")
-    if request.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and urlsplit(origin).netloc != request.host):
+    if not _v2_same_origin():
         return jsonify(error="Cross-site requests are not allowed."), 403
     uploaded = request.files.get("file")
     if not uploaded or not (uploaded.filename or "").lower().endswith((".pdf", ".docx")):
@@ -4820,6 +4936,35 @@ def v2_resume_preview(user):
     return response
 
 
+@app.get("/app/applications/<int:index>")
+@login_required
+def v2_application_detail(index, user):
+    _, tracker_csv, _ = get_user_workspace(user["id"], user["email"], user["name"])
+    rows, _ = TrackerStore(tracker_csv, TRACKER_COLUMNS).snapshot()
+    if index >= len(rows):
+        abort(404)
+    return v2_page.__wrapped__("applications", user)
+
+
+@app.route("/api/v2/settings", methods=["GET", "POST"])
+@login_required
+def v2_settings(user):
+    store = _preference_store(user)
+    defaults = {"language": "ar", "theme": "auto", "reduce_motion": False}
+    if request.method == "POST":
+        if not _v2_same_origin():
+            return jsonify(error="Cross-site requests are not allowed."), 403
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Invalid settings"}), 400
+        for key, value in data.items():
+            if key not in defaults or (key == "language" and value not in ("ar", "en")) or (key == "theme" and value not in ("light", "dark", "auto")) or (key == "reduce_motion" and not isinstance(value, bool)):
+                return jsonify({"error": "Invalid setting: " + key}), 400
+        for key, value in data.items():
+            store.set_setting("v2_" + key, value)
+    return jsonify({key: store.setting("v2_" + key, value) for key, value in defaults.items()})
+
+
 @app.get("/app/<page>")
 @login_required
 def v2_page(page, user):
@@ -4830,8 +4975,8 @@ def v2_page(page, user):
     if page == "jobs" and request.args.get("format") == "json":
         return jsonify(_v2_jobs_data(user))
     tabs = _V2_JOB_TABS if page == "jobs" else _V2_CAREER_TABS if page == "career" else []
-    param = "tab" if page == "jobs" else "sub"
-    selected = request.args.get(param, request.args.get("tab", tabs[0][0])) if tabs else None
+    param = "tab"
+    selected = request.args.get(param, request.args.get("sub", tabs[0][0])) if tabs else None
     if tabs and selected not in dict(tabs):
         selected = tabs[0][0]
     section_title = dict(tabs).get(selected, _V2_TITLES[page])
@@ -4849,7 +4994,10 @@ def v2_page(page, user):
     return render_template_string((ROOT / "templates" / "ux_v2.html").read_text(encoding="utf-8"),
                                   page=page, title=_V2_TITLES[page], user=user, tabs=tabs,
                                   param=param, selected=selected, section_title=section_title, message=message,
-                                  home=_v2_home_data(user) if page == "home" else None)
+                                  home=_v2_home_data(user) if page == "home" else None,
+                                  drafts=_cv_draft_store(user).list() if page == "resumes" else [],
+                                  v2_settings={k: _preference_store(user).setting("v2_" + k, v) for k, v in {"language": "ar", "theme": "auto", "reduce_motion": False}.items()},
+                                  assistant_context=_v2_home_data(user))
 
 
 @app.get("/jobs.html")

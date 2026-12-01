@@ -483,7 +483,7 @@ class CVDraftStore:
             raise KeyError("Resume draft not found")
         return json.loads(row["data"])
 
-    def create(self, data, job=None, language="en", evidence=None, identity=None, target_pathway: str = "", target_role: str = "", recommendation_basis=None, source_cv_id="", source_cv_name="", source_cv_revision=None) -> dict:
+    def create(self, data, job=None, language="en", evidence=None, identity=None, target_pathway: str = "", target_role: str = "", recommendation_basis=None, source_cv_id="", source_cv_name="", source_cv_revision=None, name="", source="generated", body_text=None) -> dict:
         if not isinstance(language, str) or not _LANGUAGE.fullmatch(language.lower()):
             raise ValueError("Invalid draft language")
         language = language.lower()
@@ -510,9 +510,11 @@ class CVDraftStore:
                   "target_role": _text(effective_role, 300),
                   "target_pathway": _text(effective_pathway, 100),
                   "target_company": _text(job.get("company", ""), 300),
-                  "body_markdown": _markdown(data, language), "user_edited": False,
+                  "body_markdown": _text(body_text, MAX_BODY_CHARS, required=True) if body_text is not None else _markdown(data, language), "user_edited": False,
                   "data": data, "evidence": evidence, "identity": _identity(identity),
-                  "entailment_warnings": entailment_warnings}
+                  "entailment_warnings": entailment_warnings, "name": _text(name, 200) or data["headline"] or "سيرة ذاتية", "source": source if source in {"uploaded", "generated"} else "generated"}
+        if job:
+            record["source_job"] = {"id": _text(job.get("id", ""), 150), "title": _text(job.get("title", ""), 300), "company": _text(job.get("company", ""), 300)}
         if recommendation_basis is not None:
             if not isinstance(recommendation_basis, dict):
                 raise ValueError("Recommendation basis must be an object")
@@ -548,6 +550,10 @@ class CVDraftStore:
                 preview["source_cv_id"] = record["source_cv_id"]
                 preview["source_cv_revision"] = record.get("source_cv_revision")
                 preview["source_cv_name"] = record.get("source_cv_name", "")
+            preview["name"] = record.get("name") or record["data"]["headline"] or "سيرة ذاتية"
+            preview["source"] = record.get("source", "generated")
+            preview["source_job"] = record.get("source_job")
+            preview["version_count"] = min(record["revision"], MAX_REVISIONS)
             preview["headline"] = record["data"]["headline"]
             preview["preview"] = record["body_markdown"][:180]
             result.append(preview)
@@ -647,6 +653,16 @@ class CVDraftStore:
                                (draft_id, record["revision"], record["updated_at"], text, 1))
             connection.execute("DELETE FROM draft_versions WHERE draft_id=? AND revision <= ?",
                                (draft_id, record["revision"] - MAX_REVISIONS))
+        return record
+
+    def rename(self, draft_id, name):
+        draft_id = self._id(draft_id)
+        name = _text(name, 200, required=True)
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            record = self._record(connection.execute("SELECT data FROM drafts WHERE id=?", (draft_id,)).fetchone())
+            record.update(name=name, updated_at=_now())
+            connection.execute("UPDATE drafts SET updated_at=?, data=? WHERE id=?", (record["updated_at"], _json(record), draft_id))
         return record
 
     def download(self, draft_id, format="docx") -> tuple[bytes, str, str]:

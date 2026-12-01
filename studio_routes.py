@@ -6,7 +6,7 @@ import sqlite3
 from functools import wraps
 from urllib.parse import urlsplit
 
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, jsonify, render_template, render_template_string, request, redirect, url_for
 from pydantic import ValidationError
 
 from resume_store import ResumeError
@@ -71,9 +71,39 @@ def register_studio_routes(app, *, login_required, workspace, ai_service, profil
     @login_required
     def editor(user):
         import hashlib
+        draft_id = request.args.get("resume", "")
+        if draft_id:
+            from cv_drafts import CVDraftStore
+            try:
+                draft = CVDraftStore(workspace(user)).get(draft_id)
+            except (KeyError, ValueError):
+                draft = None
+            if draft:
+                return render_template_string("""<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فتح المسودة</title><h1>فتح {{ name }} في الاستوديو</h1><p>سيُنشأ سجل مستقل للتحرير.</p><form method="post" action="{{ action }}"><button type="submit">إنشاء نسخة وفتحها</button></form><a href="/app/resumes">العودة إلى المسودات</a></html>""", name=draft.get("name"), action=url_for("visual_resume_studio.import_draft", draft_id=draft_id))
         response = app.make_response(render_template("visual_resume_studio.html", studio_scope=hashlib.sha256(user["id"].encode()).hexdigest()[:24]))
         response.headers["Content-Security-Policy"] = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         return response
+
+    @bp.post("/api/studio/import-draft/<draft_id>")
+    @login_required
+    @guard
+    def import_draft(draft_id, user):
+        import hashlib
+        origin = request.headers.get("Origin") or request.headers.get("Referer")
+        parsed = urlsplit(origin or "")
+        if request.headers.get("Sec-Fetch-Site") == "cross-site" or parsed.netloc != request.host or parsed.scheme != request.scheme:
+            return jsonify(error="Cross-site requests are not allowed"), 403
+        from cv_drafts import CVDraftStore
+        try:
+            draft = CVDraftStore(workspace(user)).get(draft_id)
+        except (KeyError, ValueError):
+            return jsonify(error="Draft not found"), 404
+        from cv_parser import parse_cv
+        from resume_model import from_parsed
+        text = draft["body_markdown"]
+        document = from_parsed(parse_cv(text), raw=text)
+        item = store(user).resumes.create(document, title=draft.get("name") or "سيرة ذاتية", idempotency_key="cv-draft:" + draft_id + ":" + str(draft["revision"]) + ":" + hashlib.sha256((draft.get("name") or "").encode()).hexdigest()[:12])
+        return redirect(url_for("visual_resume_studio.editor", design="orbit", resume=item["id"]))
 
     @bp.get("/api/studio/capabilities")
     @login_required

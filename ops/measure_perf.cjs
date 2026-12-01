@@ -19,9 +19,9 @@ const USER = { username: 'perf.cold@example.com', password: 'Cold.Perf-2026!x' }
   const measure = async (path) => {
     bytes = 0; reqs = 0;
     const t0 = Date.now();
-    await p.goto(BASE + path, { waitUntil: 'load' });
+    await p.goto(BASE + path, { waitUntil: 'networkidle' });
     const dcl = Date.now() - t0;
-    await p.waitForTimeout(400);
+    await p.waitForTimeout(800);
     const perf = await p.evaluate(() => {
       const n = performance.getEntriesByType('navigation')[0] || {};
       return {

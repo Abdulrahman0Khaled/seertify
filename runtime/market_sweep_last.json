@@ -1,34 +1,34 @@
 {
-  "ran_at": "2026-12-06T02:01:42+00:00",
+  "ran_at": "2026-12-07T02:06:44+00:00",
   "fields": {
-    "ai": 143,
+    "ai": 142,
     "software": 141,
-    "data": 108,
-    "design": 122,
+    "data": 109,
+    "design": 125,
     "marketing": 101,
-    "accounting": 147,
-    "hr": 108,
-    "sales": 128,
+    "accounting": 144,
+    "hr": 110,
+    "sales": 129,
     "admin": 103,
-    "customer-service": 113,
-    "health": 102,
+    "customer-service": 109,
+    "health": 103,
     "education": 112,
     "engineering": 131,
     "devops": 182,
-    "security": 161,
-    "legal": 106,
+    "security": 162,
+    "legal": 108,
     "logistics": 112,
-    "project-management": 92,
-    "hospitality": 121,
-    "retail": 111,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1189
+    "project-management": 85,
+    "hospitality": 120,
+    "retail": 112,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1191
   },
   "queries": 497,
-  "written": 3633,
+  "written": 3631,
   "failures": 1,
-  "archive_total": 12427,
+  "archive_total": 12593,
   "state": "degraded",
-  "found": 3633,
+  "found": 3631,
   "successful": 496,
   "storage_failures": 0,
   "attempted": 497,
@@ -37,7 +37,7 @@
     "freehire": {
       "attempted": 124,
       "successful": 124,
-      "found": 2274,
+      "found": 2283,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -55,7 +55,7 @@
     "tanqeeb": {
       "attempted": 124,
       "successful": 124,
-      "found": 63,
+      "found": 53,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -73,7 +73,7 @@
     "jadarat": {
       "attempted": 124,
       "successful": 124,
-      "found": 56,
+      "found": 55,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -86,6 +86,6 @@
       "status": 503
     }
   },
-  "completed_at": "2026-12-06T02:27:45+00:00",
-  "last_success": 1796524065.965698
+  "completed_at": "2026-12-07T02:32:55+00:00",
+  "last_success": 1796610775.582552
 }

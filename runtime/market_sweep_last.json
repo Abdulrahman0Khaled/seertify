@@ -1,47 +1,47 @@
 {
-  "ran_at": "2026-12-10T02:08:16+00:00",
+  "ran_at": "2026-12-11T02:14:32+00:00",
   "fields": {
-    "ai": 148,
-    "software": 143,
-    "data": 110,
-    "design": 117,
+    "ai": 143,
+    "software": 136,
+    "data": 106,
+    "design": 114,
     "marketing": 101,
-    "accounting": 129,
-    "hr": 108,
-    "sales": 125,
-    "admin": 105,
-    "customer-service": 112,
+    "accounting": 130,
+    "hr": 107,
+    "sales": 123,
+    "admin": 102,
+    "customer-service": 113,
     "health": 101,
     "education": 106,
-    "engineering": 122,
-    "devops": 183,
-    "security": 167,
+    "engineering": 125,
+    "devops": 180,
+    "security": 165,
     "legal": 113,
     "logistics": 114,
-    "project-management": 91,
-    "hospitality": 100,
-    "retail": 115,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1192
+    "project-management": 90,
+    "hospitality": 123,
+    "retail": 117,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1181
   },
   "queries": 497,
-  "written": 3602,
-  "failures": 46,
-  "archive_total": 13170,
+  "written": 3590,
+  "failures": 41,
+  "archive_total": 13346,
   "state": "degraded",
-  "found": 3602,
-  "successful": 451,
+  "found": 3590,
+  "successful": 456,
   "storage_failures": 0,
   "attempted": 497,
   "skipped": 123,
   "sources": {
     "freehire": {
       "attempted": 124,
-      "successful": 123,
-      "found": 2286,
-      "failures": 1,
+      "successful": 124,
+      "found": 2291,
+      "failures": 0,
       "skipped": 0,
-      "state": "degraded",
-      "reason": "SOURCE_ERROR"
+      "state": "ok",
+      "reason": ""
     },
     "linkedin": {
       "attempted": 124,
@@ -54,9 +54,9 @@
     },
     "tanqeeb": {
       "attempted": 124,
-      "successful": 80,
-      "found": 24,
-      "failures": 44,
+      "successful": 84,
+      "found": 7,
+      "failures": 40,
       "skipped": 0,
       "state": "degraded",
       "reason": "SOURCE_RESPONSE_INVALID"
@@ -86,6 +86,6 @@
       "status": 503
     }
   },
-  "completed_at": "2026-12-10T02:33:38+00:00",
-  "last_success": 1796870018.429718
+  "completed_at": "2026-12-11T02:39:13+00:00",
+  "last_success": 1796956753.894473
 }

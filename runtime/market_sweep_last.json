@@ -1,47 +1,47 @@
 {
-  "ran_at": "2026-12-13T02:11:42+00:00",
+  "ran_at": "2026-12-14T02:10:50+00:00",
   "fields": {
-    "ai": 139,
-    "software": 136,
+    "ai": 138,
+    "software": 135,
     "data": 104,
-    "design": 94,
-    "marketing": 100,
-    "accounting": 128,
-    "hr": 106,
-    "sales": 124,
-    "admin": 103,
+    "design": 116,
+    "marketing": 101,
+    "accounting": 129,
+    "hr": 107,
+    "sales": 126,
+    "admin": 105,
     "customer-service": 111,
     "health": 101,
     "education": 106,
-    "engineering": 124,
-    "devops": 180,
-    "security": 144,
-    "legal": 108,
-    "logistics": 113,
-    "project-management": 89,
-    "hospitality": 120,
-    "retail": 116,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1185
+    "engineering": 122,
+    "devops": 181,
+    "security": 163,
+    "legal": 109,
+    "logistics": 116,
+    "project-management": 92,
+    "hospitality": 125,
+    "retail": 117,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1184
   },
   "queries": 497,
-  "written": 3531,
-  "failures": 51,
-  "archive_total": 13604,
+  "written": 3588,
+  "failures": 42,
+  "archive_total": 13801,
   "state": "degraded",
-  "found": 3531,
-  "successful": 446,
+  "found": 3588,
+  "successful": 455,
   "storage_failures": 0,
   "attempted": 497,
   "skipped": 123,
   "sources": {
     "freehire": {
       "attempted": 124,
-      "successful": 122,
-      "found": 2232,
-      "failures": 2,
+      "successful": 124,
+      "found": 2273,
+      "failures": 0,
       "skipped": 0,
-      "state": "degraded",
-      "reason": "SOURCE_ERROR"
+      "state": "ok",
+      "reason": ""
     },
     "linkedin": {
       "attempted": 124,
@@ -54,9 +54,9 @@
     },
     "tanqeeb": {
       "attempted": 124,
-      "successful": 76,
-      "found": 11,
-      "failures": 48,
+      "successful": 83,
+      "found": 21,
+      "failures": 41,
       "skipped": 0,
       "state": "degraded",
       "reason": "SOURCE_RESPONSE_INVALID"
@@ -73,7 +73,7 @@
     "jadarat": {
       "attempted": 124,
       "successful": 124,
-      "found": 48,
+      "found": 54,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -86,6 +86,6 @@
       "status": 503
     }
   },
-  "completed_at": "2026-12-13T02:36:58+00:00",
-  "last_success": 1797129418.839245
+  "completed_at": "2026-12-14T02:36:34+00:00",
+  "last_success": 1797215794.136936
 }

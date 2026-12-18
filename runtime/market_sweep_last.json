@@ -1,35 +1,35 @@
 {
-  "ran_at": "2026-12-17T02:13:38+00:00",
+  "ran_at": "2026-12-18T02:09:10+00:00",
   "fields": {
     "ai": 145,
-    "software": 137,
-    "data": 107,
+    "software": 138,
+    "data": 108,
     "design": 117,
     "marketing": 100,
     "accounting": 132,
     "hr": 106,
     "sales": 121,
     "admin": 105,
-    "customer-service": 111,
-    "health": 102,
+    "customer-service": 112,
+    "health": 101,
     "education": 109,
     "engineering": 122,
     "devops": 180,
     "security": 165,
     "legal": 111,
-    "logistics": 127,
-    "project-management": 90,
+    "logistics": 129,
+    "project-management": 91,
     "hospitality": 120,
-    "retail": 116,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1174
+    "retail": 118,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1185
   },
   "queries": 497,
-  "written": 3597,
-  "failures": 42,
-  "archive_total": 14461,
+  "written": 3615,
+  "failures": 125,
+  "archive_total": 14652,
   "state": "degraded",
-  "found": 3597,
-  "successful": 455,
+  "found": 3615,
+  "successful": 372,
   "storage_failures": 0,
   "attempted": 497,
   "skipped": 123,
@@ -37,7 +37,7 @@
     "freehire": {
       "attempted": 124,
       "successful": 124,
-      "found": 2306,
+      "found": 2312,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -45,21 +45,21 @@
     },
     "linkedin": {
       "attempted": 124,
-      "successful": 123,
-      "found": 1230,
-      "failures": 1,
+      "successful": 124,
+      "found": 1240,
+      "failures": 0,
       "skipped": 0,
-      "state": "degraded",
-      "reason": "SOURCE_TIMEOUT"
+      "state": "ok",
+      "reason": ""
     },
     "tanqeeb": {
       "attempted": 124,
-      "successful": 84,
+      "successful": 0,
       "found": 0,
-      "failures": 40,
+      "failures": 124,
       "skipped": 0,
-      "state": "degraded",
-      "reason": "SOURCE_RESPONSE_INVALID"
+      "state": "failed",
+      "reason": "SOURCE_UNAVAILABLE"
     },
     "bayt": {
       "attempted": 1,
@@ -73,7 +73,7 @@
     "jadarat": {
       "attempted": 124,
       "successful": 124,
-      "found": 61,
+      "found": 63,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -86,6 +86,6 @@
       "status": 503
     }
   },
-  "completed_at": "2026-12-17T02:39:51+00:00",
-  "last_success": 1797475191.768736
+  "completed_at": "2026-12-18T02:30:54+00:00",
+  "last_success": 1797561054.913277
 }

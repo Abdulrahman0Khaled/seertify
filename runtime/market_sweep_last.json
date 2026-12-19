@@ -1,9 +1,9 @@
 {
-  "ran_at": "2026-12-18T02:09:10+00:00",
+  "ran_at": "2026-12-19T02:11:27+00:00",
   "fields": {
     "ai": 145,
-    "software": 138,
-    "data": 108,
+    "software": 137,
+    "data": 109,
     "design": 117,
     "marketing": 100,
     "accounting": 132,
@@ -11,24 +11,24 @@
     "sales": 121,
     "admin": 105,
     "customer-service": 112,
-    "health": 101,
-    "education": 109,
+    "health": 100,
+    "education": 108,
     "engineering": 122,
     "devops": 180,
     "security": 165,
     "legal": 111,
-    "logistics": 129,
+    "logistics": 128,
     "project-management": 91,
     "hospitality": 120,
-    "retail": 118,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1185
+    "retail": 116,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1186
   },
   "queries": 497,
-  "written": 3615,
+  "written": 3611,
   "failures": 125,
-  "archive_total": 14652,
+  "archive_total": 14807,
   "state": "degraded",
-  "found": 3615,
+  "found": 3611,
   "successful": 372,
   "storage_failures": 0,
   "attempted": 497,
@@ -37,7 +37,7 @@
     "freehire": {
       "attempted": 124,
       "successful": 124,
-      "found": 2312,
+      "found": 2308,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -86,6 +86,6 @@
       "status": 503
     }
   },
-  "completed_at": "2026-12-18T02:30:54+00:00",
-  "last_success": 1797561054.913277
+  "completed_at": "2026-12-19T02:32:50+00:00",
+  "last_success": 1797647570.474414
 }

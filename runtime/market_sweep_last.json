@@ -1,8 +1,8 @@
 {
-  "ran_at": "2026-12-19T02:11:27+00:00",
+  "ran_at": "2026-12-20T02:10:29+00:00",
   "fields": {
-    "ai": 145,
-    "software": 137,
+    "ai": 146,
+    "software": 136,
     "data": 109,
     "design": 117,
     "marketing": 100,
@@ -11,24 +11,24 @@
     "sales": 121,
     "admin": 105,
     "customer-service": 112,
-    "health": 100,
-    "education": 108,
+    "health": 101,
+    "education": 109,
     "engineering": 122,
     "devops": 180,
-    "security": 165,
-    "legal": 111,
-    "logistics": 128,
+    "security": 166,
+    "legal": 110,
+    "logistics": 126,
     "project-management": 91,
     "hospitality": 120,
-    "retail": 116,
+    "retail": 117,
     "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1186
   },
   "queries": 497,
-  "written": 3611,
+  "written": 3612,
   "failures": 125,
-  "archive_total": 14807,
+  "archive_total": 14920,
   "state": "degraded",
-  "found": 3611,
+  "found": 3612,
   "successful": 372,
   "storage_failures": 0,
   "attempted": 497,
@@ -37,7 +37,7 @@
     "freehire": {
       "attempted": 124,
       "successful": 124,
-      "found": 2308,
+      "found": 2309,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -59,7 +59,7 @@
       "failures": 124,
       "skipped": 0,
       "state": "failed",
-      "reason": "SOURCE_UNAVAILABLE"
+      "reason": "SOURCE_RESPONSE_INVALID"
     },
     "bayt": {
       "attempted": 1,
@@ -86,6 +86,6 @@
       "status": 503
     }
   },
-  "completed_at": "2026-12-19T02:32:50+00:00",
-  "last_success": 1797647570.474414
+  "completed_at": "2026-12-20T02:31:08+00:00",
+  "last_success": 1797733868.293046
 }

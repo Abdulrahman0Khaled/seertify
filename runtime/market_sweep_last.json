@@ -1,34 +1,34 @@
 {
-  "ran_at": "2026-12-20T02:10:29+00:00",
+  "ran_at": "2026-12-21T02:12:29+00:00",
   "fields": {
-    "ai": 146,
-    "software": 136,
-    "data": 109,
-    "design": 117,
+    "ai": 147,
+    "software": 138,
+    "data": 108,
+    "design": 118,
     "marketing": 100,
     "accounting": 132,
-    "hr": 106,
-    "sales": 121,
+    "hr": 107,
+    "sales": 122,
     "admin": 105,
     "customer-service": 112,
     "health": 101,
     "education": 109,
     "engineering": 122,
     "devops": 180,
-    "security": 166,
-    "legal": 110,
-    "logistics": 126,
+    "security": 165,
+    "legal": 114,
+    "logistics": 125,
     "project-management": 91,
     "hospitality": 120,
-    "retail": 117,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1186
+    "retail": 118,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1185
   },
   "queries": 497,
-  "written": 3612,
+  "written": 3619,
   "failures": 125,
-  "archive_total": 14920,
+  "archive_total": 15080,
   "state": "degraded",
-  "found": 3612,
+  "found": 3619,
   "successful": 372,
   "storage_failures": 0,
   "attempted": 497,
@@ -37,7 +37,7 @@
     "freehire": {
       "attempted": 124,
       "successful": 124,
-      "found": 2309,
+      "found": 2318,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -73,7 +73,7 @@
     "jadarat": {
       "attempted": 124,
       "successful": 124,
-      "found": 63,
+      "found": 61,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -86,6 +86,6 @@
       "status": 503
     }
   },
-  "completed_at": "2026-12-20T02:31:08+00:00",
-  "last_success": 1797733868.293046
+  "completed_at": "2026-12-21T02:33:07+00:00",
+  "last_success": 1797820387.311457
 }

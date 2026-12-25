@@ -1,35 +1,35 @@
 {
-  "ran_at": "2026-12-24T02:05:21+00:00",
+  "ran_at": "2026-12-25T02:06:24+00:00",
   "fields": {
     "ai": 150,
-    "software": 138,
-    "data": 109,
-    "design": 119,
-    "marketing": 99,
-    "accounting": 131,
+    "software": 142,
+    "data": 105,
+    "design": 118,
+    "marketing": 100,
+    "accounting": 120,
     "hr": 106,
-    "sales": 124,
-    "admin": 105,
-    "customer-service": 111,
-    "health": 101,
-    "education": 113,
-    "engineering": 123,
+    "sales": 120,
+    "admin": 103,
+    "customer-service": 90,
+    "health": 100,
+    "education": 108,
+    "engineering": 120,
     "devops": 180,
     "security": 165,
     "legal": 115,
-    "logistics": 125,
+    "logistics": 120,
     "project-management": 84,
-    "hospitality": 122,
+    "hospitality": 120,
     "retail": 115,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1189
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1184
   },
   "queries": 497,
-  "written": 3624,
-  "failures": 125,
-  "archive_total": 15632,
+  "written": 3565,
+  "failures": 249,
+  "archive_total": 15787,
   "state": "degraded",
-  "found": 3624,
-  "successful": 372,
+  "found": 3565,
+  "successful": 248,
   "storage_failures": 0,
   "attempted": 497,
   "skipped": 123,
@@ -37,7 +37,7 @@
     "freehire": {
       "attempted": 124,
       "successful": 124,
-      "found": 2315,
+      "found": 2325,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -72,12 +72,12 @@
     },
     "jadarat": {
       "attempted": 124,
-      "successful": 124,
-      "found": 69,
-      "failures": 0,
+      "successful": 0,
+      "found": 0,
+      "failures": 124,
       "skipped": 0,
-      "state": "ok",
-      "reason": ""
+      "state": "failed",
+      "reason": "SOURCE_UNAVAILABLE"
     }
   },
   "blocked_providers": {
@@ -86,6 +86,6 @@
       "status": 503
     }
   },
-  "completed_at": "2026-12-24T02:25:51+00:00",
-  "last_success": 1798079151.494887
+  "completed_at": "2026-12-25T02:24:22+00:00",
+  "last_success": 1798165462.363482
 }

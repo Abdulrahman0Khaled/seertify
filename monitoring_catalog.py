@@ -108,6 +108,16 @@ def feature_for(path):
         key = "career"
     elif path.startswith("/api/salary"):
         key = "salary"
+    elif path.startswith("/api/v2/resumes/"):
+        key = "resumes"
+    elif path.startswith("/api/v2/settings"):
+        key = "profile"
+    elif path.startswith("/app/jobs/"):
+        key = "detail"
+    elif path.startswith("/app/applications/"):
+        key = "tracker"
+    elif path.startswith(("/app/", "/jobs.html")) or path == "/app":
+        key = "frontend"
     elif path in ("/", "/favicon.ico", "/resume-studio", "/resume-studio/visual") or path.startswith(("/static/", "/preview/")):
         key = "frontend"
     else:

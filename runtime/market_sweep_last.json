@@ -1,35 +1,35 @@
 {
-  "ran_at": "2026-12-25T02:06:24+00:00",
+  "ran_at": "2026-12-26T02:06:11+00:00",
   "fields": {
-    "ai": 150,
-    "software": 142,
-    "data": 105,
-    "design": 118,
+    "ai": 147,
+    "software": 140,
+    "data": 109,
+    "design": 121,
     "marketing": 100,
-    "accounting": 120,
-    "hr": 106,
-    "sales": 120,
-    "admin": 103,
-    "customer-service": 90,
-    "health": 100,
-    "education": 108,
-    "engineering": 120,
-    "devops": 180,
+    "accounting": 127,
+    "hr": 105,
+    "sales": 121,
+    "admin": 104,
+    "customer-service": 111,
+    "health": 102,
+    "education": 113,
+    "engineering": 123,
+    "devops": 179,
     "security": 165,
     "legal": 115,
-    "logistics": 120,
-    "project-management": 84,
+    "logistics": 125,
+    "project-management": 85,
     "hospitality": 120,
-    "retail": 115,
-    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1184
+    "retail": 116,
+    "الاستخدام الفعلي (سير وبحوث المستخدمين)": 1191
   },
   "queries": 497,
-  "written": 3565,
-  "failures": 249,
-  "archive_total": 15787,
+  "written": 3619,
+  "failures": 125,
+  "archive_total": 15901,
   "state": "degraded",
-  "found": 3565,
-  "successful": 248,
+  "found": 3619,
+  "successful": 372,
   "storage_failures": 0,
   "attempted": 497,
   "skipped": 123,
@@ -37,7 +37,7 @@
     "freehire": {
       "attempted": 124,
       "successful": 124,
-      "found": 2325,
+      "found": 2315,
       "failures": 0,
       "skipped": 0,
       "state": "ok",
@@ -72,12 +72,12 @@
     },
     "jadarat": {
       "attempted": 124,
-      "successful": 0,
-      "found": 0,
-      "failures": 124,
+      "successful": 124,
+      "found": 64,
+      "failures": 0,
       "skipped": 0,
-      "state": "failed",
-      "reason": "SOURCE_UNAVAILABLE"
+      "state": "ok",
+      "reason": ""
     }
   },
   "blocked_providers": {
@@ -86,6 +86,6 @@
       "status": 503
     }
   },
-  "completed_at": "2026-12-25T02:24:22+00:00",
-  "last_success": 1798165462.363482
+  "completed_at": "2026-12-26T02:26:25+00:00",
+  "last_success": 1798251985.81811
 }
